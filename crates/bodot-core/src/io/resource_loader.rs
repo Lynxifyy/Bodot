@@ -26,20 +26,7 @@ fn init_flag() -> &'static OnceLock<()> {
 /// relies on. Idempotent and safe to call from any thread.
 pub fn init_resource_classes() {
     init_flag().get_or_init(|| {
-        if !class_db().class_exists("Object") {
-            class_db()
-                .register(ClassInfo::new("Object", None).constructor(|| Box::new(())))
-                .ok();
-        }
-        if !class_db().class_exists("RefCounted") {
-            class_db()
-                .register(
-                    ClassInfo::new("RefCounted", Some("Object"))
-                        .constructor(|| Box::new(()))
-                        .refcounted(true),
-                )
-                .ok();
-        }
+        crate::object::init_object_classes();
         if !class_db().class_exists("Resource") {
             class_db()
                 .register(

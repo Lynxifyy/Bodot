@@ -174,6 +174,19 @@ Anything not listed is intended to match upstream exactly.
   `application/run/main_scene`, instantiates the scene and exits with
   `SceneTree::exit_code`.
 
+### `RandomNumberGenerator` (PCG32)
+- `RandomPcg` mirrors `core/math/random_pcg.h` exactly: PCG32 state advance, the
+  `pcg32_boundedrand_r` rejection sampler, `randd`/`randf` via `ldexp` + `clz`
+  (`randf` uses the single-precision path because `real_t` is `float` in the default
+  build), Box–Muller `randfn`, and `rand_weighted`'s error cases.
+- `seed()` re-derives the stream from the raw `initseq` every time, so reseeding does not
+  shift the increment (the C++ `pcg32_srandom_r` behaviour).
+- `RandomNumberGenerator` is `RefCounted` with `seed`/`state` properties and
+  `randi`, `randf`, `randfn(mean=0, deviation=1)`, `randf_range`, `randi_range`,
+  `randomize`, `rand_weighted`.
+- Sequence and float values are pinned by tests against an independent PCG32
+  implementation (seed 42).
+
 ## Not yet implemented (tracked, not silently dropped)
 
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.
