@@ -73,10 +73,48 @@ Anything not listed is intended to match upstream exactly.
 - Chunk contents are generated from a deterministic value-noise function so tests can
   compare runs; the production path will upload real heightmap/splatmap data.
 
+### Object model and `ClassDB`
+- `Object` owns a `Box<dyn Any + Send + Sync>` state slot per instance instead of C++
+  member layout; reflected properties either use native getter/setter function pointers
+  or fall back to the dynamic property table, matching `Object::set/get` dispatch order.
+- `ObjectId` uses the same validator+index scheme as `RID`, so a freed id never aliases a
+  new object (upstream `ObjectDB` does the same with its validator table).
+- `Ref` is an explicit handle (`Ref<T>` analogue): it increments the refcount, frees the
+  object at zero and invalidates the id. Raw `Arc` handles do not keep a `RefCounted`
+  alive after the last `Ref` drops, matching upstream ownership.
+- `call_deferred` and `queue_free` use process-wide queues drained by
+  `ObjectDb::flush_deferred_calls` / `flush_queued_deletions`; the main loop calls them
+  at the same points as upstream (idle frame / end of frame).
+- Notifications walk the class chain derived→base, as upstream does.
+- Full-object binary decoding ignores a `script` property (scripts are not loadable yet);
+  the property is skipped explicitly rather than silently misapplied.
+
+### Binary `Variant` marshalling (`io::marshalls`)
+- Header, flags (64-bit, object-as-id), string padding and container tags follow
+  `core/io/marshalls.cpp` exactly; `exact_layout_matches_upstream` pins the byte layout.
+- Object-as-id decodes to `Variant::Object(id)` directly (upstream wraps it in
+  `EncodedObjectAsID`); full objects require `allow_objects` and go through `ClassDB`.
+- Callables encode as a bare header (upstream does the same: "can't save Callables").
+- `MAX_RECURSION_DEPTH = 1024`, same as upstream.
+
+### JSON
+- `JSON.stringify` uses Rust's shortest-roundtrip float formatting unless
+  `full_precision` is requested (then 17 digits); integral floats keep a `.1` suffix so
+  they reparse as floats. Non-finite floats become `null`, as in Godot 4.
+- Object keys are stringified with `Variant::stringify` when they are not strings.
+
+### Engine / OS / Time
+- `Engine.get_version_info()` reports `4.8.0-stable` with `build = "bodot"` so project
+  feature checks and `--version` output stay compatible while the build is branded.
+- `Time` local-time conversion uses `libc::localtime_r` (documented `unsafe`, no safe
+  std alternative); UTC conversions are pure Rust and tested against known timestamps.
+- `OS.has_feature` reports host OS/arch and `bodot`; rendering/editor features stay false
+  until those subsystems exist, so projects cannot take a code path Bodot lacks.
+
 ## Not yet implemented (tracked, not silently dropped)
 
-- `.res`/`.scn` binary resources and `Variant` binary encoding.
-- `Object`/`RefCounted`/`ClassDB`.
-- Compressed/encrypted `FileAccess`, ZIP mounting, `Marshalls`, `JSON`, `RegEx`.
+- `.res`/`.scn` binary resource containers (`ResourceLoader`/`ResourceSaver`).
+- Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.
+- `Resource`/`ResourceLoader`/`ResourceSaver` registries and UID-aware loading.
 - Everything in `bodot-drivers`, `bodot-servers`, `bodot-modules`, `bodot-platform`,
   `bodot-editor`, `bodot-main` beyond their crate scaffolds.

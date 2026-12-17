@@ -4,9 +4,13 @@
 //! audited without guessing.
 
 pub mod crypto;
+pub mod engine;
+pub mod json;
+pub mod time;
 pub mod error;
 pub mod io;
 pub mod memory;
+pub mod object;
 pub mod math;
 pub mod node_path;
 pub mod string;
