@@ -557,10 +557,12 @@ pub struct NodeData {
     pub scene_file_path: String,
     pub internal: bool,
     pub in_tree: bool,
+    pub ready_sent: bool,
 }
 
 impl NodeData {
-    /// Finds a direct child id by name.
+    /// Finds a direct child id by the cached name. Callers that can afford to
+    /// lock children should fall back to a scan when this misses.
     pub fn child_id(&self, name: &str) -> Option<u64> {
         self.children
             .iter()

@@ -164,6 +164,21 @@ Anything not listed is intended to match upstream exactly.
 - `Viewport`/`Window` only carry `size` and `title` so far: drawing, input routing,
   embedded windows and `Window` layout arrive with `bodot-servers`/`bodot-platform`.
 
+### Node lifecycle notifications and signals
+- `set_in_tree` mirrors `_propagate_enter_tree`, `_propagate_ready` and
+  `_propagate_exit_tree`: enter notifications parent-first, `NOTIFICATION_READY`
+  children-first exactly once per entry (`ready_sent` resets on exit), exit
+  notifications parent-first with `tree_exiting` before `NOTIFICATION_EXIT_TREE`
+  and `tree_exited` after the children have left.
+- `Node` registers `renamed`, `tree_entered`, `tree_exiting`, `tree_exited`,
+  `ready`, `child_entered_tree`, `child_exiting_tree`, `child_order_changed`.
+  `child_entered_tree`/`child_exiting_tree` are emitted from the parent object that
+  `add_child`/`remove_child` already holds, and `child_exiting_tree` from a subtree
+  exit uses `try_lock` so removing a child while holding the parent never deadlocks.
+- `renamed` fires from the `name` setter; the parent's cached child name is refreshed
+  with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
+  cached hits and falls back to a non-blocking scan, so stale names never resolve.
+
 ### `bodot` CLI (`main/`)
 - `--path`, `--headless`, `--quit-after`, `--check-only`, `--version`, `--help` and a
   positional scene path are implemented; unknown options fail like upstream.
