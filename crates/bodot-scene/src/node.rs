@@ -25,7 +25,7 @@ fn node_data_mut(object: &mut Object) -> Result<&mut bodot_core::object::NodeDat
     object.node_mut().ok_or(Error::InvalidParameter)
 }
 
-fn id_of(handle: &ObjectHandle) -> u64 {
+pub(crate) fn id_of(handle: &ObjectHandle) -> u64 {
     handle
         .lock()
         .unwrap_or_else(|e| e.into_inner())
@@ -435,6 +435,7 @@ fn register_node_classes() {
     mark_derived_properties();
     crate::node_3d::register_node3d_class();
     crate::control::register_control_class();
+    crate::containers::register_container_class();
 }
 
 macro_rules! getter_method {

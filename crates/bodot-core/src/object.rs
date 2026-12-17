@@ -458,9 +458,17 @@ impl ClassDb {
         if !info.is_instantiable {
             return None;
         }
-        let ctor = info.ctor?;
-        let state = ctor();
-        Some(Object::create(info.name, state, info.is_refcounted))
+        info.ctor?;
+        // Every class in the chain contributes its own state object, so a `VBoxContainer`
+        // carries `ControlState` *and* `BoxContainerState`. Upstream gets this from C++
+        // inheritance; we get it by instantiating the chain base-first.
+        let mut states = Vec::new();
+        for base in self.class_chain(class) {
+            if let Some(ctor) = base.ctor {
+                states.push(ctor());
+            }
+        }
+        Some(Object::create(info.name, states, info.is_refcounted))
     }
 
     pub fn notification_handler(&self, class: &str) -> Option<NotificationFn> {
@@ -603,7 +611,7 @@ pub struct Object {
     id: ObjectId,
     rid: crate::rid::Rid,
     class: StringName,
-    state: Box<dyn Any + Send + Sync>,
+    states: Vec<Box<dyn Any + Send + Sync>>,
     /// Values for properties without native accessors and for dynamic props.
     props: Vec<(StringName, Variant)>,
     metadata: Vec<(StringName, Variant)>,
@@ -618,7 +626,11 @@ pub struct Object {
 }
 
 impl Object {
-    fn create(class: StringName, state: Box<dyn Any + Send + Sync>, refcounted: bool) -> ObjectHandle {
+    fn create(
+        class: StringName,
+        states: Vec<Box<dyn Any + Send + Sync>>,
+        refcounted: bool,
+    ) -> ObjectHandle {
         let rid = object_id_allocator().allocate(());
         let id = ObjectId(rid.get_id());
         let is_resource = class_db().is_parent_class(&class.to_string(), "Resource");
@@ -627,7 +639,7 @@ impl Object {
             id,
             rid,
             class,
-            state,
+            states,
             props: Vec::new(),
             metadata: Vec::new(),
             script: None,
@@ -769,15 +781,29 @@ impl Object {
 
     /// Access to native class state.
     pub fn state<T: 'static>(&self) -> Option<&T> {
-        self.state.downcast_ref::<T>()
+        // Most derived state wins: `VBoxContainer` and `BoxContainer` share a state type.
+        self.states
+            .iter()
+            .rev()
+            .find_map(|state| state.downcast_ref::<T>())
     }
 
     pub fn state_mut<T: 'static>(&mut self) -> Option<&mut T> {
-        self.state.downcast_mut::<T>()
+        self.states
+            .iter_mut()
+            .rev()
+            .find_map(|state| state.downcast_mut::<T>())
+    }
+
+    /// Adds a state object when the class chain did not provide one.
+    pub fn add_state<T: 'static + Send + Sync>(&mut self, value: T) {
+        if self.state::<T>().is_none() {
+            self.states.push(Box::new(value));
+        }
     }
 
     pub fn set_state<T: 'static>(&mut self, value: T) -> bool {
-        if let Some(slot) = self.state.downcast_mut::<T>() {
+        if let Some(slot) = self.state_mut::<T>() {
             *slot = value;
             true
         } else {
