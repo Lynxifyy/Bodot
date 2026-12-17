@@ -306,6 +306,23 @@ impl ClassDb {
         classes.get(&StringName::new(class)).cloned()
     }
 
+    /// Sets the usage flags of a registered property.
+    pub fn set_property_usage(&self, class: &str, property: &str, usage: u32) -> bool {
+        let mut classes = self.classes.write().unwrap_or_else(|e| e.into_inner());
+        let Some(info) = classes.get_mut(&StringName::new(class)) else {
+            return false;
+        };
+        let Some(prop) = info
+            .properties
+            .iter_mut()
+            .find(|p| p.info.name.as_str() == property)
+        else {
+            return false;
+        };
+        prop.info.usage = PropertyUsage::new(usage);
+        true
+    }
+
     pub fn get_parent_class(&self, class: &str) -> Option<StringName> {
         self.get_class(class).and_then(|c| c.parent)
     }

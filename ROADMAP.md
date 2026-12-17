@@ -103,7 +103,8 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] `bodot` CLI headless runner (`--path`, `--headless`, `--quit-after`, `--check-only`).
 - [x] `get_children`, `is_ancestor_of`, `add_sibling`.
 - [x] `Node3D` transforms (`Transform3D`, global variants, rotate/translate/look_at).
-- [ ] `reparent()` (now unblocked by 2D/3D globals), `duplicate()`.
+- [x] `reparent(keep_global_transform)` with owner reassignment and tree re-entry.
+- [x] `duplicate(flags)` with storage properties, groups, ordered children and owner remap.
 - [ ] Control layout/anchors/containers/themes/focus; Window/Viewport/SubViewport drawing.
 - [ ] Signals wiring to scripts; `Node` signals (`tree_entered`, `ready`, ...).
 - [ ] AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.

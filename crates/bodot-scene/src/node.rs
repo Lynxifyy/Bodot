@@ -43,6 +43,21 @@ pub fn init_node_classes() {
     ONCE.get_or_init(register_node_classes);
 }
 
+/// `global_*` properties are derived from the local transform; upstream gives them
+/// `PROPERTY_USAGE_NONE`, so they must never be serialized or duplicated.
+fn mark_derived_properties() {
+    for name in [
+        "global_position",
+        "global_rotation",
+        "global_rotation_degrees",
+        "global_scale",
+        "global_skew",
+        "global_transform",
+    ] {
+        class_db().set_property_usage("Node2D", name, PropertyUsage::NONE);
+    }
+}
+
 fn register_node_classes() {
     bodot_core::io::resource_loader::init_resource_classes();
     if class_db().class_exists("Node2D") {
@@ -104,6 +119,20 @@ fn register_node_classes() {
                 &[("node", VariantType::Object)],
                 VariantType::Bool,
                 m_is_ancestor_of,
+            ))
+            .method(method_with_defaults(
+                "reparent",
+                &[("parent", VariantType::Object), ("keep_global_transform", VariantType::Bool)],
+                &[Variant::Bool(true)],
+                VariantType::Nil,
+                reparent,
+            ))
+            .method(method_with_defaults(
+                "duplicate",
+                &[("flags", VariantType::Int)],
+                &[Variant::Int(15)],
+                VariantType::Object,
+                duplicate,
             ))
             .method(method_with_defaults(
                 "add_sibling",
@@ -403,6 +432,7 @@ fn register_node_classes() {
             )),
     )
     .unwrap();
+    mark_derived_properties();
     crate::node_3d::register_node3d_class();
 }
 
@@ -685,6 +715,343 @@ pub fn remove_child_handle(parent: &mut Object, child: &ObjectHandle) {
     if let Some(node) = child_obj.node_mut() {
         node.parent = None;
     }
+}
+
+/// `NOTIFICATION_ENTER_TREE` propagation for a node whose lock the caller holds.
+fn enter_tree_locked(object: &mut Object) {
+    let (changed, children) = {
+        let Some(node) = object.node_mut() else {
+            return;
+        };
+        if node.in_tree {
+            (false, Vec::new())
+        } else {
+            node.in_tree = true;
+            (true, node.children.clone())
+        }
+    };
+    if !changed {
+        return;
+    }
+    object.notification(NOTIFICATION_ENTER_TREE);
+    object.emit_signal("tree_entered", &[]).ok();
+    for child in children {
+        if let Some(child) = handle_of(child) {
+            enter_tree_recursive(&child);
+        }
+    }
+    ready_locked(object);
+}
+
+fn ready_locked(object: &mut Object) {
+    let children = {
+        let Some(node) = object.node() else {
+            return;
+        };
+        if !node.in_tree || node.ready_sent {
+            return;
+        }
+        node.children.clone()
+    };
+    for child in children {
+        if let Some(child) = handle_of(child) {
+            ready_recursive(&child);
+        }
+    }
+    if object.node().map(|n| n.ready_sent).unwrap_or(true) {
+        return;
+    }
+    if let Some(node) = object.node_mut() {
+        node.ready_sent = true;
+    }
+    object.notification(NOTIFICATION_READY);
+    object.emit_signal("ready", &[]).ok();
+}
+
+fn exit_tree_locked(object: &mut Object) {
+    let (changed, children, parent_id) = {
+        let Some(node) = object.node_mut() else {
+            return;
+        };
+        let changed = node.in_tree;
+        let children = node.children.clone();
+        let parent_id = node.parent;
+        if changed {
+            node.in_tree = false;
+            node.ready_sent = false;
+        }
+        (changed, children, parent_id)
+    };
+    if !changed {
+        return;
+    }
+    object.emit_signal("tree_exiting", &[]).ok();
+    object.notification(NOTIFICATION_EXIT_TREE);
+    for child in children {
+        if let Some(child) = handle_of(child) {
+            exit_tree_recursive(&child);
+        }
+    }
+    object.emit_signal("tree_exited", &[]).ok();
+    if let Some(parent) = parent_id.and_then(handle_of) {
+        if let Ok(mut parent_obj) = parent.try_lock() {
+            parent_obj
+                .emit_signal("child_exiting_tree", &[Variant::Object(object.get_instance_id().get_id())])
+                .ok();
+        }
+    }
+}
+
+fn is_ancestor_id(ancestor: u64, node: u64) -> bool {
+    let mut cursor = handle_of(node).and_then(|handle| {
+        handle
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .node()
+            .and_then(|n| n.parent)
+    });
+    while let Some(id) = cursor {
+        if id == ancestor {
+            return true;
+        }
+        cursor = handle_of(id).and_then(|handle| {
+            handle
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .node()
+                .and_then(|n| n.parent)
+        });
+    }
+    false
+}
+
+/// `Node.reparent(parent, keep_global_transform=true)`.
+///
+/// `remove_child` + `add_child` upstream, with `Node2D`/`Node3D` saving and restoring
+/// the global transform around the move. The receiver's lock is held by the caller, so
+/// the parent side is written directly instead of going through the handle-based
+/// helpers (which would try to lock the receiver again).
+fn reparent(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let Some(new_parent) = arg_object(args) else {
+        return Err("reparent: invalid parent".to_string());
+    };
+    let keep_global = args.get(1).map(|v| v.as_bool()).unwrap_or(true);
+    let self_id = object.get_instance_id().get_id();
+    // Read the id from the argument: locking the parent handle here would deadlock when
+    // the parent is the receiver (which the caller already holds locked).
+    let new_parent_id = match args.first() {
+        Some(Variant::Object(id)) => *id,
+        _ => return Err("reparent: invalid parent".to_string()),
+    };
+    if new_parent_id == self_id {
+        return Err("Can't reparent a node to itself.".to_string());
+    }
+    let old_parent_id = object
+        .node()
+        .and_then(|n| n.parent)
+        .ok_or_else(|| "Node needs a parent to be reparented.".to_string())?;
+    if old_parent_id == new_parent_id {
+        return Ok(Variant::Nil);
+    }
+    if is_ancestor_id(self_id, new_parent_id) {
+        return Err("Can't reparent a node to its own descendant.".to_string());
+    }
+
+    let in_tree = object.node().map(|n| n.in_tree).unwrap_or(false);
+    let global2d = if keep_global && in_tree && object.state::<Node2DState>().is_some() {
+        Some(global_transform_of(object))
+    } else {
+        None
+    };
+    let global3d = if keep_global && in_tree && object.state::<crate::node_3d::Node3DState>().is_some()
+    {
+        Some(crate::node_3d::global_transform_of(object))
+    } else {
+        None
+    };
+
+    let owner = object.node().and_then(|n| n.owner);
+    let preserve_owner = owner
+        .map(|owner| owner == new_parent_id || is_ancestor_id(owner, new_parent_id))
+        .unwrap_or(false);
+    let mut owned_nodes = Vec::new();
+    if preserve_owner {
+        let mut stack = vec![self_id];
+        while let Some(id) = stack.pop() {
+            owned_nodes.push(id);
+            if let Some(handle) = handle_of(id) {
+                if let Some(children) = handle
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .node()
+                    .map(|n| n.children.clone())
+                {
+                    stack.extend(children);
+                }
+            }
+        }
+        owned_nodes.retain(|id| {
+            handle_of(*id)
+                .and_then(|handle| {
+                    handle
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .node()
+                        .map(|n| n.owner)
+                })
+                .map(|node_owner| node_owner == owner)
+                .unwrap_or(false)
+        });
+    }
+
+    if in_tree {
+        exit_tree_locked(object);
+    }
+    {
+        let old_parent =
+            handle_of(old_parent_id).ok_or_else(|| "reparent: old parent is gone".to_string())?;
+        let mut old_parent_obj = old_parent
+            .try_lock()
+            .map_err(|_| "reparent: old parent is busy".to_string())?;
+        if let Some(node) = old_parent_obj.node_mut() {
+            node.children.retain(|id| *id != self_id);
+            node.child_names.remove(&self_id);
+        }
+        old_parent_obj.emit_signal("child_order_changed", &[]).ok();
+    }
+
+    let desired = object
+        .node()
+        .map(|n| n.name.clone())
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "Node".to_string());
+    let parent_in_tree;
+    {
+        let mut parent_obj = new_parent
+            .try_lock()
+            .map_err(|_| "reparent: parent is busy".to_string())?;
+        let name = unique_child_name(&parent_obj, &desired);
+        if let Some(node) = object.node_mut() {
+            node.parent = Some(new_parent_id);
+            node.name = name.clone();
+        }
+        parent_in_tree = parent_obj.node().map(|n| n.in_tree).unwrap_or(false);
+        if let Some(node) = parent_obj.node_mut() {
+            node.children.push(self_id);
+            node.child_names.insert(self_id, name);
+        }
+        parent_obj.emit_signal("child_order_changed", &[]).ok();
+        if parent_in_tree {
+            parent_obj
+                .emit_signal("child_entered_tree", &[Variant::Object(self_id)])
+                .ok();
+        }
+    }
+    if parent_in_tree {
+        enter_tree_locked(object);
+    }
+
+    if let Some(transform) = global2d {
+        let parent = parent_global_transform(object);
+        if let Some(state) = node2d_mut(object) {
+            state.transform = parent.affine_inverse() * transform;
+        }
+    }
+    if let Some(transform) = global3d {
+        crate::node_3d::set_global_transform_of(object, transform);
+    }
+
+    if preserve_owner {
+        for id in owned_nodes {
+            if let Some(handle) = handle_of(id) {
+                if let Some(node) = handle
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .node_mut()
+                {
+                    node.owner = owner;
+                }
+            }
+        }
+    }
+    Ok(Variant::Nil)
+}
+
+pub const DUPLICATE_SIGNALS: i64 = 1;
+pub const DUPLICATE_GROUPS: i64 = 2;
+pub const DUPLICATE_SCRIPTS: i64 = 4;
+pub const DUPLICATE_USE_INSTANTIATION: i64 = 8;
+
+/// Duplicates a node and its subtree.
+///
+/// Properties with `PROPERTY_USAGE_STORAGE` are copied, children keep their order, and
+/// children owned by the duplicated root are re-owned by the copy. `DUPLICATE_SIGNALS`
+/// is accepted but has no effect until signal connections can be enumerated.
+fn duplicate_from(object: &Object, flags: i64) -> Result<ObjectHandle> {
+    let class = object.get_class_name();
+    let dupe = class_db()
+        .instantiate(&class)
+        .ok_or(Error::InvalidData)?;
+    let root_id = object.get_instance_id().get_id();
+    let dupe_id = id_of(&dupe);
+    {
+        let mut dupe_obj = dupe.lock().unwrap_or_else(|e| e.into_inner());
+        for info in object.get_property_list() {
+            if info.name.as_str() == "name" {
+                continue;
+            }
+            if !info.usage.has(PropertyUsage::STORAGE) {
+                continue;
+            }
+            let value = object.get(info.name.as_str());
+            if !matches!(value, Variant::Nil) {
+                dupe_obj.set(info.name.as_str(), value);
+            }
+        }
+        if let (Some(source), Some(target)) = (object.node(), dupe_obj.node_mut()) {
+            if !source.name.is_empty() {
+                target.name = source.name.clone();
+            }
+            if flags & DUPLICATE_GROUPS != 0 {
+                target.groups = source.groups.clone();
+            }
+        }
+    }
+
+    let children = object
+        .node()
+        .map(|n| n.children.clone())
+        .unwrap_or_default();
+    for child_id in children {
+        let Some(child) = handle_of(child_id) else { continue };
+        let (dupe_child, child_owner) = {
+            let child_obj = child.lock().unwrap_or_else(|e| e.into_inner());
+            let child_owner = child_obj.node().and_then(|n| n.owner);
+            (duplicate_from(&child_obj, flags)?, child_owner)
+        };
+        {
+            let mut dupe_obj = dupe.lock().unwrap_or_else(|e| e.into_inner());
+            attach_child(&mut dupe_obj, &dupe_child)?;
+        }
+        if child_owner == Some(root_id) {
+            if let Some(node) = dupe_child
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .node_mut()
+            {
+                node.owner = Some(dupe_id);
+            }
+        }
+    }
+    Ok(dupe)
+}
+
+fn duplicate(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let flags = args.first().map(|v| v.as_int()).unwrap_or(
+        DUPLICATE_SIGNALS | DUPLICATE_GROUPS | DUPLICATE_SCRIPTS | DUPLICATE_USE_INSTANTIATION,
+    );
+    let dupe = duplicate_from(object, flags).map_err(|e| format!("duplicate failed: {e:?}"))?;
+    Ok(Variant::Object(id_of(&dupe)))
 }
 
 fn get_child(object: &Object, args: &[Variant]) -> std::result::Result<Variant, String> {
@@ -1819,6 +2186,12 @@ mod tests {
         (a - b).length() < 0.001
     }
 
+    fn approx3(a: bodot_core::math::Vector3, b: bodot_core::math::Vector3) -> bool {
+        (a - b).length() < 0.001
+    }
+
+    use bodot_core::math::Vector3 as V3;
+
     #[test]
     fn node2d_global_transforms_compose() {
         init_node_classes();
@@ -1879,6 +2252,176 @@ mod tests {
         let position = obj.call("get_position", &[]).unwrap();
         let Variant::Vector2(position) = position else { panic!("expected vector") };
         assert!(approx(position, Vector2::new(-1.0, 2.0)), "got {position:?}");
+    }
+
+
+    #[test]
+    fn reparent_preserves_2d_global_transform() {
+        init_node_classes();
+        let old_root = make_node("Node2D", "OldRoot").unwrap();
+        let new_root = make_node("Node2D", "NewRoot").unwrap();
+        let child = make_node("Node2D", "Child").unwrap();
+        {
+            let mut old_obj = old_root.lock().unwrap();
+            old_obj.set("position", v2(100.0, 0.0));
+            attach_child(&mut old_obj, &child).unwrap();
+        }
+        {
+            let mut new_obj = new_root.lock().unwrap();
+            new_obj.set("position", v2(0.0, 50.0));
+        }
+        set_in_tree(&old_root, true);
+        {
+            let mut child_obj = child.lock().unwrap();
+            child_obj.set("position", v2(10.0, 0.0));
+            child_obj
+                .call("reparent", &[Variant::Object(id_of(&new_root))])
+                .unwrap();
+            let global = child_obj.call("get_global_position", &[]).unwrap();
+            let Variant::Vector2(global) = global else { panic!("expected vector") };
+            assert!(approx(global, Vector2::new(110.0, 0.0)), "got {global:?}");
+            let local = child_obj.call("get_position", &[]).unwrap();
+            let Variant::Vector2(local) = local else { panic!("expected vector") };
+            assert!(approx(local, Vector2::new(110.0, -50.0)), "got {local:?}");
+            // Without preservation the local transform stays put.
+            child_obj
+                .call(
+                    "reparent",
+                    &[Variant::Object(id_of(&old_root)), Variant::Bool(false)],
+                )
+                .unwrap();
+            let local = child_obj.call("get_position", &[]).unwrap();
+            let Variant::Vector2(local) = local else { panic!("expected vector") };
+            assert!(approx(local, Vector2::new(110.0, -50.0)), "got {local:?}");
+        }
+        let new_children = new_root.lock().unwrap().node().unwrap().children.clone();
+        assert!(new_children.is_empty());
+        let old_children = old_root.lock().unwrap().node().unwrap().children.clone();
+        assert_eq!(old_children, vec![id_of(&child)]);
+        set_in_tree(&old_root, false);
+    }
+
+    #[test]
+    fn reparent_3d_keeps_global_and_tree_state() {
+        init_node_classes();
+        let old_root = make_node("Node3D", "OldRoot").unwrap();
+        let new_root = make_node("Node3D", "NewRoot").unwrap();
+        let child = make_node("Node3D", "Child").unwrap();
+        {
+            let mut old_obj = old_root.lock().unwrap();
+            old_obj.set("position", Variant::Vector3(V3::new(0.0, 5.0, 0.0)));
+            attach_child(&mut old_obj, &child).unwrap();
+        }
+        {
+            let mut new_obj = new_root.lock().unwrap();
+            new_obj.set("position", Variant::Vector3(V3::new(0.0, 0.0, 20.0)));
+        }
+        set_in_tree(&old_root, true);
+        {
+            let mut child_obj = child.lock().unwrap();
+            assert!(child_obj.node().unwrap().in_tree);
+            child_obj
+                .call("reparent", &[Variant::Object(id_of(&new_root))])
+                .unwrap();
+            let global = child_obj.call("get_global_position", &[]).unwrap();
+            let Variant::Vector3(global) = global else { panic!("expected vector") };
+            assert!(approx3(global, V3::new(0.0, 5.0, 0.0)), "got {global:?}");
+            assert!(!child_obj.node().unwrap().in_tree);
+        }
+        set_in_tree(&old_root, false);
+    }
+
+    #[test]
+    fn reparent_rejects_cycles_and_self() {
+        init_node_classes();
+        let root = make_node("Node2D", "Root").unwrap();
+        let child = make_node("Node2D", "Child").unwrap();
+        {
+            let mut root_obj = root.lock().unwrap();
+            attach_child(&mut root_obj, &child).unwrap();
+        }
+        let root_id = id_of(&root);
+        let child_id = id_of(&child);
+        let mut root_obj = root.lock().unwrap();
+        assert!(root_obj
+            .call("reparent", &[Variant::Object(child_id)])
+            .is_err());
+        let mut child_obj = child.lock().unwrap();
+        assert!(child_obj
+            .call("reparent", &[Variant::Object(child_id)])
+            .is_err());
+        drop(child_obj);
+        // A parentless node cannot be reparented.
+        let orphan = make_node("Node2D", "Orphan").unwrap();
+        let mut orphan_obj = orphan.lock().unwrap();
+        assert!(orphan_obj
+            .call("reparent", &[Variant::Object(root_id)])
+            .is_err());
+        let _ = &mut root_obj;
+    }
+
+    #[test]
+    fn duplicate_copies_properties_children_and_groups() {
+        init_node_classes();
+        let root = make_node("Node2D", "Root").unwrap();
+        let first = make_node("Node2D", "First").unwrap();
+        let second = make_node("Node2D", "Second").unwrap();
+        {
+            let mut root_obj = root.lock().unwrap();
+            root_obj.set("position", v2(7.0, 8.0));
+            root_obj
+                .call("add_to_group", &[Variant::String(GString::from_utf8("enemies"))])
+                .unwrap();
+            attach_child(&mut root_obj, &first).unwrap();
+            attach_child(&mut root_obj, &second).unwrap();
+        }
+        {
+            let mut first_obj = first.lock().unwrap();
+            first_obj.set("position", v2(1.0, 2.0));
+            first_obj.set("owner", Variant::Object(id_of(&root)));
+        }
+        let dupe_id = {
+            let mut root_obj = root.lock().unwrap();
+            match root_obj.call("duplicate", &[]).unwrap() {
+                Variant::Object(id) => id,
+                other => panic!("expected object, got {other:?}"),
+            }
+        };
+        assert_ne!(dupe_id, id_of(&root));
+        let dupe = handle_of(dupe_id).unwrap();
+        let mut dupe_obj = dupe.lock().unwrap();
+        assert_eq!(dupe_obj.get_class_name(), "Node2D");
+        let position = dupe_obj.call("get_position", &[]).unwrap();
+        let Variant::Vector2(position) = position else { panic!("expected vector") };
+        assert!(approx(position, Vector2::new(7.0, 8.0)), "got {position:?}");
+        assert!(dupe_obj
+            .call("is_in_group", &[Variant::String(GString::from_utf8("enemies"))])
+            .unwrap()
+            .as_bool());
+        let children = dupe_obj.node().unwrap().children.clone();
+        assert_eq!(children.len(), 2);
+        let names: Vec<String> = children
+            .iter()
+            .map(|id| {
+                handle_of(*id)
+                    .unwrap()
+                    .lock()
+                    .unwrap()
+                    .node()
+                    .unwrap()
+                    .name
+                    .clone()
+            })
+            .collect();
+        assert_eq!(names, vec!["First".to_string(), "Second".to_string()]);
+        let first_owner = handle_of(children[0])
+            .unwrap()
+            .lock()
+            .unwrap()
+            .node()
+            .unwrap()
+            .owner;
+        assert_eq!(first_owner, Some(dupe_id));
     }
 
     #[test]
