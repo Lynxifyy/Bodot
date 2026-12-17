@@ -101,6 +101,8 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] `SceneTree` with `root` `Window`, process/physics ticks, pause modes, `change_scene_to_file`,
       `quit`/`exit_code`.
 - [x] `bodot` CLI headless runner (`--path`, `--headless`, `--quit-after`, `--check-only`).
+- [x] `get_children`, `is_ancestor_of`, `add_sibling`.
+- [ ] `reparent()` (needs `Node2D`/`Node3D` global transforms), `duplicate()`.
 - [ ] Control layout/anchors/containers/themes/focus; Window/Viewport/SubViewport drawing.
 - [ ] Signals wiring to scripts; `Node` signals (`tree_entered`, `ready`, ...).
 - [ ] AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.

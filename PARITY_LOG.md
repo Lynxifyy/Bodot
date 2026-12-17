@@ -179,6 +179,13 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### Node tree queries
+- `get_children(include_internal=false)`, `is_ancestor_of(node)` and
+  `add_sibling(sibling, force_readable_name=false)` are implemented. Internal children
+  are not tracked yet, so `include_internal` is accepted and has no effect.
+- `Node.reparent()` is not implemented yet: preserving the global transform needs the
+  full `Node2D`/`Node3D` transform stack, which is still to come. Tracked in `ROADMAP.md`.
+
 ### `bodot` CLI (`main/`)
 - `--path`, `--headless`, `--quit-after`, `--check-only`, `--version`, `--help` and a
   positional scene path are implemented; unknown options fail like upstream.
