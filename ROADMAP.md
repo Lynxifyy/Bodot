@@ -1,0 +1,163 @@
+# Bodot Engine Roadmap
+
+Bodot is a Rust rewrite of Godot Engine `4.8-stable` (upstream commit
+`6b1d9928daae3867beddb1110a99468b4b09cf34`) that keeps project, scene, resource and
+GDExtension compatibility while adding a mobile-first input path, a hard memory budget and
+streaming terrain.
+
+Authoritative work list: [`PARITY_MANIFEST.md`](PARITY_MANIFEST.md) (1112 classes, 10941
+methods, 1270 upstream test cases). This roadmap tracks the ordered plan; the manifest tracks
+per-class status. `PARITY_LOG.md` records semantic differences and their justification.
+
+## Ground rules
+
+1. Upstream first. No module is designed before reading the C++ it replaces; the source path is
+   recorded in the module docs and in `PARITY_LOG.md` when behavior differs.
+2. No stubs. A function either implements Godot's behavior or does not exist. Functions that
+   exist must be covered by tests.
+3. Every phase ends green: `cargo build --workspace`, `cargo test --workspace`,
+   `cargo clippy --workspace -- -D warnings` and a scan for `todo!`/`unimplemented!`.
+4. Status changes are written to `PARITY_MANIFEST.md`/`parity_manifest.json` in the same commit
+   as the code.
+
+## Workspace map
+
+| Crate | Upstream | Contents |
+| --- | --- | --- |
+| `bodot-core` | `core/` | Object/RefCounted, ClassDB, Variant, containers, math, String/StringName/NodePath, RID allocators, FileAccess/DirAccess/ConfigFile, resource + PCK serialization, project settings, UID, worker pool, memory budget |
+| `bodot-drivers` | `drivers/` | Vulkan (`ash`) rendering device, GLES3 fallback, audio drivers, text shaping, image codecs, compression |
+| `bodot-servers` | `servers/` | RenderingServer, PhysicsServer2D/3D, AudioServer, NavigationServer, DisplayServer, TextServer, XRServer, CameraServer |
+| `bodot-scene` | `scene/` | SceneTree/Node/Node2D/Node3D/Control/Window/Viewport, animation, physics bodies, tilemaps, particles, themes |
+| `bodot-modules` | `modules/` | GDScript 2.0, GDExtension ABI, glTF, regex, JSON, WebSocket, ENet, navigation, multiplayer, CSG, GridMap, text servers |
+| `bodot-platform` | `platform/` | Linux/Windows/macOS windowing, Android/iOS/Web runtime and export scaffolding |
+| `bodot-editor` | `editor/` | Project manager, docks, Inspector (ClassDB-driven), import/export pipeline, mobile 3D viewport controller |
+| `bodot-main` | `main/` | `bodot` CLI, startup/main loop/shutdown |
+| `bodot-testkit` | `tests/` | Capped `GlobalAlloc` harness, 3 GB mobile profile, stress scenes |
+
+## Milestones
+
+### M0 — Inventory and workspace (done)
+- [x] Shallow clone of `godotengine/godot@4.8-stable`.
+- [x] `tools/gen_parity_manifest.py` derives class ownership from upstream
+      `register_*_types.cpp` and docs from `doc/classes` + `modules/*/doc_classes` +
+      `platform/*/doc_classes`.
+- [x] Cargo workspace with the nine crates above, building clean.
+
+### M1 — `bodot-core` value layer
+- [x] `Error` enum with all 49 upstream codes and names.
+- [x] Math types: `Vector2/2i/3/3i/4/4i`, `Rect2/2i`, `Transform2D`, `Basis`, `Quaternion`,
+      `Transform3D`, `AABB`, `Plane`, `Projection`, `Color`, plus `Math` helpers.
+- [x] `StringName` interner, `String` (codepoint-indexed) with the path/case/format/search
+      surface, `NodePath`.
+- [x] `RID` + generation-checked, thread-safe `RidAllocator`.
+- [x] Crypto primitives used by the engine: MD5, SHA-1, SHA-256 (RFC/FIPS vectors tested).
+- [ ] Remaining `core/` classes, one tracked item each: `AStar2D/3D`, `AStarGrid2D`,
+      `Expression`, `Geometry2D/3D`, `RandomNumberGenerator`/`PCG`, `Semaphore`/`Mutex`/
+      `Thread` wrappers, `XMLParser`, `ZIPReader/Writer`, `HTTPClient`, `StreamPeer*`,
+      `PacketPeer*`, `Marshalls`, `Time`, `OS`, `Engine`, `WorkerThreadPool`, `Translation`,
+      `ResourceLoader/ResourceSaver` registry, `JSON` parser, `RegEx` bridge.
+
+### M2 — `bodot-core` variant/container layer
+- [x] `Variant` with the full 38-type enum, truthiness, conversion, comparison, hashing,
+      arithmetic operator table, indexing.
+- [x] `Array`, `Dictionary`, all ten `Packed*Array` types, `Callable`, `Signal`.
+- [ ] Variant binary encoding matching `core/variant/variant_parser` + `marshalls` byte-for-byte.
+
+### M3 — `bodot-core` IO and resource layer
+- [x] `FileAccess` (endian-aware integer/float readers and writers, text lines, whole-file
+      helpers), `DirAccess`, `ConfigFile` (multiline values), `project.godot` /
+      `project.bodot` parsing and saving.
+- [x] `.tscn`/`.tres` text parser and writer (sections, attributes, sub/ext resources,
+      connections, editable, groups, typed property values).
+- [x] `PCK` reader/writer, format v2 (MD5-verified file data, alignment, file base).
+- [x] UID codec (`uid://`, base 35) and UID cache.
+- [ ] `.res`/`.scn` binary resource parser and writer (`core/io/resource_format_binary.cpp`).
+- [ ] `Variant` binary encoding used by `.res` (`variant_parser` binary mode) and `Marshalls`.
+- [ ] PCK v1/v3/v4 extras (encryption, directory encryption, relocation table).
+- [ ] Compressed/encrypted `FileAccess`, ZIP mounting, import remaps.
+
+### M4 — Object model and reflection
+- [ ] `Object`, `RefCounted`, `ObjectId`, `ClassDB` registration with properties, methods,
+      signals, constants, inheritance, runtime binding (next `bodot-core` milestone).
+- [ ] `ScriptInstance`/`ScriptLanguage` bridges for GDScript and GDExtension.
+
+### M5 — Drivers
+- Vulkan 1.3 device, swapchain, memory allocator with budget accounting; GLES3/WebGL2 path.
+- Audio drivers (CoreAudio/WASAPI/ALSA/AAudio), text shaping (FreeType/HarfBuzz ports via
+  `bodot-modules`), image codecs.
+
+### M6 — Servers
+- RenderingServer: Forward+/Mobile/Compatibility, shadows, SDFGI/VoxelGI/LightmapGI,
+  particles, multimesh, compositor effects, drawable textures.
+- PhysicsServer2D/3D with Jolt-compatible 3D behavior; AudioServer; NavigationServer2D/3D;
+  DisplayServer; TextServer; XRServer.
+
+### M7 — Scene
+- SceneTree/Node lifecycle, groups, signals, ownership, packed scene instancing.
+- Control layout/anchors/containers/themes/focus; Window/Viewport/SubViewport.
+- AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.
+
+### M8 — Modules
+- GDScript 2.0 lexer/parser/analyzer/compiler/VM with `await`, annotations, `class_name`,
+  `@tool`, and the 4.8 `namespace`/`trait` keywords found in the tokenizer.
+- GDExtension C ABI compatibility layer; glTF/FBX/OBJ import; regex, JSON, WebSocket, ENet,
+  multiplayer, CSG, GridMap, navigation, text servers.
+
+### M9 — Platform and main
+- Windowing/input for Linux/Windows/macOS; Android/iOS/Web runtime and export templates.
+- `bodot` CLI: `--headless`, `--editor`, `--path`, `--script`, `--export-*`, `--doctool`,
+  `--test`; startup, main loop, shutdown.
+
+### M10 — Editor
+- Project manager, 2D/3D/Script/Shader workspaces, Scene Tree, ClassDB-driven Inspector,
+  FileSystem/Import/Signals/Groups docks, Output/Debugger/Profiler, animation and theme
+  editors, UndoRedo, export pipeline.
+
+### M11 — Mobile 3D viewport controller (required upgrade)
+- One-finger orbit/pan/select, two-finger pan+dolly+twist with inertia, double-tap
+  fly-to-focus, compact speed pill (Orbit/Fly/Pan/Focus/axis snaps), single-thumb fly,
+  pointer/stylus/gamepad fallback.
+- Dedicated high-priority input thread decoupled from UI redraw; target ≤1 frame of latency
+  at 90–120 Hz. Acceptance: automated latency test in `bodot-editor` measuring
+  event-to-camera-matrix delay under a simulated 120 Hz frame budget and a 16 ms UI stall.
+
+### M12 — 3 GB mobile memory profile (required upgrade)
+- [x] `EngineMemoryBudget` with a first-class 3 GB preset, device-RAM profile selection,
+      per-subsystem accounting (textures, meshes, terrain chunks, shaders, undo), pressure
+      levels and RAII allocations.
+- [x] Budget-first terrain streamer (`bodot-scene::terrain`): quadtree-style ring selection,
+      distance LODs, per-frame load budget, pressure-driven LOD coarsening before eviction,
+      deterministic chunk content.
+- [x] Graceful degradation: under pressure the streamer coarsens far LODs before evicting,
+      so the whole visible world stays rendered.
+- [x] Acceptance harness: `bodot-testkit` runs multi-chunk terrain stress scenes under a
+      hard 3 GB `GlobalAlloc` cap (OS/driver headroom reserved) with zero allocation
+      failures, full chunk visibility and frame pacing within budget.
+- [ ] GPU clipmap upload, frustum/occlusion culling and async disk→VRAM streaming.
+- [ ] ASTC/ETC2 transcode, mip streaming, zero CPU mirrors of VRAM.
+- [ ] Sparse/delta UndoRedo and off-main-thread brush application.
+- [ ] Arena/pool allocators in RenderingServer and traversal; worker-threaded meshing.
+
+### M13 — On-device verification
+- All mobile milestones verified with the Statica phone skill
+  (`https://github.com/Lynxifyy/Statica-phones-skill`): build, install, launch, capture
+  frame times, peak RAM/VRAM, visible chunk counts and touch-camera latency.
+- Results appended to `PARITY_LOG.md`.
+
+### M14 — Project validation
+- Load `godotengine/godot-demo-projects` unmodified (`.godot`, `.tscn`, `.tres`, `.gd`),
+  headless first, then windowed; diff behavior against upstream Godot 4.8 where feasible.
+
+## Execution cadence
+
+For each subsystem: read the upstream headers and sources → design the Rust equivalent →
+implement completely → port the matching upstream tests → run parity, capped-memory and
+on-device tests → update the manifest and this roadmap → next item.
+
+## Current position
+
+`bodot-core` value/variant/container/IO layers and the M12 budget + terrain streamer are
+implemented and tested (145 tests green across the workspace). M4 (Object/ClassDB), binary
+`.res`/`.scn`, and the rest of M1/M3 are the remaining `bodot-core` work; then
+`bodot-drivers` (M5). Mobile gesture controller (M11) and on-device runs (M13) start once
+`bodot-platform` can present a window.

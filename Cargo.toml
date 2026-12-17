@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/Lynxifyy/Bodot"
+authors = ["Lynxifyy <Lynxifyy@proton.me>"]
+
+[workspace.dependencies]
+bodot-core = { path = "crates/bodot-core" }
+bodot-drivers = { path = "crates/bodot-drivers" }
+bodot-servers = { path = "crates/bodot-servers" }
+bodot-scene = { path = "crates/bodot-scene" }
+bodot-modules = { path = "crates/bodot-modules" }
+bodot-platform = { path = "crates/bodot-platform" }
+bodot-editor = { path = "crates/bodot-editor" }
+bodot-main = { path = "crates/bodot-main" }
+bodot-testkit = { path = "crates/bodot-testkit" }
+indexmap = "2"
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
