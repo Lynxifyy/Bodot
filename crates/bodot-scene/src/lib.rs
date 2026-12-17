@@ -1,10 +1,12 @@
 //! Bodot `scene` layer: nodes, packed scenes, the scene tree and terrain streaming.
 
 pub mod node;
+pub mod node_3d;
 pub mod packed_scene;
 pub mod scene_tree;
 pub mod terrain;
 
+pub use node_3d::Node3DState;
 pub use node::{
     init_node_classes, make_node, remove_child_handle, set_in_tree, set_scene_owner, Node2DState,
     NOTIFICATION_ENTER_TREE, NOTIFICATION_EXIT_TREE, NOTIFICATION_PHYSICS_PROCESS,

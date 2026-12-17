@@ -33,7 +33,7 @@ fn id_of(handle: &ObjectHandle) -> u64 {
         .get_id()
 }
 
-fn handle_of(id: u64) -> Option<ObjectHandle> {
+pub(crate) fn handle_of(id: u64) -> Option<ObjectHandle> {
     bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(id))
 }
 
@@ -403,6 +403,7 @@ fn register_node_classes() {
             )),
     )
     .unwrap();
+    crate::node_3d::register_node3d_class();
 }
 
 macro_rules! getter_method {
