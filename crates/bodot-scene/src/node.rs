@@ -434,6 +434,7 @@ fn register_node_classes() {
     .unwrap();
     mark_derived_properties();
     crate::node_3d::register_node3d_class();
+    crate::control::register_control_class();
 }
 
 macro_rules! getter_method {

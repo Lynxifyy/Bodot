@@ -1,5 +1,6 @@
 //! Bodot `scene` layer: nodes, packed scenes, the scene tree and terrain streaming.
 
+pub mod control;
 pub mod node;
 pub mod node_3d;
 pub mod packed_scene;

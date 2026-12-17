@@ -179,6 +179,28 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `Control` anchors and layout
+- `ControlState` mirrors the upstream layout fields: `anchor[4]`, `offset[4]`,
+  `pos_cache`/`size_cache`, `custom_minimum_size`, grow directions (default
+  `GROW_DIRECTION_END`), pivot/rotation/scale, layout direction and mouse/focus modes.
+- Ported verbatim: `_size_changed` (edge positions from anchor/offset, minimum-size
+  clamping with the three grow directions, RTL mirroring), `_compute_layout_rect`,
+  `set_anchor` (with `keep_offset` and `push_opposite_anchor`), `set_begin`/`set_end`,
+  `set_position`/`set_size` (min clamping first), `set_anchors_preset` and
+  `set_offsets_preset` (all 16 presets and 4 resize modes).
+- `get_rect`, `get_global_rect`, `get_parent_anchorable_rect`,
+  `get_combined_minimum_size`, and the CanvasItem-style transform
+  (`position + pivot`, rotated, scaled, pivot un-applied) with global composition
+  across `Control` ancestors.
+- Focus is a per-node flag for now (`grab_focus`/`release_focus`/`has_focus`/
+  `is_focus_owner` + `focus_entered`/`focus_exited`); upstream routes it through the
+  `Viewport` focus chain, which does not exist yet.
+- Gaps: container-driven layout (`Container::sort_children`), theme, and the viewport
+  fallback for `get_parent_anchorable_rect` when there is no `Control` parent (needs
+  `Window`/`Viewport`). `position`/`size` are `PROPERTY_USAGE_NONE` like upstream.
+- `register_control_class` is called from `init_node_classes` (same reentrancy rule as
+  `Node3D`: it must not call back into `init_node_classes`).
+
 ### `Node.reparent` and `Node.duplicate`
 - `reparent(parent, keep_global_transform=true)` is `remove_child` + `add_child`, as
   upstream, with the 2D/3D global transform saved before the move and restored after
