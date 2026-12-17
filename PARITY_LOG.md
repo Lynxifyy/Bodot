@@ -179,6 +179,20 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `Node2D` transforms
+- Local transform stores `position`/`rotation`/`scale`/`skew` in one `Transform2D`
+  (as upstream), with `get_/set_` accessors plus `transform`.
+- Global transform composes every `Node2D` ancestor (`parent_global * local`), which
+  matches `CanvasItem::get_global_transform()` while the hierarchy is `Node2D`-only.
+  Composition stops at a non-`Node2D` parent (Controls and `CanvasLayer` are not
+  implemented yet), so nested-under-Control transforms are tracked in `ROADMAP.md`.
+- Implemented with upstream formulas: `global_position`, `global_rotation`,
+  `global_rotation_degrees`, `global_scale`, `global_skew`, `global_transform`,
+  `global_translate`, `apply_scale`, `move_local_x/y(delta, scaled=false)`,
+  `to_local`, `to_global`, `get_angle_to`, `look_at`.
+- No canvas-item transform notifications or dirty propagation yet; those arrive with
+  `RenderingServer`/`CanvasItem` in `bodot-servers`.
+
 ### Node tree queries
 - `get_children(include_internal=false)`, `is_ancestor_of(node)` and
   `add_sibling(sibling, force_readable_name=false)` are implemented. Internal children

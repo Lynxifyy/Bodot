@@ -210,11 +210,191 @@ pub fn init_node_classes() {
                 VariantType::Nil,
                 translate,
             ))
+            .method(method("get_rotation", &[], VariantType::Float, m_get_rotation))
+            .method(method(
+                "set_rotation",
+                &[("radians", VariantType::Float)],
+                VariantType::Nil,
+                mm_m_set_rotation,
+            ))
+            .method(method("get_scale", &[], VariantType::Vector2, m_get_scale))
+            .method(method(
+                "set_scale",
+                &[("scale", VariantType::Vector2)],
+                VariantType::Nil,
+                mm_m_set_scale,
+            ))
+            .method(method("get_skew", &[], VariantType::Float, m_get_skew))
+            .method(method(
+                "set_skew",
+                &[("radians", VariantType::Float)],
+                VariantType::Nil,
+                mm_m_set_skew,
+            ))
+            .method(method("get_transform", &[], VariantType::Transform2D, m_get_transform))
+            .method(method(
+                "set_transform",
+                &[("transform", VariantType::Transform2D)],
+                VariantType::Nil,
+                mm_m_set_transform,
+            ))
+            .property(PropertyDef {
+                info: PropertyInfo::new("global_position", VariantType::Vector2),
+                getter: Some(get_global_position),
+                setter: Some(set_global_position),
+                default: None,
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("global_rotation", VariantType::Float),
+                getter: Some(get_global_rotation),
+                setter: Some(set_global_rotation),
+                default: None,
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("global_rotation_degrees", VariantType::Float),
+                getter: Some(get_global_rotation_degrees),
+                setter: Some(set_global_rotation_degrees),
+                default: None,
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("global_scale", VariantType::Vector2),
+                getter: Some(get_global_scale),
+                setter: Some(set_global_scale),
+                default: None,
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("global_skew", VariantType::Float),
+                getter: Some(get_global_skew),
+                setter: Some(set_global_skew),
+                default: None,
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("global_transform", VariantType::Transform2D),
+                getter: Some(get_global_transform),
+                setter: Some(set_global_transform),
+                default: None,
+            })
             .method(method(
                 "rotate",
                 &[("radians", VariantType::Float)],
                 VariantType::Nil,
                 rotate,
+            ))
+            .method(method(
+                "get_global_transform",
+                &[],
+                VariantType::Transform2D,
+                m_get_global_transform,
+            ))
+            .method(method(
+                "set_global_transform",
+                &[("transform", VariantType::Transform2D)],
+                VariantType::Nil,
+                m_set_global_transform,
+            ))
+            .method(method(
+                "get_global_position",
+                &[],
+                VariantType::Vector2,
+                m_get_global_position,
+            ))
+            .method(method(
+                "set_global_position",
+                &[("position", VariantType::Vector2)],
+                VariantType::Nil,
+                m_set_global_position,
+            ))
+            .method(method(
+                "get_global_rotation",
+                &[],
+                VariantType::Float,
+                m_get_global_rotation,
+            ))
+            .method(method(
+                "set_global_rotation",
+                &[("radians", VariantType::Float)],
+                VariantType::Nil,
+                m_set_global_rotation,
+            ))
+            .method(method(
+                "set_global_rotation_degrees",
+                &[("degrees", VariantType::Float)],
+                VariantType::Nil,
+                m_set_global_rotation_degrees,
+            ))
+            .method(method(
+                "get_global_scale",
+                &[],
+                VariantType::Vector2,
+                m_get_global_scale,
+            ))
+            .method(method(
+                "set_global_scale",
+                &[("scale", VariantType::Vector2)],
+                VariantType::Nil,
+                m_set_global_scale,
+            ))
+            .method(method(
+                "get_global_skew",
+                &[],
+                VariantType::Float,
+                m_get_global_skew,
+            ))
+            .method(method(
+                "set_global_skew",
+                &[("radians", VariantType::Float)],
+                VariantType::Nil,
+                m_set_global_skew,
+            ))
+            .method(method(
+                "global_translate",
+                &[("offset", VariantType::Vector2)],
+                VariantType::Nil,
+                m_global_translate,
+            ))
+            .method(method(
+                "apply_scale",
+                &[("ratio", VariantType::Vector2)],
+                VariantType::Nil,
+                m_apply_scale,
+            ))
+            .method(method_with_defaults(
+                "move_local_x",
+                &[("delta", VariantType::Float), ("scaled", VariantType::Bool)],
+                &[Variant::Bool(false)],
+                VariantType::Nil,
+                m_move_local_x,
+            ))
+            .method(method_with_defaults(
+                "move_local_y",
+                &[("delta", VariantType::Float), ("scaled", VariantType::Bool)],
+                &[Variant::Bool(false)],
+                VariantType::Nil,
+                m_move_local_y,
+            ))
+            .method(method(
+                "to_local",
+                &[("global_point", VariantType::Vector2)],
+                VariantType::Vector2,
+                m_to_local,
+            ))
+            .method(method(
+                "to_global",
+                &[("local_point", VariantType::Vector2)],
+                VariantType::Vector2,
+                m_to_global,
+            ))
+            .method(method(
+                "get_angle_to",
+                &[("point", VariantType::Vector2)],
+                VariantType::Float,
+                m_get_angle_to,
+            ))
+            .method(method(
+                "look_at",
+                &[("point", VariantType::Vector2)],
+                VariantType::Nil,
+                m_look_at,
             )),
     )
     .unwrap();
@@ -991,6 +1171,296 @@ fn set_transform(object: &mut Object, value: Variant) {
     }
 }
 
+/// Local transform of a `Node2D`, identity for other nodes.
+fn local_transform(object: &Object) -> Transform2D {
+    node2d(object).map(|s| s.transform).unwrap_or(Transform2D::IDENTITY)
+}
+
+/// Composes the transforms of every `Node2D` ancestor, skipping non-2D parents
+/// the same way `CanvasItem::get_parent_item()` stops at non-canvas nodes.
+fn parent_global_transform(object: &Object) -> Transform2D {
+    let mut chain = Vec::new();
+    let mut cursor = object.node().and_then(|n| n.parent);
+    while let Some(id) = cursor {
+        let Some(parent) = handle_of(id) else { break };
+        let parent_obj = parent.lock().unwrap_or_else(|e| e.into_inner());
+        match parent_obj.state::<Node2DState>() {
+            Some(state) => chain.push(state.transform),
+            None => break,
+        }
+        cursor = parent_obj.node().and_then(|n| n.parent);
+    }
+    let mut result = Transform2D::IDENTITY;
+    for transform in chain.into_iter().rev() {
+        result = result * transform;
+    }
+    result
+}
+
+fn global_transform_of(object: &Object) -> Transform2D {
+    parent_global_transform(object) * local_transform(object)
+}
+
+fn get_global_transform(object: &Object) -> Variant {
+    Variant::Transform2D(global_transform_of(object))
+}
+
+fn set_global_transform(object: &mut Object, value: Variant) {
+    if let Variant::Transform2D(transform) = value {
+        let local = parent_global_transform(object).affine_inverse() * transform;
+        if let Some(state) = node2d_mut(object) {
+            state.transform = local;
+        }
+    }
+}
+
+fn get_global_position(object: &Object) -> Variant {
+    Variant::Vector2(global_transform_of(object).columns[2])
+}
+
+fn set_global_position(object: &mut Object, value: Variant) {
+    if let Variant::Vector2(position) = value {
+        let local = parent_global_transform(object).affine_inverse().xform(position);
+        if let Some(state) = node2d_mut(object) {
+            state.transform.columns[2] = local;
+        }
+    }
+}
+
+fn get_global_rotation(object: &Object) -> Variant {
+    Variant::Float(global_transform_of(object).get_rotation() as f64)
+}
+
+fn set_global_rotation(object: &mut Object, value: Variant) {
+    let radians = value.as_float() as f32;
+    let parent = parent_global_transform(object);
+    let mut global = parent * local_transform(object);
+    global.set_rotation(radians);
+    let local = parent.affine_inverse() * global;
+    set_rotation(object, Variant::Float(local.get_rotation() as f64));
+}
+
+fn get_global_rotation_degrees(object: &Object) -> Variant {
+    Variant::Float(bodot_core::math::rad_to_deg(global_transform_of(object).get_rotation()) as f64)
+}
+
+fn set_global_rotation_degrees(object: &mut Object, value: Variant) {
+    set_global_rotation(
+        object,
+        Variant::Float(bodot_core::math::deg_to_rad(value.as_float() as f32) as f64),
+    );
+}
+
+fn get_global_scale(object: &Object) -> Variant {
+    Variant::Vector2(global_transform_of(object).get_scale())
+}
+
+fn set_global_scale(object: &mut Object, value: Variant) {
+    if let Variant::Vector2(scale) = value {
+        let parent = parent_global_transform(object);
+        let mut global = parent * local_transform(object);
+        global.set_scale(scale);
+        let local = parent.affine_inverse() * global;
+        set_scale(object, Variant::Vector2(local.get_scale()));
+    }
+}
+
+fn get_global_skew(object: &Object) -> Variant {
+    Variant::Float(global_transform_of(object).get_skew() as f64)
+}
+
+fn set_global_skew(object: &mut Object, value: Variant) {
+    let radians = value.as_float() as f32;
+    let parent = parent_global_transform(object);
+    let mut global = parent * local_transform(object);
+    global.set_skew(radians);
+    let local = parent.affine_inverse() * global;
+    set_skew(object, Variant::Float(local.get_skew() as f64));
+}
+
+
+fn mm_m_set_rotation(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    set_rotation(
+        object,
+        Variant::Float(args.first().map(|v| v.as_float()).unwrap_or(0.0)),
+    );
+    Ok(Variant::Nil)
+}
+
+
+fn mm_m_set_scale(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    if let Some(Variant::Vector2(scale)) = args.first() {
+        set_scale(object, Variant::Vector2(*scale));
+    }
+    Ok(Variant::Nil)
+}
+
+
+fn mm_m_set_skew(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    set_skew(
+        object,
+        Variant::Float(args.first().map(|v| v.as_float()).unwrap_or(0.0)),
+    );
+    Ok(Variant::Nil)
+}
+
+
+fn mm_m_set_transform(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    if let Some(Variant::Transform2D(transform)) = args.first() {
+        set_transform(object, Variant::Transform2D(*transform));
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_get_global_transform(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    Ok(Variant::Transform2D(global_transform_of(object)))
+}
+
+fn m_set_global_transform(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    if let Some(Variant::Transform2D(transform)) = args.first() {
+        set_global_transform(object, Variant::Transform2D(*transform));
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_get_global_position(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    Ok(Variant::Vector2(global_transform_of(object).columns[2]))
+}
+
+fn m_set_global_position(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    if let Some(Variant::Vector2(position)) = args.first() {
+        set_global_position(object, Variant::Vector2(*position));
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_get_global_rotation(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    Ok(Variant::Float(global_transform_of(object).get_rotation() as f64))
+}
+
+fn m_set_global_rotation(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    set_global_rotation(
+        object,
+        Variant::Float(args.first().map(|v| v.as_float()).unwrap_or(0.0)),
+    );
+    Ok(Variant::Nil)
+}
+
+fn m_set_global_rotation_degrees(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    set_global_rotation_degrees(
+        object,
+        Variant::Float(args.first().map(|v| v.as_float()).unwrap_or(0.0)),
+    );
+    Ok(Variant::Nil)
+}
+
+fn m_get_global_scale(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    Ok(Variant::Vector2(global_transform_of(object).get_scale()))
+}
+
+fn m_set_global_scale(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    if let Some(Variant::Vector2(scale)) = args.first() {
+        set_global_scale(object, Variant::Vector2(*scale));
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_get_global_skew(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    Ok(Variant::Float(global_transform_of(object).get_skew() as f64))
+}
+
+fn m_set_global_skew(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    set_global_skew(
+        object,
+        Variant::Float(args.first().map(|v| v.as_float()).unwrap_or(0.0)),
+    );
+    Ok(Variant::Nil)
+}
+
+fn m_global_translate(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    if let Some(Variant::Vector2(offset)) = args.first() {
+        let position = global_transform_of(object).columns[2] + *offset;
+        set_global_position(object, Variant::Vector2(position));
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_apply_scale(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    if let Some(Variant::Vector2(ratio)) = args.first() {
+        if let Some(state) = node2d_mut(object) {
+            let scale = state.transform.get_scale() * *ratio;
+            let rotation = state.transform.get_rotation();
+            let skew = state.transform.get_skew();
+            let position = state.transform.columns[2];
+            state.transform = transform_from_rotation_scale_skew(rotation, scale, skew, position);
+        }
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_move_local_x(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let delta = args.first().map(|v| v.as_float() as f32).unwrap_or(0.0);
+    let scaled = args.get(1).map(|v| v.as_bool()).unwrap_or(false);
+    if let Some(state) = node2d_mut(object) {
+        let mut direction = state.transform.columns[0];
+        if !scaled {
+            direction = direction.normalized();
+        }
+        state.transform.columns[2] += direction * delta;
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_move_local_y(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let delta = args.first().map(|v| v.as_float() as f32).unwrap_or(0.0);
+    let scaled = args.get(1).map(|v| v.as_bool()).unwrap_or(false);
+    if let Some(state) = node2d_mut(object) {
+        let mut direction = state.transform.columns[1];
+        if !scaled {
+            direction = direction.normalized();
+        }
+        state.transform.columns[2] += direction * delta;
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_to_local(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let point = match args.first() {
+        Some(Variant::Vector2(point)) => *point,
+        _ => return Err("to_local: expected Vector2".to_string()),
+    };
+    Ok(Variant::Vector2(global_transform_of(object).affine_inverse().xform(point)))
+}
+
+fn m_to_global(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let point = match args.first() {
+        Some(Variant::Vector2(point)) => *point,
+        _ => return Err("to_global: expected Vector2".to_string()),
+    };
+    Ok(Variant::Vector2(global_transform_of(object).xform(point)))
+}
+
+fn m_get_angle_to(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let point = match args.first() {
+        Some(Variant::Vector2(point)) => *point,
+        _ => return Err("get_angle_to: expected Vector2".to_string()),
+    };
+    let local = global_transform_of(object).affine_inverse().xform(point);
+    let scale = local_transform(object).get_scale();
+    Ok(Variant::Float((local * scale).angle() as f64))
+}
+
+fn m_look_at(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let point = match args.first() {
+        Some(Variant::Vector2(point)) => *point,
+        _ => return Err("look_at: expected Vector2".to_string()),
+    };
+    let angle = m_get_angle_to(object, args)?;
+    rotate(object, &[Variant::Float(angle.as_float())]);
+    let _ = point;
+    Ok(Variant::Nil)
+}
+
 fn translate(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
     if let Some(Variant::Vector2(offset)) = args.first() {
         if let Some(state) = node2d_mut(object) {
@@ -1333,6 +1803,76 @@ mod tests {
         let root_obj = root.lock().unwrap();
         let ids: Vec<u64> = root_obj.node().unwrap().children.clone();
         assert_eq!(ids, vec![id_of(&a), id_of(&sibling), id_of(&b)]);
+    }
+
+    fn v2(x: f32, y: f32) -> Variant {
+        Variant::Vector2(Vector2::new(x, y))
+    }
+
+    fn approx(a: Vector2, b: Vector2) -> bool {
+        (a - b).length() < 0.001
+    }
+
+    #[test]
+    fn node2d_global_transforms_compose() {
+        init_node_classes();
+        let parent = make_node("Node2D", "Parent").unwrap();
+        let child = make_node("Node2D", "Child").unwrap();
+        {
+            let mut parent_obj = parent.lock().unwrap();
+            parent_obj.set("position", v2(10.0, 0.0));
+            attach_child(&mut parent_obj, &child).unwrap();
+        }
+        {
+            let mut child_obj = child.lock().unwrap();
+            child_obj.set("position", v2(5.0, 0.0));
+            assert_eq!(child_obj.call("get_global_position", &[]).unwrap(), v2(15.0, 0.0));
+        }
+        // Rotating the parent by 90 degrees maps child local (1, 0) to (0, 1).
+        {
+            let mut parent_obj = parent.lock().unwrap();
+            parent_obj.set("rotation", Variant::Float(std::f32::consts::FRAC_PI_2 as f64));
+        }
+        {
+            let mut child_obj = child.lock().unwrap();
+            let global = child_obj.call("get_global_position", &[]).unwrap();
+            let Variant::Vector2(global) = global else { panic!("expected vector") };
+            assert!(approx(global, Vector2::new(10.0, 5.0)), "got {global:?}");
+            let point = child_obj.call("to_global", &[v2(1.0, 0.0)]).unwrap();
+            let Variant::Vector2(point) = point else { panic!("expected vector") };
+            assert!(approx(point, Vector2::new(10.0, 6.0)), "got {point:?}");
+            let back = child_obj.call("to_local", &[Variant::Vector2(point)]).unwrap();
+            let Variant::Vector2(back) = back else { panic!("expected vector") };
+            assert!(approx(back, Vector2::new(1.0, 0.0)), "got {back:?}");
+        }
+        // Setting a global position adjusts only the local offset.
+        {
+            let mut child_obj = child.lock().unwrap();
+            child_obj
+                .call("set_global_position", &[v2(20.0, 0.0)])
+                .unwrap();
+            let local = child_obj.call("get_position", &[]).unwrap();
+            let Variant::Vector2(local) = local else { panic!("expected vector") };
+            assert!(approx(local, Vector2::new(0.0, -10.0)), "got {local:?}");
+        }
+    }
+
+    #[test]
+    fn node2d_look_at_and_move_local() {
+        init_node_classes();
+        let node = make_node("Node2D", "N").unwrap();
+        let mut obj = node.lock().unwrap();
+        obj.call("look_at", &[v2(0.0, 5.0)]).unwrap();
+        let rotation = obj.call("get_rotation", &[]).unwrap().as_float();
+        assert!((rotation - std::f64::consts::FRAC_PI_2).abs() < 0.001, "rotation {rotation}");
+        obj.call("move_local_x", &[Variant::Float(2.0)]).unwrap();
+        let position = obj.call("get_position", &[]).unwrap();
+        let Variant::Vector2(position) = position else { panic!("expected vector") };
+        assert!(approx(position, Vector2::new(0.0, 2.0)), "got {position:?}");
+        obj.call("move_local_y", &[Variant::Float(1.0)]).unwrap();
+        let position = obj.call("get_position", &[]).unwrap();
+        let Variant::Vector2(position) = position else { panic!("expected vector") };
+        assert!(approx(position, Vector2::new(-1.0, 2.0)), "got {position:?}");
     }
 
     #[test]
