@@ -4,12 +4,12 @@
 use bodot_core::error::{Error, Result};
 use bodot_core::math::{Transform2D, Vector2};
 use bodot_core::object::{
-    class_db, method, register_class, signal, ClassInfo, Object, ObjectHandle, PropertyDef,
-    PropertyInfo, PropertyUsage,
+    class_db, method, method_with_defaults, register_class, signal, ClassInfo, Object,
+    ObjectHandle, PropertyDef, PropertyInfo, PropertyUsage,
 };
 use bodot_core::string::GString;
 use bodot_core::string_name::StringName;
-use bodot_core::variant::{Variant, VariantType};
+use bodot_core::variant::{Array, Variant, VariantType};
 
 pub const NOTIFICATION_ENTER_TREE: i32 = 10;
 pub const NOTIFICATION_EXIT_TREE: i32 = 11;
@@ -87,6 +87,26 @@ pub fn init_node_classes() {
                 m_get_child,
             ))
             .method(method("get_child_count", &[], VariantType::Int, m_get_child_count))
+            .method(method_with_defaults(
+                "get_children",
+                &[("include_internal", VariantType::Bool)],
+                &[Variant::Bool(false)],
+                VariantType::Array,
+                m_get_children,
+            ))
+            .method(method(
+                "is_ancestor_of",
+                &[("node", VariantType::Object)],
+                VariantType::Bool,
+                m_is_ancestor_of,
+            ))
+            .method(method_with_defaults(
+                "add_sibling",
+                &[("sibling", VariantType::Object), ("force_readable_name", VariantType::Bool)],
+                &[Variant::Bool(false)],
+                VariantType::Nil,
+                m_add_sibling,
+            ))
             .method(method("get_parent", &[], VariantType::Object, m_get_parent))
             .method(method("get_node", &[("path", VariantType::NodePath)], VariantType::Object, get_node))
             .method(method(
@@ -689,6 +709,69 @@ fn move_child(object: &mut Object, args: &[Variant]) -> std::result::Result<Vari
     Ok(Variant::Nil)
 }
 
+fn m_get_children(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    let ids = object
+        .node()
+        .map(|n| n.children.clone())
+        .unwrap_or_default();
+    Ok(Variant::Array(Array::from_vec(
+        ids.into_iter().map(Variant::Object).collect(),
+    )))
+}
+
+fn m_is_ancestor_of(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let Some(candidate) = arg_object(args) else {
+        return Err("is_ancestor_of: invalid node".to_string());
+    };
+    let self_id = object.get_instance_id().get_id();
+    let mut cursor = candidate
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .node()
+        .and_then(|n| n.parent);
+    while let Some(id) = cursor {
+        if id == self_id {
+            return Ok(Variant::Bool(true));
+        }
+        cursor = handle_of(id).and_then(|handle| {
+            handle
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .node()
+                .and_then(|n| n.parent)
+        });
+    }
+    Ok(Variant::Bool(false))
+}
+
+fn m_add_sibling(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let Some(sibling) = arg_object(args) else {
+        return Err("add_sibling: invalid node".to_string());
+    };
+    let self_id = object.get_instance_id().get_id();
+    let parent_id = object
+        .node()
+        .and_then(|n| n.parent)
+        .ok_or_else(|| "add_sibling: node has no parent".to_string())?;
+    let parent = handle_of(parent_id).ok_or_else(|| "add_sibling: parent is gone".to_string())?;
+    let mut parent_obj = parent
+        .try_lock()
+        .map_err(|_| "add_sibling: parent is busy".to_string())?;
+    attach_child(&mut parent_obj, &sibling).map_err(|e| format!("add_sibling: {e:?}"))?;
+    if let Some(node) = parent_obj.node_mut() {
+        let sibling_id = id_of(&sibling);
+        node.children.retain(|id| *id != sibling_id);
+        let after = node
+            .children
+            .iter()
+            .position(|id| *id == self_id)
+            .map(|index| index + 1)
+            .unwrap_or(node.children.len());
+        node.children.insert(after, sibling_id);
+    }
+    Ok(Variant::Nil)
+}
+
 fn add_to_group(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
     let group = args
         .first()
@@ -1209,6 +1292,47 @@ mod tests {
         assert_eq!(RENAMED.load(Ordering::SeqCst), 1);
         set_in_tree(&node, true);
         assert_eq!(ENTERED.load(Ordering::SeqCst), 1, "re-entering is a no-op");
+    }
+
+    #[test]
+    fn children_and_ancestry_queries() {
+        let _guard = lifecycle_serial();
+        init_probe();
+        let root = probe("Root");
+        let a = probe("A");
+        let b = probe("B");
+        {
+            let mut root_obj = root.lock().unwrap();
+            attach_child(&mut root_obj, &a).unwrap();
+            attach_child(&mut root_obj, &b).unwrap();
+            let children = root_obj.call("get_children", &[]).unwrap();
+            let Variant::Array(children) = children else { panic!("expected array") };
+            assert_eq!(children.size(), 2);
+            assert_eq!(children.get(0), Some(Variant::Object(id_of(&a))));
+            assert_eq!(
+                root_obj
+                    .call("is_ancestor_of", &[Variant::Object(id_of(&b))])
+                    .unwrap(),
+                Variant::Bool(true)
+            );
+        }
+        assert_eq!(
+            b.lock()
+                .unwrap()
+                .call("is_ancestor_of", &[Variant::Object(id_of(&root))])
+                .unwrap(),
+            Variant::Bool(false)
+        );
+        let sibling = probe("Sibling");
+        {
+            let mut a_obj = a.lock().unwrap();
+            a_obj
+                .call("add_sibling", &[Variant::Object(id_of(&sibling))])
+                .unwrap();
+        }
+        let root_obj = root.lock().unwrap();
+        let ids: Vec<u64> = root_obj.node().unwrap().children.clone();
+        assert_eq!(ids, vec![id_of(&a), id_of(&sibling), id_of(&b)]);
     }
 
     #[test]
