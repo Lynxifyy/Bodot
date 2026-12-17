@@ -6,6 +6,7 @@
 mod basis;
 mod color;
 mod misc;
+mod rng;
 mod named_colors;
 mod rect;
 mod transform;
@@ -14,6 +15,7 @@ mod vectors;
 pub use basis::{Basis, EulerOrder, Quaternion};
 pub use color::{Color, NamedColor};
 pub use misc::{Aabb, Plane, Projection};
+pub use rng::{init_random_classes, RandomPcg, PCG_DEFAULT_INC_64};
 pub use rect::{Rect2, Rect2i};
 pub use transform::{Transform2D, Transform3D};
 pub use vectors::{Vector2, Vector2i, Vector3, Vector3i, Vector4, Vector4i};

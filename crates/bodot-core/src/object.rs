@@ -469,6 +469,28 @@ pub fn register_class(info: ClassInfo) -> Result<()> {
     class_db().register(info)
 }
 
+/// Registers `Object` and `RefCounted`, the roots of every class hierarchy.
+/// Idempotent and safe to call from any thread.
+pub fn init_object_classes() {
+    static ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+    ONCE.get_or_init(|| {
+        if !class_db().class_exists("Object") {
+            class_db()
+                .register(ClassInfo::new("Object", None).constructor(|| Box::new(())))
+                .ok();
+        }
+        if !class_db().class_exists("RefCounted") {
+            class_db()
+                .register(
+                    ClassInfo::new("RefCounted", Some("Object"))
+                        .constructor(|| Box::new(()))
+                        .refcounted(true),
+                )
+                .ok();
+        }
+    });
+}
+
 /// An object instance id. `0` is invalid; the high 32 bits are a validator so
 /// freed ids never alias a new object.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
