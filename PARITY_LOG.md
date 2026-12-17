@@ -129,10 +129,31 @@ Anything not listed is intended to match upstream exactly.
 - `.tscn`/`.scn` need `PackedScene` (`bodot-scene`); until then `ResourceLoader` reports
   `ERR_UNAVAILABLE` rather than pretending to load a scene.
 
+### Nodes and text scenes (`.tscn`)
+- Node fields (name, parent, children, owner, groups, process mode, scene file path)
+  live in a `NodeData` on `Object`, shared by every node class, instead of C++ members
+  spread across `Node`/`CanvasItem`. Derived classes keep their own state slot.
+- `NodeData` caches child names so `get_node`/`has_node`/`find_child` never lock a child
+  while that child's own method holds its mutex (the C++ engine reads names without
+  locks because it is single-threaded there).
+- `get_path()` returns the absolute path from the topmost ancestor, which is the tree
+  root once `SceneTree` exists; absolute `get_node` accepts that leading root name.
+- `add_child` rejects cycles (the new parent may not be a descendant of the child) and
+  deduplicates names with `@2`, `@3`, matching `_validate_child_name`.
+- `find_child` ignores the `owned` filter until scene ownership queries exist.
+- `PackedScene` stores the parsed `TextDocument`; `instantiate` builds the tree,
+  resolves `ExtResource`/`SubResource` properties, applies groups, embeds `instance=`
+  sub-scenes and sets owners. `pack_tree` writes the same document back.
+- Scene connections are parsed and kept on the resource but not emitted: there are no
+  scripts/signal targets to connect to until `bodot-modules` lands.
+- `.scn` (binary scenes) is not registered, so `ResourceLoader` reports
+  `ERR_FILE_UNRECOGNIZED` rather than misreading a binary file.
+
 ## Not yet implemented (tracked, not silently dropped)
 
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.
-- `PackedScene` and scene instantiation (`.tscn`/`.scn`).
+- Binary scenes (`.scn`) and the `_bundled` `PackedScene` payload.
+- Scene connections/signal emission (needs GDScript).
 - UID cache integration for saved resources (UIDs currently written as invalid).
 - Everything in `bodot-drivers`, `bodot-servers`, `bodot-modules`, `bodot-platform`,
   `bodot-editor`, `bodot-main` beyond their crate scaffolds.

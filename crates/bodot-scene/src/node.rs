@@ -1,0 +1,870 @@
+//! `Node` and `Node2D`, mirroring `scene/main/node.cpp` and
+//! `scene/2d/node_2d.cpp` for the parts that do not require a `SceneTree`.
+
+use bodot_core::error::{Error, Result};
+use bodot_core::math::{Transform2D, Vector2};
+use bodot_core::object::{
+    class_db, method, register_class, ClassInfo, Object, ObjectHandle, PropertyDef, PropertyInfo,
+    PropertyUsage,
+};
+use bodot_core::string::GString;
+use bodot_core::string_name::StringName;
+use bodot_core::variant::{Variant, VariantType};
+
+pub const NOTIFICATION_ENTER_TREE: i32 = 10;
+pub const NOTIFICATION_EXIT_TREE: i32 = 11;
+pub const NOTIFICATION_READY: i32 = 13;
+pub const NOTIFICATION_PROCESS: i32 = 17;
+pub const NOTIFICATION_PHYSICS_PROCESS: i32 = 18;
+
+fn node_data(object: &Object) -> Result<&bodot_core::object::NodeData> {
+    object.node().ok_or(Error::InvalidParameter)
+}
+
+fn node_data_mut(object: &mut Object) -> Result<&mut bodot_core::object::NodeData> {
+    object.node_mut().ok_or(Error::InvalidParameter)
+}
+
+fn id_of(handle: &ObjectHandle) -> u64 {
+    handle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_instance_id()
+        .get_id()
+}
+
+fn handle_of(id: u64) -> Option<ObjectHandle> {
+    bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(id))
+}
+
+/// Registers `Node`, `CanvasItem` and `Node2D` (idempotent).
+pub fn init_node_classes() {
+    bodot_core::io::resource_loader::init_resource_classes();
+    if class_db().class_exists("Node") {
+        return;
+    }
+    register_class(
+        ClassInfo::new("Node", Some("Object"))
+            .constructor(|| Box::new(()))
+            .property(PropertyDef {
+                info: PropertyInfo::new("name", VariantType::String),
+                getter: Some(get_name),
+                setter: Some(set_name),
+                default: None,
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("owner", VariantType::Object),
+                getter: Some(get_owner),
+                setter: Some(set_owner_prop),
+                default: None,
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("scene_file_path", VariantType::String),
+                getter: Some(get_scene_file_path),
+                setter: Some(set_scene_file_path),
+                default: None,
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("process_mode", VariantType::Int),
+                getter: Some(get_process_mode),
+                setter: Some(set_process_mode),
+                default: None,
+            })
+            .method(method("add_child", &[("node", VariantType::Object)], VariantType::Nil, add_child))
+            .method(method("remove_child", &[("node", VariantType::Object)], VariantType::Nil, remove_child))
+            .method(method(
+                "get_child",
+                &[("idx", VariantType::Int)],
+                VariantType::Object,
+                m_get_child,
+            ))
+            .method(method("get_child_count", &[], VariantType::Int, m_get_child_count))
+            .method(method("get_parent", &[], VariantType::Object, m_get_parent))
+            .method(method("get_node", &[("path", VariantType::NodePath)], VariantType::Object, get_node))
+            .method(method(
+                "get_node_or_null",
+                &[("path", VariantType::NodePath)],
+                VariantType::Object,
+                get_node_or_null,
+            ))
+            .method(method("has_node", &[("path", VariantType::NodePath)], VariantType::Bool, m_has_node))
+            .method(method("get_path", &[], VariantType::NodePath, m_get_path))
+            .method(method("get_index", &[], VariantType::Int, m_get_index))
+            .method(method(
+                "move_child",
+                &[("child_node", VariantType::Object), ("to_index", VariantType::Int)],
+                VariantType::Nil,
+                move_child,
+            ))
+            .method(method("add_to_group", &[("group", VariantType::StringName)], VariantType::Nil, add_to_group))
+            .method(method(
+                "remove_from_group",
+                &[("group", VariantType::StringName)],
+                VariantType::Nil,
+                remove_from_group,
+            ))
+            .method(method("is_in_group", &[("group", VariantType::StringName)], VariantType::Bool, m_is_in_group))
+            .method(method("get_groups", &[], VariantType::Array, m_get_groups))
+            .method(method("set_owner", &[("owner", VariantType::Object)], VariantType::Nil, set_owner))
+            .method(method("get_owner", &[], VariantType::Object, m_get_owner))
+            .method(method(
+                "find_child",
+                &[
+                    ("pattern", VariantType::String),
+                    ("recursive", VariantType::Bool),
+                    ("owned", VariantType::Bool),
+                ],
+                VariantType::Object,
+                m_find_child,
+            ))
+            .method(method("queue_free", &[], VariantType::Nil, queue_free))
+            .method(method("get_name", &[], VariantType::String, m_get_name))
+            .method(method("set_name", &[("name", VariantType::String)], VariantType::Nil, set_name_method)),
+    )
+    .unwrap();
+
+    register_class(
+        ClassInfo::new("CanvasItem", Some("Node")).constructor(|| Box::new(())),
+    )
+    .unwrap();
+
+    register_class(
+        ClassInfo::new("Node2D", Some("CanvasItem"))
+            .constructor(|| Box::new(Node2DState::default()))
+            .property(PropertyDef {
+                info: PropertyInfo::new("position", VariantType::Vector2),
+                getter: Some(get_position),
+                setter: Some(set_position),
+                default: Some(Variant::Vector2(Vector2::ZERO)),
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("rotation", VariantType::Float),
+                getter: Some(get_rotation),
+                setter: Some(set_rotation),
+                default: Some(Variant::Float(0.0)),
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("scale", VariantType::Vector2),
+                getter: Some(get_scale),
+                setter: Some(set_scale),
+                default: Some(Variant::Vector2(Vector2::ONE)),
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("skew", VariantType::Float),
+                getter: Some(get_skew),
+                setter: Some(set_skew),
+                default: Some(Variant::Float(0.0)),
+            })
+            .property(PropertyDef {
+                info: PropertyInfo::new("transform", VariantType::Transform2D),
+                getter: Some(get_transform),
+                setter: Some(set_transform),
+                default: Some(Variant::Transform2D(Transform2D::IDENTITY)),
+            })
+            .method(method("get_position", &[], VariantType::Vector2, m_get_position))
+            .method(method(
+                "set_position",
+                &[("position", VariantType::Vector2)],
+                VariantType::Nil,
+                m_set_position,
+            ))
+            .method(method(
+                "translate",
+                &[("offset", VariantType::Vector2)],
+                VariantType::Nil,
+                translate,
+            ))
+            .method(method(
+                "rotate",
+                &[("radians", VariantType::Float)],
+                VariantType::Nil,
+                rotate,
+            )),
+    )
+    .unwrap();
+}
+
+macro_rules! getter_method {
+    ($name:ident => $f:ident) => {
+        fn $name(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+            Ok($f(object))
+        }
+    };
+}
+
+macro_rules! passthrough_method {
+    ($name:ident => $f:ident) => {
+        fn $name(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+            $f(object, args)
+        }
+    };
+}
+
+passthrough_method!(m_get_child => get_child);
+passthrough_method!(m_get_child_count => get_child_count);
+passthrough_method!(m_get_parent => get_parent);
+passthrough_method!(m_has_node => has_node);
+passthrough_method!(m_get_path => get_path);
+passthrough_method!(m_get_index => get_index);
+passthrough_method!(m_get_groups => get_groups);
+passthrough_method!(m_is_in_group => is_in_group);
+getter_method!(m_get_owner => get_owner);
+getter_method!(m_get_name => get_name);
+getter_method!(m_get_scene_file_path => get_scene_file_path);
+getter_method!(m_get_process_mode => get_process_mode);
+passthrough_method!(m_find_child => find_child);
+getter_method!(m_get_position => get_position);
+getter_method!(m_get_rotation => get_rotation);
+getter_method!(m_get_scale => get_scale);
+getter_method!(m_get_skew => get_skew);
+getter_method!(m_get_transform => get_transform);
+
+fn m_set_position(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    if let Some(value) = args.first() {
+        set_position(object, value.clone());
+    }
+    Ok(Variant::Nil)
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Node2DState {
+    pub transform: Transform2D,
+}
+
+fn get_name(object: &Object) -> Variant {
+    Variant::String(GString::from_utf8(&node_data(object).map(|n| n.name.clone()).unwrap_or_default()))
+}
+
+fn set_name(object: &mut Object, value: Variant) {
+    let name = value.as_string().to_string();
+    let parent = object.node().and_then(|n| n.parent);
+    let id = object.get_instance_id().get_id();
+    if let Ok(node) = node_data_mut(object) {
+        node.name = name.clone();
+    }
+    if let Some(parent) = parent.and_then(handle_of) {
+        if let Some(node) = parent
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .node_mut()
+        {
+            node.child_names.insert(id, name);
+        }
+    }
+}
+
+fn set_name_method(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    set_name(object, args[0].clone());
+    Ok(Variant::Nil)
+}
+
+fn get_owner(object: &Object) -> Variant {
+    Variant::Object(node_data(object).ok().and_then(|n| n.owner).unwrap_or(0))
+}
+
+fn set_owner_prop(object: &mut Object, value: Variant) {
+    let id = match value {
+        Variant::Object(id) => id,
+        _ => 0,
+    };
+    if let Ok(node) = node_data_mut(object) {
+        node.owner = if id == 0 { None } else { Some(id) };
+    }
+}
+
+fn set_owner(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    set_owner_prop(object, args[0].clone());
+    Ok(Variant::Nil)
+}
+
+fn get_scene_file_path(object: &Object) -> Variant {
+    Variant::String(GString::from_utf8(
+        &node_data(object).map(|n| n.scene_file_path.clone()).unwrap_or_default(),
+    ))
+}
+
+fn set_scene_file_path(object: &mut Object, value: Variant) {
+    let path = value.as_string().to_string();
+    if let Ok(node) = node_data_mut(object) {
+        node.scene_file_path = path;
+    }
+}
+
+fn get_process_mode(object: &Object) -> Variant {
+    Variant::Int(node_data(object).map(|n| n.process_mode).unwrap_or(0))
+}
+
+fn set_process_mode(object: &mut Object, value: Variant) {
+    if let Ok(node) = node_data_mut(object) {
+        node.process_mode = value.as_int();
+    }
+}
+
+fn arg_object(args: &[Variant]) -> Option<ObjectHandle> {
+    match args.first() {
+        Some(Variant::Object(id)) if *id != 0 => handle_of(*id),
+        _ => None,
+    }
+}
+
+fn arg_path(args: &[Variant]) -> Option<String> {
+    args.first().map(|v| match v {
+        Variant::NodePath(p) => p.to_string(),
+        Variant::String(s) => s.to_string(),
+        Variant::StringName(s) => s.to_string(),
+        _ => String::new(),
+    })
+}
+
+/// Unique child name, matching `Node::_validate_child_name` (`@2`, `@3`, ...).
+fn unique_child_name(parent: &Object, desired: &str) -> String {
+    let Some(node) = parent.node() else {
+        return desired.to_string();
+    };
+    let taken: Vec<String> = node.child_names.values().cloned().collect();
+    if !taken.iter().any(|n| n == desired) {
+        return desired.to_string();
+    }
+    let base = desired.trim_end_matches(|c: char| c.is_ascii_digit());
+    let mut counter = 2;
+    loop {
+        let candidate = format!("{base}@{counter}");
+        if !taken.iter().any(|n| n == &candidate) {
+            return candidate;
+        }
+        counter += 1;
+    }
+}
+
+fn add_child(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let Some(child) = arg_object(args) else {
+        return Err("add_child: invalid node".to_string());
+    };
+    attach_child(object, &child).map_err(|e| format!("{e:?}"))?;
+    Ok(Variant::Nil)
+}
+
+/// Shared `add_child` implementation (used by the method and scene loading).
+pub fn attach_child(parent: &mut Object, child: &ObjectHandle) -> Result<()> {
+    let child_id = id_of(child);
+    let parent_id = parent.get_instance_id().get_id();
+    if child_id == parent_id {
+        return Err(Error::InvalidParameter);
+    }
+    // Reject cycles: the new parent may not be a descendant of the child.
+    {
+        let mut cursor = parent.node().and_then(|n| n.parent);
+        while let Some(id) = cursor {
+            if id == child_id {
+                return Err(Error::InvalidParameter);
+            }
+            cursor = handle_of(id)
+                .and_then(|h| h.lock().ok().and_then(|o| o.node().and_then(|n| n.parent)));
+        }
+    }
+    let desired = {
+        let child_obj = child.lock().unwrap_or_else(|e| e.into_inner());
+        child_obj
+            .node()
+            .map(|n| n.name.clone())
+            .filter(|n| !n.is_empty())
+            .unwrap_or_else(|| "Node".to_string())
+    };
+    let name = unique_child_name(parent, &desired);
+    {
+        let mut child_obj = child.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(node) = child_obj.node_mut() {
+            node.parent = Some(parent_id);
+            node.name = name.clone();
+        }
+    }
+    if let Some(node) = parent.node_mut() {
+        node.children.push(child_id);
+        node.child_names.insert(child_id, name.clone());
+    }
+    Ok(())
+}
+
+fn remove_child(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let Some(child) = arg_object(args) else {
+        return Err("remove_child: invalid node".to_string());
+    };
+    let child_id = id_of(&child);
+    if let Some(node) = object.node_mut() {
+        if let Some(pos) = node.children.iter().position(|id| *id == child_id) {
+            node.children.remove(pos);
+        }
+        node.child_names.remove(&child_id);
+    }
+    let mut child_obj = child.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(node) = child_obj.node_mut() {
+        node.parent = None;
+    }
+    Ok(Variant::Nil)
+}
+
+fn get_child(object: &Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let index = args.first().map(|v| v.as_int()).unwrap_or(0);
+    let node = node_data(object).map_err(|_| "not a node".to_string())?;
+    let id = node
+        .children
+        .get(index.max(0) as usize)
+        .copied()
+        .ok_or_else(|| format!("get_child: index {index} out of range"))?;
+    Ok(Variant::Object(id))
+}
+
+fn get_child_count(object: &Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    Ok(Variant::Int(
+        node_data(object)
+            .map(|n| n.children.len() as i64)
+            .unwrap_or(0),
+    ))
+}
+
+fn get_parent(object: &Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    Ok(Variant::Object(
+        node_data(object).ok().and_then(|n| n.parent).unwrap_or(0),
+    ))
+}
+
+fn child_named(parent: &Object, name: &str) -> Option<ObjectHandle> {
+    parent
+        .node()
+        .and_then(|n| n.child_id(name))
+        .and_then(handle_of)
+}
+
+/// Resolves a path starting at `object` without locking it again (the caller
+/// usually holds its mutex).
+fn resolve_from_object(object: &Object, path: &str) -> Option<ObjectHandle> {
+    let object_handle = bodot_core::object::ObjectDb::get(object.get_instance_id())?;
+    let absolute = path.starts_with('/');
+    let mut current: ObjectHandle;
+    let mut segments = path.split('/').peekable();
+    if absolute {
+        let mut cursor = object.node().and_then(|n| n.parent);
+        let mut top = None;
+        while let Some(id) = cursor {
+            let handle = handle_of(id)?;
+            cursor = handle.lock().ok().and_then(|o| o.node().and_then(|n| n.parent));
+            top = Some(handle);
+        }
+        current = top.unwrap_or_else(|| {
+            bodot_core::object::ObjectDb::get(object.get_instance_id()).expect("node registered")
+        });
+        // Skip the leading empty segment, and the top node's own name when the
+        // path is the absolute path produced by `get_path`.
+        segments.next();
+        let top_name = if std::sync::Arc::ptr_eq(&current, &object_handle) {
+            object.node().map(|n| n.name.clone())
+        } else {
+            current
+                .lock()
+                .ok()
+                .and_then(|o| o.node().map(|n| n.name.clone()))
+        };
+        if let (Some(name), Some(first)) = (top_name, segments.peek()) {
+            if first == &name {
+                segments.next();
+            }
+        }
+    } else {
+        let first = segments.next()?;
+        match first {
+            "" | "." => {
+                current = bodot_core::object::ObjectDb::get(object.get_instance_id())?
+            }
+            ".." => {
+                current = handle_of(object.node()?.parent?)?;
+            }
+            name => {
+                let name = name.split(':').next().unwrap_or(name);
+                current = child_named(object, name)?;
+            }
+        }
+    }
+    for segment in segments {
+        match segment {
+            "" | "." => continue,
+            ".." => {
+                let parent = if std::sync::Arc::ptr_eq(&current, &object_handle) {
+                    object.node().and_then(|n| n.parent)
+                } else {
+                    current.lock().ok().and_then(|o| o.node().and_then(|n| n.parent))
+                }?;
+                current = handle_of(parent)?;
+            }
+            name => {
+                let name = name.split(':').next().unwrap_or(name);
+                let next = if std::sync::Arc::ptr_eq(&current, &object_handle) {
+                    child_named(object, name)?
+                } else {
+                    let obj = current.lock().unwrap_or_else(|e| e.into_inner());
+                    child_named(&obj, name)?
+                };
+                current = next;
+            }
+        }
+    }
+    Some(current)
+}
+
+fn get_node(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let path = arg_path(args).unwrap_or_default();
+    match resolve_from_object(object, &path) {
+        Some(node) => Ok(Variant::Object(id_of(&node))),
+        None => Err(format!("Node not found: \"{path}\".")),
+    }
+}
+
+fn get_node_or_null(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let path = arg_path(args).unwrap_or_default();
+    Ok(match resolve_from_object(object, &path) {
+        Some(node) => Variant::Object(id_of(&node)),
+        None => Variant::Object(0),
+    })
+}
+
+fn has_node(object: &Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let path = arg_path(args).unwrap_or_default();
+    Ok(Variant::Bool(resolve_from_object(object, &path).is_some()))
+}
+
+fn get_path(object: &Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    let mut names = Vec::new();
+    let node = object.node().ok_or_else(|| "not a node".to_string())?;
+    names.push(node.name.clone());
+    let mut cursor = node.parent;
+    while let Some(id) = cursor {
+        let Some(parent) = handle_of(id) else { break };
+        let guard = parent.lock().unwrap_or_else(|e| e.into_inner());
+        let parent_node = guard.node().ok_or_else(|| "not a node".to_string())?;
+        names.push(parent_node.name.clone());
+        cursor = parent_node.parent;
+    }
+    names.reverse();
+    let mut path = String::new();
+    for name in names {
+        path.push('/');
+        path.push_str(&name);
+    }
+    Ok(Variant::NodePath(bodot_core::node_path::NodePath::new(&path)))
+}
+
+fn get_index(object: &Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    let Some(parent_id) = node_data(object).ok().and_then(|n| n.parent) else {
+        return Ok(Variant::Int(-1));
+    };
+    let Some(parent) = handle_of(parent_id) else {
+        return Ok(Variant::Int(-1));
+    };
+    let id = object.get_instance_id().get_id();
+    let index = parent
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .node()
+        .and_then(|n| n.children.iter().position(|c| *c == id))
+        .map(|i| i as i64)
+        .unwrap_or(-1);
+    Ok(Variant::Int(index))
+}
+
+fn move_child(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let Some(child) = arg_object(args) else {
+        return Err("move_child: invalid node".to_string());
+    };
+    let child_id = id_of(&child);
+    let to_index = args.get(1).map(|v| v.as_int()).unwrap_or(0).max(0) as usize;
+    let Some(node) = object.node_mut() else {
+        return Err("not a node".to_string());
+    };
+    let Some(from) = node.children.iter().position(|id| *id == child_id) else {
+        return Err("move_child: node is not a child".to_string());
+    };
+    node.children.remove(from);
+    let target = to_index.min(node.children.len());
+    node.children.insert(target, child_id);
+    Ok(Variant::Nil)
+}
+
+fn add_to_group(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let group = args
+        .first()
+        .map(|v| v.as_string().to_string())
+        .unwrap_or_default();
+    if let Some(node) = object.node_mut() {
+        let name = StringName::new(&group);
+        if !node.groups.contains(&name) {
+            node.groups.push(name);
+        }
+    }
+    Ok(Variant::Nil)
+}
+
+fn remove_from_group(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let group = args
+        .first()
+        .map(|v| v.as_string().to_string())
+        .unwrap_or_default();
+    if let Some(node) = object.node_mut() {
+        node.groups.retain(|g| g.as_str() != group);
+    }
+    Ok(Variant::Nil)
+}
+
+fn is_in_group(object: &Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let group = args
+        .first()
+        .map(|v| v.as_string().to_string())
+        .unwrap_or_default();
+    Ok(Variant::Bool(
+        node_data(object)
+            .map(|n| n.groups.iter().any(|g| g.as_str() == group))
+            .unwrap_or(false),
+    ))
+}
+
+fn get_groups(object: &Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    let array = bodot_core::variant::Array::new();
+    if let Ok(node) = node_data(object) {
+        for group in &node.groups {
+            array.push_back(Variant::StringName(*group));
+        }
+    }
+    Ok(Variant::Array(array))
+}
+
+fn wildcard_match(pattern: &str, text: &str) -> bool {
+    fn inner(p: &[char], t: &[char]) -> bool {
+        match (p.first(), t.first()) {
+            (None, None) => true,
+            (Some('*'), _) => inner(&p[1..], t) || (!t.is_empty() && inner(p, &t[1..])),
+            (Some('?'), Some(_)) => inner(&p[1..], &t[1..]),
+            (Some(a), Some(b)) if a.eq_ignore_ascii_case(b) => inner(&p[1..], &t[1..]),
+            _ => false,
+        }
+    }
+    inner(
+        &pattern.chars().collect::<Vec<_>>(),
+        &text.chars().collect::<Vec<_>>(),
+    )
+}
+
+fn find_child(object: &Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let pattern = args
+        .first()
+        .map(|v| v.as_string().to_string())
+        .unwrap_or_default();
+    let recursive = args.get(1).map(|v| v.as_bool()).unwrap_or(true);
+    fn search(handle: &ObjectHandle, pattern: &str, recursive: bool) -> Option<ObjectHandle> {
+        let children = handle
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .node()
+            .map(|n| n.children.clone())
+            .unwrap_or_default();
+        for id in &children {
+            let Some(child) = handle_of(*id) else { continue };
+            let name = child
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .node()
+                .map(|n| n.name.clone())
+                .unwrap_or_default();
+            if wildcard_match(pattern, &name) {
+                return Some(child);
+            }
+        }
+        if recursive {
+            for id in &children {
+                if let Some(child) = handle_of(*id) {
+                    if let Some(found) = search(&child, pattern, true) {
+                        return Some(found);
+                    }
+                }
+            }
+        }
+        None
+    }
+    let (children, names) = object
+        .node()
+        .map(|n| (n.children.clone(), n.child_names.clone()))
+        .unwrap_or_default();
+    for id in &children {
+        let Some(child) = handle_of(*id) else { continue };
+        let name = names.get(id).cloned().unwrap_or_default();
+        if wildcard_match(&pattern, &name) {
+            return Ok(Variant::Object(id_of(&child)));
+        }
+    }
+    if recursive {
+        for id in &children {
+            let Some(child) = handle_of(*id) else { continue };
+            if let Some(found) = search(&child, &pattern, true) {
+                return Ok(Variant::Object(id_of(&found)));
+            }
+        }
+    }
+    Ok(Variant::Object(0))
+}
+
+fn queue_free(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    object.queue_free();
+    Ok(Variant::Nil)
+}
+
+// ----- Node2D ---------------------------------------------------------------
+
+fn node2d(object: &Object) -> Option<&Node2DState> {
+    object.state::<Node2DState>()
+}
+
+fn node2d_mut(object: &mut Object) -> Option<&mut Node2DState> {
+    object.state_mut::<Node2DState>()
+}
+
+/// `Transform2D(rotation, scale, skew, origin)`, matching upstream.
+fn transform_from_rotation_scale_skew(
+    rotation: f32,
+    scale: Vector2,
+    skew: f32,
+    origin: Vector2,
+) -> Transform2D {
+    let mut transform = Transform2D::IDENTITY;
+    transform.columns[0] = Vector2::new(rotation.cos(), rotation.sin()) * scale.x;
+    transform.columns[1] =
+        Vector2::new(-(rotation + skew).sin(), (rotation + skew).cos()) * scale.y;
+    transform.columns[2] = origin;
+    transform
+}
+
+fn get_position(object: &Object) -> Variant {
+    Variant::Vector2(node2d(object).map(|s| s.transform.columns[2]).unwrap_or(Vector2::ZERO))
+}
+
+fn set_position(object: &mut Object, value: Variant) {
+    if let Variant::Vector2(position) = value {
+        if let Some(state) = node2d_mut(object) {
+            state.transform.columns[2] = position;
+        }
+    }
+}
+
+fn get_rotation(object: &Object) -> Variant {
+    Variant::Float(
+        node2d(object)
+            .map(|s| s.transform.columns[0].y.atan2(s.transform.columns[0].x) as f64)
+            .unwrap_or(0.0),
+    )
+}
+
+fn set_rotation(object: &mut Object, value: Variant) {
+    let radians = value.as_float() as f32;
+    if let Some(state) = node2d_mut(object) {
+        let scale = state.transform.get_scale();
+        let skew = state.transform.get_skew();
+        state.transform = transform_from_rotation_scale_skew(radians, scale, skew, state.transform.columns[2]);
+    }
+}
+
+fn get_scale(object: &Object) -> Variant {
+    Variant::Vector2(node2d(object).map(|s| s.transform.get_scale()).unwrap_or(Vector2::ONE))
+}
+
+fn set_scale(object: &mut Object, value: Variant) {
+    if let Variant::Vector2(scale) = value {
+        if let Some(state) = node2d_mut(object) {
+            let rotation = state.transform.columns[0].y.atan2(state.transform.columns[0].x);
+            let skew = state.transform.get_skew();
+            state.transform = transform_from_rotation_scale_skew(rotation, scale, skew, state.transform.columns[2]);
+        }
+    }
+}
+
+fn get_skew(object: &Object) -> Variant {
+    Variant::Float(node2d(object).map(|s| s.transform.get_skew() as f64).unwrap_or(0.0))
+}
+
+fn set_skew(object: &mut Object, value: Variant) {
+    let skew = value.as_float() as f32;
+    if let Some(state) = node2d_mut(object) {
+        let rotation = state.transform.columns[0].y.atan2(state.transform.columns[0].x);
+        let scale = state.transform.get_scale();
+        state.transform = transform_from_rotation_scale_skew(rotation, scale, skew, state.transform.columns[2]);
+    }
+}
+
+fn get_transform(object: &Object) -> Variant {
+    Variant::Transform2D(node2d(object).map(|s| s.transform).unwrap_or(Transform2D::IDENTITY))
+}
+
+fn set_transform(object: &mut Object, value: Variant) {
+    if let Variant::Transform2D(transform) = value {
+        if let Some(state) = node2d_mut(object) {
+            state.transform = transform;
+        }
+    }
+}
+
+fn translate(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    if let Some(Variant::Vector2(offset)) = args.first() {
+        if let Some(state) = node2d_mut(object) {
+            state.transform.columns[2] += *offset;
+        }
+    }
+    Ok(Variant::Nil)
+}
+
+fn rotate(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let radians = args.first().map(|v| v.as_float() as f32).unwrap_or(0.0);
+    if let Some(state) = node2d_mut(object) {
+        state.transform = state.transform.rotated(radians);
+    }
+    Ok(Variant::Nil)
+}
+
+/// Creates a bare `Node` with a name (test and scene-building helper).
+pub fn make_node(class: &str, name: &str) -> Result<ObjectHandle> {
+    init_node_classes();
+    let handle = class_db().instantiate(class).ok_or(Error::InvalidData)?;
+    {
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(node) = object.node_mut() {
+            node.name = name.to_string();
+        }
+    }
+    Ok(handle)
+}
+
+/// Marks every node under `root` as owned by `root` (scene instantiation).
+pub fn set_scene_owner(root: &ObjectHandle) {
+    let root_id = id_of(root);
+    fn visit(handle: &ObjectHandle, owner: u64, is_root: bool) {
+        let children = {
+            let mut obj = handle.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(node) = obj.node_mut() {
+                node.owner = if is_root { None } else { Some(owner) };
+                node.children.clone()
+            } else {
+                Vec::new()
+            }
+        };
+        for id in children {
+            if let Some(child) = handle_of(id) {
+                visit(&child, owner, false);
+            }
+        }
+    }
+    visit(root, root_id, true);
+}
+
+/// Storage properties that must not be serialized for nodes.
+pub fn is_node_meta_property(name: &str) -> bool {
+    matches!(name, "name" | "owner" | "scene_file_path" | "process_mode")
+}
+
+/// Helper used by savers to mark a property as storage.
+pub fn storage_usage() -> PropertyUsage {
+    PropertyUsage::new(PropertyUsage::STORAGE)
+}

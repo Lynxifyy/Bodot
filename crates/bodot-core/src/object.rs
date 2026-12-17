@@ -504,6 +504,32 @@ fn deletion_queue() -> &'static Mutex<Vec<ObjectId>> {
 /// A shared object handle (`Ref<Object>` / raw `Object *` in C++ terms).
 pub type ObjectHandle = Arc<Mutex<Object>>;
 
+/// Fields every `Node`-derived class shares (`scene/main/node.h`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct NodeData {
+    pub name: String,
+    pub parent: Option<u64>,
+    pub children: Vec<u64>,
+    /// Child names, kept in sync with `children` so path lookups never need to
+    /// lock a child while its own method is running.
+    pub child_names: std::collections::HashMap<u64, String>,
+    pub owner: Option<u64>,
+    pub groups: Vec<StringName>,
+    pub process_mode: i64,
+    pub scene_file_path: String,
+    pub internal: bool,
+}
+
+impl NodeData {
+    /// Finds a direct child id by name.
+    pub fn child_id(&self, name: &str) -> Option<u64> {
+        self.children
+            .iter()
+            .copied()
+            .find(|id| self.child_names.get(id).map(|n| n == name).unwrap_or(false))
+    }
+}
+
 /// `Resource` state shared by every `Resource`-derived class
 /// (`core/io/resource.h` fields that live on the base class).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -530,6 +556,7 @@ pub struct Object {
     block_signals: u32,
     resource: ResourceInfo,
     is_resource: bool,
+    node: Option<NodeData>,
 }
 
 impl Object {
@@ -537,6 +564,7 @@ impl Object {
         let rid = object_id_allocator().allocate(());
         let id = ObjectId(rid.get_id());
         let is_resource = class_db().is_parent_class(&class.to_string(), "Resource");
+        let is_node = class_db().is_parent_class(&class.to_string(), "Node");
         let handle = Arc::new(Mutex::new(Self {
             id,
             rid,
@@ -551,6 +579,7 @@ impl Object {
             block_signals: 0,
             resource: ResourceInfo::default(),
             is_resource,
+            node: if is_node { Some(NodeData::default()) } else { None },
         }));
         object_registry()
             .write()
@@ -587,6 +616,19 @@ impl Object {
     /// True when the class inherits `Resource`.
     pub fn is_resource(&self) -> bool {
         self.is_resource
+    }
+
+    /// True when the class inherits `Node`.
+    pub fn is_node(&self) -> bool {
+        self.node.is_some()
+    }
+
+    pub fn node(&self) -> Option<&NodeData> {
+        self.node.as_ref()
+    }
+
+    pub fn node_mut(&mut self) -> Option<&mut NodeData> {
+        self.node.as_mut()
     }
 
     pub fn resource(&self) -> &ResourceInfo {
