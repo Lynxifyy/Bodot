@@ -37,10 +37,15 @@ fn handle_of(id: u64) -> Option<ObjectHandle> {
     bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(id))
 }
 
-/// Registers `Node`, `CanvasItem` and `Node2D` (idempotent).
+/// Registers `Node`, `CanvasItem` and `Node2D` (idempotent and thread-safe).
 pub fn init_node_classes() {
+    static ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+    ONCE.get_or_init(register_node_classes);
+}
+
+fn register_node_classes() {
     bodot_core::io::resource_loader::init_resource_classes();
-    if class_db().class_exists("Node") {
+    if class_db().class_exists("Node2D") {
         return;
     }
     register_class(

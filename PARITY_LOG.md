@@ -179,6 +179,16 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### Thread-safe class registration
+- `init_node_classes`, `init_astar_classes` and `init_random_classes` now run their
+  registration body exactly once through `OnceLock`. The previous
+  `if class_exists("Node") { return; }` guard was a time-of-check/time-of-use race: a
+  second thread could see the root class and return before `Node2D` was registered,
+  so `instantiate("Node2D")` intermittently failed.
+- `SceneTree` is a process-wide singleton (as upstream), so the scene-tree tests now
+  take the shared test lock; otherwise two tests could replace the current tree under
+  each other.
+
 ### `Node2D` transforms
 - Local transform stores `position`/`rotation`/`scale`/`skew` in one `Transform2D`
   (as upstream), with `get_/set_` accessors plus `transform`.

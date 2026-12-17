@@ -384,6 +384,7 @@ mod tests {
 
     #[test]
     fn tree_creates_root_window() {
+        let _guard = crate::test_serial();
         let tree = create_scene_tree().unwrap();
         let tree_obj = tree.lock().unwrap();
         let root_id = tree_obj.state::<SceneTreeState>().unwrap().root;
@@ -398,6 +399,7 @@ mod tests {
 
     #[test]
     fn nodes_enter_and_leave_the_tree() {
+        let _guard = crate::test_serial();
         let tree = create_scene_tree().unwrap();
         let root_id = tree.lock().unwrap().state::<SceneTreeState>().unwrap().root;
         let root = handle_of(root_id).unwrap();
@@ -422,6 +424,7 @@ mod tests {
 
     #[test]
     fn process_notifies_nodes_and_advances_frame() {
+        let _guard = crate::test_serial();
         register_counter();
         let tree = create_scene_tree().unwrap();
         let root_id = tree.lock().unwrap().state::<SceneTreeState>().unwrap().root;
@@ -443,6 +446,7 @@ mod tests {
 
     #[test]
     fn paused_tree_skips_pausable_nodes() {
+        let _guard = crate::test_serial();
         register_counter();
         let tree = create_scene_tree().unwrap();
         let root_id = tree.lock().unwrap().state::<SceneTreeState>().unwrap().root;
@@ -463,6 +467,7 @@ mod tests {
 
     #[test]
     fn queued_free_removes_node_after_tick() {
+        let _guard = crate::test_serial();
         let tree = create_scene_tree().unwrap();
         let root_id = tree.lock().unwrap().state::<SceneTreeState>().unwrap().root;
         let root = handle_of(root_id).unwrap();
@@ -486,6 +491,7 @@ mod tests {
 
     #[test]
     fn quit_records_exit_code() {
+        let _guard = crate::test_serial();
         let tree = create_scene_tree().unwrap();
         let mut tree_obj = tree.lock().unwrap();
         tree_obj.call("quit", &[Variant::Int(3)]).unwrap();
@@ -495,8 +501,8 @@ mod tests {
 
     #[test]
     fn change_scene_replaces_current_scene() {
-        register_counter();
         let _guard = crate::test_serial();
+        register_counter();
         let dir = std::env::temp_dir().join(format!("bodot-tree-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         bodot_core::io::fs::set_project_dir(&dir);
