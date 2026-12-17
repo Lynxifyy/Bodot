@@ -183,10 +183,14 @@ fn state_of_mut(object: &mut Object) -> Result<&mut RngState> {
 
 /// Registers `RandomNumberGenerator` (idempotent).
 pub fn init_random_classes() {
-    crate::object::init_object_classes();
-    if class_db().class_exists("RandomNumberGenerator") {
-        return;
-    }
+    static ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+    ONCE.get_or_init(|| {
+        crate::object::init_object_classes();
+        register_random_class();
+    });
+}
+
+fn register_random_class() {
     register_class(
         ClassInfo::new("RandomNumberGenerator", Some("RefCounted"))
             .constructor(|| Box::new(RngState(RandomPcg::default())))

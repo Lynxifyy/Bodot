@@ -650,9 +650,12 @@ fn f32_arg(args: &[Variant], index: usize, default: f32) -> f32 {
 
 /// Registers `AStar2D` and `AStar3D` (idempotent).
 pub fn init_astar_classes() {
-    crate::object::init_object_classes();
-    register_astar::<Vector2>("AStar2D");
-    register_astar::<Vector3>("AStar3D");
+    static ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+    ONCE.get_or_init(|| {
+        crate::object::init_object_classes();
+        register_astar::<Vector2>("AStar2D");
+        register_astar::<Vector3>("AStar3D");
+    });
 }
 
 fn register_astar<P: AStarPosition>(name: &str) {
