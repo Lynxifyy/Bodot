@@ -119,6 +119,14 @@ pub fn init_node_classes() {
             ))
             .method(method("queue_free", &[], VariantType::Nil, queue_free))
             .method(method("get_name", &[], VariantType::String, m_get_name))
+            .method(method("is_inside_tree", &[], VariantType::Bool, m_is_inside_tree))
+            .method(method(
+                "is_queued_for_deletion",
+                &[],
+                VariantType::Bool,
+                m_is_queued_for_deletion,
+            ))
+            .method(method("get_tree", &[], VariantType::Object, m_get_tree))
             .method(method("set_name", &[("name", VariantType::String)], VariantType::Nil, set_name_method)),
     )
     .unwrap();
@@ -213,6 +221,41 @@ getter_method!(m_get_name => get_name);
 getter_method!(m_get_scene_file_path => get_scene_file_path);
 getter_method!(m_get_process_mode => get_process_mode);
 passthrough_method!(m_find_child => find_child);
+
+fn is_inside_tree(object: &Object) -> Variant {
+    Variant::Bool(object.node().map(|n| n.in_tree).unwrap_or(false))
+}
+
+fn is_queued_for_deletion(object: &Object) -> Variant {
+    Variant::Bool(object.is_queued_for_deletion())
+}
+
+fn get_tree(object: &Object) -> Variant {
+    let mut top_id = object.get_instance_id().get_id();
+    let mut cursor = object.node().and_then(|n| n.parent);
+    while let Some(id) = cursor {
+        top_id = id;
+        cursor = handle_of(id).and_then(|h| {
+            h.lock()
+                .ok()
+                .and_then(|o| o.node().and_then(|n| n.parent))
+        });
+    }
+    if let Some(top) = handle_of(top_id) {
+        if let Variant::Object(tree) = top
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get_meta("scene_tree")
+        {
+            return Variant::Object(tree);
+        }
+    }
+    Variant::Object(0)
+}
+
+getter_method!(m_is_inside_tree => is_inside_tree);
+getter_method!(m_is_queued_for_deletion => is_queued_for_deletion);
+getter_method!(m_get_tree => get_tree);
 getter_method!(m_get_position => get_position);
 getter_method!(m_get_rotation => get_rotation);
 getter_method!(m_get_scale => get_scale);
@@ -378,9 +421,13 @@ pub fn attach_child(parent: &mut Object, child: &ObjectHandle) -> Result<()> {
             node.name = name.clone();
         }
     }
+    let parent_in_tree = parent.node().map(|n| n.in_tree).unwrap_or(false);
     if let Some(node) = parent.node_mut() {
         node.children.push(child_id);
         node.child_names.insert(child_id, name.clone());
+    }
+    if parent_in_tree {
+        set_in_tree(child, true);
     }
     Ok(())
 }
@@ -389,18 +436,24 @@ fn remove_child(object: &mut Object, args: &[Variant]) -> std::result::Result<Va
     let Some(child) = arg_object(args) else {
         return Err("remove_child: invalid node".to_string());
     };
-    let child_id = id_of(&child);
-    if let Some(node) = object.node_mut() {
+    remove_child_handle(object, &child);
+    Ok(Variant::Nil)
+}
+
+/// Shared `remove_child` implementation.
+pub fn remove_child_handle(parent: &mut Object, child: &ObjectHandle) {
+    let child_id = id_of(child);
+    if let Some(node) = parent.node_mut() {
         if let Some(pos) = node.children.iter().position(|id| *id == child_id) {
             node.children.remove(pos);
         }
         node.child_names.remove(&child_id);
     }
+    set_in_tree(child, false);
     let mut child_obj = child.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(node) = child_obj.node_mut() {
         node.parent = None;
     }
-    Ok(Variant::Nil)
 }
 
 fn get_child(object: &Object, args: &[Variant]) -> std::result::Result<Variant, String> {
@@ -835,6 +888,36 @@ pub fn make_node(class: &str, name: &str) -> Result<ObjectHandle> {
         }
     }
     Ok(handle)
+}
+
+/// Updates `in_tree` for a subtree and sends the matching notification.
+pub fn set_in_tree(handle: &ObjectHandle, value: bool) {
+    let (changed, children) = {
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(node) = object.node_mut() else {
+            return;
+        };
+        if node.in_tree == value {
+            return;
+        }
+        node.in_tree = value;
+        (true, node.children.clone())
+    };
+    if changed {
+        handle
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .notification(if value {
+                NOTIFICATION_ENTER_TREE
+            } else {
+                NOTIFICATION_EXIT_TREE
+            });
+    }
+    for child in children {
+        if let Some(child) = handle_of(child) {
+            set_in_tree(&child, value);
+        }
+    }
 }
 
 /// Marks every node under `root` as owned by `root` (scene instantiation).

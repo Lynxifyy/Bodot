@@ -61,7 +61,7 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] `Variant` with the full 38-type enum, truthiness, conversion, comparison, hashing,
       arithmetic operator table, indexing.
 - [x] `Array`, `Dictionary`, all ten `Packed*Array` types, `Callable`, `Signal`.
-- [ ] Variant binary encoding matching `core/variant/variant_parser` + `marshalls` byte-for-byte.
+- [x] Variant binary encoding matching `core/variant/variant_parser` + `marshalls` byte-for-byte.
 
 ### M3 — `bodot-core` IO and resource layer
 - [x] `FileAccess` (endian-aware integer/float readers and writers, text lines, whole-file
@@ -71,14 +71,16 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       connections, editable, groups, typed property values).
 - [x] `PCK` reader/writer, format v2 (MD5-verified file data, alignment, file base).
 - [x] UID codec (`uid://`, base 35) and UID cache.
-- [ ] `.res`/`.scn` binary resource parser and writer (`core/io/resource_format_binary.cpp`).
-- [ ] `Variant` binary encoding used by `.res` (`variant_parser` binary mode) and `Marshalls`.
+- [x] `.res` binary resource parser and writer, format version 6 (`core/io/resource_format_binary.cpp`).
+- [ ] `.scn` binary scene reader/writer.
+- [x] `Variant` binary encoding used by `.res` (`variant_parser` binary mode) and `Marshalls`.
 - [ ] PCK v1/v3/v4 extras (encryption, directory encryption, relocation table).
 - [ ] Compressed/encrypted `FileAccess`, ZIP mounting, import remaps.
 
 ### M4 — Object model and reflection
-- [ ] `Object`, `RefCounted`, `ObjectId`, `ClassDB` registration with properties, methods,
-      signals, constants, inheritance, runtime binding (next `bodot-core` milestone).
+- [x] `Object`, `RefCounted`, `ObjectId`, `ClassDB` registration with properties, methods,
+      signals, constants, inheritance, runtime binding, deferred calls, metadata.
+- [x] Optional trailing method arguments (`MethodInfo::defaults`) and node self-detach on free.
 - [ ] `ScriptInstance`/`ScriptLanguage` bridges for GDScript and GDExtension.
 
 ### M5 — Drivers
@@ -92,10 +94,16 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - PhysicsServer2D/3D with Jolt-compatible 3D behavior; AudioServer; NavigationServer2D/3D;
   DisplayServer; TextServer; XRServer.
 
-### M7 — Scene
-- SceneTree/Node lifecycle, groups, signals, ownership, packed scene instancing.
-- Control layout/anchors/containers/themes/focus; Window/Viewport/SubViewport.
-- AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.
+### M7 — Scene (in progress)
+- [x] `Node`/`CanvasItem`/`Node2D` lifecycle, names (`@N` dedup), groups, ownership,
+      `get_node`/`get_path`/`find_child`, `queue_free` detachment, process modes.
+- [x] `PackedScene` text (`.tscn`) load/instantiate/pack, sub-scenes, external resources.
+- [x] `SceneTree` with `root` `Window`, process/physics ticks, pause modes, `change_scene_to_file`,
+      `quit`/`exit_code`.
+- [x] `bodot` CLI headless runner (`--path`, `--headless`, `--quit-after`, `--check-only`).
+- [ ] Control layout/anchors/containers/themes/focus; Window/Viewport/SubViewport drawing.
+- [ ] Signals wiring to scripts; `Node` signals (`tree_entered`, `ready`, ...).
+- [ ] AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.
 
 ### M8 — Modules
 - GDScript 2.0 lexer/parser/analyzer/compiler/VM with `await`, annotations, `class_name`,
@@ -105,8 +113,8 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 
 ### M9 — Platform and main
 - Windowing/input for Linux/Windows/macOS; Android/iOS/Web runtime and export templates.
-- `bodot` CLI: `--headless`, `--editor`, `--path`, `--script`, `--export-*`, `--doctool`,
-  `--test`; startup, main loop, shutdown.
+- [x] `bodot` CLI: `--headless`, `--path`, `--quit-after`, `--check-only`, `--version`, `--help`.
+- [ ] `--editor`, `--script`, `--export-*`, `--doctool`, `--test`; windowed startup and shutdown.
 
 ### M10 — Editor
 - Project manager, 2D/3D/Script/Shader workspaces, Scene Tree, ClassDB-driven Inspector,

@@ -259,6 +259,7 @@ fn resolve_value(
 
 /// Packs a live node tree into a text document (editor save path).
 pub fn pack_tree(root: &ObjectHandle) -> Result<TextDocument> {
+    init_scene_classes();
     let root_id = id_of(root);
     let mut ext: Vec<ExtResource> = Vec::new();
     let mut subs: Vec<SubResource> = Vec::new();
@@ -420,6 +421,7 @@ fn value_to_text(
 
 /// Instantiates a scene from text (tests, editor preview).
 pub fn instantiate_text(text: &str) -> Result<ObjectHandle> {
+    init_scene_classes();
     let document = TextDocument::parse(text)?;
     build_from_document(&document)
 }
@@ -431,6 +433,7 @@ pub fn pack_tree_to_text(root: &ObjectHandle) -> Result<String> {
 
 /// Loads a `.tscn` through `ResourceLoader` and instantiates it.
 pub fn load_scene(path: &str) -> Result<ObjectHandle> {
+    init_scene_classes();
     let scene = ResourceLoader::load(path)?;
     let document = {
         let object = scene.lock().unwrap_or_else(|e| e.into_inner());
@@ -452,11 +455,6 @@ pub fn save_scene(root: &ObjectHandle, path: &str) -> Result<()> {
 mod tests {
     use super::*;
     use crate::node::make_node;
-
-    fn test_serial() -> std::sync::MutexGuard<'static, ()> {
-        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        LOCK.lock().unwrap_or_else(|e| e.into_inner())
-    }
 
     fn temp_dir(tag: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("bodot-scene-{tag}-{}", std::process::id()));
@@ -641,7 +639,7 @@ rotation = 0.5
     #[test]
     fn scene_roundtrip_through_disk() {
         init_scene_classes();
-        let _guard = test_serial();
+        let _guard = crate::test_serial();
         let dir = temp_dir("roundtrip");
         bodot_core::io::fs::set_project_dir(&dir);
 
@@ -691,7 +689,7 @@ rotation = 0.5
     #[test]
     fn scene_resource_loads_through_resource_loader() {
         init_scene_classes();
-        let _guard = test_serial();
+        let _guard = crate::test_serial();
         let dir = temp_dir("resource");
         bodot_core::io::fs::set_project_dir(&dir);
         let text = "[gd_scene load_steps=2 format=3]\n\n[node name=\"Only\" type=\"Node\"]\n";
@@ -729,7 +727,7 @@ rotation = 0.5
     #[test]
     fn instanced_subscene_is_embedded() {
         init_scene_classes();
-        let _guard = test_serial();
+        let _guard = crate::test_serial();
         let dir = temp_dir("instanced");
         bodot_core::io::fs::set_project_dir(&dir);
         let inner = "[gd_scene load_steps=2 format=3]\n\n[node name=\"Inner\" type=\"Node\"]\n";
