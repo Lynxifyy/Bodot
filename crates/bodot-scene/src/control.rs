@@ -43,6 +43,10 @@ pub struct ControlState {
     pub mouse_filter: i64,
     pub focus_mode: i64,
     pub has_focus: bool,
+    pub parent_rect_cache: Vector2,
+    pub size_flags_horizontal: i64,
+    pub size_flags_vertical: i64,
+    pub stretch_ratio: f32,
 }
 
 impl Default for ControlState {
@@ -62,6 +66,10 @@ impl Default for ControlState {
             mouse_filter: 0,
             focus_mode: 0,
             has_focus: false,
+            parent_rect_cache: Vector2::ZERO,
+            size_flags_horizontal: 1,
+            size_flags_vertical: 1,
+            stretch_ratio: 1.0,
         }
     }
 }
@@ -107,6 +115,14 @@ pub(crate) fn register_control_class() {
             ("layout_direction", VariantType::Int, get_layout_direction, set_layout_direction),
             ("mouse_filter", VariantType::Int, get_mouse_filter, set_mouse_filter),
             ("focus_mode", VariantType::Int, get_focus_mode, set_focus_mode),
+            (
+                "size_flags_horizontal",
+                VariantType::Int,
+                get_flags_h,
+                set_flags_h,
+            ),
+            ("size_flags_vertical", VariantType::Int, get_flags_v, set_flags_v),
+            ("stretch_ratio", VariantType::Float, get_stretch_ratio, set_stretch_ratio),
         ];
         for (name, ty, getter, setter) in properties {
             builder = builder.property(PropertyDef {
@@ -253,10 +269,19 @@ fn state_mut(object: &mut Object) -> Option<&mut ControlState> {
 pub(crate) fn parent_anchorable_rect(object: &Object) -> Rect2 {
     if let Some(parent_id) = object.node().and_then(|n| n.parent) {
         if let Some(parent) = handle_of(parent_id) {
-            let parent_obj = parent.lock().unwrap_or_else(|e| e.into_inner());
-            if let Some(parent_state) = parent_obj.state::<ControlState>() {
-                return Rect2::new(Vector2::ZERO, parent_state.size_cache);
+            // `try_lock`: a parent that is currently adding this child holds its own
+            // lock, and the last known size beats a deadlock.
+            if let Ok(parent_obj) = parent.try_lock() {
+                if let Some(parent_state) = parent_obj.state::<ControlState>() {
+                    return Rect2::new(Vector2::ZERO, parent_state.size_cache);
+                }
             }
+            return Rect2::new(
+                Vector2::ZERO,
+                state(object)
+                    .map(|s| s.parent_rect_cache)
+                    .unwrap_or(Vector2::ZERO),
+            );
         }
     }
     // Without a `Viewport`/`Window` class there is no visible rect to fall back to.
@@ -308,6 +333,7 @@ pub(crate) fn size_changed(object: &mut Object) {
     let size_changed = size != current.size_cache;
     current.pos_cache = pos;
     current.size_cache = size;
+    current.parent_rect_cache = parent.size;
     if let Some(state) = state_mut(object) {
         *state = current;
     }
@@ -461,6 +487,9 @@ int_prop!(get_grow_v, set_grow_v, grow_vertical);
 int_prop!(get_layout_direction, set_layout_direction, layout_direction);
 int_prop!(get_mouse_filter, set_mouse_filter, mouse_filter);
 int_prop!(get_focus_mode, set_focus_mode, focus_mode);
+int_prop!(get_flags_h, set_flags_h, size_flags_horizontal);
+int_prop!(get_flags_v, set_flags_v, size_flags_vertical);
+float_prop!(get_stretch_ratio, set_stretch_ratio, stretch_ratio);
 
 fn get_position_prop(object: &Object) -> Variant {
     Variant::Vector2(state(object).map(|s| s.pos_cache).unwrap_or(Vector2::ZERO))

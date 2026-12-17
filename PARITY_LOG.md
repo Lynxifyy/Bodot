@@ -179,6 +179,30 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `Container` family
+- `Container` (base), `BoxContainer`, `VBoxContainer`, `HBoxContainer`,
+  `CenterContainer` and `MarginContainer`.
+- `Container::fit_child_in_rect` ported with `SIZE_FILL`/`SIZE_SHRINK_CENTER`/
+  `SIZE_SHRINK_END` handling on both axes; it writes position/size caches, zeroes the
+  anchors and offsets and resets rotation/scale, as upstream does.
+- `BoxContainer::_resort` implements the upstream stages: per-child minimum sizes on the
+  main axis, growth toward desired size (the child's current rect stands in for
+  `get_bound_desired_size`), `SIZE_EXPAND` distribution by `stretch_ratio`, separation
+  and begin/center/end alignment. `SIZE_MAXIMIZE`'s `MAXIMIZE_STRETCH_FACTOR` and the
+  per-pixel error distribution loop are not implemented yet.
+- `CenterContainer` (with `use_top_left`) and `MarginContainer` (four margins).
+- Sorting is synchronous: `queue_sort` sorts immediately because the deferred sort queue
+  and `NOTIFICATION_PRE_SORT_CHILDREN` do not exist yet.
+- **Architecture change:** `Object` now holds a *vector* of class states, filled by
+  instantiating every constructor along the class chain base-first, and `state::<T>()`
+  searches most-derived-first. Before this, a `VBoxContainer` only had
+  `BoxContainerState` and silently lacked `ControlState`, so `Control` properties were
+  stored as plain values and layout never ran. Duplicate state types in a chain
+  (`BoxContainer`/`VBoxContainer`) resolve to the most derived instance.
+- `Control::get_parent_anchorable_rect` uses `try_lock` on the parent and falls back to
+  the child's cached parent size: a parent that is adding a child still holds its own
+  lock, so blocking there deadlocked `add_child` on an in-tree `Control`.
+
 ### `Control` anchors and layout
 - `ControlState` mirrors the upstream layout fields: `anchor[4]`, `offset[4]`,
   `pos_cache`/`size_cache`, `custom_minimum_size`, grow directions (default

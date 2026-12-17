@@ -12,7 +12,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 30 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 0 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 8 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 11 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 0 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
