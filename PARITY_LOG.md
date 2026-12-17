@@ -111,10 +111,28 @@ Anything not listed is intended to match upstream exactly.
 - `OS.has_feature` reports host OS/arch and `bodot`; rendering/editor features stay false
   until those subsystems exist, so projects cannot take a code path Bodot lacks.
 
+### Binary resources (`.res`) and `ResourceLoader` / `ResourceSaver`
+- Format version 6, `RSRC` magic, little-endian header, string table, external and
+  internal resource tables and the trailing `RSRC` marker follow
+  `core/io/resource_format_binary.cpp`; `RSCC` (compressed) containers are rejected
+  until `FileAccessCompressed` lands (tracked below).
+- Object references use `OBJECT_INTERNAL_RESOURCE` / `OBJECT_EXTERNAL_RESOURCE_INDEX`
+  with the same index spaces as upstream (internal index 0 is the main resource).
+- Properties equal to a registered default are skipped, matching
+  `PropertyUtils::get_property_default_value`; unregistered classes have no defaults, so
+  their properties are always written.
+- UIDs are written as `0` (invalid) until the editor's UID cache exists; readers fall
+  back to paths, which is exactly what Godot does for invalid UIDs.
+- The text format cannot represent object references nested inside arrays or
+  dictionaries, so `ResourceSaver` returns `ERR_UNAVAILABLE` for those values instead of
+  silently writing `null`; binary `.res` handles them.
+- `.tscn`/`.scn` need `PackedScene` (`bodot-scene`); until then `ResourceLoader` reports
+  `ERR_UNAVAILABLE` rather than pretending to load a scene.
+
 ## Not yet implemented (tracked, not silently dropped)
 
-- `.res`/`.scn` binary resource containers (`ResourceLoader`/`ResourceSaver`).
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.
-- `Resource`/`ResourceLoader`/`ResourceSaver` registries and UID-aware loading.
+- `PackedScene` and scene instantiation (`.tscn`/`.scn`).
+- UID cache integration for saved resources (UIDs currently written as invalid).
 - Everything in `bodot-drivers`, `bodot-servers`, `bodot-modules`, `bodot-platform`,
   `bodot-editor`, `bodot-main` beyond their crate scaffolds.

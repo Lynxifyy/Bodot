@@ -2,6 +2,8 @@
 
 pub mod config_file;
 pub mod fs;
+pub mod resource_loader;
+pub mod resource_binary;
 pub mod marshalls;
 pub mod pck;
 pub mod project;

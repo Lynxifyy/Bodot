@@ -73,6 +73,12 @@ pub struct FileAccess {
 }
 
 impl FileAccess {
+    /// Writes `bytes` to `path` (creating/truncating it).
+    pub fn write_file(path: &str, bytes: &[u8]) -> Result<()> {
+        let mut file = FileAccess::open(path, Mode::Write)?;
+        file.store_buffer(bytes);
+        Ok(())
+    }
     pub fn open(path: &str, mode: Mode) -> Result<Self> {
         let real = globalize_path(path);
         let mut opts = fs::OpenOptions::new();
@@ -355,6 +361,7 @@ pub struct DirAccess {
 }
 
 impl DirAccess {
+
     pub fn open(path: &str) -> Result<Self> {
         let cwd = globalize_path(path);
         if !cwd.is_dir() {

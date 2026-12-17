@@ -504,6 +504,16 @@ fn deletion_queue() -> &'static Mutex<Vec<ObjectId>> {
 /// A shared object handle (`Ref<Object>` / raw `Object *` in C++ terms).
 pub type ObjectHandle = Arc<Mutex<Object>>;
 
+/// `Resource` state shared by every `Resource`-derived class
+/// (`core/io/resource.h` fields that live on the base class).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ResourceInfo {
+    pub path: String,
+    pub scene_unique_id: String,
+    pub resource_name: String,
+    pub local_to_scene: bool,
+}
+
 /// A `Object` instance.
 pub struct Object {
     id: ObjectId,
@@ -518,12 +528,15 @@ pub struct Object {
     refcounted: bool,
     queued_delete: bool,
     block_signals: u32,
+    resource: ResourceInfo,
+    is_resource: bool,
 }
 
 impl Object {
     fn create(class: StringName, state: Box<dyn Any + Send + Sync>, refcounted: bool) -> ObjectHandle {
         let rid = object_id_allocator().allocate(());
         let id = ObjectId(rid.get_id());
+        let is_resource = class_db().is_parent_class(&class.to_string(), "Resource");
         let handle = Arc::new(Mutex::new(Self {
             id,
             rid,
@@ -536,6 +549,8 @@ impl Object {
             refcounted,
             queued_delete: false,
             block_signals: 0,
+            resource: ResourceInfo::default(),
+            is_resource,
         }));
         object_registry()
             .write()
@@ -567,6 +582,32 @@ impl Object {
 
     pub fn is_refcounted(&self) -> bool {
         self.refcounted
+    }
+
+    /// True when the class inherits `Resource`.
+    pub fn is_resource(&self) -> bool {
+        self.is_resource
+    }
+
+    pub fn resource(&self) -> &ResourceInfo {
+        &self.resource
+    }
+
+    pub fn resource_mut(&mut self) -> &mut ResourceInfo {
+        &mut self.resource
+    }
+
+    /// Built-in resources carry a `scene_unique_id` (Godot: `is_built_in()`).
+    pub fn is_built_in(&self) -> bool {
+        !self.resource.scene_unique_id.is_empty()
+    }
+
+    pub fn get_path(&self) -> &str {
+        &self.resource.path
+    }
+
+    pub fn set_path(&mut self, path: &str) {
+        self.resource.path = path.to_string();
     }
 
     pub fn get_reference_count(&self) -> u32 {
