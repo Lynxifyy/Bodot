@@ -117,6 +117,39 @@ fn cache() -> &'static RwLock<HashMap<String, ObjectHandle>> {
     CACHE.get_or_init(|| RwLock::new(HashMap::new()))
 }
 
+/// A format loader registered by a higher layer (for example `.tscn` by
+/// `bodot-scene`). The loader returns the resource object; `ResourceLoader`
+/// handles caching and path assignment.
+pub type LoadHandler = fn(&str) -> Result<ObjectHandle>;
+/// A format saver registered by a higher layer.
+pub type SaveHandler = fn(&ObjectHandle, &str) -> Result<()>;
+
+fn loaders() -> &'static RwLock<HashMap<String, LoadHandler>> {
+    static LOADERS: OnceLock<RwLock<HashMap<String, LoadHandler>>> = OnceLock::new();
+    LOADERS.get_or_init(|| RwLock::new(HashMap::new()))
+}
+
+fn savers() -> &'static RwLock<HashMap<String, SaveHandler>> {
+    static SAVERS: OnceLock<RwLock<HashMap<String, SaveHandler>>> = OnceLock::new();
+    SAVERS.get_or_init(|| RwLock::new(HashMap::new()))
+}
+
+/// Registers a loader for an extension (lowercase, without the dot).
+pub fn register_loader(ext: &str, handler: LoadHandler) {
+    loaders()
+        .write()
+        .unwrap_or_else(|e| e.into_inner())
+        .insert(ext.to_ascii_lowercase(), handler);
+}
+
+/// Registers a saver for an extension (lowercase, without the dot).
+pub fn register_saver(ext: &str, handler: SaveHandler) {
+    savers()
+        .write()
+        .unwrap_or_else(|e| e.into_inner())
+        .insert(ext.to_ascii_lowercase(), handler);
+}
+
 pub struct ResourceLoader;
 
 impl ResourceLoader {
@@ -131,11 +164,19 @@ impl ResourceLoader {
         {
             return Ok(cached);
         }
-        let handle = match extension(path).as_str() {
-            "tres" => load_text(path)?,
-            "res" => load_binary(path)?,
-            "tscn" | "scn" => return Err(Error::Unavailable),
-            _ => return Err(Error::FileUnrecognized),
+        let ext = extension(path);
+        let registered = loaders()
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&ext)
+            .copied();
+        let handle = match registered {
+            Some(handler) => handler(path)?,
+            None => match ext.as_str() {
+                "tres" => load_text(path)?,
+                "res" => load_binary(path)?,
+                _ => return Err(Error::FileUnrecognized),
+            },
         };
         if let Ok(mut object) = handle.lock() {
             if object.get_path().is_empty() {
@@ -151,8 +192,15 @@ impl ResourceLoader {
 
     /// `ResourceLoader.exists`: the file is present and the format is known.
     pub fn exists(path: &str) -> bool {
-        FileAccess::file_exists(path)
-            && matches!(extension(path).as_str(), "tres" | "res" | "tscn" | "scn")
+        if !FileAccess::file_exists(path) {
+            return false;
+        }
+        let ext = extension(path);
+        matches!(ext.as_str(), "tres" | "res")
+            || loaders()
+                .read()
+                .unwrap_or_else(|e| e.into_inner())
+                .contains_key(&ext)
     }
 
     /// Loads a text resource from a string (tests and editor previews).
@@ -183,7 +231,16 @@ impl ResourceSaver {
     /// Saves a resource; the extension selects the format.
     pub fn save(object: &ObjectHandle, path: &str) -> Result<()> {
         init_resource_classes();
-        match extension(path).as_str() {
+        let ext = extension(path);
+        let registered = savers()
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&ext)
+            .copied();
+        if let Some(handler) = registered {
+            return handler(object, path);
+        }
+        match ext.as_str() {
             "tres" => {
                 let doc = object_to_text_document(object, path)?;
                 doc.save(path)
@@ -193,7 +250,6 @@ impl ResourceSaver {
                 let bytes = doc.serialize()?;
                 FileAccess::write_file(path, &bytes)
             }
-            "tscn" | "scn" => Err(Error::Unavailable),
             _ => Err(Error::FileUnrecognized),
         }
     }
@@ -764,11 +820,13 @@ mod tests {
     }
 
     #[test]
-    fn scenes_report_unavailable_until_packed_scene_lands() {
+    fn unregistered_scene_format_is_unrecognized() {
         init_resource_classes();
+        // `.tscn` support is registered by `bodot-scene`; without it the
+        // extension must not be silently treated as a text resource.
         assert!(matches!(
             ResourceLoader::load("res://x.tscn"),
-            Err(Error::Unavailable)
+            Err(Error::FileUnrecognized)
         ));
     }
 

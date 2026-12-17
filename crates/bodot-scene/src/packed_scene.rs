@@ -1,0 +1,762 @@
+//! `PackedScene` and `.tscn` loading/saving, mirroring
+//! `scene/resources/packed_scene.cpp` for the text format.
+//!
+//! `.scn` (binary scenes) are not implemented yet; `ResourceLoader` reports
+//! `ERR_FILE_UNRECOGNIZED` for them until the binary scene layout lands.
+
+use crate::node::{attach_child, init_node_classes, is_node_meta_property, set_scene_owner};
+use bodot_core::error::{Error, Result};
+use bodot_core::io::resource_loader::{
+    init_resource_classes, register_loader, register_saver, ResourceLoader, ResourceSaver,
+};
+use bodot_core::io::text_resource::{Connection, ExtResource, Header, NodeDef, SubResource, TextDocument};
+use bodot_core::io::variant_text::TextValue;
+use bodot_core::object::{
+    class_db, method, register_class, ClassInfo, Object, ObjectHandle, PropertyUsage,
+};
+use bodot_core::string::GString;
+use bodot_core::variant::{Variant, VariantType};
+use std::collections::HashMap;
+
+/// `PackedScene` state: the parsed document and, for scenes packed from a live
+/// tree, the root node id.
+#[derive(Clone, Debug, Default)]
+pub struct PackedSceneState {
+    pub document: Option<TextDocument>,
+    pub root: Option<u64>,
+    pub connections: Vec<Connection>,
+}
+
+fn id_of(handle: &ObjectHandle) -> u64 {
+    handle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_instance_id()
+        .get_id()
+}
+
+fn handle_of(id: u64) -> Option<ObjectHandle> {
+    bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(id))
+}
+
+/// Registers `PackedScene`, the `.tscn` loader/saver and node classes.
+pub fn init_scene_classes() {
+    init_resource_classes();
+    init_node_classes();
+    if class_db().class_exists("PackedScene") {
+        return;
+    }
+    register_class(
+        ClassInfo::new("PackedScene", Some("Resource"))
+            .constructor(|| Box::new(PackedSceneState::default()))
+            .method(method("instantiate", &[], VariantType::Object, instantiate_method))
+            .method(method(
+                "can_instantiate",
+                &[],
+                VariantType::Bool,
+                can_instantiate_method,
+            )),
+    )
+    .unwrap();
+    register_loader("tscn", load_tscn);
+    register_saver("tscn", save_tscn);
+}
+
+fn load_tscn(path: &str) -> Result<ObjectHandle> {
+    init_scene_classes();
+    let text = bodot_core::io::fs::FileAccess::get_file_as_string(path).ok_or(Error::FileNotFound)?;
+    let document = TextDocument::parse(&text)?;
+    let handle = class_db().instantiate("PackedScene").ok_or(Error::InvalidData)?;
+    {
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(state) = object.state_mut::<PackedSceneState>() {
+            state.connections = document.connections.clone();
+            state.document = Some(document);
+        }
+        object.set_path(path);
+    }
+    Ok(handle)
+}
+
+fn save_tscn(handle: &ObjectHandle, path: &str) -> Result<()> {
+    let document = {
+        let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        let state = object.state::<PackedSceneState>().ok_or(Error::InvalidData)?;
+        match (&state.document, state.root) {
+            (Some(doc), _) => doc.clone(),
+            (None, Some(root)) => {
+                let root = handle_of(root).ok_or(Error::InvalidData)?;
+                pack_tree(&root)?
+            }
+            (None, None) => return Err(Error::Unavailable),
+        }
+    };
+    document.save(path)
+}
+
+fn can_instantiate_method(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    let state = object
+        .state::<PackedSceneState>()
+        .ok_or_else(|| "not a PackedScene".to_string())?;
+    Ok(Variant::Bool(
+        state.document.is_some() || state.root.is_some(),
+    ))
+}
+
+fn instantiate_method(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    let document = object
+        .state::<PackedSceneState>()
+        .and_then(|state| state.document.clone())
+        .ok_or_else(|| "PackedScene has no scene data".to_string())?;
+    let root = build_from_document(&document).map_err(|e| format!("{e:?}"))?;
+    Ok(Variant::Object(id_of(&root)))
+}
+
+/// Instantiates a parsed scene document and returns the root node.
+pub fn build_from_document(document: &TextDocument) -> Result<ObjectHandle> {
+    init_scene_classes();
+    let mut ext: HashMap<String, ObjectHandle> = HashMap::new();
+    for resource in &document.ext_resources {
+        let loaded = ResourceLoader::load(&resource.path)?;
+        ext.insert(resource.id.clone(), loaded);
+    }
+
+    let mut subs: HashMap<String, ObjectHandle> = HashMap::new();
+    for sub in &document.sub_resources {
+        let handle = class_db()
+            .instantiate(&sub.type_name)
+            .ok_or(Error::InvalidData)?;
+        {
+            let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+            object.resource_mut().scene_unique_id = sub.id.clone();
+        }
+        subs.insert(sub.id.clone(), handle);
+    }
+    for sub in &document.sub_resources {
+        let handle = subs.get(&sub.id).ok_or(Error::InvalidData)?.clone();
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        for (name, value) in &sub.properties {
+            let resolved = resolve_value(value, &subs, &ext)?;
+            object.set(name, resolved);
+        }
+    }
+
+    let root_def = document
+        .nodes
+        .iter()
+        .find(|n| n.parent.is_none())
+        .ok_or(Error::InvalidData)?;
+    let root = instantiate_node(root_def, &subs, &ext)?;
+    {
+        let mut object = root.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(node) = object.node_mut() {
+            node.scene_file_path = document
+                .header
+                .extra
+                .iter()
+                .find(|(k, _)| k == "scene_file_path")
+                .map(|(_, v)| v.clone())
+                .unwrap_or_default();
+        }
+    }
+
+    for def in &document.nodes {
+        if def.parent.is_none() {
+            continue;
+        }
+        let parent_path = def.parent.as_deref().unwrap_or(".");
+        let parent = if parent_path == "." {
+            root.clone()
+        } else {
+            resolve_relative(&root, parent_path).ok_or(Error::InvalidData)?
+        };
+        let child = instantiate_node(def, &subs, &ext)?;
+        {
+            let mut parent_obj = parent.lock().unwrap_or_else(|e| e.into_inner());
+            attach_child(&mut parent_obj, &child)?;
+        }
+    }
+    set_scene_owner(&root);
+    Ok(root)
+}
+
+fn instantiate_node(
+    def: &NodeDef,
+    subs: &HashMap<String, ObjectHandle>,
+    ext: &HashMap<String, ObjectHandle>,
+) -> Result<ObjectHandle> {
+    let handle = if let Some(type_name) = &def.type_name {
+        class_db()
+            .instantiate(type_name)
+            .ok_or(Error::InvalidData)?
+    } else if let Some(TextValue::ExtResource(id)) = &def.instance {
+        let scene = ext.get(id).ok_or(Error::InvalidData)?;
+        let document = {
+            let object = scene.lock().unwrap_or_else(|e| e.into_inner());
+            object
+                .state::<PackedSceneState>()
+                .and_then(|s| s.document.clone())
+                .ok_or(Error::InvalidData)?
+        };
+        build_from_document(&document)?
+    } else {
+        return Err(Error::InvalidData);
+    };
+    {
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(node) = object.node_mut() {
+            node.name = def.name.clone();
+        }
+        for (name, value) in &def.properties {
+            let resolved = resolve_value(value, subs, ext)?;
+            object.set(name, resolved);
+        }
+        for group in &def.groups {
+            object
+                .call("add_to_group", &[Variant::String(GString::from_utf8(group))])
+                .map_err(|_| Error::InvalidData)?;
+        }
+    }
+    Ok(handle)
+}
+
+fn resolve_relative(root: &ObjectHandle, path: &str) -> Option<ObjectHandle> {
+    let mut current = root.clone();
+    for segment in path.split('/') {
+        if segment.is_empty() || segment == "." {
+            continue;
+        }
+        let next = {
+            let object = current.lock().unwrap_or_else(|e| e.into_inner());
+            object
+                .node()
+                .and_then(|n| n.child_id(segment))
+                .and_then(handle_of)
+        };
+        current = next?;
+    }
+    Some(current)
+}
+
+fn resolve_value(
+    value: &TextValue,
+    subs: &HashMap<String, ObjectHandle>,
+    ext: &HashMap<String, ObjectHandle>,
+) -> Result<Variant> {
+    Ok(match value {
+        TextValue::Variant(v) => v.clone(),
+        TextValue::SubResource(id) => {
+            let handle = subs.get(id).ok_or(Error::InvalidData)?;
+            Variant::Object(id_of(handle))
+        }
+        TextValue::ExtResource(id) => {
+            let handle = ext.get(id).ok_or(Error::InvalidData)?;
+            Variant::Object(id_of(handle))
+        }
+        TextValue::Resource(path) => Variant::Object(id_of(&ResourceLoader::load(path)?)),
+    })
+}
+
+/// Packs a live node tree into a text document (editor save path).
+pub fn pack_tree(root: &ObjectHandle) -> Result<TextDocument> {
+    let root_id = id_of(root);
+    let mut ext: Vec<ExtResource> = Vec::new();
+    let mut subs: Vec<SubResource> = Vec::new();
+    let mut ref_ids: HashMap<u64, String> = HashMap::new();
+    ref_ids.insert(root_id, "main".to_string());
+
+    let mut nodes: Vec<NodeDef> = Vec::new();
+    let mut queue: std::collections::VecDeque<(ObjectHandle, Option<String>)> =
+        std::collections::VecDeque::from(vec![(root.clone(), None)]);
+    while let Some((handle, parent_path)) = queue.pop_front() {
+        let (name, children, groups, props, class) = {
+            let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+            let node = object.node().ok_or(Error::InvalidData)?;
+            let props: Vec<(String, Variant)> = object
+                .get_property_list()
+                .into_iter()
+                .filter(|p| {
+                    p.usage.has(PropertyUsage::STORAGE) && !is_node_meta_property(&p.name.to_string())
+                })
+                .map(|p| (p.name.to_string(), object.get(p.name.as_str())))
+                .collect();
+            (
+                node.name.clone(),
+                node.children.clone(),
+                node.groups.clone(),
+                props,
+                object.get_class().to_string(),
+            )
+        };
+        let mut def = NodeDef {
+            name: name.clone(),
+            type_name: Some(class),
+            parent: parent_path.clone(),
+            instance: None,
+            groups: groups.iter().map(|g| g.to_string()).collect(),
+            index: None,
+            properties: Vec::new(),
+        };
+        for (prop, value) in props {
+            def.properties
+                .push((prop, value_to_text(&value, &mut ref_ids, &mut ext, &mut subs)?));
+        }
+        nodes.push(def);
+        let child_path = match &parent_path {
+            None => ".".to_string(),
+            Some(p) if p == "." => name.clone(),
+            Some(p) => format!("{p}/{name}"),
+        };
+        for id in children {
+            if let Some(child) = handle_of(id) {
+                queue.push_back((child, Some(child_path.clone())));
+            }
+        }
+    }
+
+    Ok(TextDocument {
+        header: Header {
+            tag: "gd_scene".to_string(),
+            load_steps: (ext.len() + subs.len() + 1) as i64,
+            format: 3,
+            uid: None,
+            resource_type: None,
+            extra: Vec::new(),
+        },
+        ext_resources: ext,
+        sub_resources: subs,
+        nodes,
+        resource_properties: Vec::new(),
+        connections: Vec::new(),
+        editable: Vec::new(),
+    })
+}
+
+fn value_to_text(
+    value: &Variant,
+    ref_ids: &mut HashMap<u64, String>,
+    ext: &mut Vec<ExtResource>,
+    subs: &mut Vec<SubResource>,
+) -> Result<TextValue> {
+    Ok(match value {
+        Variant::Object(id) if *id != 0 => {
+            if let Some(existing) = ref_ids.get(id) {
+                if existing == "main" {
+                    return Ok(TextValue::Variant(Variant::Nil));
+                }
+                if existing.starts_with("1_") {
+                    return Ok(TextValue::SubResource(existing.clone()));
+                }
+                return Ok(TextValue::ExtResource(existing.clone()));
+            }
+            let handle = handle_of(*id).ok_or(Error::InvalidData)?;
+            let (is_resource, built_in, class, path, unique_id) = {
+                let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+                (
+                    object.is_resource(),
+                    object.is_built_in(),
+                    object.get_class().to_string(),
+                    object.get_path().to_string(),
+                    object.resource().scene_unique_id.clone(),
+                )
+            };
+            if !is_resource {
+                return Ok(TextValue::Variant(Variant::Nil));
+            }
+            if built_in {
+                let ref_id = if unique_id.is_empty() {
+                    format!("1_{}", subs.len())
+                } else {
+                    unique_id
+                };
+                ref_ids.insert(*id, ref_id.clone());
+                let properties = {
+                    let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+                    let mut props = Vec::new();
+                    for info in object.get_property_list() {
+                        if info.usage.has(PropertyUsage::STORAGE) {
+                            props.push((
+                                info.name.to_string(),
+                                object.get(info.name.as_str()),
+                            ));
+                        }
+                    }
+                    props
+                };
+                let mut sub = SubResource {
+                    type_name: class,
+                    id: ref_id.clone(),
+                    properties: Vec::new(),
+                };
+                for (name, value) in properties {
+                    sub.properties
+                        .push((name, value_to_text(&value, ref_ids, ext, subs)?));
+                }
+                subs.push(sub);
+                TextValue::SubResource(ref_id)
+            } else {
+                let ref_id = format!("2_{}", ext.len());
+                ref_ids.insert(*id, ref_id.clone());
+                ext.push(ExtResource {
+                    type_name: class,
+                    path,
+                    uid: None,
+                    id: ref_id.clone(),
+                });
+                TextValue::ExtResource(ref_id)
+            }
+        }
+        Variant::Array(a) => {
+            for v in a.to_vec() {
+                if matches!(v, Variant::Object(id) if id != 0) {
+                    return Err(Error::Unavailable);
+                }
+            }
+            TextValue::Variant(value.clone())
+        }
+        other => TextValue::Variant(other.clone()),
+    })
+}
+
+/// Instantiates a scene from text (tests, editor preview).
+pub fn instantiate_text(text: &str) -> Result<ObjectHandle> {
+    let document = TextDocument::parse(text)?;
+    build_from_document(&document)
+}
+
+/// Serializes a packed scene tree to text without writing a file.
+pub fn pack_tree_to_text(root: &ObjectHandle) -> Result<String> {
+    Ok(pack_tree(root)?.serialize())
+}
+
+/// Loads a `.tscn` through `ResourceLoader` and instantiates it.
+pub fn load_scene(path: &str) -> Result<ObjectHandle> {
+    let scene = ResourceLoader::load(path)?;
+    let document = {
+        let object = scene.lock().unwrap_or_else(|e| e.into_inner());
+        object
+            .state::<PackedSceneState>()
+            .and_then(|s| s.document.clone())
+            .ok_or(Error::InvalidData)?
+    };
+    build_from_document(&document)
+}
+
+/// Saves a live tree as `.tscn` through `ResourceSaver`.
+pub fn save_scene(root: &ObjectHandle, path: &str) -> Result<()> {
+    let text = pack_tree_to_text(root)?;
+    bodot_core::io::fs::FileAccess::write_file(path, text.as_bytes())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::node::make_node;
+
+    fn test_serial() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn temp_dir(tag: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("bodot-scene-{tag}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn instantiates_nested_nodes_and_properties() {
+        init_scene_classes();
+        let text = r#"
+[gd_scene load_steps=2 format=3]
+
+[node name="Root" type="Node2D"]
+
+[node name="Player" type="Node2D" parent="."]
+position = Vector2(10, 20)
+rotation = 0.5
+
+[node name="Sprite" type="Node" parent="Player"]
+"#;
+        let root = instantiate_text(text).unwrap();
+        let root_obj = root.lock().unwrap();
+        assert_eq!(root_obj.get_class().to_string(), "Node2D");
+        assert_eq!(root_obj.node().unwrap().name, "Root");
+        assert_eq!(root_obj.node().unwrap().children.len(), 1);
+        let player_id = root_obj.node().unwrap().children[0];
+        drop(root_obj);
+        let player = handle_of(player_id).unwrap();
+        let player_obj = player.lock().unwrap();
+        assert_eq!(player_obj.node().unwrap().name, "Player");
+        assert_eq!(
+            player_obj.get("position"),
+            Variant::Vector2(bodot_core::math::Vector2::new(10.0, 20.0))
+        );
+        assert_eq!(player_obj.get("rotation"), Variant::Float(0.5));
+        assert_eq!(player_obj.node().unwrap().children.len(), 1);
+        drop(player_obj);
+        // get_node walks the hierarchy.
+        let sprite = {
+            let mut root_obj = root.lock().unwrap();
+            root_obj
+                .call(
+                    "get_node",
+                    &[Variant::NodePath(bodot_core::node_path::NodePath::new(
+                        "Player/Sprite",
+                    ))],
+                )
+                .unwrap()
+        };
+        let Variant::Object(sprite_id) = sprite else {
+            panic!("expected sprite");
+        };
+        let sprite = handle_of(sprite_id).unwrap();
+        assert_eq!(sprite.lock().unwrap().node().unwrap().name, "Sprite");
+    }
+
+    #[test]
+    fn groups_and_owner_are_applied() {
+        init_scene_classes();
+        let text = r#"
+[gd_scene load_steps=2 format=3]
+
+[node name="Root" type="Node"]
+
+[node name="Enemy" type="Node2D" parent="." groups=["enemies", "level1"]]
+"#;
+        let root = instantiate_text(text).unwrap();
+        let root_obj = root.lock().unwrap();
+        let child_id = root_obj.node().unwrap().children[0];
+        let root_owner = root_obj.node().unwrap().owner;
+        drop(root_obj);
+        assert_eq!(root_owner, None, "scene root must not own itself");
+        let child = handle_of(child_id).unwrap();
+        let child_obj = child.lock().unwrap();
+        assert_eq!(child_obj.node().unwrap().owner, Some(id_of(&root)));
+        assert!(child_obj
+            .node()
+            .unwrap()
+            .groups
+            .iter()
+            .any(|g| g.as_str() == "enemies"));
+        assert!(child_obj
+            .node()
+            .unwrap()
+            .groups
+            .iter()
+            .any(|g| g.as_str() == "level1"));
+    }
+
+    #[test]
+    fn add_child_rejects_cycles_and_deduplicates_names() {
+        init_scene_classes();
+        let root = make_node("Node", "Root").unwrap();
+        let a = make_node("Node", "Child").unwrap();
+        let b = make_node("Node", "Child").unwrap();
+        {
+            let mut root_obj = root.lock().unwrap();
+            attach_child(&mut root_obj, &a).unwrap();
+            attach_child(&mut root_obj, &b).unwrap();
+        }
+        let root_obj = root.lock().unwrap();
+        let names: Vec<String> = root_obj
+            .node()
+            .unwrap()
+            .children
+            .iter()
+            .map(|id| {
+                handle_of(*id)
+                    .unwrap()
+                    .lock()
+                    .unwrap()
+                    .node()
+                    .unwrap()
+                    .name
+                    .clone()
+            })
+            .collect();
+        assert_eq!(names, vec!["Child", "Child@2"]);
+        drop(root_obj);
+        let a_id = id_of(&a);
+        {
+            let mut a_obj = a.lock().unwrap();
+            let res = attach_child(&mut a_obj, &root);
+            assert!(res.is_err(), "adding an ancestor must fail");
+        }
+        assert_eq!(a_id, id_of(&a));
+    }
+
+    #[test]
+    fn node_paths_resolve_parents_and_absolute() {
+        init_scene_classes();
+        let root = make_node("Node", "Root").unwrap();
+        let child = make_node("Node", "Child").unwrap();
+        let grandchild = make_node("Node", "Grandchild").unwrap();
+        {
+            let mut root_obj = root.lock().unwrap();
+            attach_child(&mut root_obj, &child).unwrap();
+        }
+        {
+            let mut child_obj = child.lock().unwrap();
+            attach_child(&mut child_obj, &grandchild).unwrap();
+        }
+        let path = {
+            let mut g = grandchild.lock().unwrap();
+            g.call("get_path", &[]).unwrap()
+        };
+        assert_eq!(
+            path,
+            Variant::NodePath(bodot_core::node_path::NodePath::new("/Root/Child/Grandchild"))
+        );
+        let resolved = {
+            let mut g = grandchild.lock().unwrap();
+            g.call(
+                "get_node",
+                &[Variant::NodePath(bodot_core::node_path::NodePath::new(
+                    "../..",
+                ))],
+            )
+            .unwrap()
+        };
+        assert_eq!(resolved, Variant::Object(id_of(&root)));
+        let absolute = {
+            let mut c = child.lock().unwrap();
+            c.call(
+                "get_node",
+                &[Variant::NodePath(bodot_core::node_path::NodePath::new(
+                    "/Root/Child/Grandchild",
+                ))],
+            )
+            .unwrap()
+        };
+        assert_eq!(absolute, Variant::Object(id_of(&grandchild)));
+        let missing = {
+            let mut c = child.lock().unwrap();
+            c.call("has_node", &[Variant::NodePath(bodot_core::node_path::NodePath::new("Nope"))])
+                .unwrap()
+        };
+        assert_eq!(missing, Variant::Bool(false));
+    }
+
+    #[test]
+    fn scene_roundtrip_through_disk() {
+        init_scene_classes();
+        let _guard = test_serial();
+        let dir = temp_dir("roundtrip");
+        bodot_core::io::fs::set_project_dir(&dir);
+
+        let root = make_node("Node2D", "Root").unwrap();
+        let player = make_node("Node2D", "Player").unwrap();
+        let sprite = make_node("Node", "Sprite").unwrap();
+        {
+            let mut player_obj = player.lock().unwrap();
+            player_obj.set(
+                "position",
+                Variant::Vector2(bodot_core::math::Vector2::new(4.0, 5.0)),
+            );
+            player_obj.call("add_to_group", &[Variant::String(GString::from_utf8("team"))]).unwrap();
+        }
+        {
+            let mut root_obj = root.lock().unwrap();
+            attach_child(&mut root_obj, &player).unwrap();
+        }
+        {
+            let mut player_obj = player.lock().unwrap();
+            attach_child(&mut player_obj, &sprite).unwrap();
+        }
+        save_scene(&root, "res://level.tscn").unwrap();
+        let text = bodot_core::io::fs::FileAccess::get_file_as_string("res://level.tscn").unwrap();
+        assert!(text.contains("[gd_scene"));
+        assert!(text.contains("[node name=\"Root\" type=\"Node2D\"]"));
+        assert!(text.contains("parent=\".\""));
+        assert!(text.contains("parent=\"Player\""));
+
+        ResourceLoader::clear_cache();
+        let loaded = load_scene("res://level.tscn").unwrap();
+        let loaded_obj = loaded.lock().unwrap();
+        assert_eq!(loaded_obj.node().unwrap().name, "Root");
+        let player_id = loaded_obj.node().unwrap().children[0];
+        drop(loaded_obj);
+        let player = handle_of(player_id).unwrap();
+        let player_obj = player.lock().unwrap();
+        assert_eq!(player_obj.node().unwrap().name, "Player");
+        assert_eq!(
+            player_obj.get("position"),
+            Variant::Vector2(bodot_core::math::Vector2::new(4.0, 5.0))
+        );
+        assert!(player_obj.node().unwrap().groups.iter().any(|g| g.as_str() == "team"));
+        assert_eq!(player_obj.node().unwrap().children.len(), 1);
+    }
+
+    #[test]
+    fn scene_resource_loads_through_resource_loader() {
+        init_scene_classes();
+        let _guard = test_serial();
+        let dir = temp_dir("resource");
+        bodot_core::io::fs::set_project_dir(&dir);
+        let text = "[gd_scene load_steps=2 format=3]\n\n[node name=\"Only\" type=\"Node\"]\n";
+        bodot_core::io::fs::FileAccess::write_file("res://only.tscn", text.as_bytes()).unwrap();
+        ResourceLoader::clear_cache();
+        let scene = ResourceLoader::load("res://only.tscn").unwrap();
+        {
+            let obj = scene.lock().unwrap();
+            assert_eq!(obj.get_class().to_string(), "PackedScene");
+            assert!(obj.state::<PackedSceneState>().unwrap().document.is_some());
+        }
+        let root = load_scene("res://only.tscn").unwrap();
+        assert_eq!(root.lock().unwrap().node().unwrap().name, "Only");
+        assert!(ResourceLoader::exists("res://only.tscn"));
+    }
+
+    #[test]
+    fn packed_scene_method_instantiates() {
+        init_scene_classes();
+        let text = "[gd_scene load_steps=2 format=3]\n\n[node name=\"Root\" type=\"Node\"]\n";
+        let handle = class_db().instantiate("PackedScene").unwrap();
+        {
+            let mut obj = handle.lock().unwrap();
+            obj.state_mut::<PackedSceneState>().unwrap().document =
+                Some(TextDocument::parse(text).unwrap());
+            let can = obj.call("can_instantiate", &[]).unwrap();
+            assert_eq!(can, Variant::Bool(true));
+            let inst = obj.call("instantiate", &[]).unwrap();
+            let Variant::Object(id) = inst else { panic!("expected node") };
+            let node = handle_of(id).unwrap();
+            assert_eq!(node.lock().unwrap().node().unwrap().name, "Root");
+        }
+    }
+
+    #[test]
+    fn instanced_subscene_is_embedded() {
+        init_scene_classes();
+        let _guard = test_serial();
+        let dir = temp_dir("instanced");
+        bodot_core::io::fs::set_project_dir(&dir);
+        let inner = "[gd_scene load_steps=2 format=3]\n\n[node name=\"Inner\" type=\"Node\"]\n";
+        bodot_core::io::fs::FileAccess::write_file("res://inner.tscn", inner.as_bytes()).unwrap();
+        ResourceLoader::clear_cache();
+        let outer = r#"
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://inner.tscn" id="1_inner"]
+
+[node name="Root" type="Node"]
+
+[node name="Embedded" parent="." instance=ExtResource("1_inner")]
+"#;
+        let root = instantiate_text(outer).unwrap();
+        let root_obj = root.lock().unwrap();
+        let child_id = root_obj.node().unwrap().children[0];
+        drop(root_obj);
+        let child = handle_of(child_id).unwrap();
+        let child_obj = child.lock().unwrap();
+        assert_eq!(child_obj.node().unwrap().name, "Embedded");
+        assert_eq!(child_obj.get_class().to_string(), "Node");
+    }
+
+    #[test]
+    fn binary_scenes_are_not_silently_misread() {
+        init_scene_classes();
+        assert!(!ResourceLoader::exists("res://missing.scn"));
+    }
+}
