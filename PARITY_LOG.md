@@ -1,0 +1,82 @@
+# Bodot Parity Log
+
+Every intentional behavioral difference from `godotengine/godot@4.8-stable` is recorded here
+with the upstream file it concerns, the reason, and what would be required to remove it.
+Anything not listed is intended to match upstream exactly.
+
+## `bodot-core`
+
+### `Basis::affine_inverse` on a singular matrix
+- Upstream: `core/math/basis.cpp` divides by the determinant, producing infinities/NaNs.
+- Bodot: Gauss–Jordan elimination with partial pivoting; a singular matrix returns the zero
+  matrix.
+- Reason: Rust has no defined float-division-by-zero behavior to preserve, and the zero
+  matrix is the least surprising degenerate value. Callers that need upstream's NaNs are not
+  affected in practice because no engine path inverts a singular basis intentionally.
+- Removable: return `Option<Basis>` internally and map to infinities at the API boundary.
+
+### `StringName` ordering
+- Upstream: `StringName::operator<` compares interned pointers, so ordering is arbitrary.
+- Bodot: orders by string contents.
+- Reason: deterministic ordering across runs, required for reproducible serialization and
+  tests. Equality and hashing still use the dense interned id, matching upstream's O(1)
+  semantics.
+
+### `Projection::inverse`
+- Upstream: `projection.cpp` computes the inverse analytically.
+- Bodot: general 4×4 Gauss–Jordan inverse (f64 accumulation). Results agree within float
+  tolerance; the analytic form is faster but the general form is easier to audit.
+- Removable: port the analytic inverse and keep the Gauss–Jordan version as a test oracle.
+
+### `Variant` hashing of composite math types
+- Upstream hashes the raw bytes of `Transform2D`/`Basis`/`Projection`/etc.
+- Bodot hashes their string form for those types (component types hash bit patterns).
+- Reason: identical values must hash identically across the two implementations of the
+  same `Variant`, and the string form is the canonical textual identity. Dictionary
+  behavior is unaffected because equality is structural.
+
+### `Variant::stringify` for `Nil`
+- Upstream prints `<null>`; Bodot matches that. `String(Variant())` in GDScript prints
+  `<null>` as well, so no divergence is expected; recorded here because the value is
+  unusual.
+
+### `FileAccess` error mapping
+- Upstream returns `ERR_FILE_NOT_FOUND`, `ERR_FILE_NO_PERMISSION`, `ERR_FILE_CANT_OPEN`
+  from the platform layer.
+- Bodot maps `std::io::ErrorKind` to those codes in `FileAccess::open`. Unmapped kinds fall
+  back to `ERR_FILE_CANT_OPEN`.
+
+### PCK format
+- Upstream 4.8 writes format version 2 by default and can read 1–4, including encrypted
+  directories and relocation tables.
+- Bodot implements format v2 read/write, rejects encrypted directories with
+  `ERR_UNAUTHORIZED`, and verifies MD5 on read. v1/v3/v4 extras and encryption are tracked
+  in `ROADMAP.md` (M3).
+
+### `uid://` encoding
+- The upstream source comment claims `0x7FFFFFFFFFFFFFFF` encodes to
+  `uid://d4n4ub6itg400`; that value does not decode to the maximum id with the upstream
+  algorithm. Bodot follows the algorithm (`a`–`z`, `0`–`8`, base 35), not the stale comment.
+
+### Memory cap enforcement
+- Rust's `GlobalAlloc` cannot unwind, so a hard cap can only be enforced by returning null,
+  which aborts the process.
+- `bodot-testkit::TrackingAllocator` therefore offers two modes: `Detect` (records
+  violations, tests assert zero) and `Abort` (returns null; used for on-device profile runs
+  where an overrun must fail loudly). CI stress tests use `Detect` plus assertions on
+  `violations()` and `peak_bytes()`.
+
+### Terrain streaming
+- Upstream has no terrain streamer in `4.8-stable` (TerraBrush is a plugin); Bodot's
+  `scene::terrain` is a native addition. It follows the requested upgrade contract: budget
+  first, distance LODs, per-frame load budget, coarsen-before-evict under pressure.
+- Chunk contents are generated from a deterministic value-noise function so tests can
+  compare runs; the production path will upload real heightmap/splatmap data.
+
+## Not yet implemented (tracked, not silently dropped)
+
+- `.res`/`.scn` binary resources and `Variant` binary encoding.
+- `Object`/`RefCounted`/`ClassDB`.
+- Compressed/encrypted `FileAccess`, ZIP mounting, `Marshalls`, `JSON`, `RegEx`.
+- Everything in `bodot-drivers`, `bodot-servers`, `bodot-modules`, `bodot-platform`,
+  `bodot-editor`, `bodot-main` beyond their crate scaffolds.
