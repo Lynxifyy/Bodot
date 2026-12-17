@@ -11,6 +11,7 @@ repository = "https://github.com/Lynxifyy/Bodot"
 authors = ["Lynxifyy <Lynxifyy@proton.me>"]
 
 [workspace.dependencies]
+libc = "0.2"
 bodot-core = { path = "crates/bodot-core" }
 bodot-drivers = { path = "crates/bodot-drivers" }
 bodot-servers = { path = "crates/bodot-servers" }

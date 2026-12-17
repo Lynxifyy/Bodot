@@ -289,6 +289,25 @@ impl FileAccess {
         self.store_buffer(s.as_bytes());
     }
 
+    /// `FileAccess::store_var`: a 32-bit byte length followed by the encoded
+    /// variant.
+    pub fn store_var(&mut self, value: &crate::variant::Variant, full_objects: bool) -> Result<()> {
+        let bytes = crate::io::marshalls::encode_variant(value, full_objects)?;
+        self.store_32(bytes.len() as u32);
+        self.store_buffer(&bytes);
+        Ok(())
+    }
+
+    /// `FileAccess::get_var`.
+    pub fn get_var(&mut self, allow_objects: bool) -> Result<crate::variant::Variant> {
+        let len = self.get_32() as usize;
+        let bytes = self.get_buffer(len);
+        if bytes.len() != len {
+            return Err(Error::FileCorrupt);
+        }
+        Ok(crate::io::marshalls::decode_variant(&bytes, allow_objects)?.0)
+    }
+
     /// Reads a whole file, or `None` if it cannot be opened.
     pub fn get_file_as_bytes(path: &str) -> Option<Vec<u8>> {
         fs::read(globalize_path(path)).ok()

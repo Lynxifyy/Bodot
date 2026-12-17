@@ -9,3 +9,4 @@ authors.workspace = true
 
 [dependencies]
 indexmap.workspace = true
+libc.workspace = true

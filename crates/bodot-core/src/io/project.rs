@@ -306,6 +306,7 @@ jump={
 
     #[test]
     fn missing_project_reports_not_found() {
+        let _guard = crate::io::test_serial();
         let dir = temp_dir("missing");
         assert!(matches!(ProjectSettings::load(&dir), Err(Error::FileNotFound)));
     }

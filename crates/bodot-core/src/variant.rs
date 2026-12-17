@@ -917,7 +917,10 @@ impl PartialEq for Variant {
             (Variant::Rid(a), Variant::Rid(b)) => a == b,
             (Variant::Object(a), Variant::Object(b)) => a == b,
             (Variant::Dictionary(a), Variant::Dictionary(b)) => {
-                Arc::ptr_eq(&a.data, &b.data) || a.entries() == b.entries()
+                // Dictionary equality is order-insensitive in Godot.
+                Arc::ptr_eq(&a.data, &b.data)
+                    || (a.size() == b.size()
+                        && a.entries().iter().all(|(k, v)| b.get(k).as_ref() == Some(v)))
             }
             (Variant::Array(a), Variant::Array(b)) => Arc::ptr_eq(&a.data, &b.data) || a.to_vec() == b.to_vec(),
             (Variant::PackedByteArray(a), Variant::PackedByteArray(b)) => a == b,

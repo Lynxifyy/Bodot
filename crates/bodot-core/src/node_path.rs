@@ -12,6 +12,15 @@ pub struct NodePath {
 }
 
 impl NodePath {
+    /// Builds a path from decoded name/subname lists (`NodePath(names, subnames, absolute)`).
+    pub fn from_parts(names: Vec<String>, subnames: Vec<String>, absolute: bool) -> Self {
+        Self {
+            names: names.into_iter().map(|n| GString::from_utf8(&n)).collect(),
+            subnames: subnames.into_iter().map(|n| GString::from_utf8(&n)).collect(),
+            absolute,
+        }
+    }
+
     pub fn new(path: &str) -> Self {
         let mut absolute = false;
         let mut rest = path;
