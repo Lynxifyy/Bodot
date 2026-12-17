@@ -4,8 +4,8 @@
 use bodot_core::error::{Error, Result};
 use bodot_core::math::{Transform2D, Vector2};
 use bodot_core::object::{
-    class_db, method, register_class, ClassInfo, Object, ObjectHandle, PropertyDef, PropertyInfo,
-    PropertyUsage,
+    class_db, method, register_class, signal, ClassInfo, Object, ObjectHandle, PropertyDef,
+    PropertyInfo, PropertyUsage,
 };
 use bodot_core::string::GString;
 use bodot_core::string_name::StringName;
@@ -70,6 +70,14 @@ pub fn init_node_classes() {
                 setter: Some(set_process_mode),
                 default: None,
             })
+            .signal(signal("renamed", &[]))
+            .signal(signal("tree_entered", &[]))
+            .signal(signal("tree_exiting", &[]))
+            .signal(signal("tree_exited", &[]))
+            .signal(signal("ready", &[]))
+            .signal(signal("child_entered_tree", &[("node", VariantType::Object)]))
+            .signal(signal("child_exiting_tree", &[("node", VariantType::Object)]))
+            .signal(signal("child_order_changed", &[]))
             .method(method("add_child", &[("node", VariantType::Object)], VariantType::Nil, add_child))
             .method(method("remove_child", &[("node", VariantType::Object)], VariantType::Nil, remove_child))
             .method(method(
@@ -282,16 +290,19 @@ fn set_name(object: &mut Object, value: Variant) {
     let name = value.as_string().to_string();
     let parent = object.node().and_then(|n| n.parent);
     let id = object.get_instance_id().get_id();
+    let changed = object.node().map(|n| n.name != name).unwrap_or(false);
     if let Ok(node) = node_data_mut(object) {
         node.name = name.clone();
     }
+    if changed {
+        object.emit_signal("renamed", &[]).ok();
+    }
     if let Some(parent) = parent.and_then(handle_of) {
-        if let Some(node) = parent
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .node_mut()
-        {
-            node.child_names.insert(id, name);
+        // Non-blocking: the caller may already hold the parent's lock.
+        if let Ok(mut parent_obj) = parent.try_lock() {
+            if let Some(node) = parent_obj.node_mut() {
+                node.child_names.insert(id, name);
+            }
         }
     }
 }
@@ -428,6 +439,9 @@ pub fn attach_child(parent: &mut Object, child: &ObjectHandle) -> Result<()> {
     }
     if parent_in_tree {
         set_in_tree(child, true);
+        parent
+            .emit_signal("child_entered_tree", &[Variant::Object(child_id)])
+            .ok();
     }
     Ok(())
 }
@@ -449,7 +463,18 @@ pub fn remove_child_handle(parent: &mut Object, child: &ObjectHandle) {
         }
         node.child_names.remove(&child_id);
     }
+    let was_in_tree = child
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .node()
+        .map(|n| n.in_tree)
+        .unwrap_or(false);
     set_in_tree(child, false);
+    if was_in_tree {
+        parent
+            .emit_signal("child_exiting_tree", &[Variant::Object(child_id)])
+            .ok();
+    }
     let mut child_obj = child.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(node) = child_obj.node_mut() {
         node.parent = None;
@@ -482,10 +507,33 @@ fn get_parent(object: &Object, _args: &[Variant]) -> std::result::Result<Variant
 }
 
 fn child_named(parent: &Object, name: &str) -> Option<ObjectHandle> {
-    parent
-        .node()
-        .and_then(|n| n.child_id(name))
-        .and_then(handle_of)
+    let node = parent.node()?;
+    if let Some(id) = node.child_id(name) {
+        if let Some(child) = handle_of(id) {
+            // The cache can be stale when a rename happened while the parent
+            // was locked, so confirm against the child itself.
+            let confirmed = match child.try_lock() {
+                Ok(child_obj) => child_obj.node().map(|n| n.name == name).unwrap_or(false),
+                Err(_) => true,
+            };
+            if confirmed {
+                return Some(child);
+            }
+        }
+    }
+    // The cache is skipped when a rename happens while the parent is locked,
+    // so fall back to a non-blocking scan and repair the entry.
+    for id in &node.children {
+        let Some(child) = handle_of(*id) else { continue };
+        let matches = match child.try_lock() {
+            Ok(child_obj) => child_obj.node().map(|n| n.name == name).unwrap_or(false),
+            Err(_) => false,
+        };
+        if matches {
+            return Some(child);
+        }
+    }
+    None
 }
 
 /// Resolves a path starting at `object` without locking it again (the caller
@@ -890,32 +938,106 @@ pub fn make_node(class: &str, name: &str) -> Result<ObjectHandle> {
     Ok(handle)
 }
 
-/// Updates `in_tree` for a subtree and sends the matching notification.
+/// Updates `in_tree` for a subtree, sending the same notifications and signals
+/// upstream sends (`_propagate_enter_tree` / `_propagate_exit_tree` /
+/// `_propagate_ready`).
 pub fn set_in_tree(handle: &ObjectHandle, value: bool) {
+    if value {
+        enter_tree_recursive(handle);
+    } else {
+        exit_tree_recursive(handle);
+    }
+}
+
+fn enter_tree_recursive(handle: &ObjectHandle) {
     let (changed, children) = {
         let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
         let Some(node) = object.node_mut() else {
             return;
         };
-        if node.in_tree == value {
-            return;
+        let changed = !node.in_tree;
+        let children = node.children.clone();
+        if changed {
+            node.in_tree = true;
         }
-        node.in_tree = value;
-        (true, node.children.clone())
+        (changed, children)
     };
     if changed {
-        handle
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .notification(if value {
-                NOTIFICATION_ENTER_TREE
-            } else {
-                NOTIFICATION_EXIT_TREE
-            });
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        object.notification(NOTIFICATION_ENTER_TREE);
+        object.emit_signal("tree_entered", &[]).ok();
     }
     for child in children {
         if let Some(child) = handle_of(child) {
-            set_in_tree(&child, value);
+            enter_tree_recursive(&child);
+        }
+    }
+    ready_recursive(handle);
+}
+
+fn ready_recursive(handle: &ObjectHandle) {
+    let (children, needs_ready) = {
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(node) = object.node_mut() else {
+            return;
+        };
+        if !node.in_tree || node.ready_sent {
+            return;
+        }
+        node.ready_sent = true;
+        (node.children.clone(), true)
+    };
+    if needs_ready {
+        for child in children {
+            if let Some(child) = handle_of(child) {
+                ready_recursive(&child);
+            }
+        }
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        object.notification(NOTIFICATION_READY);
+        object.emit_signal("ready", &[]).ok();
+    }
+}
+
+fn exit_tree_recursive(handle: &ObjectHandle) {
+    let (changed, children, parent_id) = {
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(node) = object.node_mut() else {
+            return;
+        };
+        let changed = node.in_tree;
+        let children = node.children.clone();
+        let parent_id = node.parent;
+        if changed {
+            node.in_tree = false;
+            node.ready_sent = false;
+        }
+        (changed, children, parent_id)
+    };
+    if !changed {
+        return;
+    }
+    {
+        let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        object.emit_signal("tree_exiting", &[]).ok();
+        object.notification(NOTIFICATION_EXIT_TREE);
+    }
+    for child in children {
+        if let Some(child) = handle_of(child) {
+            exit_tree_recursive(&child);
+        }
+    }
+    handle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .emit_signal("tree_exited", &[])
+        .ok();
+    if let Some(parent) = parent_id.and_then(handle_of) {
+        // The caller usually holds the parent's lock during removal.
+        if let Ok(mut parent_obj) = parent.try_lock() {
+            parent_obj
+                .emit_signal("child_exiting_tree", &[Variant::Object(id_of(handle))])
+                .ok();
         }
     }
 }
@@ -950,4 +1072,167 @@ pub fn is_node_meta_property(name: &str) -> bool {
 /// Helper used by savers to mark a property as storage.
 pub fn storage_usage() -> PropertyUsage {
     PropertyUsage::new(PropertyUsage::STORAGE)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bodot_core::node_path::NodePath;
+    use bodot_core::variant::Callable;
+    use std::sync::atomic::{AtomicI64, Ordering};
+
+    static EVENTS: std::sync::Mutex<Vec<(String, i32)>> = std::sync::Mutex::new(Vec::new());
+
+    fn probe_notification(object: &mut Object, what: i32) {
+        if matches!(
+            what,
+            NOTIFICATION_ENTER_TREE | NOTIFICATION_EXIT_TREE | NOTIFICATION_READY
+        ) {
+            let name = object
+                .node()
+                .map(|n| n.name.clone())
+                .unwrap_or_default();
+            EVENTS
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .push((name, what));
+        }
+    }
+
+    fn lifecycle_serial() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn init_probe() {
+        init_node_classes();
+        if !class_db().class_exists("LifecycleProbe") {
+            register_class(
+                ClassInfo::new("LifecycleProbe", Some("Node"))
+                    .constructor(|| Box::new(()))
+                    .notification_handler(probe_notification),
+            )
+            .unwrap();
+        }
+        EVENTS.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    }
+
+    fn events() -> Vec<(String, i32)> {
+        EVENTS.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    fn probe(name: &str) -> ObjectHandle {
+        let node = make_node("LifecycleProbe", name).unwrap();
+        node
+    }
+
+    #[test]
+    fn enter_exit_and_ready_order() {
+        let _guard = lifecycle_serial();
+        init_probe();
+        let parent = probe("P");
+        let child = probe("C");
+        {
+            let mut parent_obj = parent.lock().unwrap();
+            attach_child(&mut parent_obj, &child).unwrap();
+        }
+        set_in_tree(&parent, true);
+        let seen = events();
+        assert_eq!(
+            seen,
+            vec![
+                ("P".to_string(), NOTIFICATION_ENTER_TREE),
+                ("C".to_string(), NOTIFICATION_ENTER_TREE),
+                ("C".to_string(), NOTIFICATION_READY),
+                ("P".to_string(), NOTIFICATION_READY),
+            ]
+        );
+        EVENTS.lock().unwrap_or_else(|e| e.into_inner()).clear();
+        set_in_tree(&parent, false);
+        let seen = events();
+        assert_eq!(
+            seen,
+            vec![
+                ("P".to_string(), NOTIFICATION_EXIT_TREE),
+                ("C".to_string(), NOTIFICATION_EXIT_TREE),
+            ]
+        );
+    }
+
+    #[test]
+    fn lifecycle_signals_fire() {
+        let _guard = lifecycle_serial();
+        init_probe();
+        static ENTERED: AtomicI64 = AtomicI64::new(0);
+        static READY: AtomicI64 = AtomicI64::new(0);
+        static RENAMED: AtomicI64 = AtomicI64::new(0);
+        ENTERED.store(0, Ordering::SeqCst);
+        READY.store(0, Ordering::SeqCst);
+        RENAMED.store(0, Ordering::SeqCst);
+
+        let node = probe("A");
+        {
+            let mut obj = node.lock().unwrap();
+            obj.connect(
+                "tree_entered",
+                Callable::custom(|_| {
+                    ENTERED.fetch_add(1, Ordering::SeqCst);
+                    Variant::Nil
+                }),
+            )
+            .unwrap();
+            obj.connect(
+                "ready",
+                Callable::custom(|_| {
+                    READY.fetch_add(1, Ordering::SeqCst);
+                    Variant::Nil
+                }),
+            )
+            .unwrap();
+            obj.connect(
+                "renamed",
+                Callable::custom(|_| {
+                    RENAMED.fetch_add(1, Ordering::SeqCst);
+                    Variant::Nil
+                }),
+            )
+            .unwrap();
+        }
+        set_in_tree(&node, true);
+        assert_eq!(ENTERED.load(Ordering::SeqCst), 1);
+        assert_eq!(READY.load(Ordering::SeqCst), 1);
+
+        {
+            let mut obj = node.lock().unwrap();
+            obj.set("name", Variant::String(bodot_core::string::GString::from_utf8("B")));
+        }
+        assert_eq!(RENAMED.load(Ordering::SeqCst), 1);
+        set_in_tree(&node, true);
+        assert_eq!(ENTERED.load(Ordering::SeqCst), 1, "re-entering is a no-op");
+    }
+
+    #[test]
+    fn renamed_updates_the_parent_cache() {
+        let _guard = lifecycle_serial();
+        init_probe();
+        let parent = probe("P");
+        let child = probe("Old");
+        {
+            let mut parent_obj = parent.lock().unwrap();
+            attach_child(&mut parent_obj, &child).unwrap();
+            let mut child_obj = child.lock().unwrap();
+            child_obj.set(
+                "name",
+                Variant::String(bodot_core::string::GString::from_utf8("New")),
+            );
+        }
+        let mut parent_obj = parent.lock().unwrap();
+        let found = parent_obj.call("get_node", &[Variant::NodePath(bodot_core::node_path::NodePath::new("New"))]);
+        assert_eq!(found.unwrap(), Variant::Object(id_of(&child)));
+        let stale = parent_obj.call(
+            "get_node",
+            &[Variant::NodePath(NodePath::new("Old"))],
+        );
+        assert!(stale.is_err(), "stale cached name must not resolve");
+    }
 }
