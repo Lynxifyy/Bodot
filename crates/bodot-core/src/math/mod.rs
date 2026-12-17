@@ -3,6 +3,7 @@
 //! Scalar type and constants follow the upstream default build: `real_t` is a
 //! 32-bit float (`REAL_T_IS_DOUBLE` off), while `Variant` floats are 64-bit.
 
+mod a_star;
 mod basis;
 mod color;
 mod misc;
@@ -12,6 +13,7 @@ mod rect;
 mod transform;
 mod vectors;
 
+pub use a_star::{init_astar_classes, AStar, AStarPosition};
 pub use basis::{Basis, EulerOrder, Quaternion};
 pub use color::{Color, NamedColor};
 pub use misc::{Aabb, Plane, Projection};

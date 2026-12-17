@@ -202,6 +202,23 @@ Anything not listed is intended to match upstream exactly.
 - Sequence and float values are pinned by tests against an independent PCG32
   implementation (seed 42).
 
+### `AStar2D` / `AStar3D`
+- One solver (`math::a_star::AStar<P>`) backs both classes; positions are `Vector2`
+  and `Vector3` and the default costs are `distance_to` / `distance_to` squared only
+  for closest-point queries, as upstream.
+- Ported exactly: the open list ordering (`f` ascending, ties prefer larger `g`),
+  `open_pass`/`closed_pass` generation counters, `abs_f`/`abs_g` tracking for partial
+  paths, weight scales, disabled points, one-way segments with the
+  `unlinked_neighbors` bookkeeping, id reuse through `last_free_id`, closest point
+  (lowest id wins ties) and closest point on a segment.
+- `get_id_path` returns `PackedInt64Array`; `get_point_path` returns
+  `PackedVector2Array` / `PackedVector3Array` like the bindings.
+- Deviation: `_filter_neighbor`, `_estimate_cost` and `_compute_cost` are GDExtension
+  virtuals. Without scripting there is nothing to call, so the flag is stored and
+  reported but no filtering happens. `get_point_capacity` reports
+  `max(reserve_space, map capacity)` instead of the C++ `AHashMap` bucket count.
+- Classes are registered from `bodot-core` (upstream keeps `AStar2D` in `scene/2d`).
+
 ## Not yet implemented (tracked, not silently dropped)
 
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.
