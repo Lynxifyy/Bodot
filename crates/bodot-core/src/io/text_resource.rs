@@ -121,14 +121,15 @@ impl TextDocument {
         let mut out = String::new();
         out.push('[');
         out.push_str(&self.header.tag);
+        // Upstream writes `type` first, then `load_steps`, `format` and `uid`.
+        if let Some(t) = &self.header.resource_type {
+            out.push_str(&format!(" type=\"{t}\""));
+        }
         if self.header.load_steps > 0 {
             out.push_str(&format!(" load_steps={}", self.header.load_steps));
         }
         if self.header.format > 0 {
             out.push_str(&format!(" format={}", self.header.format));
-        }
-        if let Some(t) = &self.header.resource_type {
-            out.push_str(&format!(" type=\"{t}\""));
         }
         if let Some(uid) = &self.header.uid {
             out.push_str(&format!(" uid=\"{uid}\""));
