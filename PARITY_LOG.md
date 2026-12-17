@@ -179,6 +179,29 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `Node.reparent` and `Node.duplicate`
+- `reparent(parent, keep_global_transform=true)` is `remove_child` + `add_child`, as
+  upstream, with the 2D/3D global transform saved before the move and restored after
+  (upstream does this in `Node2D::reparent`/`Node3D::reparent`). Tree exit/enter and the
+  `ready` pass are re-run for the moved subtree, so `tree_exiting`/`tree_entered` and
+  `ready` fire again exactly once.
+- Owner reassignment matches upstream: if the node's owner is the new parent or one of
+  its ancestors, every moved node that shared that owner gets it back after the move.
+- Errors: reparenting to itself, to a descendant, or reparenting a node without a parent.
+- `duplicate(flags=15)` copies `PROPERTY_USAGE_STORAGE` properties, the node name, groups
+  (`DUPLICATE_GROUPS`), and the subtree in order; children owned by the duplicated root
+  are re-owned by the copy. `DUPLICATE_SIGNALS`/`DUPLICATE_SCRIPTS`/
+  `DUPLICATE_USE_INSTANTIATION` are accepted but have no effect yet: signal connections
+  cannot be enumerated, there is no scripting, and instantiation-based duplication needs
+  the scene file cache.
+- **Fixed en route:** `global_*` properties were registered with the default
+  `STORAGE | EDITOR` usage, so the `.tscn` writer was serializing derived transforms and
+  `duplicate()` deadlocked copying them (their getters lock the parent while the caller
+  holds it). They now carry `PROPERTY_USAGE_NONE`, matching upstream.
+- Two lock-avoidance rules in this code: the receiver is already locked when a method
+  runs, so (a) read the parent id from the `Variant` argument instead of locking the
+  parent handle, and (b) never call `id_of()` on a handle the caller may hold.
+
 ### `Node3D` transforms
 - `Node3DState` keeps the composed `Transform3D` plus the euler rotation and its
   order (default `YXZ`, as upstream), invalidating the cached euler whenever the

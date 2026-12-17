@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 use bodot_core::math::{Basis, EulerOrder, Quaternion, Transform3D, Vector3};
 use bodot_core::object::{
     class_db, method, method_with_defaults, register_class, ClassInfo, Object, PropertyDef,
-    PropertyInfo,
+    PropertyInfo, PropertyUsage,
 };
 use bodot_core::variant::{Variant, VariantType};
 
@@ -181,6 +181,15 @@ pub(crate) fn register_node3d_class() {
             m_look_at_from_position,
         ));
         register_class(builder).unwrap();
+        for name in [
+            "global_position",
+            "global_basis",
+            "global_rotation",
+            "global_rotation_degrees",
+            "global_transform",
+        ] {
+            class_db().set_property_usage("Node3D", name, PropertyUsage::NONE);
+        }
     });
 }
 
@@ -452,7 +461,7 @@ fn parent_global_transform(object: &Object) -> Transform3D {
     result
 }
 
-fn global_transform(object: &Object) -> Transform3D {
+pub(crate) fn global_transform_of(object: &Object) -> Transform3D {
     parent_global_transform(object) * local_transform(object)
 }
 
@@ -461,6 +470,10 @@ fn set_local(object: &mut Object, transform: Transform3D) {
         state.transform = transform;
         state.euler_valid = false;
     }
+}
+
+pub(crate) fn set_global_transform_of(object: &mut Object, transform: Transform3D) {
+    set_global(object, transform);
 }
 
 fn set_global(object: &mut Object, transform: Transform3D) {
@@ -613,7 +626,7 @@ fn set_transform(object: &mut Object, value: Variant) {
 }
 
 fn get_global_transform(object: &Object) -> Variant {
-    Variant::Transform3D(global_transform(object))
+    Variant::Transform3D(global_transform_of(object))
 }
 
 fn set_global_transform(object: &mut Object, value: Variant) {
@@ -623,24 +636,24 @@ fn set_global_transform(object: &mut Object, value: Variant) {
 }
 
 fn get_global_position(object: &Object) -> Variant {
-    Variant::Vector3(global_transform(object).origin)
+    Variant::Vector3(global_transform_of(object).origin)
 }
 
 fn set_global_position(object: &mut Object, value: Variant) {
     if let Variant::Vector3(position) = value {
-        let mut transform = global_transform(object);
+        let mut transform = global_transform_of(object);
         transform.origin = position;
         set_global(object, transform);
     }
 }
 
 fn get_global_basis(object: &Object) -> Variant {
-    Variant::Basis(global_transform(object).basis)
+    Variant::Basis(global_transform_of(object).basis)
 }
 
 fn set_global_basis(object: &mut Object, value: Variant) {
     if let Variant::Basis(basis) = value {
-        let mut transform = global_transform(object);
+        let mut transform = global_transform_of(object);
         transform.basis = basis;
         set_global(object, transform);
     }
@@ -650,7 +663,7 @@ fn get_global_rotation(object: &Object) -> Variant {
     let order = state(object)
         .map(|s| s.rotation_order)
         .unwrap_or(EulerOrder::YXZ);
-    Variant::Vector3(global_transform(object).basis.get_euler(order))
+    Variant::Vector3(global_transform_of(object).basis.get_euler(order))
 }
 
 fn set_global_rotation(object: &mut Object, value: Variant) {
@@ -658,7 +671,7 @@ fn set_global_rotation(object: &mut Object, value: Variant) {
         let order = state(object)
             .map(|s| s.rotation_order)
             .unwrap_or(EulerOrder::YXZ);
-        let mut transform = global_transform(object);
+        let mut transform = global_transform_of(object);
         transform.basis =
             Basis::from_euler(rotation, order) * Basis::from_scale(transform.basis.get_scale());
         set_global(object, transform);
@@ -829,7 +842,7 @@ fn m_global_rotate(object: &mut Object, args: &[Variant]) -> std::result::Result
     let axis = vec3_arg(args, 0)
         .ok_or_else(|| "global_rotate: expected Vector3 axis".to_string())?;
     let angle = float_arg(args, 1);
-    let mut transform = global_transform(object);
+    let mut transform = global_transform_of(object);
     transform.basis = transform.basis.rotated(axis, angle);
     set_global(object, transform);
     Ok(Variant::Nil)
@@ -837,7 +850,7 @@ fn m_global_rotate(object: &mut Object, args: &[Variant]) -> std::result::Result
 
 fn m_global_scale(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
     let scale = vec3_arg(args, 0).ok_or_else(|| "global_scale: expected Vector3".to_string())?;
-    let mut transform = global_transform(object);
+    let mut transform = global_transform_of(object);
     transform.basis.scale(scale);
     set_global(object, transform);
     Ok(Variant::Nil)
@@ -849,7 +862,7 @@ fn m_global_translate(
 ) -> std::result::Result<Variant, String> {
     let offset =
         vec3_arg(args, 0).ok_or_else(|| "global_translate: expected Vector3".to_string())?;
-    let mut transform = global_transform(object);
+    let mut transform = global_transform_of(object);
     transform.origin += offset;
     set_global(object, transform);
     Ok(Variant::Nil)
@@ -947,20 +960,20 @@ fn m_set_identity(object: &mut Object, _args: &[Variant]) -> std::result::Result
 fn m_to_local(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
     let point = vec3_arg(args, 0).ok_or_else(|| "to_local: expected Vector3".to_string())?;
     Ok(Variant::Vector3(
-        global_transform(object).affine_inverse().xform(point),
+        global_transform_of(object).affine_inverse().xform(point),
     ))
 }
 
 fn m_to_global(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
     let point = vec3_arg(args, 0).ok_or_else(|| "to_global: expected Vector3".to_string())?;
-    Ok(Variant::Vector3(global_transform(object).xform(point)))
+    Ok(Variant::Vector3(global_transform_of(object).xform(point)))
 }
 
 fn m_look_at(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
     let target = vec3_arg(args, 0).ok_or_else(|| "look_at: expected Vector3".to_string())?;
     let up = vec3_arg(args, 1).unwrap_or(Vector3::new(0.0, 1.0, 0.0));
     let use_model_front = args.get(2).map(|v| v.as_bool()).unwrap_or(false);
-    let transform = global_transform(object);
+    let transform = global_transform_of(object);
     if transform.origin == target {
         return Ok(Variant::Nil);
     }
@@ -981,7 +994,7 @@ fn m_look_at_from_position(
     if position == target {
         return Ok(Variant::Nil);
     }
-    let mut transform = global_transform(object);
+    let mut transform = global_transform_of(object);
     transform.origin = position;
     set_global(object, transform.looking_at(target, up, use_model_front));
     Ok(Variant::Nil)
