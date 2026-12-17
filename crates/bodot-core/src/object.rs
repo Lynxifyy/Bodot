@@ -136,6 +136,8 @@ pub struct MethodInfo {
     pub flags: MethodFlags,
     pub args: Vec<PropertyInfo>,
     pub return_info: PropertyInfo,
+    /// Values for trailing optional arguments (`default_arguments` upstream).
+    pub defaults: Vec<Variant>,
     pub call: MethodFn,
 }
 
@@ -231,12 +233,26 @@ impl ClassInfo {
 }
 
 /// Convenience builders for method/property/signal definitions.
+/// Declares a method with trailing optional arguments.
+pub fn method_with_defaults(
+    name: &str,
+    args: &[(&str, crate::variant::VariantType)],
+    defaults: &[Variant],
+    return_type: crate::variant::VariantType,
+    call: MethodFn,
+) -> MethodInfo {
+    let mut info = method(name, args, return_type, call);
+    info.defaults = defaults.to_vec();
+    info
+}
+
 pub fn method(name: &str, args: &[(&str, crate::variant::VariantType)], return_type: crate::variant::VariantType, call: MethodFn) -> MethodInfo {
     MethodInfo {
         name: StringName::new(name),
         flags: MethodFlags(MethodFlags::NORMAL),
         args: args.iter().map(|(n, t)| PropertyInfo::new(n, *t)).collect(),
         return_info: PropertyInfo::new("", return_type),
+        defaults: Vec::new(),
         call,
     }
 }
@@ -518,6 +534,7 @@ pub struct NodeData {
     pub process_mode: i64,
     pub scene_file_path: String,
     pub internal: bool,
+    pub in_tree: bool,
 }
 
 impl NodeData {
@@ -823,7 +840,10 @@ impl Object {
     pub fn call(&mut self, method: &str, args: &[Variant]) -> std::result::Result<Variant, String> {
         match class_db().find_method(&self.class.to_string(), method) {
             Some(info) => {
-                if !info.flags.has(MethodFlags::VARARG) && args.len() != info.args.len() {
+                if !info.flags.has(MethodFlags::VARARG)
+                    && (args.len() > info.args.len()
+                        || args.len() + info.defaults.len() < info.args.len())
+                {
                     return Err(format!(
                         "Error calling method '{}' on '{}': expected {} arguments, got {}",
                         method,
@@ -832,7 +852,13 @@ impl Object {
                         args.len()
                     ));
                 }
-                (info.call)(self, args)
+                let mut call_args = args.to_vec();
+                let missing = info.args.len().saturating_sub(call_args.len());
+                if missing > 0 {
+                    let skip = info.defaults.len() - missing;
+                    call_args.extend(info.defaults[skip..].iter().cloned());
+                }
+                (info.call)(self, &call_args)
             }
             None => Err(format!(
                 "Invalid call. Nonexistent function '{}' in base '{}'.",
@@ -990,6 +1016,37 @@ impl ObjectDb {
 
     /// Frees every object queued with `queue_free`.
     pub fn flush_queued_deletions() -> usize {
+        // Nodes remove themselves from their parent when freed, as upstream's
+        // `Node::~Node` does.
+        let pending = {
+            let queue = deletion_queue();
+            let mut queue = queue.lock().unwrap_or_else(|e| e.into_inner());
+            std::mem::take(&mut *queue)
+        };
+        for id in &pending {
+            let raw = id.get_id();
+            let Some(handle) = Self::get(*id) else { continue };
+            let parent = handle
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .node()
+                .and_then(|n| n.parent);
+            if let Some(parent) = parent.and_then(|id| Self::get(ObjectId::from_raw(id))) {
+                let mut parent_obj = parent.lock().unwrap_or_else(|e| e.into_inner());
+                if let Some(node) = parent_obj.node_mut() {
+                    node.children.retain(|child| *child != raw);
+                    node.child_names.remove(&raw);
+                }
+            }
+        }
+        {
+            let mut queue = deletion_queue().lock().unwrap_or_else(|e| e.into_inner());
+            queue.extend(pending);
+        }
+        Self::drain_deletions()
+    }
+
+    fn drain_deletions() -> usize {
         let ids: Vec<_> = {
             let mut queue = deletion_queue().lock().unwrap_or_else(|e| e.into_inner());
             std::mem::take(&mut *queue)

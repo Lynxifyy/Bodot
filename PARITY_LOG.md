@@ -149,6 +149,31 @@ Anything not listed is intended to match upstream exactly.
 - `.scn` (binary scenes) is not registered, so `ResourceLoader` reports
   `ERR_FILE_UNRECOGNIZED` rather than misreading a binary file.
 
+### SceneTree and the main loop
+- `SceneTree` owns a `root` `Window` created on construction; the tree is registered
+  on the root's `scene_tree` metadata because there is no `SceneTree` singleton until
+  `bodot-servers`/`bodot-platform` provide one.
+- `process`/`physics_process` walk the tree pre-order, honour `process_mode`
+  (`PAUSABLE`/`WHEN_PAUSED`/`ALWAYS`/`DISABLED`) and send `NOTIFICATION_PROCESS` /
+  `NOTIFICATION_PHYSICS_PROCESS`; `paused` is a tree flag like upstream.
+- `flush_deferred_calls` then `flush_queued_deletions` run at the end of each tick.
+  A freed node now detaches itself from its parent inside `ObjectDb`, matching
+  `Node::~Node` (`children`/`child_names` are updated before the object drops).
+- Optional method arguments are supported (`MethodInfo::defaults`); `SceneTree::quit`
+  uses `exit_code = 0` as its default.
+- `Viewport`/`Window` only carry `size` and `title` so far: drawing, input routing,
+  embedded windows and `Window` layout arrive with `bodot-servers`/`bodot-platform`.
+
+### `bodot` CLI (`main/`)
+- `--path`, `--headless`, `--quit-after`, `--check-only`, `--version`, `--help` and a
+  positional scene path are implemented; unknown options fail like upstream.
+- The main loop ticks at a fixed 1/60 s step until `SceneTree::quit` or
+  `--quit-after`. `--editor`, `--script`, `--export-*` and `--doctool` are rejected as
+  unknown for now and are tracked in `ROADMAP.md` (they need the editor and GDScript).
+- `bodot --headless --path <project> --quit-after N` loads `project.godot`, resolves
+  `application/run/main_scene`, instantiates the scene and exits with
+  `SceneTree::exit_code`.
+
 ## Not yet implemented (tracked, not silently dropped)
 
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.

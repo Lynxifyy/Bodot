@@ -29,6 +29,7 @@ name = "bodot-main"
 version = "0.1.0"
 dependencies = [
  "bodot-core",
+ "bodot-scene",
 ]
 
 [[package]]
