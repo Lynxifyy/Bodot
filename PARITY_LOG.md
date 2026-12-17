@@ -179,6 +179,27 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `Node3D` transforms
+- `Node3DState` keeps the composed `Transform3D` plus the euler rotation and its
+  order (default `YXZ`, as upstream), invalidating the cached euler whenever the
+  transform or basis is written directly.
+- Implemented: `position`, `rotation`, `rotation_degrees`, `rotation_order`,
+  `quaternion`, `basis`, `scale`, `transform` and the `global_*` variants with
+  upstream formulas; `rotate`, `rotate_x/y/z`, `rotate_object_local`,
+  `global_rotate`, `global_scale`, `global_translate`, `translate`,
+  `translate_object_local`, `scale_object_local`, `orthonormalize`,
+  `set_identity`, `to_local`, `to_global`, `look_at`, `look_at_from_position`,
+  `get_parent_node_3d`.
+- `global_rotation` uses `Basis::get_euler` rather than `get_euler_normalized`, so
+  angles are not wrapped to `[-pi, pi]`; global transforms also work outside the
+  tree where upstream returns identity (kept consistent with our `Node2D`).
+- Not yet bound: visibility/`top_level`/`disable_scale`, gizmos, `World3D`, and the
+  transform notification flags. They need the scene tree's world and the rendering
+  server, and are tracked in `ROADMAP.md`.
+- `register_node3d_class` is called from `init_node_classes`; the public
+  `init_node3d_class` calls `init_node_classes` first. They cannot call each other
+  through `OnceLock` or the registration deadlocks.
+
 ### Thread-safe class registration
 - `init_node_classes`, `init_astar_classes` and `init_random_classes` now run their
   registration body exactly once through `OnceLock`. The previous
