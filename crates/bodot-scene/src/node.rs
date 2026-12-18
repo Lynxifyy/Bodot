@@ -63,6 +63,20 @@ fn register_node_classes() {
     if class_db().class_exists("Node2D") {
         return;
     }
+    ensure_node_class();
+    // `CanvasItem` is registered by `canvas_item.rs` (it owns the state and the draw
+    // list); registering it here first would shadow that.
+    crate::canvas_item::init_canvas_item_class();
+    register_node2d_class();
+}
+
+/// Registers the `Node` base class only (no `OnceLock`, so `canvas_item` can call it
+/// while `init_node_classes` is still running).
+pub fn ensure_node_class() {
+    bodot_core::object::init_object_classes();
+    if class_db().class_exists("Node") {
+        return;
+    }
     register_class(
         ClassInfo::new("Node", Some("Object"))
             .constructor(|| Box::new(()))
@@ -193,11 +207,9 @@ fn register_node_classes() {
     )
     .unwrap();
 
-    register_class(
-        ClassInfo::new("CanvasItem", Some("Node")).constructor(|| Box::new(())),
-    )
-    .unwrap();
+}
 
+fn register_node2d_class() {
     register_class(
         ClassInfo::new("Node2D", Some("CanvasItem"))
             .constructor(|| Box::new(Node2DState::default()))
