@@ -29,29 +29,31 @@ pub fn compile(script: &Script) -> Result<CompiledScript, Vec<CompileError>> {
     let mut context = Context::new();
     context.collect(&script.class);
 
-    let mut compiled = CompiledScript {
-        name: script.class.name.clone(),
-        extends: script.class.extends_chain.first().cloned(),
-        ..CompiledScript::default()
-    };
-
     for member in &script.class.members {
         if let Member::Function(function) = member {
             if function.body.is_none() || function.is_lambda {
                 continue;
             }
-            let lowered = context.compile_function(function);
-            compiled.functions.push(lowered);
+            let lowered = context.compile_function(function, None);
+            context.functions.push(lowered);
         }
     }
 
-    compiled.init = context.compile_member_init(&script.class);
-    compiled.members = context.members.clone();
-    compiled.member_defaults = context
-        .members
-        .iter()
-        .map(|name| context.member_defaults.get(name).cloned().flatten())
-        .collect();
+    let init = context.compile_member_init(&script.class);
+
+    let compiled = CompiledScript {
+        name: script.class.name.clone(),
+        extends: script.class.extends_chain.first().cloned(),
+        functions: std::mem::take(&mut context.functions),
+        members: context.members.clone(),
+        member_defaults: context
+            .members
+            .iter()
+            .map(|name| context.member_defaults.get(name).cloned().flatten())
+            .collect(),
+        signals: context.signals.iter().cloned().collect(),
+        init,
+    };
 
     if context.errors.is_empty() {
         Ok(compiled)
@@ -64,10 +66,14 @@ struct Context {
     members: Vec<String>,
     member_set: std::collections::BTreeSet<String>,
     member_defaults: std::collections::BTreeMap<String, Option<Variant>>,
+    signals: std::collections::BTreeSet<String>,
+    functions: Vec<CompiledFunction>,
+    function_names: std::collections::BTreeSet<String>,
     constants: std::collections::BTreeMap<String, Variant>,
     enums: std::collections::BTreeMap<String, std::collections::BTreeMap<String, i64>>,
     bare_enum_values: std::collections::BTreeMap<String, i64>,
     errors: Vec<CompileError>,
+    lambda_counter: usize,
 }
 
 impl Context {
@@ -76,10 +82,14 @@ impl Context {
             members: Vec::new(),
             member_set: std::collections::BTreeSet::new(),
             member_defaults: std::collections::BTreeMap::new(),
+            signals: std::collections::BTreeSet::new(),
+            functions: Vec::new(),
+            function_names: std::collections::BTreeSet::new(),
             constants: std::collections::BTreeMap::new(),
             enums: std::collections::BTreeMap::new(),
             bare_enum_values: std::collections::BTreeMap::new(),
             errors: Vec::new(),
+            lambda_counter: 0,
         }
     }
 
@@ -120,13 +130,26 @@ impl Context {
                         }
                     }
                 }
+                Member::Signal(signal) => {
+                    self.signals.insert(signal.name.clone());
+                }
+                Member::Function(function) => {
+                    if let Some(name) = &function.name {
+                        self.function_names.insert(name.clone());
+                    }
+                }
                 _ => {}
             }
         }
     }
 
-    fn compile_function(&mut self, function: &FunctionNode) -> CompiledFunction {
-        let mut fc = FnCompiler::new(self, function.name.clone().unwrap_or_default());
+    fn compile_function(
+        &mut self,
+        function: &FunctionNode,
+        name: Option<String>,
+    ) -> CompiledFunction {
+        let name = name.unwrap_or_else(|| function.name.clone().unwrap_or_default());
+        let mut fc = FnCompiler::new(self, name);
         fc.line = function.line;
         fc.push_scope();
 
@@ -153,11 +176,8 @@ impl Context {
         fc.emit(Op::Nil);
         fc.emit(Op::Return);
 
-        let name = fc.name.clone();
-        let slots = fc.next_slot;
-        let code = std::mem::take(&mut fc.code);
-        let constants = std::mem::take(&mut fc.constants);
-        self.errors.extend(fc.errors);
+        let (name, slots, code, constants, errors) = fc.finish();
+        self.errors.extend(errors);
         CompiledFunction {
             name,
             params,
@@ -190,12 +210,10 @@ impl Context {
         }
         fc.emit(Op::Nil);
         fc.emit(Op::Return);
-        let slots = fc.next_slot;
-        let code = std::mem::take(&mut fc.code);
-        let constants = std::mem::take(&mut fc.constants);
-        self.errors.extend(fc.errors);
+        let (name, slots, code, constants, errors) = fc.finish();
+        self.errors.extend(errors);
         Some(CompiledFunction {
-            name: "@init".to_string(),
+            name,
             params: Vec::new(),
             slots,
             code,
@@ -212,7 +230,7 @@ struct Loop {
 }
 
 struct FnCompiler<'a> {
-    context: &'a Context,
+    context: &'a mut Context,
     name: String,
     code: Vec<Op>,
     constants: Vec<Variant>,
@@ -224,7 +242,7 @@ struct FnCompiler<'a> {
 }
 
 impl<'a> FnCompiler<'a> {
-    fn new(context: &'a Context, name: String) -> Self {
+    fn new(context: &'a mut Context, name: String) -> Self {
         Self {
             context,
             name,
@@ -236,6 +254,16 @@ impl<'a> FnCompiler<'a> {
             errors: Vec::new(),
             line: 1,
         }
+    }
+
+    fn finish(self) -> (String, u16, Vec<Op>, Vec<Variant>, Vec<CompileError>) {
+        (
+            self.name,
+            self.next_slot,
+            self.code,
+            self.constants,
+            self.errors,
+        )
     }
 
     fn emit(&mut self, op: Op) -> usize {
@@ -461,9 +489,7 @@ impl<'a> FnCompiler<'a> {
                 }
                 self.pop_scope();
             }
-            Stmt::Match { .. } => {
-                self.error("'match' statements are not supported by the VM yet");
-            }
+            Stmt::Match { test, branches } => self.compile_match(test, branches),
             Stmt::Return(value) => {
                 match value {
                     Some(value) => self.compile_expr(value),
@@ -492,6 +518,128 @@ impl<'a> FnCompiler<'a> {
             Stmt::Expr(expression) => {
                 self.compile_expr(expression);
                 self.emit(Op::Pop);
+            }
+        }
+    }
+
+    fn compile_match(&mut self, test: &Expr, branches: &[MatchBranch]) {
+        let subject = self.temp_slot();
+        self.compile_expr(test);
+        self.emit(Op::StoreLocal(subject));
+        self.push_scope();
+
+        let mut end_jumps = Vec::new();
+        for branch in branches {
+            let mut body_jumps = Vec::new();
+            for pattern in &branch.patterns {
+                let mut fails = Vec::new();
+                self.compile_pattern(pattern, subject, &mut fails);
+                if let Some(guard) = &branch.guard {
+                    self.compile_expr(guard);
+                    let jump = self.emit(Op::JumpIfFalse(0));
+                    fails.push(jump);
+                }
+                let success = self.emit(Op::Jump(0));
+                body_jumps.push(success);
+                let next_pattern = self.here();
+                for at in fails {
+                    self.patch(at, next_pattern);
+                }
+            }
+            let skip_branch = self.emit(Op::Jump(0));
+            let body_start = self.here();
+            for at in body_jumps {
+                self.patch(at, body_start);
+            }
+            self.compile_suite(&branch.body);
+            let to_end = self.emit(Op::Jump(0));
+            end_jumps.push(to_end);
+            let next_branch = self.here();
+            self.patch(skip_branch, next_branch);
+        }
+
+        let end = self.here();
+        for at in end_jumps {
+            self.patch(at, end);
+        }
+        self.pop_scope();
+    }
+
+    /// Emits tests that jump to a `fails` entry when `pattern` does not match
+    /// the value in `slot`; matching falls through (and binds variables).
+    fn compile_pattern(&mut self, pattern: &Pattern, slot: u16, fails: &mut Vec<usize>) {
+        match pattern {
+            Pattern::Literal(value) => {
+                self.emit(Op::LoadLocal(slot));
+                let index = self.add_const(value.clone());
+                self.emit(Op::Const(index));
+                self.emit(Op::Eq);
+                let jump = self.emit(Op::JumpIfFalse(0));
+                fails.push(jump);
+            }
+            Pattern::Expression(expression) => {
+                self.emit(Op::LoadLocal(slot));
+                self.compile_expr(expression);
+                self.emit(Op::Eq);
+                let jump = self.emit(Op::JumpIfFalse(0));
+                fails.push(jump);
+            }
+            Pattern::Bind(name) => {
+                self.emit(Op::LoadLocal(slot));
+                let bound = self.declare(name);
+                self.emit(Op::StoreLocal(bound));
+            }
+            Pattern::Wildcard | Pattern::Rest => {}
+            Pattern::Array(patterns) => {
+                self.emit(Op::LoadLocal(slot));
+                let name = self.const_name("Array");
+                self.emit(Op::TypeTest(name));
+                let jump = self.emit(Op::JumpIfFalse(0));
+                fails.push(jump);
+
+                let name = self.const_name("len");
+                self.emit(Op::LoadLocal(slot));
+                self.emit(Op::Call { name, argc: 1 });
+                let count = self.add_const(Variant::Int(patterns.len() as i64));
+                self.emit(Op::Const(count));
+                self.emit(Op::Eq);
+                let jump = self.emit(Op::JumpIfFalse(0));
+                fails.push(jump);
+
+                for (index, sub) in patterns.iter().enumerate() {
+                    let element = self.temp_slot();
+                    self.emit(Op::LoadLocal(slot));
+                    let position = self.add_const(Variant::Int(index as i64));
+                    self.emit(Op::Const(position));
+                    self.emit(Op::Index);
+                    self.emit(Op::StoreLocal(element));
+                    self.compile_pattern(sub, element, fails);
+                }
+            }
+            Pattern::Dictionary(entries) => {
+                self.emit(Op::LoadLocal(slot));
+                let name = self.const_name("Dictionary");
+                self.emit(Op::TypeTest(name));
+                let jump = self.emit(Op::JumpIfFalse(0));
+                fails.push(jump);
+
+                for (key, sub) in entries {
+                    let Some(key) = key else {
+                        continue;
+                    };
+                    self.emit(Op::LoadLocal(slot));
+                    self.compile_expr(key);
+                    self.emit(Op::In);
+                    let jump = self.emit(Op::JumpIfFalse(0));
+                    fails.push(jump);
+
+                    let value = self.temp_slot();
+                    self.emit(Op::LoadLocal(slot));
+                    self.compile_expr(key);
+                    self.emit(Op::Index);
+                    self.emit(Op::StoreLocal(value));
+                    self.compile_pattern(sub, value, fails);
+                }
             }
         }
     }
@@ -616,9 +764,13 @@ impl<'a> FnCompiler<'a> {
                 self.emit(Op::Pop);
                 self.emit(Op::Nil);
             }
-            Expr::Lambda(_) => {
-                self.error("lambdas are not supported by the VM yet");
-                self.emit(Op::Nil);
+            Expr::Lambda(function) => {
+                let name = format!("lambda@{}", self.context.lambda_counter);
+                self.context.lambda_counter += 1;
+                let lowered = self.context.compile_function(function, Some(name.clone()));
+                self.context.functions.push(lowered);
+                let index = self.const_name(&name);
+                self.emit(Op::MakeCallable(index));
             }
         }
     }
@@ -642,6 +794,17 @@ impl<'a> FnCompiler<'a> {
             self.emit(Op::LoadSelf);
             let index = self.const_name(name);
             self.emit(Op::LoadMember(index));
+            return;
+        }
+        if self.context.signals.contains(name) {
+            self.emit(Op::LoadSelf);
+            let index = self.const_name(name);
+            self.emit(Op::LoadMember(index));
+            return;
+        }
+        if self.context.function_names.contains(name) {
+            let index = self.const_name(name);
+            self.emit(Op::MakeCallable(index));
             return;
         }
         if let Some(value) = super::builtins::global_constant_value(name) {
@@ -790,9 +953,9 @@ impl<'a> FnCompiler<'a> {
                 for argument in arguments {
                     self.compile_expr(argument);
                 }
-                self.error("calling a value is not supported by the VM yet");
-                self.emit(Op::Pop);
-                self.emit(Op::Nil);
+                self.emit(Op::CallValue {
+                    argc: arguments.len() as u16,
+                });
             }
         }
     }

@@ -88,6 +88,10 @@ pub enum Op {
     TypeTest(u32),
     /// Pop a message and raise it as a failed assertion.
     AssertFail,
+    /// Push a `Callable` bound to `self` and the function named by `constants[index]`.
+    MakeCallable(u32),
+    /// Pop a callable, then `argc` arguments, and call it.
+    CallValue { argc: u16 },
 }
 
 #[derive(Clone, Debug)]
@@ -128,6 +132,7 @@ pub struct CompiledScript {
     pub extends: Option<String>,
     pub functions: Vec<CompiledFunction>,
     pub members: Vec<String>,
+    pub signals: Vec<String>,
     /// Initial value of each member before the initializer function runs.
     pub member_defaults: Vec<Option<Variant>>,
     /// Runs the member initializers; `None` when no member has one.
