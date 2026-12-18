@@ -63,6 +63,9 @@ pub enum Op {
     /// Pop a base, then call `base.name(args)`.
     CallMethod { name: u32, argc: u16 },
     Return,
+    /// Suspend the frame until the awaited signal fires or the awaited
+    /// coroutine finishes; the awaited value is pushed back on resume.
+    Await,
     /// Pop `count` values into a new array.
     BuildArray(u16),
     /// Pop `count` key/value pairs into a new dictionary.

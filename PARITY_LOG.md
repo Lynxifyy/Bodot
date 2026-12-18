@@ -810,3 +810,21 @@ Anything not listed is intended to match upstream exactly.
   - There is no `GDScript` resource or `Object.set_script` yet, and no SceneTree loop
     calling `_process` automatically; callers drive `Vm::process`/`physics_process`.
   - Node-backed instances do not free the node (`queue_free`/`free` is native-only).
+
+## Coroutines (`await`)
+
+- The compiler emits `Op::Await` after the awaited expression. The VM pops the value:
+  - a `Signal` suspends the frame (`Awaited::Signal { object, signal }`),
+  - a pending coroutine suspends the frame and becomes that coroutine's waiter,
+  - anything else is pushed back and execution continues (Godot warns; we accept).
+- Suspension saves `Frame { self_id, script_index, function, ip, locals, stack }` under a
+  coroutine id (`1 << 48` and up). `Vm::resume(id, value)` pushes `value` where the await
+  expression belongs, runs the frame, and when the frame returns, resumes its waiter
+  with the return value - so `await inner()` yields `inner`'s result.
+- `emit_signal` (native nodes and scripts) and `Signal.emit()` resume every coroutine
+  awaiting that signal, with the single argument, an array for several, or `Nil`.
+- A call that suspends returns the pending coroutine as `Variant::Object(id)` (Godot's
+  function state); `Vm::is_pending` reports it and `Vm::suspended_count` counts frames.
+- Deviations: coroutines are resumed synchronously inside the emitting call (as in
+  Godot), there is no `await get_tree().create_timer()`-style builtin yet, and a
+  coroutine whose signal never fires stays suspended (the process can still exit).
