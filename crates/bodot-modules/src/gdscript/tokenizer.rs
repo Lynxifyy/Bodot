@@ -133,15 +133,106 @@ pub enum TokenType {
 pub const TK_MAX: usize = 100;
 
 pub const TOKEN_NAMES: [&str; TK_MAX] = [
-    "Empty", "Annotation", "Identifier", "Literal", "<", "<=", ">", ">=", "==", "!=", "and",
-    "or", "not", "&&", "||", "!", "&", "|", "~", "^", "<<", ">>", "+", "-", "*", "**", "/", "%",
-    "=", "+=", "-=", "*=", "**=", "/=", "%=", "<<=", ">>=", "&=", "|=", "^=", "if", "elif",
-    "else", "for", "while", "break", "continue", "pass", "return", "match", "when", "as",
-    "assert", "await", "breakpoint", "class", "class_name", "const", "enum", "extends", "func",
-    "in", "is", "namespace", "preload", "self", "signal", "static", "super", "trait", "var",
-    "void", "yield", "[", "]", "{", "}", "(", ")", ",", ";", ".", "..", "...", ":", "$", "->",
-    "_", "Newline", "Indent", "Dedent", "PI", "TAU", "INF", "NaN", "VCS conflict marker", "`",
-    "?", "Error", "End of file",
+    "Empty",
+    "Annotation",
+    "Identifier",
+    "Literal",
+    "<",
+    "<=",
+    ">",
+    ">=",
+    "==",
+    "!=",
+    "and",
+    "or",
+    "not",
+    "&&",
+    "||",
+    "!",
+    "&",
+    "|",
+    "~",
+    "^",
+    "<<",
+    ">>",
+    "+",
+    "-",
+    "*",
+    "**",
+    "/",
+    "%",
+    "=",
+    "+=",
+    "-=",
+    "*=",
+    "**=",
+    "/=",
+    "%=",
+    "<<=",
+    ">>=",
+    "&=",
+    "|=",
+    "^=",
+    "if",
+    "elif",
+    "else",
+    "for",
+    "while",
+    "break",
+    "continue",
+    "pass",
+    "return",
+    "match",
+    "when",
+    "as",
+    "assert",
+    "await",
+    "breakpoint",
+    "class",
+    "class_name",
+    "const",
+    "enum",
+    "extends",
+    "func",
+    "in",
+    "is",
+    "namespace",
+    "preload",
+    "self",
+    "signal",
+    "static",
+    "super",
+    "trait",
+    "var",
+    "void",
+    "yield",
+    "[",
+    "]",
+    "{",
+    "}",
+    "(",
+    ")",
+    ",",
+    ";",
+    ".",
+    "..",
+    "...",
+    ":",
+    "$",
+    "->",
+    "_",
+    "Newline",
+    "Indent",
+    "Dedent",
+    "PI",
+    "TAU",
+    "INF",
+    "NaN",
+    "VCS conflict marker",
+    "`",
+    "?",
+    "Error",
+    "End of file",
 ];
 
 #[derive(Clone, Debug)]
@@ -691,8 +782,9 @@ impl Tokenizer {
         while digit_check(self.peek(0)) || is_underscore(self.peek(0)) {
             if is_underscore(self.peek(0)) {
                 if previous_was_underscore {
-                    let mut error = self
-                        .make_error("Multiple underscores cannot be adjacent in a numeric literal.");
+                    let mut error = self.make_error(
+                        "Multiple underscores cannot be adjacent in a numeric literal.",
+                    );
                     error.start_column = self.column;
                     error.end_column = self.column + 1;
                     self.push_error_token(error);
@@ -833,7 +925,11 @@ impl Tokenizer {
         } else if has_decimal || has_exponent {
             self.make_literal(Variant::Float(number.parse::<f64>().unwrap_or(0.0)))
         } else {
-            self.make_literal(Variant::Int(parse_int_saturating(&number, 10, false)))
+            // A leading sign is folded into the token when the number follows an
+            // operator, so it must reach the parser intact.
+            let negative = number.starts_with('-');
+            let digits = number.trim_start_matches(['+', '-']);
+            self.make_literal(Variant::Int(parse_int_saturating(digits, 10, negative)))
         }
     }
 
@@ -1030,8 +1126,8 @@ impl Tokenizer {
                                 self.push_error_token(error);
                                 valid_escape = false;
                             } else {
-                                escaped = (prev << 10) + escaped
-                                    - ((0xd800 << 10) + 0xdc00 - 0x10000);
+                                escaped =
+                                    (prev << 10) + escaped - ((0xd800 << 10) + 0xdc00 - 0x10000);
                                 prev = 0;
                             }
                         }
@@ -1213,7 +1309,8 @@ impl Tokenizer {
             if self.indent_char == '\0' {
                 self.indent_char = current_indent_char;
             } else if current_indent_char != self.indent_char {
-                let mut error = self.make_error(&format!(
+                let mut error =
+                    self.make_error(&format!(
                     "Used {} character for indentation instead of {} as used before in the file.",
                     if current_indent_char == ' ' { "space" } else { "tab" },
                     if self.indent_char == ' ' { "space" } else { "tab" }
@@ -1571,9 +1668,15 @@ impl Tokenizer {
             }
             _ => {
                 if is_whitespace(c) {
-                    self.make_error(&format!("Invalid white space character U+{:04X}.", c as u32))
+                    self.make_error(&format!(
+                        "Invalid white space character U+{:04X}.",
+                        c as u32
+                    ))
                 } else {
-                    self.make_error(&format!("Invalid character \"{}\" (U+{:04X}).", c, c as u32))
+                    self.make_error(&format!(
+                        "Invalid character \"{}\" (U+{:04X}).",
+                        c, c as u32
+                    ))
                 }
             }
         }

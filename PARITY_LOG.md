@@ -847,5 +847,13 @@ Anything not listed is intended to match upstream exactly.
 - `bodot <project> --quit-after N` attaches scripts from the loaded scene and ticks
   `_process`/`_physics_process` before each scene tick; `--run-script` does the same for
   the single script. A `_ready` that awaits a signal resumes when `_process` emits it.
-- Deviation: `set_process(false)`/`set_physics_process(false)` gating is not wired yet,
-  and `_process` runs for scripts whose node left the tree (detach removes the script).
+- `Node.set_process(false)`/`set_physics_process(false)` are honoured: the flags live on
+  `NodeData` and `Vm::process_all`/`physics_process_all` skip gated instances while
+  `is_processing`/`is_physics_processing`/`can_process` report the same state.
+- `application/run/main_loop_type` accepts a `.gd` path or a `class_name`; the script is
+  attached to the `SceneTree` and `Vm::main_loop_process` returns its `_process` result
+  (`true` ends the loop) or `None` when the tree has no script.
+- `@GlobalScope` lives in `gdscript::builtin_functions`: the math/random/hash helpers plus
+  the `Packed*Array` constructors, with `Vm::call_builtin_method` handling the matching
+  instance methods. Deviation: `_process` still runs for scripts whose node left the tree
+  (detach removes the script).

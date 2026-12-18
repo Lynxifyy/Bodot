@@ -82,13 +82,29 @@ fn annotation_targets(name: &str) -> Option<u32> {
         "@tool" | "@icon" | "@static_unload" => T_SCRIPT,
         "@abstract" => T_SCRIPT | T_CLASS | T_FUNCTION,
         "@onready" => T_VARIABLE,
-        "@export" | "@export_enum" | "@export_file" | "@export_file_path" | "@export_dir"
-        | "@export_global_file" | "@export_global_dir" | "@export_multiline"
-        | "@export_placeholder" | "@export_range" | "@export_exp_easing"
-        | "@export_color_no_alpha" | "@export_node_path" | "@export_flags"
-        | "@export_flags_2d_render" | "@export_flags_2d_physics" | "@export_flags_2d_navigation"
-        | "@export_flags_3d_render" | "@export_flags_3d_physics" | "@export_flags_3d_navigation"
-        | "@export_flags_avoidance" | "@export_storage" | "@export_custom"
+        "@export"
+        | "@export_enum"
+        | "@export_file"
+        | "@export_file_path"
+        | "@export_dir"
+        | "@export_global_file"
+        | "@export_global_dir"
+        | "@export_multiline"
+        | "@export_placeholder"
+        | "@export_range"
+        | "@export_exp_easing"
+        | "@export_color_no_alpha"
+        | "@export_node_path"
+        | "@export_flags"
+        | "@export_flags_2d_render"
+        | "@export_flags_2d_physics"
+        | "@export_flags_2d_navigation"
+        | "@export_flags_3d_render"
+        | "@export_flags_3d_physics"
+        | "@export_flags_3d_navigation"
+        | "@export_flags_avoidance"
+        | "@export_storage"
+        | "@export_custom"
         | "@export_tool_button" => T_VARIABLE,
         "@export_category" | "@export_group" | "@export_subgroup" => T_STANDALONE,
         "@warning_ignore" => T_CLASS_LEVEL | T_STATEMENT,
@@ -139,9 +155,11 @@ fn prefix_kind(t: TokenType) -> Option<PrefixKind> {
     Some(match t {
         TokenType::Identifier => Identifier,
         TokenType::Literal => Literal,
-        TokenType::Plus | TokenType::Minus | TokenType::Tilde | TokenType::Not | TokenType::Bang => {
-            Unary
-        }
+        TokenType::Plus
+        | TokenType::Minus
+        | TokenType::Tilde
+        | TokenType::Not
+        | TokenType::Bang => Unary,
         TokenType::Percent | TokenType::Dollar => GetNode,
         TokenType::Await => Await,
         TokenType::Func => Lambda,
@@ -583,7 +601,10 @@ impl Parser {
             }
         }
 
-        if !self.consume(TokenType::Identifier, "Expected superclass name after \"extends\".") {
+        if !self.consume(
+            TokenType::Identifier,
+            "Expected superclass name after \"extends\".",
+        ) {
             return;
         }
         class
@@ -591,7 +612,10 @@ impl Parser {
             .push(self.previous.identifier().to_string());
 
         while self.match_(TokenType::Period) {
-            if self.consume(TokenType::Identifier, "Expected superclass name after \".\".") {
+            if self.consume(
+                TokenType::Identifier,
+                "Expected superclass name after \".\".",
+            ) {
                 class
                     .extends_chain
                     .push(self.previous.identifier().to_string());
@@ -962,7 +986,10 @@ impl Parser {
 
                 self.consume(TokenType::ParenthesisOpen, "Expected \"(\" after \"set\".");
 
-                if self.consume(TokenType::Identifier, "Expected parameter name after \"(\".") {
+                if self.consume(
+                    TokenType::Identifier,
+                    "Expected parameter name after \"(\".",
+                ) {
                     function.parameters.push(Parameter {
                         name: self.previous.identifier().to_string(),
                         line: self.previous.start_line,
@@ -1008,10 +1035,7 @@ impl Parser {
                     );
                     self.consume(TokenType::Colon, "Expected \":\" after \"get()\".");
                 } else {
-                    self.consume(
-                        TokenType::Colon,
-                        "Expected \":\" or \"(\" after \"get\".",
-                    );
+                    self.consume(TokenType::Colon, "Expected \":\" or \"(\" after \"get\".");
                 }
 
                 function.body = Some(self.parse_suite("getter declaration", None, false));
@@ -1037,7 +1061,10 @@ impl Parser {
             ..Default::default()
         };
 
-        if !self.consume(TokenType::Identifier, "Expected constant name after \"const\".") {
+        if !self.consume(
+            TokenType::Identifier,
+            "Expected constant name after \"const\".",
+        ) {
             return None;
         }
         constant.name = self.previous.identifier().to_string();
@@ -1099,7 +1126,10 @@ impl Parser {
             ..Default::default()
         };
 
-        if !self.consume(TokenType::Identifier, "Expected signal name after \"signal\".") {
+        if !self.consume(
+            TokenType::Identifier,
+            "Expected signal name after \"signal\".",
+        ) {
             return None;
         }
         signal.name = self.previous.identifier().to_string();
@@ -1207,7 +1237,10 @@ impl Parser {
             ..Default::default()
         };
 
-        if !self.consume(TokenType::Identifier, "Expected function name after \"func\".") {
+        if !self.consume(
+            TokenType::Identifier,
+            "Expected function name after \"func\".",
+        ) {
             return None;
         }
         function.name = Some(self.previous.identifier().to_string());
@@ -1251,7 +1284,6 @@ impl Parser {
         if !self.check(TokenType::ParenthesisClose) && !self.is_at_end() {
             let mut default_used = false;
             loop {
-
                 if self.check(TokenType::ParenthesisClose) {
                     break;
                 }
@@ -1590,7 +1622,10 @@ impl Parser {
 
     fn parse_assert(&mut self) -> Option<Stmt> {
         self.push_multiline(true);
-        self.consume(TokenType::ParenthesisOpen, "Expected \"(\" after \"assert\".");
+        self.consume(
+            TokenType::ParenthesisOpen,
+            "Expected \"(\" after \"assert\".",
+        );
 
         let condition = self.parse_expression(false, false);
         if condition.is_none() {
@@ -1842,10 +1877,7 @@ impl Parser {
             None
         };
 
-        if !self.consume(
-            TokenType::Colon,
-            "Expected \":\" after \"match\" patterns.",
-        ) {
+        if !self.consume(TokenType::Colon, "Expected \":\" after \"match\" patterns.") {
             return None;
         }
 
@@ -1957,7 +1989,17 @@ impl Parser {
         }
 
         let mut token_type = self.current.type_;
-        if self.current.is_identifier() {
+        // `PI`/`TAU`/`INF`/`NAN` are valid identifiers in member position but
+        // literals in prefix position.
+        if self.current.is_identifier()
+            && !matches!(
+                token_type,
+                TokenType::ConstPi
+                    | TokenType::ConstInf
+                    | TokenType::ConstNan
+                    | TokenType::ConstTau
+            )
+        {
             token_type = TokenType::Identifier;
         }
 
@@ -2455,14 +2497,14 @@ impl Parser {
             }
         } else {
             match &callee {
-                None => self.error(
-                    "Cannot call on an expression. Use \".call()\" if it's a Callable.",
-                ),
+                None => {
+                    self.error("Cannot call on an expression. Use \".call()\" if it's a Callable.")
+                }
                 Some(Expr::Identifier(name)) => function_name = name.clone(),
                 Some(Expr::Attribute { name, .. }) => function_name = name.clone(),
-                Some(_) => self.error(
-                    "Cannot call on an expression. Use \".call()\" if it's a Callable.",
-                ),
+                Some(_) => {
+                    self.error("Cannot call on an expression. Use \".call()\" if it's a Callable.")
+                }
             }
         }
 
@@ -2546,7 +2588,9 @@ impl Parser {
                 path_state = PathState::Percent;
             } else if self.previous.type_ == TokenType::Slash {
                 if path_state != PathState::Start && path_state != PathState::NodeName {
-                    self.error("\"/\" is only valid at the beginning of the path or after a node name.");
+                    self.error(
+                        "\"/\" is only valid at the beginning of the path or after a node name.",
+                    );
                     return None;
                 }
                 full_path.push('/');
@@ -2725,7 +2769,10 @@ impl Parser {
         }
 
         while self.match_(TokenType::Period) {
-            if self.consume(TokenType::Identifier, "Expected inner type name after \".\".") {
+            if self.consume(
+                TokenType::Identifier,
+                "Expected inner type name after \".\".",
+            ) {
                 type_node.chain.push(self.previous.identifier().to_string());
             }
         }

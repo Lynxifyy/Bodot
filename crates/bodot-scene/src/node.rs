@@ -109,18 +109,39 @@ pub fn ensure_node_class() {
             .signal(signal("tree_exiting", &[]))
             .signal(signal("tree_exited", &[]))
             .signal(signal("ready", &[]))
-            .signal(signal("child_entered_tree", &[("node", VariantType::Object)]))
-            .signal(signal("child_exiting_tree", &[("node", VariantType::Object)]))
+            .signal(signal(
+                "child_entered_tree",
+                &[("node", VariantType::Object)],
+            ))
+            .signal(signal(
+                "child_exiting_tree",
+                &[("node", VariantType::Object)],
+            ))
             .signal(signal("child_order_changed", &[]))
-            .method(method("add_child", &[("node", VariantType::Object)], VariantType::Nil, add_child))
-            .method(method("remove_child", &[("node", VariantType::Object)], VariantType::Nil, remove_child))
+            .method(method(
+                "add_child",
+                &[("node", VariantType::Object)],
+                VariantType::Nil,
+                add_child,
+            ))
+            .method(method(
+                "remove_child",
+                &[("node", VariantType::Object)],
+                VariantType::Nil,
+                remove_child,
+            ))
             .method(method(
                 "get_child",
                 &[("idx", VariantType::Int)],
                 VariantType::Object,
                 m_get_child,
             ))
-            .method(method("get_child_count", &[], VariantType::Int, m_get_child_count))
+            .method(method(
+                "get_child_count",
+                &[],
+                VariantType::Int,
+                m_get_child_count,
+            ))
             .method(method_with_defaults(
                 "get_children",
                 &[("include_internal", VariantType::Bool)],
@@ -136,7 +157,10 @@ pub fn ensure_node_class() {
             ))
             .method(method_with_defaults(
                 "reparent",
-                &[("parent", VariantType::Object), ("keep_global_transform", VariantType::Bool)],
+                &[
+                    ("parent", VariantType::Object),
+                    ("keep_global_transform", VariantType::Bool),
+                ],
                 &[Variant::Bool(true)],
                 VariantType::Nil,
                 reparent,
@@ -150,39 +174,95 @@ pub fn ensure_node_class() {
             ))
             .method(method_with_defaults(
                 "add_sibling",
-                &[("sibling", VariantType::Object), ("force_readable_name", VariantType::Bool)],
+                &[
+                    ("sibling", VariantType::Object),
+                    ("force_readable_name", VariantType::Bool),
+                ],
                 &[Variant::Bool(false)],
                 VariantType::Nil,
                 m_add_sibling,
             ))
             .method(method("get_parent", &[], VariantType::Object, m_get_parent))
-            .method(method("get_node", &[("path", VariantType::NodePath)], VariantType::Object, get_node))
+            .method(method(
+                "get_node",
+                &[("path", VariantType::NodePath)],
+                VariantType::Object,
+                get_node,
+            ))
             .method(method(
                 "get_node_or_null",
                 &[("path", VariantType::NodePath)],
                 VariantType::Object,
                 get_node_or_null,
             ))
-            .method(method("has_node", &[("path", VariantType::NodePath)], VariantType::Bool, m_has_node))
+            .method(method(
+                "has_node",
+                &[("path", VariantType::NodePath)],
+                VariantType::Bool,
+                m_has_node,
+            ))
             .method(method("get_path", &[], VariantType::NodePath, m_get_path))
             .method(method("get_index", &[], VariantType::Int, m_get_index))
             .method(method(
                 "move_child",
-                &[("child_node", VariantType::Object), ("to_index", VariantType::Int)],
+                &[
+                    ("child_node", VariantType::Object),
+                    ("to_index", VariantType::Int),
+                ],
                 VariantType::Nil,
                 move_child,
             ))
-            .method(method("add_to_group", &[("group", VariantType::StringName)], VariantType::Nil, add_to_group))
+            .method(method(
+                "add_to_group",
+                &[("group", VariantType::StringName)],
+                VariantType::Nil,
+                add_to_group,
+            ))
             .method(method(
                 "remove_from_group",
                 &[("group", VariantType::StringName)],
                 VariantType::Nil,
                 remove_from_group,
             ))
-            .method(method("is_in_group", &[("group", VariantType::StringName)], VariantType::Bool, m_is_in_group))
+            .method(method(
+                "is_in_group",
+                &[("group", VariantType::StringName)],
+                VariantType::Bool,
+                m_is_in_group,
+            ))
             .method(method("get_groups", &[], VariantType::Array, m_get_groups))
-            .method(method("set_owner", &[("owner", VariantType::Object)], VariantType::Nil, set_owner))
+            .method(method(
+                "set_owner",
+                &[("owner", VariantType::Object)],
+                VariantType::Nil,
+                set_owner,
+            ))
             .method(method("get_owner", &[], VariantType::Object, m_get_owner))
+            .method(method(
+                "set_process",
+                &[("enable", VariantType::Bool)],
+                VariantType::Nil,
+                set_process,
+            ))
+            .method(method(
+                "is_processing",
+                &[],
+                VariantType::Bool,
+                m_is_processing,
+            ))
+            .method(method(
+                "set_physics_process",
+                &[("enable", VariantType::Bool)],
+                VariantType::Nil,
+                set_physics_process,
+            ))
+            .method(method(
+                "is_physics_processing",
+                &[],
+                VariantType::Bool,
+                m_is_physics_processing,
+            ))
+            .method(method("can_process", &[], VariantType::Bool, m_can_process))
             .method(method(
                 "find_child",
                 &[
@@ -195,7 +275,12 @@ pub fn ensure_node_class() {
             ))
             .method(method("queue_free", &[], VariantType::Nil, queue_free))
             .method(method("get_name", &[], VariantType::String, m_get_name))
-            .method(method("is_inside_tree", &[], VariantType::Bool, m_is_inside_tree))
+            .method(method(
+                "is_inside_tree",
+                &[],
+                VariantType::Bool,
+                m_is_inside_tree,
+            ))
             .method(method(
                 "is_queued_for_deletion",
                 &[],
@@ -203,10 +288,14 @@ pub fn ensure_node_class() {
                 m_is_queued_for_deletion,
             ))
             .method(method("get_tree", &[], VariantType::Object, m_get_tree))
-            .method(method("set_name", &[("name", VariantType::String)], VariantType::Nil, set_name_method)),
+            .method(method(
+                "set_name",
+                &[("name", VariantType::String)],
+                VariantType::Nil,
+                set_name_method,
+            )),
     )
     .unwrap();
-
 }
 
 fn register_node2d_class() {
@@ -243,7 +332,12 @@ fn register_node2d_class() {
                 setter: Some(set_transform),
                 default: Some(Variant::Transform2D(Transform2D::IDENTITY)),
             })
-            .method(method("get_position", &[], VariantType::Vector2, m_get_position))
+            .method(method(
+                "get_position",
+                &[],
+                VariantType::Vector2,
+                m_get_position,
+            ))
             .method(method(
                 "set_position",
                 &[("position", VariantType::Vector2)],
@@ -256,7 +350,12 @@ fn register_node2d_class() {
                 VariantType::Nil,
                 translate,
             ))
-            .method(method("get_rotation", &[], VariantType::Float, m_get_rotation))
+            .method(method(
+                "get_rotation",
+                &[],
+                VariantType::Float,
+                m_get_rotation,
+            ))
             .method(method(
                 "set_rotation",
                 &[("radians", VariantType::Float)],
@@ -277,7 +376,12 @@ fn register_node2d_class() {
                 VariantType::Nil,
                 mm_m_set_skew,
             ))
-            .method(method("get_transform", &[], VariantType::Transform2D, m_get_transform))
+            .method(method(
+                "get_transform",
+                &[],
+                VariantType::Transform2D,
+                m_get_transform,
+            ))
             .method(method(
                 "set_transform",
                 &[("transform", VariantType::Transform2D)],
@@ -493,11 +597,8 @@ fn get_tree(object: &Object) -> Variant {
     let mut cursor = object.node().and_then(|n| n.parent);
     while let Some(id) = cursor {
         top_id = id;
-        cursor = handle_of(id).and_then(|h| {
-            h.lock()
-                .ok()
-                .and_then(|o| o.node().and_then(|n| n.parent))
-        });
+        cursor =
+            handle_of(id).and_then(|h| h.lock().ok().and_then(|o| o.node().and_then(|n| n.parent)));
     }
     if let Some(top) = handle_of(top_id) {
         if let Variant::Object(tree) = top
@@ -533,7 +634,11 @@ pub struct Node2DState {
 }
 
 fn get_name(object: &Object) -> Variant {
-    Variant::String(GString::from_utf8(&node_data(object).map(|n| n.name.clone()).unwrap_or_default()))
+    Variant::String(GString::from_utf8(
+        &node_data(object)
+            .map(|n| n.name.clone())
+            .unwrap_or_default(),
+    ))
 }
 
 fn set_name(object: &mut Object, value: Variant) {
@@ -583,7 +688,9 @@ fn set_owner(object: &mut Object, args: &[Variant]) -> std::result::Result<Varia
 
 fn get_scene_file_path(object: &Object) -> Variant {
     Variant::String(GString::from_utf8(
-        &node_data(object).map(|n| n.scene_file_path.clone()).unwrap_or_default(),
+        &node_data(object)
+            .map(|n| n.scene_file_path.clone())
+            .unwrap_or_default(),
     ))
 }
 
@@ -592,6 +699,43 @@ fn set_scene_file_path(object: &mut Object, value: Variant) {
     if let Ok(node) = node_data_mut(object) {
         node.scene_file_path = path;
     }
+}
+
+fn set_process(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let enable = args.first().map(|value| value.as_bool()).unwrap_or(true);
+    let node = node_data_mut(object).map_err(|_| "Invalid node.".to_string())?;
+    node.process_disabled = !enable;
+    Ok(Variant::Nil)
+}
+
+fn m_is_processing(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    let node = node_data(object).map_err(|_| "Invalid node.".to_string())?;
+    Ok(Variant::Bool(!node.process_disabled))
+}
+
+fn set_physics_process(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
+    let enable = args.first().map(|value| value.as_bool()).unwrap_or(true);
+    let node = node_data_mut(object).map_err(|_| "Invalid node.".to_string())?;
+    node.physics_process_disabled = !enable;
+    Ok(Variant::Nil)
+}
+
+fn m_is_physics_processing(
+    object: &mut Object,
+    _args: &[Variant],
+) -> std::result::Result<Variant, String> {
+    let node = node_data(object).map_err(|_| "Invalid node.".to_string())?;
+    Ok(Variant::Bool(!node.physics_process_disabled))
+}
+
+/// `Node.can_process`: in the tree and not `PROCESS_MODE_DISABLED`.
+fn m_can_process(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+    let node = node_data(object).map_err(|_| "Invalid node.".to_string())?;
+    let enabled = node.in_tree && node.process_mode != crate::scene_tree::PROCESS_MODE_DISABLED;
+    Ok(Variant::Bool(enabled))
 }
 
 fn get_process_mode(object: &Object) -> Variant {
@@ -810,7 +954,10 @@ fn exit_tree_locked(object: &mut Object) {
     if let Some(parent) = parent_id.and_then(handle_of) {
         if let Ok(mut parent_obj) = parent.try_lock() {
             parent_obj
-                .emit_signal("child_exiting_tree", &[Variant::Object(object.get_instance_id().get_id())])
+                .emit_signal(
+                    "child_exiting_tree",
+                    &[Variant::Object(object.get_instance_id().get_id())],
+                )
                 .ok();
         }
     }
@@ -877,12 +1024,12 @@ fn reparent(object: &mut Object, args: &[Variant]) -> std::result::Result<Varian
     } else {
         None
     };
-    let global3d = if keep_global && in_tree && object.state::<crate::node_3d::Node3DState>().is_some()
-    {
-        Some(crate::node_3d::global_transform_of(object))
-    } else {
-        None
-    };
+    let global3d =
+        if keep_global && in_tree && object.state::<crate::node_3d::Node3DState>().is_some() {
+            Some(crate::node_3d::global_transform_of(object))
+        } else {
+            None
+        };
 
     let owner = object.node().and_then(|n| n.owner);
     let preserve_owner = owner
@@ -978,11 +1125,7 @@ fn reparent(object: &mut Object, args: &[Variant]) -> std::result::Result<Varian
     if preserve_owner {
         for id in owned_nodes {
             if let Some(handle) = handle_of(id) {
-                if let Some(node) = handle
-                    .lock()
-                    .unwrap_or_else(|e| e.into_inner())
-                    .node_mut()
-                {
+                if let Some(node) = handle.lock().unwrap_or_else(|e| e.into_inner()).node_mut() {
                     node.owner = owner;
                 }
             }
@@ -1003,9 +1146,7 @@ pub const DUPLICATE_USE_INSTANTIATION: i64 = 8;
 /// is accepted but has no effect until signal connections can be enumerated.
 fn duplicate_from(object: &Object, flags: i64) -> Result<ObjectHandle> {
     let class = object.get_class_name();
-    let dupe = class_db()
-        .instantiate(&class)
-        .ok_or(Error::InvalidData)?;
+    let dupe = class_db().instantiate(&class).ok_or(Error::InvalidData)?;
     let root_id = object.get_instance_id().get_id();
     let dupe_id = id_of(&dupe);
     {
@@ -1037,7 +1178,9 @@ fn duplicate_from(object: &Object, flags: i64) -> Result<ObjectHandle> {
         .map(|n| n.children.clone())
         .unwrap_or_default();
     for child_id in children {
-        let Some(child) = handle_of(child_id) else { continue };
+        let Some(child) = handle_of(child_id) else {
+            continue;
+        };
         let (dupe_child, child_owner) = {
             let child_obj = child.lock().unwrap_or_else(|e| e.into_inner());
             let child_owner = child_obj.node().and_then(|n| n.owner);
@@ -1111,7 +1254,9 @@ fn child_named(parent: &Object, name: &str) -> Option<ObjectHandle> {
     // The cache is skipped when a rename happens while the parent is locked,
     // so fall back to a non-blocking scan and repair the entry.
     for id in &node.children {
-        let Some(child) = handle_of(*id) else { continue };
+        let Some(child) = handle_of(*id) else {
+            continue;
+        };
         let matches = match child.try_lock() {
             Ok(child_obj) => child_obj.node().map(|n| n.name == name).unwrap_or(false),
             Err(_) => false,
@@ -1135,7 +1280,10 @@ fn resolve_from_object(object: &Object, path: &str) -> Option<ObjectHandle> {
         let mut top = None;
         while let Some(id) = cursor {
             let handle = handle_of(id)?;
-            cursor = handle.lock().ok().and_then(|o| o.node().and_then(|n| n.parent));
+            cursor = handle
+                .lock()
+                .ok()
+                .and_then(|o| o.node().and_then(|n| n.parent));
             top = Some(handle);
         }
         current = top.unwrap_or_else(|| {
@@ -1160,9 +1308,7 @@ fn resolve_from_object(object: &Object, path: &str) -> Option<ObjectHandle> {
     } else {
         let first = segments.next()?;
         match first {
-            "" | "." => {
-                current = bodot_core::object::ObjectDb::get(object.get_instance_id())?
-            }
+            "" | "." => current = bodot_core::object::ObjectDb::get(object.get_instance_id())?,
             ".." => {
                 current = handle_of(object.node()?.parent?)?;
             }
@@ -1179,7 +1325,10 @@ fn resolve_from_object(object: &Object, path: &str) -> Option<ObjectHandle> {
                 let parent = if std::sync::Arc::ptr_eq(&current, &object_handle) {
                     object.node().and_then(|n| n.parent)
                 } else {
-                    current.lock().ok().and_then(|o| o.node().and_then(|n| n.parent))
+                    current
+                        .lock()
+                        .ok()
+                        .and_then(|o| o.node().and_then(|n| n.parent))
                 }?;
                 current = handle_of(parent)?;
             }
@@ -1237,7 +1386,9 @@ fn get_path(object: &Object, _args: &[Variant]) -> std::result::Result<Variant, 
         path.push('/');
         path.push_str(&name);
     }
-    Ok(Variant::NodePath(bodot_core::node_path::NodePath::new(&path)))
+    Ok(Variant::NodePath(bodot_core::node_path::NodePath::new(
+        &path,
+    )))
 }
 
 fn get_index(object: &Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
@@ -1353,7 +1504,10 @@ fn add_to_group(object: &mut Object, args: &[Variant]) -> std::result::Result<Va
     Ok(Variant::Nil)
 }
 
-fn remove_from_group(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn remove_from_group(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     let group = args
         .first()
         .map(|v| v.as_string().to_string())
@@ -1416,7 +1570,9 @@ fn find_child(object: &Object, args: &[Variant]) -> std::result::Result<Variant,
             .map(|n| n.children.clone())
             .unwrap_or_default();
         for id in &children {
-            let Some(child) = handle_of(*id) else { continue };
+            let Some(child) = handle_of(*id) else {
+                continue;
+            };
             let name = child
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
@@ -1443,7 +1599,9 @@ fn find_child(object: &Object, args: &[Variant]) -> std::result::Result<Variant,
         .map(|n| (n.children.clone(), n.child_names.clone()))
         .unwrap_or_default();
     for id in &children {
-        let Some(child) = handle_of(*id) else { continue };
+        let Some(child) = handle_of(*id) else {
+            continue;
+        };
         let name = names.get(id).cloned().unwrap_or_default();
         if wildcard_match(&pattern, &name) {
             return Ok(Variant::Object(id_of(&child)));
@@ -1451,7 +1609,9 @@ fn find_child(object: &Object, args: &[Variant]) -> std::result::Result<Variant,
     }
     if recursive {
         for id in &children {
-            let Some(child) = handle_of(*id) else { continue };
+            let Some(child) = handle_of(*id) else {
+                continue;
+            };
             if let Some(found) = search(&child, &pattern, true) {
                 return Ok(Variant::Object(id_of(&found)));
             }
@@ -1491,7 +1651,11 @@ fn transform_from_rotation_scale_skew(
 }
 
 fn get_position(object: &Object) -> Variant {
-    Variant::Vector2(node2d(object).map(|s| s.transform.columns[2]).unwrap_or(Vector2::ZERO))
+    Variant::Vector2(
+        node2d(object)
+            .map(|s| s.transform.columns[2])
+            .unwrap_or(Vector2::ZERO),
+    )
 }
 
 fn set_position(object: &mut Object, value: Variant) {
@@ -1515,39 +1679,62 @@ fn set_rotation(object: &mut Object, value: Variant) {
     if let Some(state) = node2d_mut(object) {
         let scale = state.transform.get_scale();
         let skew = state.transform.get_skew();
-        state.transform = transform_from_rotation_scale_skew(radians, scale, skew, state.transform.columns[2]);
+        state.transform =
+            transform_from_rotation_scale_skew(radians, scale, skew, state.transform.columns[2]);
     }
 }
 
 fn get_scale(object: &Object) -> Variant {
-    Variant::Vector2(node2d(object).map(|s| s.transform.get_scale()).unwrap_or(Vector2::ONE))
+    Variant::Vector2(
+        node2d(object)
+            .map(|s| s.transform.get_scale())
+            .unwrap_or(Vector2::ONE),
+    )
 }
 
 fn set_scale(object: &mut Object, value: Variant) {
     if let Variant::Vector2(scale) = value {
         if let Some(state) = node2d_mut(object) {
-            let rotation = state.transform.columns[0].y.atan2(state.transform.columns[0].x);
+            let rotation = state.transform.columns[0]
+                .y
+                .atan2(state.transform.columns[0].x);
             let skew = state.transform.get_skew();
-            state.transform = transform_from_rotation_scale_skew(rotation, scale, skew, state.transform.columns[2]);
+            state.transform = transform_from_rotation_scale_skew(
+                rotation,
+                scale,
+                skew,
+                state.transform.columns[2],
+            );
         }
     }
 }
 
 fn get_skew(object: &Object) -> Variant {
-    Variant::Float(node2d(object).map(|s| s.transform.get_skew() as f64).unwrap_or(0.0))
+    Variant::Float(
+        node2d(object)
+            .map(|s| s.transform.get_skew() as f64)
+            .unwrap_or(0.0),
+    )
 }
 
 fn set_skew(object: &mut Object, value: Variant) {
     let skew = value.as_float() as f32;
     if let Some(state) = node2d_mut(object) {
-        let rotation = state.transform.columns[0].y.atan2(state.transform.columns[0].x);
+        let rotation = state.transform.columns[0]
+            .y
+            .atan2(state.transform.columns[0].x);
         let scale = state.transform.get_scale();
-        state.transform = transform_from_rotation_scale_skew(rotation, scale, skew, state.transform.columns[2]);
+        state.transform =
+            transform_from_rotation_scale_skew(rotation, scale, skew, state.transform.columns[2]);
     }
 }
 
 fn get_transform(object: &Object) -> Variant {
-    Variant::Transform2D(node2d(object).map(|s| s.transform).unwrap_or(Transform2D::IDENTITY))
+    Variant::Transform2D(
+        node2d(object)
+            .map(|s| s.transform)
+            .unwrap_or(Transform2D::IDENTITY),
+    )
 }
 
 fn set_transform(object: &mut Object, value: Variant) {
@@ -1560,7 +1747,9 @@ fn set_transform(object: &mut Object, value: Variant) {
 
 /// Local transform of a `Node2D`, identity for other nodes.
 fn local_transform(object: &Object) -> Transform2D {
-    node2d(object).map(|s| s.transform).unwrap_or(Transform2D::IDENTITY)
+    node2d(object)
+        .map(|s| s.transform)
+        .unwrap_or(Transform2D::IDENTITY)
 }
 
 /// Composes the transforms of every `Node2D` ancestor, skipping non-2D parents
@@ -1607,7 +1796,9 @@ fn get_global_position(object: &Object) -> Variant {
 
 fn set_global_position(object: &mut Object, value: Variant) {
     if let Variant::Vector2(position) = value {
-        let local = parent_global_transform(object).affine_inverse().xform(position);
+        let local = parent_global_transform(object)
+            .affine_inverse()
+            .xform(position);
         if let Some(state) = node2d_mut(object) {
             state.transform.columns[2] = local;
         }
@@ -1665,8 +1856,10 @@ fn set_global_skew(object: &mut Object, value: Variant) {
     set_skew(object, Variant::Float(local.get_skew() as f64));
 }
 
-
-fn mm_m_set_rotation(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn mm_m_set_rotation(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     set_rotation(
         object,
         Variant::Float(args.first().map(|v| v.as_float()).unwrap_or(0.0)),
@@ -1674,14 +1867,12 @@ fn mm_m_set_rotation(object: &mut Object, args: &[Variant]) -> std::result::Resu
     Ok(Variant::Nil)
 }
 
-
 fn mm_m_set_scale(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
     if let Some(Variant::Vector2(scale)) = args.first() {
         set_scale(object, Variant::Vector2(*scale));
     }
     Ok(Variant::Nil)
 }
-
 
 fn mm_m_set_skew(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
     set_skew(
@@ -1691,41 +1882,63 @@ fn mm_m_set_skew(object: &mut Object, args: &[Variant]) -> std::result::Result<V
     Ok(Variant::Nil)
 }
 
-
-fn mm_m_set_transform(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn mm_m_set_transform(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     if let Some(Variant::Transform2D(transform)) = args.first() {
         set_transform(object, Variant::Transform2D(*transform));
     }
     Ok(Variant::Nil)
 }
 
-fn m_get_global_transform(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_get_global_transform(
+    object: &mut Object,
+    _args: &[Variant],
+) -> std::result::Result<Variant, String> {
     Ok(Variant::Transform2D(global_transform_of(object)))
 }
 
-fn m_set_global_transform(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_set_global_transform(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     if let Some(Variant::Transform2D(transform)) = args.first() {
         set_global_transform(object, Variant::Transform2D(*transform));
     }
     Ok(Variant::Nil)
 }
 
-fn m_get_global_position(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_get_global_position(
+    object: &mut Object,
+    _args: &[Variant],
+) -> std::result::Result<Variant, String> {
     Ok(Variant::Vector2(global_transform_of(object).columns[2]))
 }
 
-fn m_set_global_position(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_set_global_position(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     if let Some(Variant::Vector2(position)) = args.first() {
         set_global_position(object, Variant::Vector2(*position));
     }
     Ok(Variant::Nil)
 }
 
-fn m_get_global_rotation(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
-    Ok(Variant::Float(global_transform_of(object).get_rotation() as f64))
+fn m_get_global_rotation(
+    object: &mut Object,
+    _args: &[Variant],
+) -> std::result::Result<Variant, String> {
+    Ok(Variant::Float(
+        global_transform_of(object).get_rotation() as f64
+    ))
 }
 
-fn m_set_global_rotation(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_set_global_rotation(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     set_global_rotation(
         object,
         Variant::Float(args.first().map(|v| v.as_float()).unwrap_or(0.0)),
@@ -1733,7 +1946,10 @@ fn m_set_global_rotation(object: &mut Object, args: &[Variant]) -> std::result::
     Ok(Variant::Nil)
 }
 
-fn m_set_global_rotation_degrees(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_set_global_rotation_degrees(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     set_global_rotation_degrees(
         object,
         Variant::Float(args.first().map(|v| v.as_float()).unwrap_or(0.0)),
@@ -1741,22 +1957,34 @@ fn m_set_global_rotation_degrees(object: &mut Object, args: &[Variant]) -> std::
     Ok(Variant::Nil)
 }
 
-fn m_get_global_scale(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_get_global_scale(
+    object: &mut Object,
+    _args: &[Variant],
+) -> std::result::Result<Variant, String> {
     Ok(Variant::Vector2(global_transform_of(object).get_scale()))
 }
 
-fn m_set_global_scale(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_set_global_scale(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     if let Some(Variant::Vector2(scale)) = args.first() {
         set_global_scale(object, Variant::Vector2(*scale));
     }
     Ok(Variant::Nil)
 }
 
-fn m_get_global_skew(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_get_global_skew(
+    object: &mut Object,
+    _args: &[Variant],
+) -> std::result::Result<Variant, String> {
     Ok(Variant::Float(global_transform_of(object).get_skew() as f64))
 }
 
-fn m_set_global_skew(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_set_global_skew(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     set_global_skew(
         object,
         Variant::Float(args.first().map(|v| v.as_float()).unwrap_or(0.0)),
@@ -1764,7 +1992,10 @@ fn m_set_global_skew(object: &mut Object, args: &[Variant]) -> std::result::Resu
     Ok(Variant::Nil)
 }
 
-fn m_global_translate(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_global_translate(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
     if let Some(Variant::Vector2(offset)) = args.first() {
         let position = global_transform_of(object).columns[2] + *offset;
         set_global_position(object, Variant::Vector2(position));
@@ -1816,7 +2047,9 @@ fn m_to_local(object: &mut Object, args: &[Variant]) -> std::result::Result<Vari
         Some(Variant::Vector2(point)) => *point,
         _ => return Err("to_local: expected Vector2".to_string()),
     };
-    Ok(Variant::Vector2(global_transform_of(object).affine_inverse().xform(point)))
+    Ok(Variant::Vector2(
+        global_transform_of(object).affine_inverse().xform(point),
+    ))
 }
 
 fn m_to_global(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
@@ -2028,10 +2261,7 @@ mod tests {
             what,
             NOTIFICATION_ENTER_TREE | NOTIFICATION_EXIT_TREE | NOTIFICATION_READY
         ) {
-            let name = object
-                .node()
-                .map(|n| n.name.clone())
-                .unwrap_or_default();
+            let name = object.node().map(|n| n.name.clone()).unwrap_or_default();
             EVENTS
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
@@ -2144,7 +2374,10 @@ mod tests {
 
         {
             let mut obj = node.lock().unwrap();
-            obj.set("name", Variant::String(bodot_core::string::GString::from_utf8("B")));
+            obj.set(
+                "name",
+                Variant::String(bodot_core::string::GString::from_utf8("B")),
+            );
         }
         assert_eq!(RENAMED.load(Ordering::SeqCst), 1);
         set_in_tree(&node, true);
@@ -2163,7 +2396,9 @@ mod tests {
             attach_child(&mut root_obj, &a).unwrap();
             attach_child(&mut root_obj, &b).unwrap();
             let children = root_obj.call("get_children", &[]).unwrap();
-            let Variant::Array(children) = children else { panic!("expected array") };
+            let Variant::Array(children) = children else {
+                panic!("expected array")
+            };
             assert_eq!(children.size(), 2);
             assert_eq!(children.get(0), Some(Variant::Object(id_of(&a))));
             assert_eq!(
@@ -2219,23 +2454,37 @@ mod tests {
         {
             let mut child_obj = child.lock().unwrap();
             child_obj.set("position", v2(5.0, 0.0));
-            assert_eq!(child_obj.call("get_global_position", &[]).unwrap(), v2(15.0, 0.0));
+            assert_eq!(
+                child_obj.call("get_global_position", &[]).unwrap(),
+                v2(15.0, 0.0)
+            );
         }
         // Rotating the parent by 90 degrees maps child local (1, 0) to (0, 1).
         {
             let mut parent_obj = parent.lock().unwrap();
-            parent_obj.set("rotation", Variant::Float(std::f32::consts::FRAC_PI_2 as f64));
+            parent_obj.set(
+                "rotation",
+                Variant::Float(std::f32::consts::FRAC_PI_2 as f64),
+            );
         }
         {
             let mut child_obj = child.lock().unwrap();
             let global = child_obj.call("get_global_position", &[]).unwrap();
-            let Variant::Vector2(global) = global else { panic!("expected vector") };
+            let Variant::Vector2(global) = global else {
+                panic!("expected vector")
+            };
             assert!(approx(global, Vector2::new(10.0, 5.0)), "got {global:?}");
             let point = child_obj.call("to_global", &[v2(1.0, 0.0)]).unwrap();
-            let Variant::Vector2(point) = point else { panic!("expected vector") };
+            let Variant::Vector2(point) = point else {
+                panic!("expected vector")
+            };
             assert!(approx(point, Vector2::new(10.0, 6.0)), "got {point:?}");
-            let back = child_obj.call("to_local", &[Variant::Vector2(point)]).unwrap();
-            let Variant::Vector2(back) = back else { panic!("expected vector") };
+            let back = child_obj
+                .call("to_local", &[Variant::Vector2(point)])
+                .unwrap();
+            let Variant::Vector2(back) = back else {
+                panic!("expected vector")
+            };
             assert!(approx(back, Vector2::new(1.0, 0.0)), "got {back:?}");
         }
         // Setting a global position adjusts only the local offset.
@@ -2245,7 +2494,9 @@ mod tests {
                 .call("set_global_position", &[v2(20.0, 0.0)])
                 .unwrap();
             let local = child_obj.call("get_position", &[]).unwrap();
-            let Variant::Vector2(local) = local else { panic!("expected vector") };
+            let Variant::Vector2(local) = local else {
+                panic!("expected vector")
+            };
             assert!(approx(local, Vector2::new(0.0, -10.0)), "got {local:?}");
         }
     }
@@ -2257,17 +2508,26 @@ mod tests {
         let mut obj = node.lock().unwrap();
         obj.call("look_at", &[v2(0.0, 5.0)]).unwrap();
         let rotation = obj.call("get_rotation", &[]).unwrap().as_float();
-        assert!((rotation - std::f64::consts::FRAC_PI_2).abs() < 0.001, "rotation {rotation}");
+        assert!(
+            (rotation - std::f64::consts::FRAC_PI_2).abs() < 0.001,
+            "rotation {rotation}"
+        );
         obj.call("move_local_x", &[Variant::Float(2.0)]).unwrap();
         let position = obj.call("get_position", &[]).unwrap();
-        let Variant::Vector2(position) = position else { panic!("expected vector") };
+        let Variant::Vector2(position) = position else {
+            panic!("expected vector")
+        };
         assert!(approx(position, Vector2::new(0.0, 2.0)), "got {position:?}");
         obj.call("move_local_y", &[Variant::Float(1.0)]).unwrap();
         let position = obj.call("get_position", &[]).unwrap();
-        let Variant::Vector2(position) = position else { panic!("expected vector") };
-        assert!(approx(position, Vector2::new(-1.0, 2.0)), "got {position:?}");
+        let Variant::Vector2(position) = position else {
+            panic!("expected vector")
+        };
+        assert!(
+            approx(position, Vector2::new(-1.0, 2.0)),
+            "got {position:?}"
+        );
     }
-
 
     #[test]
     fn reparent_preserves_2d_global_transform() {
@@ -2292,10 +2552,14 @@ mod tests {
                 .call("reparent", &[Variant::Object(id_of(&new_root))])
                 .unwrap();
             let global = child_obj.call("get_global_position", &[]).unwrap();
-            let Variant::Vector2(global) = global else { panic!("expected vector") };
+            let Variant::Vector2(global) = global else {
+                panic!("expected vector")
+            };
             assert!(approx(global, Vector2::new(110.0, 0.0)), "got {global:?}");
             let local = child_obj.call("get_position", &[]).unwrap();
-            let Variant::Vector2(local) = local else { panic!("expected vector") };
+            let Variant::Vector2(local) = local else {
+                panic!("expected vector")
+            };
             assert!(approx(local, Vector2::new(110.0, -50.0)), "got {local:?}");
             // Without preservation the local transform stays put.
             child_obj
@@ -2305,7 +2569,9 @@ mod tests {
                 )
                 .unwrap();
             let local = child_obj.call("get_position", &[]).unwrap();
-            let Variant::Vector2(local) = local else { panic!("expected vector") };
+            let Variant::Vector2(local) = local else {
+                panic!("expected vector")
+            };
             assert!(approx(local, Vector2::new(110.0, -50.0)), "got {local:?}");
         }
         let new_children = new_root.lock().unwrap().node().unwrap().children.clone();
@@ -2338,7 +2604,9 @@ mod tests {
                 .call("reparent", &[Variant::Object(id_of(&new_root))])
                 .unwrap();
             let global = child_obj.call("get_global_position", &[]).unwrap();
-            let Variant::Vector3(global) = global else { panic!("expected vector") };
+            let Variant::Vector3(global) = global else {
+                panic!("expected vector")
+            };
             assert!(approx3(global, V3::new(0.0, 5.0, 0.0)), "got {global:?}");
             assert!(!child_obj.node().unwrap().in_tree);
         }
@@ -2384,7 +2652,10 @@ mod tests {
             let mut root_obj = root.lock().unwrap();
             root_obj.set("position", v2(7.0, 8.0));
             root_obj
-                .call("add_to_group", &[Variant::String(GString::from_utf8("enemies"))])
+                .call(
+                    "add_to_group",
+                    &[Variant::String(GString::from_utf8("enemies"))],
+                )
                 .unwrap();
             attach_child(&mut root_obj, &first).unwrap();
             attach_child(&mut root_obj, &second).unwrap();
@@ -2406,10 +2677,15 @@ mod tests {
         let mut dupe_obj = dupe.lock().unwrap();
         assert_eq!(dupe_obj.get_class_name(), "Node2D");
         let position = dupe_obj.call("get_position", &[]).unwrap();
-        let Variant::Vector2(position) = position else { panic!("expected vector") };
+        let Variant::Vector2(position) = position else {
+            panic!("expected vector")
+        };
         assert!(approx(position, Vector2::new(7.0, 8.0)), "got {position:?}");
         assert!(dupe_obj
-            .call("is_in_group", &[Variant::String(GString::from_utf8("enemies"))])
+            .call(
+                "is_in_group",
+                &[Variant::String(GString::from_utf8("enemies"))]
+            )
             .unwrap()
             .as_bool());
         let children = dupe_obj.node().unwrap().children.clone();
@@ -2454,12 +2730,14 @@ mod tests {
             );
         }
         let mut parent_obj = parent.lock().unwrap();
-        let found = parent_obj.call("get_node", &[Variant::NodePath(bodot_core::node_path::NodePath::new("New"))]);
-        assert_eq!(found.unwrap(), Variant::Object(id_of(&child)));
-        let stale = parent_obj.call(
+        let found = parent_obj.call(
             "get_node",
-            &[Variant::NodePath(NodePath::new("Old"))],
+            &[Variant::NodePath(bodot_core::node_path::NodePath::new(
+                "New",
+            ))],
         );
+        assert_eq!(found.unwrap(), Variant::Object(id_of(&child)));
+        let stale = parent_obj.call("get_node", &[Variant::NodePath(NodePath::new("Old"))]);
         assert!(stale.is_err(), "stale cached name must not resolve");
     }
 }
