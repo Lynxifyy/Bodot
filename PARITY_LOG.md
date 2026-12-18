@@ -762,3 +762,27 @@ Anything not listed is intended to match upstream exactly.
     `Callable.bind()`/`unbind()`, and no `Object.free()`-style cleanup.
   - `Callable` equality follows the core `same_callable` rules (custom callables compare
     by pointer, object callables by object and method).
+
+## GDScript script inheritance
+
+- `CompiledScript` keeps `extends` (a class name) and `extends_path` (`extends
+  "res://..."`). The VM resolves either through `Vm::resolve_script`: `res://` paths use
+  the project root (`Vm::set_project_root`, wired to `--path`), bare names are looked up
+  in the registered class map and then in a one-shot `class_name` scan of the project.
+  Native base names (`extends Node`) stop the chain without loading a file.
+- `Instance` stores the full chain (most derived first). Members merge base-first, so a
+  child default overrides its parent; each script's `@init` runs base-first; `_init` is
+  taken from the most derived script.
+- `Vm::exec` carries the script index. Calls resolve from the most derived script, so
+  overrides apply to every caller; `super.name()`/bare `super()` compile to
+  `Op::CallSuper`, which searches from the caller's parent. Lambdas are named
+  `lambda@<script id>#N` so chains cannot collide.
+- The compiler treats unknown identifiers as inherited members when the script extends
+  anything (they become member lookups instead of compile errors), and the analyzer does
+  the same when it cannot see the parent script.
+- Deviations:
+  - `_init` is not automatically chained into parent scripts; call `super._init()`
+    explicitly (and pass matching arguments).
+  - Parent scripts are compiled without the analyzer, so their warnings are not reported.
+  - Only one base script per chain is supported (no `class_name` re-export/multiple
+    inheritance, which GDScript does not have either).

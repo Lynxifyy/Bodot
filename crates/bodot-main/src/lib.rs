@@ -234,6 +234,9 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             }
         };
         let mut vm = bodot_modules::gdscript::Vm::with_echo();
+        if let Some(root) = &config.path {
+            vm.set_project_root(root.clone());
+        }
         let instance = match vm.instantiate(compiled) {
             Ok(instance) => instance,
             Err(message) => {

@@ -26,8 +26,16 @@ impl std::fmt::Display for CompileError {
 
 /// Compiles a parsed script. Analysis is not repeated here.
 pub fn compile(script: &Script) -> Result<CompiledScript, Vec<CompileError>> {
+    compile_with_id(script, "")
+}
+
+/// Compiles a parsed script, tagging generated lambda names with `id` so
+/// scripts that inherit from each other cannot collide.
+pub fn compile_with_id(script: &Script, id: &str) -> Result<CompiledScript, Vec<CompileError>> {
     let mut context = Context::new();
+    context.script_id = id.to_string();
     context.collect(&script.class);
+    context.has_parent = script.class.extends_used;
 
     for member in &script.class.members {
         if let Member::Function(function) = member {
@@ -44,6 +52,7 @@ pub fn compile(script: &Script) -> Result<CompiledScript, Vec<CompileError>> {
     let compiled = CompiledScript {
         name: script.class.name.clone(),
         extends: script.class.extends_chain.first().cloned(),
+        extends_path: script.class.extends_path.clone(),
         functions: std::mem::take(&mut context.functions),
         members: context.members.clone(),
         member_defaults: context
@@ -74,6 +83,10 @@ struct Context {
     bare_enum_values: std::collections::BTreeMap<String, i64>,
     errors: Vec<CompileError>,
     lambda_counter: usize,
+    script_id: String,
+    /// True when the script extends something, so unknown names may be
+    /// inherited members that only exist in the parent script.
+    has_parent: bool,
 }
 
 impl Context {
@@ -90,6 +103,8 @@ impl Context {
             bare_enum_values: std::collections::BTreeMap::new(),
             errors: Vec::new(),
             lambda_counter: 0,
+            script_id: String::new(),
+            has_parent: false,
         }
     }
 
@@ -765,7 +780,7 @@ impl<'a> FnCompiler<'a> {
                 self.emit(Op::Nil);
             }
             Expr::Lambda(function) => {
-                let name = format!("lambda@{}", self.context.lambda_counter);
+                let name = format!("lambda@{}#{}", self.context.script_id, self.context.lambda_counter);
                 self.context.lambda_counter += 1;
                 let lowered = self.context.compile_function(function, Some(name.clone()));
                 self.context.functions.push(lowered);
@@ -816,6 +831,13 @@ impl<'a> FnCompiler<'a> {
             self.emit(Op::Nil);
             return;
         }
+        if self.context.has_parent {
+            // Inherited members are only known once the parent script loads.
+            self.emit(Op::LoadSelf);
+            let index = self.const_name(name);
+            self.emit(Op::LoadMember(index));
+            return;
+        }
         self.error(format!("Identifier \"{name}\" not found."));
         self.emit(Op::Nil);
     }
@@ -852,6 +874,20 @@ impl<'a> FnCompiler<'a> {
                     self.error(format!("Cannot assign a new value to constant \"{name}\"."));
                     self.emit(Op::Nil);
                 } else if self.context.member_set.contains(name) {
+                    self.emit(Op::LoadSelf);
+                    match compound {
+                        Some(operator) => {
+                            self.emit(Op::LoadSelf);
+                            let index = self.const_name(name);
+                            self.emit(Op::LoadMember(index));
+                            self.compile_expr(value);
+                            self.emit(operator);
+                        }
+                        None => self.compile_expr(value),
+                    }
+                    let index = self.const_name(name);
+                    self.emit(Op::StoreMemberKeep(index));
+                } else if self.context.has_parent {
                     self.emit(Op::LoadSelf);
                     match compound {
                         Some(operator) => {
@@ -922,8 +958,14 @@ impl<'a> FnCompiler<'a> {
         arguments: &[Expr],
     ) {
         if is_super {
-            self.error("'super' calls are not supported by the VM yet");
-            self.emit(Op::Nil);
+            for argument in arguments {
+                self.compile_expr(argument);
+            }
+            let index = self.const_name(function_name);
+            self.emit(Op::CallSuper {
+                name: index,
+                argc: arguments.len() as u16,
+            });
             return;
         }
         match callee {

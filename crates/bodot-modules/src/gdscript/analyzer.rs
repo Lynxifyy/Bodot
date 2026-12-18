@@ -551,6 +551,9 @@ struct Analyzer {
     current_line: i32,
     current_return: Option<GDScriptType>,
     is_static: bool,
+    /// The script extends something, so unknown names may be inherited from a
+    /// parent script the analyzer cannot see; the VM resolves them at runtime.
+    has_parent: bool,
 }
 
 impl Analyzer {
@@ -571,6 +574,7 @@ impl Analyzer {
             current_line: 1,
             current_return: None,
             is_static: false,
+            has_parent: false,
         }
     }
 
@@ -587,6 +591,7 @@ impl Analyzer {
         {
             self.warn_at(1, "Empty script file.");
         }
+        self.has_parent = script.class.extends_used;
         self.collect_nested(&script.class);
         self.class_symbols = self.collect_symbols(&script.class);
         self.analyze_body(&script.class);
@@ -1410,9 +1415,11 @@ impl Analyzer {
             Expr::Identifier(name) => match self.lookup(name) {
                 Some(symbol) => symbol.type_.clone(),
                 None => {
-                    self.error(format!(
-                        "Identifier \"{name}\" not declared in the current scope."
-                    ));
+                    if !self.has_parent {
+                        self.error(format!(
+                            "Identifier \"{name}\" not declared in the current scope."
+                        ));
+                    }
                     GDScriptType::Unknown
                 }
             },
