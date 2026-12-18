@@ -18,6 +18,8 @@ pub struct RunConfig {
     pub check_only: bool,
     /// Render one frame of the main scene to a PNG and exit (`--render`).
     pub render: Option<String>,
+    /// Parse a GDScript file and exit (`--parse-script`).
+    pub parse_script: Option<PathBuf>,
     pub render_size: (i32, i32),
     pub version: bool,
     pub help: bool,
@@ -35,6 +37,7 @@ Options:
   --check-only        Load and validate the main scene, then exit
   --render <file>     Draw one frame of the main scene to a PNG and exit
   --render-size <WxH> Framebuffer size for --render (default 1152x648)
+  --parse-script <f>  Parse a GDScript file and report syntax errors, then exit
   --version           Print engine version information
   --help              Show this help
 ";
@@ -55,6 +58,11 @@ pub fn parse_args(args: &[String]) -> std::result::Result<RunConfig, String> {
                 i += 1;
                 let value = args.get(i).ok_or("--render requires an output path")?;
                 config.render = Some(value.clone());
+            }
+            "--parse-script" => {
+                i += 1;
+                let value = args.get(i).ok_or("--parse-script requires a file path")?;
+                config.parse_script = Some(PathBuf::from(value));
             }
             "--render-size" => {
                 i += 1;
@@ -157,6 +165,33 @@ pub fn run(config: &RunConfig) -> Result<i32> {
     if config.help {
         print!("{HELP}");
         return Ok(0);
+    }
+    if let Some(path) = &config.parse_script {
+        let source = match std::fs::read_to_string(path) {
+            Ok(source) => source,
+            Err(err) => {
+                eprintln!("bodot: cannot read '{}': {err}", path.display());
+                return Ok(1);
+            }
+        };
+        let (script, errors) = bodot_modules::gdscript::parse(&source);
+        if errors.is_empty() {
+            println!(
+                "bodot: '{}' parsed successfully ({} top-level member(s))",
+                path.display(),
+                script.class.members.len()
+            );
+            return Ok(0);
+        }
+        for error in &errors {
+            eprintln!("{}", error);
+        }
+        eprintln!(
+            "bodot: {} parse error(s) in '{}'",
+            errors.len(),
+            path.display()
+        );
+        return Ok(1);
     }
     if let Some(dir) = &config.path {
         if !dir.is_dir() {
