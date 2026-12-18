@@ -6,12 +6,12 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::atomic::Ordering;
 
-use bodot_core::object::ObjectHandle;
+use bodot_core::object::{ObjectDb, ObjectHandle, ObjectId};
 use bodot_core::variant::Variant;
 use bodot_scene::{NOTIFICATION_ENTER_TREE, NOTIFICATION_EXIT_TREE, NOTIFICATION_READY};
 
 use super::bytecode::CompiledScript;
-use super::vm::{find_in_chain, Instance, Vm, NEXT_OBJECT_ID};
+use super::vm::{find_in_chain, Instance, Outcome, Vm, NEXT_OBJECT_ID};
 
 impl Vm {
     /// Attaches `script` to a native object (usually a `Node`).
@@ -170,12 +170,7 @@ impl Vm {
         id
     }
 
-    fn call_lifecycle(
-        &mut self,
-        id: u64,
-        name: &str,
-        args: Vec<Variant>,
-    ) -> Result<bool, String> {
+    fn call_lifecycle(&mut self, id: u64, name: &str, args: Vec<Variant>) -> Result<bool, String> {
         let scripts = match self.objects.get(&id) {
             Some(instance) => instance.scripts.clone(),
             None => return Ok(false),
@@ -196,10 +191,7 @@ impl Vm {
     ///
     /// Returns whether a script was attached. Sources are compiled once per path.
     pub fn attach_script_object(&mut self, node: &ObjectHandle) -> Result<bool, String> {
-        let script = node
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .get_script();
+        let script = node.lock().unwrap_or_else(|e| e.into_inner()).get_script();
         let Some(script) = script else {
             return Ok(false);
         };
@@ -207,7 +199,10 @@ impl Vm {
             return Ok(false);
         };
         let cache_key = (!state.path.is_empty()).then(|| state.path.clone());
-        let compiled = match cache_key.as_ref().and_then(|key| self.script_cache.get(key)) {
+        let compiled = match cache_key
+            .as_ref()
+            .and_then(|key| self.script_cache.get(key))
+        {
             Some(compiled) => compiled.clone(),
             None => {
                 let (parsed, errors) = crate::gdscript::parser::parse(&state.source);
@@ -219,16 +214,16 @@ impl Vm {
                         errors[0]
                     ));
                 }
-                let compiled = Rc::new(
-                    crate::gdscript::compiler::compile(&parsed).map_err(|errors| {
+                let compiled = Rc::new(crate::gdscript::compiler::compile(&parsed).map_err(
+                    |errors| {
                         format!(
                             "GDScript '{}' has {} compile error(s): {}",
                             state.path,
                             errors.len(),
                             errors[0]
                         )
-                    })?,
-                );
+                    },
+                )?);
                 if let Some(key) = cache_key {
                     self.script_cache.insert(key, compiled.clone());
                 }
@@ -298,12 +293,107 @@ impl Vm {
         self.call_all("_physics_process", delta)
     }
 
+    /// Calls a lifecycle method and returns its value, or `None` when no
+    /// attached script defines it.
+    fn call_lifecycle_value(
+        &mut self,
+        id: u64,
+        name: &str,
+        args: Vec<Variant>,
+    ) -> Result<Option<Variant>, String> {
+        let scripts = match self.objects.get(&id) {
+            Some(instance) => instance.scripts.clone(),
+            None => return Ok(None),
+        };
+        match find_in_chain(&scripts, name) {
+            Some((index, function)) => {
+                let function = function.clone();
+                Ok(Some(match self.exec(id, index, &function, args)? {
+                    Outcome::Value(value) => value,
+                    Outcome::Suspended(coroutine) => Variant::Object(coroutine),
+                }))
+            }
+            None => Ok(None),
+        }
+    }
+
+    /// Attaches the project's `application/run/main_loop_type` script (a `.gd`
+    /// path or a `class_name`) to the scene tree object.
+    pub fn attach_main_loop_script(
+        &mut self,
+        tree: &ObjectHandle,
+        reference: &str,
+    ) -> Result<bool, String> {
+        if matches!(reference, "" | "SceneTree" | "MainLoop") {
+            return Ok(false);
+        }
+        let path = self.resolve_path(reference)?;
+        let source = std::fs::read_to_string(&path)
+            .map_err(|err| format!("Cannot load main loop script '{reference}': {err}"))?;
+        let script =
+            crate::gdscript::script_resource::new_gdscript(&source, &path.to_string_lossy())
+                .map_err(|err| format!("Cannot load main loop script '{reference}': {err}"))?;
+        let script_id = script
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get_instance_id()
+            .get_id();
+        tree.lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .set("script", Variant::Object(script_id));
+        Ok(true)
+    }
+
+    /// `MainLoop._process(delta)`: a script on the scene tree object can drive the
+    /// loop. Returns `Some(quit)` when the script defines `_process` and its return
+    /// value decides whether the loop stops.
+    pub fn main_loop_process(
+        &mut self,
+        tree: &ObjectHandle,
+        delta: f64,
+    ) -> Result<Option<bool>, String> {
+        let script = tree.lock().unwrap_or_else(|e| e.into_inner()).get_script();
+        if script.is_none() {
+            return Ok(None);
+        }
+        if !self.has_script(tree) {
+            self.attach_script_object(tree)?;
+        }
+        let native_id = tree
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get_instance_id()
+            .get_id();
+        let Some(id) = self.node_instances.get(&native_id).copied() else {
+            return Ok(None);
+        };
+        match self.call_lifecycle_value(id, "_process", vec![Variant::Float(delta)])? {
+            Some(value) => Ok(Some(value.as_bool())),
+            None => Ok(None),
+        }
+    }
+
     fn call_all(&mut self, name: &str, delta: f64) -> Result<usize, String> {
+        let physics = name == "_physics_process";
         let mut ids: Vec<u64> = self
             .objects
             .iter()
             .filter(|(_, instance)| {
                 instance.native_id.is_some() && find_in_chain(&instance.scripts, name).is_some()
+            })
+            .filter(|(_, instance)| {
+                instance
+                    .native_id
+                    .and_then(|id| ObjectDb::get(ObjectId::from_raw(id)))
+                    .map(|handle| {
+                        let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+                        match object.node() {
+                            Some(node) if physics => !node.physics_process_disabled,
+                            Some(node) => !node.process_disabled,
+                            None => true,
+                        }
+                    })
+                    .unwrap_or(false)
             })
             .map(|(id, _)| *id)
             .collect();

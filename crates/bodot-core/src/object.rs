@@ -588,6 +588,10 @@ pub struct NodeData {
     pub owner: Option<u64>,
     pub groups: Vec<StringName>,
     pub process_mode: i64,
+    /// `Node.set_process(false)`; the VM skips `_process` while set.
+    pub process_disabled: bool,
+    /// `Node.set_physics_process(false)`; the VM skips `_physics_process`.
+    pub physics_process_disabled: bool,
     pub scene_file_path: String,
     pub internal: bool,
     pub in_tree: bool,

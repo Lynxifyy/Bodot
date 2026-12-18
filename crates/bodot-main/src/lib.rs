@@ -87,8 +87,12 @@ pub fn parse_args(args: &[String]) -> std::result::Result<RunConfig, String> {
                 let (w, h) = value
                     .split_once('x')
                     .ok_or_else(|| format!("invalid render size '{value}' (expected WxH)"))?;
-                let width = w.parse::<i32>().map_err(|_| format!("invalid width '{w}'"))?;
-                let height = h.parse::<i32>().map_err(|_| format!("invalid height '{h}'"))?;
+                let width = w
+                    .parse::<i32>()
+                    .map_err(|_| format!("invalid width '{w}'"))?;
+                let height = h
+                    .parse::<i32>()
+                    .map_err(|_| format!("invalid height '{h}'"))?;
                 if width <= 0 || height <= 0 {
                     return Err(format!("invalid render size '{value}'"));
                 }
@@ -137,7 +141,9 @@ pub fn main_scene(settings: &ProjectSettings, config: &RunConfig) -> Option<Stri
 
 /// Canvas transform of the first enabled, current `Camera2D` under `root`, else
 /// identity (upstream's default when no camera is active).
-pub fn current_canvas_transform(root: &bodot_core::object::ObjectHandle) -> bodot_core::math::Transform2D {
+pub fn current_canvas_transform(
+    root: &bodot_core::object::ObjectHandle,
+) -> bodot_core::math::Transform2D {
     use bodot_core::object::ObjectId;
     let mut stack = vec![root.clone()];
     while let Some(handle) = stack.pop() {
@@ -377,13 +383,16 @@ pub fn run(config: &RunConfig) -> Result<i32> {
         if let Some(output) = &config.render {
             let root = tree_obj
                 .state::<SceneTreeState>()
-                .and_then(|state| bodot_core::object::ObjectDb::get(
-                    bodot_core::object::ObjectId::from_raw(state.current_scene),
-                ))
+                .and_then(|state| {
+                    bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(
+                        state.current_scene,
+                    ))
+                })
                 .ok_or(Error::InvalidData)?;
             let canvas = current_canvas_transform(&root);
             let (width, height) = config.render_size;
-            let renderer = bodot_scene::canvas_renderer::render_tree(&root, canvas, (width, height));
+            let renderer =
+                bodot_scene::canvas_renderer::render_tree(&root, canvas, (width, height));
             let image = bodot_core::io::image::make_image(
                 width,
                 height,
@@ -396,10 +405,10 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             {
                 state.data = renderer.pixels.clone();
             }
-            let saved = image
-                .lock()
-                .unwrap_or_else(|e| e.into_inner())
-                .call("save_png", &[bodot_core::variant::Variant::String(output.as_str().into())]);
+            let saved = image.lock().unwrap_or_else(|e| e.into_inner()).call(
+                "save_png",
+                &[bodot_core::variant::Variant::String(output.as_str().into())],
+            );
             match saved {
                 Ok(_) => println!("bodot: rendered '{scene_path}' to {output}"),
                 Err(err) => {
@@ -413,6 +422,16 @@ pub fn run(config: &RunConfig) -> Result<i32> {
     let mut vm = bodot_modules::gdscript::Vm::with_echo();
     if let Some(root) = &config.path {
         vm.set_project_root(root.clone());
+    }
+    if let bodot_core::variant::Variant::String(main_loop) =
+        settings.get_setting("application/run/main_loop_type")
+    {
+        if !main_loop.is_empty() {
+            if let Err(message) = vm.attach_main_loop_script(&tree, main_loop.as_str()) {
+                eprintln!("{message}");
+                return Ok(1);
+            }
+        }
     }
     let scene_root = {
         let tree_obj = tree.lock().unwrap_or_else(|e| e.into_inner());
@@ -441,7 +460,15 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             eprintln!("{message}");
             return Ok(1);
         }
-        let (quit, paused) = {
+        let mut quit = match vm.main_loop_process(&tree, 1.0 / 60.0) {
+            Ok(Some(quit)) => quit,
+            Ok(None) => false,
+            Err(message) => {
+                eprintln!("{message}");
+                return Ok(1);
+            }
+        };
+        let paused = {
             let mut tree_obj = tree.lock().unwrap_or_else(|e| e.into_inner());
             if !config.headless {
                 // Windowing arrives with `bodot-platform`; the headless loop is
@@ -451,7 +478,8 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             let state = tree_obj
                 .state::<SceneTreeState>()
                 .ok_or(Error::InvalidData)?;
-            (should_quit(&tree_obj), state.paused)
+            quit |= should_quit(&tree_obj);
+            state.paused
         };
         let _ = paused;
         frames += 1;
@@ -567,6 +595,84 @@ mod tests {
             ..RunConfig::default()
         };
         assert_eq!(run(&config).unwrap(), 0);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    fn main_loop_project(name: &str, loop_source: &str) -> std::path::PathBuf {
+        let dir = temp_project(name);
+        std::fs::write(
+            dir.join("project.godot"),
+            "[application]\n\nrun/main_scene=\"res://main.tscn\"\nrun/main_loop_type=\"res://loop.gd\"\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("main.tscn"),
+            "[gd_scene format=3]\n\n[node name=\"Main\" type=\"Node\"]\n",
+        )
+        .unwrap();
+        std::fs::write(dir.join("loop.gd"), loop_source).unwrap();
+        fs::set_project_dir(&dir);
+        bodot_core::io::resource_loader::ResourceLoader::clear_cache();
+        dir
+    }
+
+    #[test]
+    fn custom_main_loop_drives_the_frame_loop() {
+        let _guard = serial();
+        let dir = main_loop_project(
+            "main-loop",
+            "extends SceneTree\n\nvar frames := 0\n\nfunc _process(delta: float) -> bool:\n\tframes += 1\n\treturn frames >= 2\n",
+        );
+        let config = RunConfig {
+            path: Some(dir.clone()),
+            headless: true,
+            quit_after: Some(100),
+            ..RunConfig::default()
+        };
+        assert_eq!(run(&config).unwrap(), 0);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn main_loop_script_errors_abort_the_run() {
+        let _guard = serial();
+        let dir = main_loop_project(
+            "main-loop-error",
+            "extends SceneTree\n\nfunc _process(delta: float) -> bool:\n\tmissing_method()\n\treturn false\n",
+        );
+        let config = RunConfig {
+            path: Some(dir.clone()),
+            headless: true,
+            quit_after: Some(3),
+            ..RunConfig::default()
+        };
+        assert_eq!(run(&config).unwrap(), 1);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn missing_main_loop_script_is_reported() {
+        let _guard = serial();
+        let dir = temp_project("main-loop-missing");
+        std::fs::write(
+            dir.join("project.godot"),
+            "[application]\n\nrun/main_scene=\"res://main.tscn\"\nrun/main_loop_type=\"res://nope.gd\"\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("main.tscn"),
+            "[gd_scene format=3]\n\n[node name=\"Main\" type=\"Node\"]\n",
+        )
+        .unwrap();
+        fs::set_project_dir(&dir);
+        bodot_core::io::resource_loader::ResourceLoader::clear_cache();
+        let config = RunConfig {
+            path: Some(dir.clone()),
+            headless: true,
+            quit_after: Some(1),
+            ..RunConfig::default()
+        };
+        assert_eq!(run(&config).unwrap(), 1);
         std::fs::remove_dir_all(&dir).ok();
     }
 
