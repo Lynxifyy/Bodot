@@ -9,11 +9,12 @@ pub mod analyzer;
 pub mod ast;
 pub mod builtins;
 pub mod bytecode;
-pub mod compiler;
 pub mod class_cache;
+pub mod compiler;
 pub mod native_classes;
 pub mod node_bridge;
 pub mod parser;
+pub mod script_resource;
 pub mod tokenizer;
 pub mod vm;
 
@@ -21,14 +22,17 @@ pub use analyzer::{
     analyze, analyze_with_class_cache, Analysis, FunctionSignature, GDScriptType, Symbol,
     SymbolKind,
 };
-pub use bytecode::{CompiledFunction, CompiledScript, Op};
-pub use class_cache::ClassCache;
-pub use compiler::{compile, compile_with_id, CompileError};
 pub use ast::{
     Annotation, AssignOp, BinaryOp, ClassNode, ConstantNode, DictStyle, EnumNode, Expr,
     FunctionNode, Member, Parameter, ParseError, Pattern, PropertyKind, Script, SignalNode, Stmt,
     Suite, TypeNode, UnaryOp, VariableNode,
 };
+pub use bytecode::{CompiledFunction, CompiledScript, Op};
+pub use class_cache::ClassCache;
+pub use compiler::{compile, compile_with_id, CompileError};
 pub use parser::{parse, Parser};
+pub use script_resource::{
+    gdscript_state, init_gdscript_classes, is_gdscript, load_gdscript, new_gdscript, GdScriptState,
+};
 pub use tokenizer::{Token, TokenType, Tokenizer};
 pub use vm::Vm;

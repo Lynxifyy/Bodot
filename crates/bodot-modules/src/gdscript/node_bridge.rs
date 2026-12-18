@@ -120,6 +120,11 @@ impl Vm {
         let Some(id) = self.script_object_id(node) else {
             return Ok(false);
         };
+        if what == NOTIFICATION_READY {
+            if let Some(instance) = self.objects.get_mut(&id) {
+                instance.ready_sent = true;
+            }
+        }
         self.call_lifecycle(id, name, Vec::new())
     }
 
@@ -159,6 +164,7 @@ impl Vm {
                 members,
                 object,
                 native_id,
+                ready_sent: false,
             },
         );
         id
@@ -185,6 +191,137 @@ impl Vm {
     }
 }
 
+impl Vm {
+    /// Attaches the `GDScript` resource stored on `node` through `Object.script`.
+    ///
+    /// Returns whether a script was attached. Sources are compiled once per path.
+    pub fn attach_script_object(&mut self, node: &ObjectHandle) -> Result<bool, String> {
+        let script = node
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get_script();
+        let Some(script) = script else {
+            return Ok(false);
+        };
+        let Some(state) = crate::gdscript::script_resource::gdscript_state(&script) else {
+            return Ok(false);
+        };
+        let cache_key = (!state.path.is_empty()).then(|| state.path.clone());
+        let compiled = match cache_key.as_ref().and_then(|key| self.script_cache.get(key)) {
+            Some(compiled) => compiled.clone(),
+            None => {
+                let (parsed, errors) = crate::gdscript::parser::parse(&state.source);
+                if !errors.is_empty() {
+                    return Err(format!(
+                        "GDScript '{}' has {} parse error(s): {}",
+                        state.path,
+                        errors.len(),
+                        errors[0]
+                    ));
+                }
+                let compiled = Rc::new(
+                    crate::gdscript::compiler::compile(&parsed).map_err(|errors| {
+                        format!(
+                            "GDScript '{}' has {} compile error(s): {}",
+                            state.path,
+                            errors.len(),
+                            errors[0]
+                        )
+                    })?,
+                );
+                if let Some(key) = cache_key {
+                    self.script_cache.insert(key, compiled.clone());
+                }
+                compiled
+            }
+        };
+        self.attach_script(node, compiled)?;
+        Ok(true)
+    }
+
+    /// Attaches the script of every node in the subtree rooted at `root`.
+    pub fn attach_tree_scripts(&mut self, root: &ObjectHandle) -> Result<usize, String> {
+        let mut stack = vec![root.clone()];
+        let mut attached = 0;
+        while let Some(handle) = stack.pop() {
+            if self.attach_script_object(&handle)? {
+                attached += 1;
+            }
+            let children = handle
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .node()
+                .map(|node| node.children.clone())
+                .unwrap_or_default();
+            for child in children {
+                if let Some(child) =
+                    bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(child))
+                {
+                    stack.push(child);
+                }
+            }
+        }
+        Ok(attached)
+    }
+
+    /// Dispatches `_ready` to every attached script that has not had it yet.
+    ///
+    /// Children are attached after their parents, so descending ids give the
+    /// children-first order Godot uses.
+    pub fn ready_all(&mut self) -> Result<usize, String> {
+        let mut ids: Vec<u64> = self
+            .objects
+            .iter()
+            .filter(|(_, instance)| instance.native_id.is_some() && !instance.ready_sent)
+            .map(|(id, _)| *id)
+            .collect();
+        ids.sort_unstable_by(|a, b| b.cmp(a));
+        let mut count = 0;
+        for id in ids {
+            if let Some(instance) = self.objects.get_mut(&id) {
+                instance.ready_sent = true;
+            }
+            if self.call_lifecycle(id, "_ready", Vec::new())? {
+                count += 1;
+            }
+        }
+        Ok(count)
+    }
+
+    /// Calls `_process(delta)` on every attached script that defines it.
+    pub fn process_all(&mut self, delta: f64) -> Result<usize, String> {
+        self.call_all("_process", delta)
+    }
+
+    /// Calls `_physics_process(delta)` on every attached script that defines it.
+    pub fn physics_process_all(&mut self, delta: f64) -> Result<usize, String> {
+        self.call_all("_physics_process", delta)
+    }
+
+    fn call_all(&mut self, name: &str, delta: f64) -> Result<usize, String> {
+        let mut ids: Vec<u64> = self
+            .objects
+            .iter()
+            .filter(|(_, instance)| {
+                instance.native_id.is_some() && find_in_chain(&instance.scripts, name).is_some()
+            })
+            .map(|(id, _)| *id)
+            .collect();
+        ids.sort_unstable();
+        let mut count = 0;
+        for id in ids {
+            if self.call_lifecycle(id, name, vec![Variant::Float(delta)])? {
+                count += 1;
+            }
+        }
+        Ok(count)
+    }
+}
+
 #[cfg(test)]
 #[path = "node_bridge_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "scene_loop_tests.rs"]
+mod scene_loop_tests;

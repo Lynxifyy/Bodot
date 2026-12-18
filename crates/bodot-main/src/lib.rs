@@ -248,6 +248,18 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             eprintln!("{message}");
             return Ok(1);
         }
+        if let Some(frames) = config.quit_after {
+            for _ in 0..frames {
+                if let Err(message) = vm.process_all(1.0 / 60.0) {
+                    eprintln!("{message}");
+                    return Ok(1);
+                }
+                if let Err(message) = vm.physics_process_all(1.0 / 60.0) {
+                    eprintln!("{message}");
+                    return Ok(1);
+                }
+            }
+        }
         if vm.is_pending(&instance) || vm.suspended_count() > 0 {
             eprintln!(
                 "bodot: script suspended awaiting a signal ({} coroutine(s)); nothing left to resume it",
@@ -343,6 +355,7 @@ pub fn run(config: &RunConfig) -> Result<i32> {
     }
     let settings = ProjectSettings::load(fs::project_dir())?;
     init_scene_classes();
+    bodot_modules::gdscript::init_gdscript_classes();
     let scene_path = match main_scene(&settings, config) {
         Some(path) => path,
         None => {
@@ -397,9 +410,37 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             return Ok(0);
         }
     }
+    let mut vm = bodot_modules::gdscript::Vm::with_echo();
+    if let Some(root) = &config.path {
+        vm.set_project_root(root.clone());
+    }
+    let scene_root = {
+        let tree_obj = tree.lock().unwrap_or_else(|e| e.into_inner());
+        tree_obj.state::<SceneTreeState>().map(|state| state.root)
+    };
+    if let Some(root) = scene_root.and_then(|id| {
+        bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(id))
+    }) {
+        if let Err(message) = vm.attach_tree_scripts(&root) {
+            eprintln!("{message}");
+            return Ok(1);
+        }
+        if let Err(message) = vm.ready_all() {
+            eprintln!("{message}");
+            return Ok(1);
+        }
+    }
     let frame_limit = config.quit_after;
     let mut frames = 0u64;
     loop {
+        if let Err(message) = vm.process_all(1.0 / 60.0) {
+            eprintln!("{message}");
+            return Ok(1);
+        }
+        if let Err(message) = vm.physics_process_all(1.0 / 60.0) {
+            eprintln!("{message}");
+            return Ok(1);
+        }
         let (quit, paused) = {
             let mut tree_obj = tree.lock().unwrap_or_else(|e| e.into_inner());
             if !config.headless {
@@ -497,6 +538,35 @@ mod tests {
         assert_eq!(&png[..8], &[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]);
         assert_eq!(u32::from_be_bytes([png[16], png[17], png[18], png[19]]), 64);
         assert_eq!(u32::from_be_bytes([png[20], png[21], png[22], png[23]]), 32);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn runs_scripts_loaded_from_a_scene() {
+        let _guard = serial();
+        let dir = temp_project("scene-script");
+        std::fs::write(
+            dir.join("project.godot"),
+            "[application]\n\nrun/main_scene=\"res://main.tscn\"\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("main.tscn"),
+            "[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://main.gd\" id=\"1_main\"]\n\n[node name=\"Main\" type=\"Node\"]\nscript = ExtResource(\"1_main\")\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("main.gd"),
+            "extends Node\n\nvar ticks := 0\n\nfunc _ready() -> void:\n\tticks += 1\n\nfunc _process(delta: float) -> void:\n\tticks += 1\n",
+        )
+        .unwrap();
+        fs::set_project_dir(&dir);
+        let config = RunConfig {
+            path: Some(dir.clone()),
+            quit_after: Some(2),
+            ..RunConfig::default()
+        };
+        assert_eq!(run(&config).unwrap(), 0);
         std::fs::remove_dir_all(&dir).ok();
     }
 

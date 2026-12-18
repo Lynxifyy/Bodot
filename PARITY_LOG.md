@@ -828,3 +828,24 @@ Anything not listed is intended to match upstream exactly.
 - Deviations: coroutines are resumed synchronously inside the emitting call (as in
   Godot), there is no `await get_tree().create_timer()`-style builtin yet, and a
   coroutine whose signal never fires stays suspended (the process can still exit).
+
+## Script resources and the driven loop
+
+- `Script` (extends `Resource`) and `GDScript` (extends `Script`) are registered:
+  `get_source_code`/`set_source_code`/`has_source_code`, `can_instantiate` (source
+  parses), `reload(keep_state=false)` (0 when the source still parses) and
+  `get_instance_base_type` (the `extends` target, `RefCounted` otherwise). `GDScript`
+  also has `source_code` and `path` properties.
+- `ResourceLoader` gained a `.gd` handler, so `res://x.gd` loads as a `GDScript`
+  resource (resolved through `FileAccess`, cached like every other resource).
+- `Object` now registers the `script` property (`Object.set_script`/`get_script`), which
+  makes `script = ExtResource("1_main")` in a `.tscn` attach the resource to the node.
+- `Vm::attach_script_object` compiles the node's `GDScript` (once per path),
+  `Vm::attach_tree_scripts` walks a subtree, `Vm::ready_all` dispatches `_ready` once per
+  instance children-first, and `Vm::process_all`/`physics_process_all` call the per-frame
+  callbacks on every attached script that defines them.
+- `bodot <project> --quit-after N` attaches scripts from the loaded scene and ticks
+  `_process`/`_physics_process` before each scene tick; `--run-script` does the same for
+  the single script. A `_ready` that awaits a signal resumes when `_process` emits it.
+- Deviation: `set_process(false)`/`set_physics_process(false)` gating is not wired yet,
+  and `_process` runs for scripts whose node left the tree (detach removes the script).

@@ -64,6 +64,8 @@ pub(super) struct Instance {
     /// Native object backing this instance when a script is attached to a node.
     pub(super) object: Option<ObjectHandle>,
     pub(super) native_id: Option<u64>,
+    /// `_ready` has been dispatched for this instance.
+    pub(super) ready_sent: bool,
 }
 
 /// A stack-based GDScript virtual machine.
@@ -79,7 +81,7 @@ pub struct Vm {
     echo: bool,
     depth: usize,
     project_root: Option<std::path::PathBuf>,
-    script_cache: HashMap<String, Rc<CompiledScript>>,
+    pub(super) script_cache: HashMap<String, Rc<CompiledScript>>,
     registered: HashMap<String, Rc<CompiledScript>>,
     class_paths: Option<HashMap<String, std::path::PathBuf>>,
 }
@@ -279,6 +281,7 @@ impl Vm {
                 members,
                 object: None,
                 native_id: None,
+                ready_sent: false,
             },
         );
         for (index, script) in chain.iter().enumerate().rev() {
@@ -366,6 +369,9 @@ impl Vm {
         match find_in_chain(&scripts, "_ready") {
             Some((index, function)) => {
                 let function = function.clone();
+                if let Some(instance) = self.objects.get_mut(id) {
+                    instance.ready_sent = true;
+                }
                 match self.exec(*id, index, &function, Vec::new())? {
                     Outcome::Value(value) => Ok(Some(value)),
                     Outcome::Suspended(coroutine) => Ok(Some(Variant::Object(coroutine))),
