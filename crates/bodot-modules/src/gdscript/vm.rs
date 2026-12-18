@@ -1,0 +1,1395 @@
+//! GDScript VM: executes [`CompiledScript`] bytecode.
+//!
+//! The engine's VM (`gdscript_vm.cpp`) is a register machine; this one is a
+//! stack machine over the same `Variant` values. Script instances live in a
+//! heap owned by the VM and are referenced as `Variant::Object(id)`, which is
+//! how the rest of the engine refers to objects too.
+
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use bodot_core::math::{Color, Rect2, Vector2, Vector2i, Vector3, Vector3i, Vector4, Vector4i};
+use bodot_core::string::GString;
+use bodot_core::variant::{evaluate, Array, Dictionary, Variant, VariantOperator};
+
+use super::bytecode::{CompiledFunction, CompiledScript, Op};
+
+struct Instance {
+    script: Rc<CompiledScript>,
+    members: HashMap<String, Variant>,
+}
+
+/// A stack-based GDScript virtual machine.
+pub struct Vm {
+    objects: HashMap<u64, Instance>,
+    next_object: u64,
+    output: Vec<String>,
+    errors: Vec<String>,
+    echo: bool,
+    depth: usize,
+}
+
+impl Default for Vm {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Vm {
+    pub fn new() -> Self {
+        Self {
+            objects: HashMap::new(),
+            next_object: 0,
+            output: Vec::new(),
+            errors: Vec::new(),
+            echo: false,
+            depth: 0,
+        }
+    }
+
+    /// Echoes `print` output to stdout/stderr as well as capturing it.
+    pub fn with_echo() -> Self {
+        let mut vm = Self::new();
+        vm.echo = true;
+        vm
+    }
+
+    /// Reads a member of a script instance (used by tests and embedders).
+    pub fn member(&self, object: &Variant, name: &str) -> Option<Variant> {
+        let Variant::Object(id) = object else {
+            return None;
+        };
+        self.objects
+            .get(id)
+            .and_then(|instance| instance.members.get(name).cloned())
+    }
+
+    pub fn output(&self) -> &[String] {
+        &self.output
+    }
+
+    pub fn errors(&self) -> &[String] {
+        &self.errors
+    }
+
+    pub fn take_output(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.output)
+    }
+
+    fn write_line(&mut self, line: String) {
+        if self.echo {
+            println!("{line}");
+        }
+        self.output.push(line);
+    }
+
+    fn write_error(&mut self, line: String) {
+        if self.echo {
+            eprintln!("{line}");
+        }
+        self.errors.push(line);
+    }
+
+    /// Creates an instance and runs its member initializers and `_init`.
+    pub fn instantiate(&mut self, script: Rc<CompiledScript>) -> Result<Variant, String> {
+        self.instantiate_with(script, Vec::new())
+    }
+
+    pub fn instantiate_with(
+        &mut self,
+        script: Rc<CompiledScript>,
+        args: Vec<Variant>,
+    ) -> Result<Variant, String> {
+        self.next_object += 1;
+        let id = self.next_object;
+        let mut members = HashMap::new();
+        for (name, default) in script.members.iter().zip(script.member_defaults.iter()) {
+            members.insert(name.clone(), default.clone().unwrap_or(Variant::Nil));
+        }
+        self.objects.insert(
+            id,
+            Instance {
+                script: script.clone(),
+                members,
+            },
+        );
+        if let Some(init) = script.init.clone() {
+            self.exec(id, &init, Vec::new())?;
+        }
+        if let Some(constructor) = script.function("_init").cloned() {
+            self.exec(id, &constructor, args)?;
+        }
+        Ok(Variant::Object(id))
+    }
+
+    /// Calls a method on a script instance (or a builtin value).
+    pub fn call_method(
+        &mut self,
+        object: &Variant,
+        name: &str,
+        args: Vec<Variant>,
+    ) -> Result<Variant, String> {
+        let Variant::Object(id) = object else {
+            return self.call_builtin_method(object, name, args);
+        };
+        let script = match self.objects.get(id) {
+            Some(instance) => instance.script.clone(),
+            None => return Err("Invalid instance.".to_string()),
+        };
+        match script.function(name).cloned() {
+            Some(function) => self.exec(*id, &function, args),
+            None => Err(format!(
+                "Invalid call. Nonexistent function '{name}' in base '{}'.",
+                script.name.as_deref().unwrap_or("<script>")
+            )),
+        }
+    }
+
+    /// Calls a method of the script instance's `_ready`, if it has one.
+    pub fn ready(&mut self, object: &Variant) -> Result<Option<Variant>, String> {
+        let Variant::Object(id) = object else {
+            return Err("Invalid instance.".to_string());
+        };
+        let script = match self.objects.get(id) {
+            Some(instance) => instance.script.clone(),
+            None => return Err("Invalid instance.".to_string()),
+        };
+        match script.function("_ready").cloned() {
+            Some(function) => self.exec(*id, &function, Vec::new()).map(Some),
+            None => Ok(None),
+        }
+    }
+
+    fn exec(
+        &mut self,
+        self_id: u64,
+        function: &CompiledFunction,
+        args: Vec<Variant>,
+    ) -> Result<Variant, String> {
+        self.depth += 1;
+        if self.depth > 256 {
+            self.depth -= 1;
+            return Err("Stack overflow (too many nested calls).".to_string());
+        }
+        let result = self.exec_inner(self_id, function, args);
+        self.depth -= 1;
+        result.map_err(|message| {
+            format!(
+                "SCRIPT ERROR: {message}\n          at: {}()",
+                function.name
+            )
+        })
+    }
+
+    fn exec_inner(
+        &mut self,
+        self_id: u64,
+        function: &CompiledFunction,
+        args: Vec<Variant>,
+    ) -> Result<Variant, String> {
+        let mut locals = vec![Variant::Nil; function.slots as usize];
+        let fixed = if function.rest {
+            function.params.len().saturating_sub(1)
+        } else {
+            function.params.len()
+        };
+        if args.len() < fixed {
+            return Err(format!(
+                "Too few arguments for \"{}\" (expected {fixed}, got {}).",
+                function.name,
+                args.len()
+            ));
+        }
+        if !function.rest && args.len() > fixed {
+            return Err(format!(
+                "Too many arguments for \"{}\" (expected {fixed}, got {}).",
+                function.name,
+                args.len()
+            ));
+        }
+        for (index, value) in args.iter().take(fixed).enumerate() {
+            locals[index] = value.clone();
+        }
+        if function.rest {
+            let extra = if args.len() > fixed {
+                args[fixed..].to_vec()
+            } else {
+                Vec::new()
+            };
+            locals[fixed] = Variant::Array(Array::from_vec(extra));
+        }
+
+        let mut stack: Vec<Variant> = Vec::with_capacity(16);
+        let mut ip = 0usize;
+        while ip < function.code.len() {
+            let op = &function.code[ip];
+            ip += 1;
+            match op {
+                Op::Const(index) => stack.push(function.constant(*index).clone()),
+                Op::Nil => stack.push(Variant::Nil),
+                Op::True => stack.push(Variant::Bool(true)),
+                Op::False => stack.push(Variant::Bool(false)),
+                Op::LoadLocal(slot) => {
+                    let value = locals
+                        .get(*slot as usize)
+                        .cloned()
+                        .ok_or_else(|| format!("Invalid local slot {slot}."))?;
+                    stack.push(value);
+                }
+                Op::StoreLocal(slot) => {
+                    let value = pop(&mut stack)?;
+                    *locals
+                        .get_mut(*slot as usize)
+                        .ok_or_else(|| format!("Invalid local slot {slot}."))? = value;
+                }
+                Op::LoadSelf => stack.push(Variant::Object(self_id)),
+                Op::LoadMember(index) => {
+                    let base = pop(&mut stack)?;
+                    let name = function.constant_name(*index);
+                    let value = self.get_member(&base, name)?;
+                    stack.push(value);
+                }
+                Op::StoreMember(index) | Op::StoreMemberKeep(index) => {
+                    let value = pop(&mut stack)?;
+                    let base = pop(&mut stack)?;
+                    let name = function.constant_name(*index);
+                    self.set_member(&base, name, value.clone())?;
+                    if matches!(op, Op::StoreMemberKeep(_)) {
+                        stack.push(value);
+                    }
+                }
+                Op::Pop => {
+                    pop(&mut stack)?;
+                }
+                Op::Dup => {
+                    let value = stack
+                        .last()
+                        .cloned()
+                        .ok_or_else(|| "Stack underflow.".to_string())?;
+                    stack.push(value);
+                }
+                Op::Swap => {
+                    let a = pop(&mut stack)?;
+                    let b = pop(&mut stack)?;
+                    stack.push(a);
+                    stack.push(b);
+                }
+                Op::Add
+                | Op::Sub
+                | Op::Mul
+                | Op::Div
+                | Op::Mod
+                | Op::Pow
+                | Op::BitAnd
+                | Op::BitOr
+                | Op::BitXor
+                | Op::Shl
+                | Op::Shr
+                | Op::Eq
+                | Op::Ne
+                | Op::Lt
+                | Op::Le
+                | Op::Gt
+                | Op::Ge
+                | Op::In => {
+                    let right = pop(&mut stack)?;
+                    let left = pop(&mut stack)?;
+                    let operator = binary_operator(op).expect("binary op");
+                    let value = evaluate(operator, &left, &right)?;
+                    stack.push(value);
+                }
+                Op::Neg | Op::Not | Op::BitNot => {
+                    let value = pop(&mut stack)?;
+                    let operator = match op {
+                        Op::Neg => VariantOperator::Negate,
+                        Op::Not => VariantOperator::Not,
+                        _ => VariantOperator::BitNegate,
+                    };
+                    stack.push(evaluate(operator, &value, &Variant::Nil)?);
+                }
+                Op::Jump(target) => ip = *target as usize,
+                Op::JumpIfFalse(target) => {
+                    let value = pop(&mut stack)?;
+                    if !value.as_bool() {
+                        ip = *target as usize;
+                    }
+                }
+                Op::JumpIfTrue(target) => {
+                    let value = pop(&mut stack)?;
+                    if value.as_bool() {
+                        ip = *target as usize;
+                    }
+                }
+                Op::JumpIfFalseKeep(target) => {
+                    let value = stack
+                        .last()
+                        .ok_or_else(|| "Stack underflow.".to_string())?;
+                    if !value.as_bool() {
+                        ip = *target as usize;
+                    }
+                }
+                Op::JumpIfTrueKeep(target) => {
+                    let value = stack
+                        .last()
+                        .ok_or_else(|| "Stack underflow.".to_string())?;
+                    if value.as_bool() {
+                        ip = *target as usize;
+                    }
+                }
+                Op::Call { name, argc } => {
+                    let name = function.constant_name(*name).to_string();
+                    let args = pop_args(&mut stack, *argc)?;
+                    let script = match self.objects.get(&self_id) {
+                        Some(instance) => instance.script.clone(),
+                        None => return Err("Invalid instance.".to_string()),
+                    };
+                    let value = match script.function(&name).cloned() {
+                        Some(callee) => self.exec(self_id, &callee, args)?,
+                        None => self.call_builtin(&name, args)?,
+                    };
+                    stack.push(value);
+                }
+                Op::CallMethod { name, argc } => {
+                    let name = function.constant_name(*name).to_string();
+                    let args = pop_args(&mut stack, *argc)?;
+                    let base = pop(&mut stack)?;
+                    let value = self.call_method(&base, &name, args)?;
+                    stack.push(value);
+                }
+                Op::Return => {
+                    return Ok(stack.pop().unwrap_or(Variant::Nil));
+                }
+                Op::BuildArray(count) => {
+                    let mut values = vec![Variant::Nil; *count as usize];
+                    for index in (0..*count as usize).rev() {
+                        values[index] = pop(&mut stack)?;
+                    }
+                    stack.push(Variant::Array(Array::from_vec(values)));
+                }
+                Op::BuildDict(count) => {
+                    let mut pairs = Vec::with_capacity(*count as usize);
+                    for _ in 0..*count {
+                        let value = pop(&mut stack)?;
+                        let key = pop(&mut stack)?;
+                        pairs.push((key, value));
+                    }
+                    let dictionary = Dictionary::new();
+                    for (key, value) in pairs.into_iter().rev() {
+                        dictionary.insert(key, value);
+                    }
+                    stack.push(Variant::Dictionary(dictionary));
+                }
+                Op::Index => {
+                    let index = pop(&mut stack)?;
+                    let base = pop(&mut stack)?;
+                    stack.push(index_get(&base, &index)?);
+                }
+                Op::StoreIndex | Op::StoreIndexKeep => {
+                    let value = pop(&mut stack)?;
+                    let index = pop(&mut stack)?;
+                    let base = pop(&mut stack)?;
+                    index_set(&base, &index, value.clone())?;
+                    if matches!(op, Op::StoreIndexKeep) {
+                        stack.push(value);
+                    }
+                }
+                Op::IterInit(slot) => {
+                    let value = pop(&mut stack)?;
+                    let items = iter_items(&value)?;
+                    *locals
+                        .get_mut(*slot as usize)
+                        .ok_or_else(|| format!("Invalid local slot {slot}."))? =
+                        Variant::Array(Array::from_vec(items));
+                }
+                Op::IterNext {
+                    iter,
+                    index,
+                    target,
+                    end,
+                } => {
+                    let items = match locals.get(*iter as usize) {
+                        Some(Variant::Array(array)) => array.clone(),
+                        _ => return Err("Invalid iteration state.".to_string()),
+                    };
+                    let current = match locals.get(*index as usize) {
+                        Some(Variant::Int(value)) => *value,
+                        _ => 0,
+                    };
+                    if current < 0 || current as usize >= items.size() {
+                        ip = *end as usize;
+                    } else {
+                        locals[*target as usize] =
+                            items.get(current as usize).unwrap_or(Variant::Nil);
+                        locals[*index as usize] = Variant::Int(current + 1);
+                    }
+                }
+                Op::Error(index) => {
+                    return Err(function.constant_name(*index).to_string());
+                }
+                Op::TypeTest(index) => {
+                    let value = pop(&mut stack)?;
+                    let name = function.constant_name(*index);
+                    stack.push(Variant::Bool(type_matches(&value, name)));
+                }
+                Op::AssertFail => {
+                    let message = pop(&mut stack)?;
+                    return Err(format!("Assertion failed: {}", gd_string(&message)));
+                }
+            }
+        }
+        Ok(Variant::Nil)
+    }
+
+    fn get_member(&mut self, base: &Variant, name: &str) -> Result<Variant, String> {
+        match base {
+            Variant::Object(id) => match self.objects.get(id) {
+                Some(instance) => Ok(instance
+                    .members
+                    .get(name)
+                    .cloned()
+                    .unwrap_or(Variant::Nil)),
+                None => Err("Invalid instance.".to_string()),
+            },
+            Variant::Vector2(value) => match name {
+                "x" => Ok(Variant::Float(value.x as f64)),
+                "y" => Ok(Variant::Float(value.y as f64)),
+                _ => invalid_member(base, name),
+            },
+            Variant::Vector2i(value) => match name {
+                "x" => Ok(Variant::Int(value.x as i64)),
+                "y" => Ok(Variant::Int(value.y as i64)),
+                _ => invalid_member(base, name),
+            },
+            Variant::Vector3(value) => match name {
+                "x" => Ok(Variant::Float(value.x as f64)),
+                "y" => Ok(Variant::Float(value.y as f64)),
+                "z" => Ok(Variant::Float(value.z as f64)),
+                _ => invalid_member(base, name),
+            },
+            Variant::Vector3i(value) => match name {
+                "x" => Ok(Variant::Int(value.x as i64)),
+                "y" => Ok(Variant::Int(value.y as i64)),
+                "z" => Ok(Variant::Int(value.z as i64)),
+                _ => invalid_member(base, name),
+            },
+            Variant::Vector4(value) => match name {
+                "x" => Ok(Variant::Float(value.x as f64)),
+                "y" => Ok(Variant::Float(value.y as f64)),
+                "z" => Ok(Variant::Float(value.z as f64)),
+                "w" => Ok(Variant::Float(value.w as f64)),
+                _ => invalid_member(base, name),
+            },
+            Variant::Vector4i(value) => match name {
+                "x" => Ok(Variant::Int(value.x as i64)),
+                "y" => Ok(Variant::Int(value.y as i64)),
+                "z" => Ok(Variant::Int(value.z as i64)),
+                "w" => Ok(Variant::Int(value.w as i64)),
+                _ => invalid_member(base, name),
+            },
+            Variant::Color(value) => match name {
+                "r" => Ok(Variant::Float(value.r as f64)),
+                "g" => Ok(Variant::Float(value.g as f64)),
+                "b" => Ok(Variant::Float(value.b as f64)),
+                "a" => Ok(Variant::Float(value.a as f64)),
+                _ => invalid_member(base, name),
+            },
+            Variant::Rect2(value) => match name {
+                "position" => Ok(Variant::Vector2(value.position)),
+                "size" => Ok(Variant::Vector2(value.size)),
+                _ => invalid_member(base, name),
+            },
+            _ => invalid_member(base, name),
+        }
+    }
+
+    fn set_member(&mut self, base: &Variant, name: &str, value: Variant) -> Result<(), String> {
+        match base {
+            Variant::Object(id) => match self.objects.get_mut(id) {
+                Some(instance) => {
+                    instance.members.insert(name.to_string(), value);
+                    Ok(())
+                }
+                None => Err("Invalid instance.".to_string()),
+            },
+            _ => Err(format!(
+                "Invalid set index '{name}' (on base: '{}').",
+                base.type_name()
+            )),
+        }
+    }
+
+    fn call_builtin(&mut self, name: &str, args: Vec<Variant>) -> Result<Variant, String> {
+        let argument = |index: usize| -> Result<&Variant, String> {
+            args.get(index)
+                .ok_or_else(|| format!("Too few arguments for '{name}()'."))
+        };
+        match name {
+            "print" | "printraw" | "print_debug" | "prints" | "printt" => {
+                let separator = match name {
+                    "prints" => " ",
+                    "printt" => "\t",
+                    _ => "",
+                };
+                let text = args
+                    .iter()
+                    .map(gd_string)
+                    .collect::<Vec<_>>()
+                    .join(separator);
+                self.write_line(text);
+                Ok(Variant::Nil)
+            }
+            "printerr" | "push_error" | "push_warning" => {
+                let prefix = match name {
+                    "push_error" => "USER ERROR: ",
+                    "push_warning" => "USER WARNING: ",
+                    _ => "",
+                };
+                let text = args
+                    .iter()
+                    .map(gd_string)
+                    .collect::<Vec<_>>()
+                    .join("");
+                self.write_error(format!("{prefix}{text}"));
+                Ok(Variant::Nil)
+            }
+            "print_stack" | "breakpoint" => Ok(Variant::Nil),
+            "str" => Ok(Variant::String(GString::from_utf8(
+                &args.iter().map(gd_string).collect::<Vec<_>>().join(""),
+            ))),
+            "len" => {
+                let value = argument(0)?;
+                let length = match value {
+                    Variant::String(text) => text.length(),
+                    Variant::StringName(text) => text.as_str().chars().count(),
+                    Variant::Array(array) => array.size(),
+                    Variant::Dictionary(dictionary) => dictionary.size(),
+                    Variant::PackedByteArray(array) => array.size(),
+                    Variant::PackedInt32Array(array) => array.size(),
+                    Variant::PackedInt64Array(array) => array.size(),
+                    Variant::PackedFloat32Array(array) => array.size(),
+                    Variant::PackedFloat64Array(array) => array.size(),
+                    Variant::PackedStringArray(array) => array.size(),
+                    Variant::PackedVector2Array(array) => array.size(),
+                    Variant::PackedVector3Array(array) => array.size(),
+                    Variant::PackedColorArray(array) => array.size(),
+                    Variant::PackedVector4Array(array) => array.size(),
+                    _ => {
+                        return Err(format!(
+                            "Invalid argument for 'len()': '{}'.",
+                            value.type_name()
+                        ))
+                    }
+                };
+                Ok(Variant::Int(length as i64))
+            }
+            "range" => {
+                let (from, to, step) = match args.len() {
+                    1 => (0, to_int(&args[0])?, 1),
+                    2 => (to_int(&args[0])?, to_int(&args[1])?, 1),
+                    3 => (
+                        to_int(&args[0])?,
+                        to_int(&args[1])?,
+                        to_int(&args[2])?,
+                    ),
+                    _ => return Err("Invalid argument count for 'range()'.".to_string()),
+                };
+                if step == 0 {
+                    return Err("'range()' step cannot be 0.".to_string());
+                }
+                let mut values = Vec::new();
+                let mut current = from;
+                while (step > 0 && current < to) || (step < 0 && current > to) {
+                    values.push(Variant::Int(current));
+                    current += step;
+                }
+                Ok(Variant::Array(Array::from_vec(values)))
+            }
+            "int" => Ok(Variant::Int(match args.first() {
+                Some(value) => to_int(value)?,
+                None => 0,
+            })),
+            "float" => Ok(Variant::Float(match args.first() {
+                Some(value) => to_float(value)?,
+                None => 0.0,
+            })),
+            "bool" => Ok(Variant::Bool(
+                args.first().map(Variant::as_bool).unwrap_or(false),
+            )),
+            "String" => Ok(Variant::String(GString::from_utf8(
+                &args.first().map(gd_string).unwrap_or_default(),
+            ))),
+            "abs" | "absi" | "absf" => match argument(0)? {
+                Variant::Int(value) => Ok(Variant::Int(value.abs())),
+                Variant::Float(value) => Ok(Variant::Float(value.abs())),
+                other => Err(format!("Invalid argument for 'abs()': '{}'.", other.type_name())),
+            },
+            "sign" | "signi" | "signf" => match argument(0)? {
+                Variant::Int(value) => Ok(Variant::Int(value.signum())),
+                Variant::Float(value) => Ok(Variant::Float(value.signum())),
+                other => Err(format!(
+                    "Invalid argument for 'sign()': '{}'.",
+                    other.type_name()
+                )),
+            },
+            "min" | "max" | "mini" | "maxi" | "minf" | "maxf" => {
+                let a = argument(0)?;
+                let b = argument(1)?;
+                let take_a = if name.starts_with("min") {
+                    less(a, b)?
+                } else {
+                    !less(a, b)? && a != b
+                };
+                Ok(if take_a { a.clone() } else { b.clone() })
+            }
+            "clamp" | "clampi" | "clampf" => {
+                let value = argument(0)?.clone();
+                let low = argument(1)?.clone();
+                let high = argument(2)?.clone();
+                let value = if less(&value, &low)? { low } else { value };
+                Ok(if less(&high, &value)? { high } else { value })
+            }
+            "floor" | "floorf" => Ok(Variant::Float(to_float(argument(0)?)?.floor())),
+            "floori" => Ok(Variant::Int(to_float(argument(0)?)?.floor() as i64)),
+            "ceil" | "ceilf" => Ok(Variant::Float(to_float(argument(0)?)?.ceil())),
+            "ceili" => Ok(Variant::Int(to_float(argument(0)?)?.ceil() as i64)),
+            "round" | "roundf" => Ok(Variant::Float(to_float(argument(0)?)?.round())),
+            "roundi" => Ok(Variant::Int(to_float(argument(0)?)?.round() as i64)),
+            "sqrt" => Ok(Variant::Float(to_float(argument(0)?)?.sqrt())),
+            "pow" => Ok(Variant::Float(
+                to_float(argument(0)?)?.powf(to_float(argument(1)?)?),
+            )),
+            "fmod" => Ok(Variant::Float(
+                to_float(argument(0)?)? % to_float(argument(1)?)?,
+            )),
+            "fposmod" => {
+                let a = to_float(argument(0)?)?;
+                let b = to_float(argument(1)?)?;
+                Ok(Variant::Float(a.rem_euclid(b)))
+            }
+            "wrapf" => {
+                let value = to_float(argument(0)?)?;
+                let low = to_float(argument(1)?)?;
+                let high = to_float(argument(2)?)?;
+                let range = high - low;
+                if range == 0.0 {
+                    return Ok(Variant::Float(low));
+                }
+                Ok(Variant::Float(low + (value - low).rem_euclid(range)))
+            }
+            "wrapi" => {
+                let value = to_int(argument(0)?)?;
+                let low = to_int(argument(1)?)?;
+                let high = to_int(argument(2)?)?;
+                let range = high - low;
+                if range == 0 {
+                    return Ok(Variant::Int(low));
+                }
+                Ok(Variant::Int(low + (value - low).rem_euclid(range)))
+            }
+            "snapped" | "snappedf" => {
+                let value = to_float(argument(0)?)?;
+                let step = to_float(argument(1)?)?;
+                if step == 0.0 {
+                    return Ok(Variant::Float(0.0));
+                }
+                Ok(Variant::Float((value / step).round() * step))
+            }
+            "snappedi" => {
+                let value = to_int(argument(0)?)?;
+                let step = to_int(argument(1)?)?;
+                if step == 0 {
+                    return Ok(Variant::Int(0));
+                }
+                Ok(Variant::Int((value as f64 / step as f64).round() as i64 * step))
+            }
+            "lerp" | "lerpf" => {
+                let from = to_float(argument(0)?)?;
+                let to = to_float(argument(1)?)?;
+                let weight = to_float(argument(2)?)?;
+                Ok(Variant::Float(from + (to - from) * weight))
+            }
+            "inverse_lerp" => {
+                let from = to_float(argument(0)?)?;
+                let to = to_float(argument(1)?)?;
+                let value = to_float(argument(2)?)?;
+                if from == to {
+                    return Ok(Variant::Float(0.0));
+                }
+                Ok(Variant::Float((value - from) / (to - from)))
+            }
+            "remap" => {
+                let value = to_float(argument(0)?)?;
+                let in_low = to_float(argument(1)?)?;
+                let in_high = to_float(argument(2)?)?;
+                let out_low = to_float(argument(3)?)?;
+                let out_high = to_float(argument(4)?)?;
+                if in_low == in_high {
+                    return Ok(Variant::Float(out_low));
+                }
+                Ok(Variant::Float(
+                    out_low + (value - in_low) * (out_high - out_low) / (in_high - in_low),
+                ))
+            }
+            "is_equal_approx" => {
+                let a = to_float(argument(0)?)?;
+                let b = to_float(argument(1)?)?;
+                Ok(Variant::Bool((a - b).abs() < 1e-6))
+            }
+            "is_zero_approx" => Ok(Variant::Bool(to_float(argument(0)?)?.abs() < 1e-6)),
+            "is_nan" => Ok(Variant::Bool(to_float(argument(0)?)?.is_nan())),
+            "is_inf" => Ok(Variant::Bool(to_float(argument(0)?)?.is_infinite())),
+            "typeof" => Ok(Variant::Int(argument(0)?.type_() as u8 as i64)),
+            "type_string" => Ok(Variant::String(GString::from_utf8(
+                argument(0)?.type_name(),
+            ))),
+            "char" => {
+                let code = to_int(argument(0)?)?;
+                let character = char::from_u32(code as u32).unwrap_or('\u{fffd}');
+                Ok(Variant::String(GString::from_utf8(&character.to_string())))
+            }
+            "ord" => match argument(0)? {
+                Variant::String(text) => Ok(Variant::Int(
+                    text.as_str().chars().next().map(|c| c as i64).unwrap_or(0),
+                )),
+                other => Err(format!(
+                    "Invalid argument for 'ord()': '{}'.",
+                    other.type_name()
+                )),
+            },
+            "nearest_po2" => {
+                let value = to_int(argument(0)?)?;
+                let mut power = 1i64;
+                while power < value {
+                    power <<= 1;
+                }
+                Ok(Variant::Int(power))
+            }
+            "step_decimals" => {
+                let mut value = to_float(argument(0)?)?.abs();
+                for decimals in 0..=16 {
+                    if (value - value.round()).abs() < 1e-6 {
+                        return Ok(Variant::Int(decimals));
+                    }
+                    value *= 10.0;
+                }
+                Ok(Variant::Int(16))
+            }
+            "linear_to_db" => Ok(Variant::Float(
+                20.0 * to_float(argument(0)?)?.log10(),
+            )),
+            "db_to_linear" => Ok(Variant::Float(
+                10f64.powf(to_float(argument(0)?)? / 20.0),
+            )),
+            "is_instance_valid" => Ok(Variant::Bool(match argument(0)? {
+                Variant::Object(id) => self.objects.contains_key(id),
+                Variant::Nil => false,
+                _ => true,
+            })),
+            "Vector2" => Ok(Variant::Vector2(Vector2 {
+                x: to_float(argument(0)?)? as f32,
+                y: to_float(argument(1)?)? as f32,
+            })),
+            "Vector2i" => Ok(Variant::Vector2i(Vector2i {
+                x: to_int(argument(0)?)? as i32,
+                y: to_int(argument(1)?)? as i32,
+            })),
+            "Vector3" => Ok(Variant::Vector3(Vector3 {
+                x: to_float(argument(0)?)? as f32,
+                y: to_float(argument(1)?)? as f32,
+                z: to_float(argument(2)?)? as f32,
+            })),
+            "Vector3i" => Ok(Variant::Vector3i(Vector3i {
+                x: to_int(argument(0)?)? as i32,
+                y: to_int(argument(1)?)? as i32,
+                z: to_int(argument(2)?)? as i32,
+            })),
+            "Vector4" => Ok(Variant::Vector4(Vector4 {
+                x: to_float(argument(0)?)? as f32,
+                y: to_float(argument(1)?)? as f32,
+                z: to_float(argument(2)?)? as f32,
+                w: to_float(argument(3)?)? as f32,
+            })),
+            "Vector4i" => Ok(Variant::Vector4i(Vector4i {
+                x: to_int(argument(0)?)? as i32,
+                y: to_int(argument(1)?)? as i32,
+                z: to_int(argument(2)?)? as i32,
+                w: to_int(argument(3)?)? as i32,
+            })),
+            "Color" => {
+                let r = to_float(argument(0)?)? as f32;
+                let g = to_float(argument(1)?)? as f32;
+                let b = to_float(argument(2)?)? as f32;
+                let a = args.get(3).map(|value| to_float(value)).transpose()?;
+                Ok(Variant::Color(Color {
+                    r,
+                    g,
+                    b,
+                    a: a.unwrap_or(1.0) as f32,
+                }))
+            }
+            "Rect2" => {
+                let position = Vector2 {
+                    x: to_float(argument(0)?)? as f32,
+                    y: to_float(argument(1)?)? as f32,
+                };
+                let size = Vector2 {
+                    x: to_float(argument(2)?)? as f32,
+                    y: to_float(argument(3)?)? as f32,
+                };
+                Ok(Variant::Rect2(Rect2 { position, size }))
+            }
+            _ => Err(format!(
+                "Builtin function '{name}()' is not implemented in the VM yet."
+            )),
+        }
+    }
+
+    fn call_builtin_method(
+        &mut self,
+        base: &Variant,
+        name: &str,
+        args: Vec<Variant>,
+    ) -> Result<Variant, String> {
+        let argument = |index: usize| -> Result<&Variant, String> {
+            args.get(index)
+                .ok_or_else(|| format!("Too few arguments for '{name}()'."))
+        };
+        match base {
+            Variant::String(text) => match name {
+                "length" => Ok(Variant::Int(text.length() as i64)),
+                "is_empty" => Ok(Variant::Bool(text.is_empty())),
+                "to_upper" => Ok(Variant::String(GString::from_utf8(
+                    &text.as_str().to_uppercase(),
+                ))),
+                "to_lower" => Ok(Variant::String(GString::from_utf8(
+                    &text.as_str().to_lowercase(),
+                ))),
+                "strip_edges" => Ok(Variant::String(GString::from_utf8(
+                    text.as_str().trim(),
+                ))),
+                "contains" => Ok(Variant::Bool(
+                    text.as_str().contains(to_string(argument(0)?)?.as_str()),
+                )),
+                "begins_with" => Ok(Variant::Bool(
+                    text.as_str()
+                        .starts_with(to_string(argument(0)?)?.as_str()),
+                )),
+                "ends_with" => Ok(Variant::Bool(
+                    text.as_str().ends_with(to_string(argument(0)?)?.as_str()),
+                )),
+                "find" => {
+                    let needle = to_string(argument(0)?)?;
+                    let from = args.get(1).map(|value| to_int(value)).transpose()?.unwrap_or(0);
+                    Ok(Variant::Int(text.find(&needle, from)))
+                }
+                "replace" => {
+                    let from = to_string(argument(0)?)?;
+                    let to = to_string(argument(1)?)?;
+                    Ok(Variant::String(GString::from_utf8(
+                        &text.as_str().replace(from.as_str(), to.as_str()),
+                    )))
+                }
+                "substr" => {
+                    let from = to_int(argument(0)?)?;
+                    let length = args.get(1).map(|value| to_int(value)).transpose()?.unwrap_or(-1);
+                    Ok(Variant::String(text.substr(from, length)))
+                }
+                "repeat" => {
+                    let count = to_int(argument(0)?)?.max(0) as usize;
+                    Ok(Variant::String(GString::from_utf8(
+                        &text.as_str().repeat(count),
+                    )))
+                }
+                "split" => {
+                    let separator = to_string(argument(0)?)?;
+                    let parts: Vec<String> = if separator.is_empty() {
+                        text.as_str().chars().map(|c| c.to_string()).collect()
+                    } else {
+                        text.as_str()
+                            .split(separator.as_str())
+                            .map(|part| part.to_string())
+                            .collect()
+                    };
+                    Ok(Variant::PackedStringArray(
+                        bodot_core::variant::PackedStringArray(
+                            parts
+                                .into_iter()
+                                .map(|part| GString::from_utf8(&part))
+                                .collect(),
+                        ),
+                    ))
+                }
+                "to_int" => Ok(Variant::Int(
+                    text.as_str().trim().parse::<i64>().unwrap_or(0),
+                )),
+                "to_float" => Ok(Variant::Float(
+                    text.as_str().trim().parse::<f64>().unwrap_or(0.0),
+                )),
+                _ => Err(format!("String has no method '{name}()' in the VM yet.")),
+            },
+            Variant::Array(array) => match name {
+                "size" => Ok(Variant::Int(array.size() as i64)),
+                "is_empty" => Ok(Variant::Bool(array.is_empty())),
+                "has" => Ok(Variant::Bool(array.has(argument(0)?))),
+                "push_back" | "append" => {
+                    array.push_back(argument(0)?.clone());
+                    Ok(Variant::Nil)
+                }
+                "push_front" => {
+                    array.push_front(argument(0)?.clone());
+                    Ok(Variant::Nil)
+                }
+                "pop_back" => Ok(array.pop_back()),
+                "pop_front" => Ok(array.pop_front()),
+                "front" => Ok(array.get(0).unwrap_or(Variant::Nil)),
+                "back" => Ok(if array.is_empty() {
+                    Variant::Nil
+                } else {
+                    array.get(array.size() - 1).unwrap_or(Variant::Nil)
+                }),
+                "clear" => {
+                    array.clear();
+                    Ok(Variant::Nil)
+                }
+                "erase" => {
+                    let position = array.find(argument(0)?, 0);
+                    if position >= 0 {
+                        array.remove_at(position as usize);
+                    }
+                    Ok(Variant::Nil)
+                }
+                "find" => {
+                    let from = args.get(1).map(|value| to_int(value)).transpose()?.unwrap_or(0);
+                    Ok(Variant::Int(array.find(argument(0)?, from.max(0) as usize)))
+                }
+                "duplicate" => Ok(Variant::Array(array.duplicate())),
+                "slice" => {
+                    let begin = to_int(argument(0)?)?.max(0) as usize;
+                    let end = args
+                        .get(1)
+                        .map(|value| to_int(value))
+                        .transpose()?
+                        .map(|value| value.max(0) as usize)
+                        .unwrap_or_else(|| array.size());
+                    let values = array.to_vec();
+                    let end = end.min(values.len());
+                    let begin = begin.min(end);
+                    Ok(Variant::Array(Array::from_vec(values[begin..end].to_vec())))
+                }
+                "reverse" => {
+                    let mut values = array.to_vec();
+                    values.reverse();
+                    for (index, value) in values.into_iter().enumerate() {
+                        array.set(index, value);
+                    }
+                    Ok(Variant::Nil)
+                }
+                _ => Err(format!("Array has no method '{name}()' in the VM yet.")),
+            },
+            Variant::Dictionary(dictionary) => match name {
+                "size" => Ok(Variant::Int(dictionary.size() as i64)),
+                "is_empty" => Ok(Variant::Bool(dictionary.is_empty())),
+                "has" => Ok(Variant::Bool(dictionary.has(argument(0)?))),
+                "get" => {
+                    let key = argument(0)?;
+                    let default = args.get(1).cloned().unwrap_or(Variant::Nil);
+                    Ok(dictionary.get(key).unwrap_or(default))
+                }
+                "keys" => Ok(Variant::Array(Array::from_vec(dictionary.keys()))),
+                "values" => Ok(Variant::Array(Array::from_vec(dictionary.values()))),
+                "erase" => {
+                    dictionary.erase(argument(0)?);
+                    Ok(Variant::Nil)
+                }
+                "clear" => {
+                    dictionary.clear();
+                    Ok(Variant::Nil)
+                }
+                "duplicate" => Ok(Variant::Dictionary(dictionary.duplicate())),
+                _ => Err(format!(
+                    "Dictionary has no method '{name}()' in the VM yet."
+                )),
+            },
+            Variant::PackedStringArray(array) => match name {
+                "size" => Ok(Variant::Int(array.size() as i64)),
+                "is_empty" => Ok(Variant::Bool(array.is_empty())),
+                "has" => Ok(Variant::Bool(
+                    array.0.contains(&GString::from_utf8(&to_string(argument(0)?)?)),
+                )),
+                "join" => {
+                    let separator = to_string(argument(0)?)?;
+                    let parts: Vec<String> = array
+                        .0
+                        .iter()
+                        .map(|part| part.as_str().to_string())
+                        .collect();
+                    Ok(Variant::String(GString::from_utf8(&parts.join(&separator))))
+                }
+                _ => Err(format!(
+                    "PackedStringArray has no method '{name}()' in the VM yet."
+                )),
+            },
+            Variant::Vector2(value) => match name {
+                "length" => Ok(Variant::Float((value.length()) as f64)),
+                "length_squared" => Ok(Variant::Float((value.length_squared()) as f64)),
+                "normalized" => Ok(Variant::Vector2(value.normalized())),
+                "distance_to" => {
+                    let other = to_vector2(argument(0)?)?;
+                    Ok(Variant::Float(value.distance_to(other) as f64))
+                }
+                "dot" => {
+                    let other = to_vector2(argument(0)?)?;
+                    Ok(Variant::Float(value.dot(other) as f64))
+                }
+                _ => Err(format!("Vector2 has no method '{name}()' in the VM yet.")),
+            },
+            Variant::Vector2i(value) => match name {
+                "length" => Ok(Variant::Float((value.length()) as f64)),
+                "length_squared" => Ok(Variant::Int(value.length_squared() as i64)),
+                _ => Err(format!("Vector2i has no method '{name}()' in the VM yet.")),
+            },
+            Variant::Vector3(value) => match name {
+                "length" => Ok(Variant::Float((value.length()) as f64)),
+                "length_squared" => Ok(Variant::Float((value.length_squared()) as f64)),
+                "normalized" => Ok(Variant::Vector3(value.normalized())),
+                "dot" => {
+                    let other = to_vector3(argument(0)?)?;
+                    Ok(Variant::Float(value.dot(other) as f64))
+                }
+                "cross" => {
+                    let other = to_vector3(argument(0)?)?;
+                    Ok(Variant::Vector3(value.cross(other)))
+                }
+                _ => Err(format!("Vector3 has no method '{name}()' in the VM yet.")),
+            },
+            other => Err(format!(
+                "Invalid call. Nonexistent function '{name}' in base '{}'.",
+                other.type_name()
+            )),
+        }
+    }
+}
+
+fn pop(stack: &mut Vec<Variant>) -> Result<Variant, String> {
+    stack.pop().ok_or_else(|| "Stack underflow.".to_string())
+}
+
+fn pop_args(stack: &mut Vec<Variant>, count: u16) -> Result<Vec<Variant>, String> {
+    let mut args = vec![Variant::Nil; count as usize];
+    for index in (0..count as usize).rev() {
+        args[index] = pop(stack)?;
+    }
+    Ok(args)
+}
+
+fn binary_operator(op: &Op) -> Option<VariantOperator> {
+    Some(match op {
+        Op::Add => VariantOperator::Add,
+        Op::Sub => VariantOperator::Subtract,
+        Op::Mul => VariantOperator::Multiply,
+        Op::Div => VariantOperator::Divide,
+        Op::Mod => VariantOperator::Module,
+        Op::Pow => VariantOperator::Power,
+        Op::BitAnd => VariantOperator::BitAnd,
+        Op::BitOr => VariantOperator::BitOr,
+        Op::BitXor => VariantOperator::BitXor,
+        Op::Shl => VariantOperator::ShiftLeft,
+        Op::Shr => VariantOperator::ShiftRight,
+        Op::Eq => VariantOperator::Equal,
+        Op::Ne => VariantOperator::NotEqual,
+        Op::Lt => VariantOperator::Less,
+        Op::Le => VariantOperator::LessEqual,
+        Op::Gt => VariantOperator::Greater,
+        Op::Ge => VariantOperator::GreaterEqual,
+        Op::In => VariantOperator::In,
+        _ => return None,
+    })
+}
+
+fn invalid_member(base: &Variant, name: &str) -> Result<Variant, String> {
+    Err(format!(
+        "Invalid get index '{name}' (on base: '{}').",
+        base.type_name()
+    ))
+}
+
+fn less(a: &Variant, b: &Variant) -> Result<bool, String> {
+    match evaluate(VariantOperator::Less, a, b)? {
+        Variant::Bool(value) => Ok(value),
+        _ => Err("Comparison did not produce a boolean.".to_string()),
+    }
+}
+
+fn to_int(value: &Variant) -> Result<i64, String> {
+    match value {
+        Variant::Int(value) => Ok(*value),
+        Variant::Float(value) => Ok(*value as i64),
+        Variant::Bool(value) => Ok(*value as i64),
+        Variant::String(text) => Ok(text.as_str().trim().parse::<i64>().unwrap_or(0)),
+        Variant::Nil => Ok(0),
+        other => Err(format!("Cannot convert '{}' to int.", other.type_name())),
+    }
+}
+
+fn to_float(value: &Variant) -> Result<f64, String> {
+    match value {
+        Variant::Int(value) => Ok(*value as f64),
+        Variant::Float(value) => Ok(*value),
+        Variant::Bool(value) => Ok(*value as i64 as f64),
+        Variant::String(text) => Ok(text.as_str().trim().parse::<f64>().unwrap_or(0.0)),
+        Variant::Nil => Ok(0.0),
+        other => Err(format!("Cannot convert '{}' to float.", other.type_name())),
+    }
+}
+
+fn to_string(value: &Variant) -> Result<String, String> {
+    Ok(match value {
+        Variant::String(text) => text.as_str().to_string(),
+        Variant::StringName(text) => text.as_str().to_string(),
+        other => gd_string(other),
+    })
+}
+
+fn to_vector2(value: &Variant) -> Result<Vector2, String> {
+    match value {
+        Variant::Vector2(vector) => Ok(*vector),
+        other => Err(format!("Expected Vector2, got '{}'.", other.type_name())),
+    }
+}
+
+fn to_vector3(value: &Variant) -> Result<Vector3, String> {
+    match value {
+        Variant::Vector3(vector) => Ok(*vector),
+        other => Err(format!("Expected Vector3, got '{}'.", other.type_name())),
+    }
+}
+
+/// Godot's `str()` formatting: floats drop a trailing `.0`, null prints `null`.
+pub fn gd_string(value: &Variant) -> String {
+    match value {
+        Variant::Nil => "null".to_string(),
+        Variant::Bool(value) => value.to_string(),
+        Variant::Int(value) => value.to_string(),
+        Variant::Float(value) => gd_float(*value),
+        Variant::String(text) => text.as_str().to_string(),
+        Variant::StringName(text) => text.as_str().to_string(),
+        Variant::Array(array) => {
+            let parts: Vec<String> = array.to_vec().iter().map(gd_string).collect();
+            format!("[{}]", parts.join(", "))
+        }
+        Variant::Dictionary(dictionary) => {
+            let parts: Vec<String> = dictionary
+                .entries()
+                .iter()
+                .map(|(key, value)| format!("{}: {}", gd_string(key), gd_string(value)))
+                .collect();
+            format!("{{ {} }}", parts.join(", "))
+        }
+        Variant::PackedStringArray(array) => {
+            let parts: Vec<String> = array
+                .0
+                .iter()
+                .map(|part| format!("\"{}\"", part.as_str()))
+                .collect();
+            format!("[{}]", parts.join(", "))
+        }
+        other => other.to_string(),
+    }
+}
+
+fn gd_float(value: f64) -> String {
+    if value.is_nan() {
+        return "nan".to_string();
+    }
+    if value.is_infinite() {
+        return if value < 0.0 { "-inf" } else { "inf" }.to_string();
+    }
+    if value == value.trunc() && value.abs() < 1e16 {
+        return format!("{}", value as i64);
+    }
+    let text = format!("{value:.6}");
+    text.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+fn type_matches(value: &Variant, name: &str) -> bool {
+    match name {
+        "int" => matches!(value, Variant::Int(_)),
+        "float" => matches!(value, Variant::Float(_)),
+        "bool" => matches!(value, Variant::Bool(_)),
+        "String" => matches!(value, Variant::String(_)),
+        "StringName" => matches!(value, Variant::StringName(_)),
+        "Array" => matches!(value, Variant::Array(_)),
+        "Dictionary" => matches!(value, Variant::Dictionary(_)),
+        "Vector2" => matches!(value, Variant::Vector2(_)),
+        "Vector2i" => matches!(value, Variant::Vector2i(_)),
+        "Vector3" => matches!(value, Variant::Vector3(_)),
+        "Vector3i" => matches!(value, Variant::Vector3i(_)),
+        "Color" => matches!(value, Variant::Color(_)),
+        "Node" | "Object" | "Resource" => matches!(value, Variant::Object(_)),
+        _ => false,
+    }
+}
+
+fn iter_items(value: &Variant) -> Result<Vec<Variant>, String> {
+    Ok(match value {
+        Variant::Array(array) => array.to_vec(),
+        Variant::String(text) => text
+            .as_str()
+            .chars()
+            .map(|character| Variant::String(GString::from_utf8(&character.to_string())))
+            .collect(),
+        Variant::Dictionary(dictionary) => dictionary.keys(),
+        Variant::PackedStringArray(array) => array
+            .0
+            .iter()
+            .map(|part| Variant::String(part.clone()))
+            .collect(),
+        Variant::PackedByteArray(array) => {
+            array.0.iter().map(|value| Variant::Int(*value as i64)).collect()
+        }
+        Variant::PackedInt32Array(array) => {
+            array.0.iter().map(|value| Variant::Int(*value as i64)).collect()
+        }
+        Variant::PackedInt64Array(array) => {
+            array.0.iter().map(|value| Variant::Int(*value)).collect()
+        }
+        Variant::PackedFloat32Array(array) => array
+            .0
+            .iter()
+            .map(|value| Variant::Float(*value as f64))
+            .collect(),
+        Variant::PackedFloat64Array(array) => {
+            array.0.iter().map(|value| Variant::Float(*value)).collect()
+        }
+        other => {
+            return Err(format!(
+                "Cannot iterate over value of type '{}'.",
+                other.type_name()
+            ))
+        }
+    })
+}
+
+fn index_get(base: &Variant, index: &Variant) -> Result<Variant, String> {
+    match (base, index) {
+        (Variant::Array(array), Variant::Int(raw)) => {
+            let length = array.size() as i64;
+            let position = if *raw < 0 { length + raw } else { *raw };
+            if position < 0 || position >= length {
+                return Err(format!(
+                    "Index p_index = {raw} is out of bounds (size = {length})."
+                ));
+            }
+            Ok(array.get(position as usize).unwrap_or(Variant::Nil))
+        }
+        (Variant::String(text), Variant::Int(raw)) => {
+            let chars: Vec<char> = text.as_str().chars().collect();
+            let length = chars.len() as i64;
+            let position = if *raw < 0 { length + raw } else { *raw };
+            if position < 0 || position >= length {
+                return Err(format!(
+                    "Index p_index = {raw} is out of bounds (size = {length})."
+                ));
+            }
+            Ok(Variant::String(GString::from_utf8(
+                &chars[position as usize].to_string(),
+            )))
+        }
+        (Variant::Dictionary(dictionary), key) => Ok(dictionary.get(key).unwrap_or(Variant::Nil)),
+        (Variant::PackedStringArray(array), Variant::Int(raw)) => {
+            let length = array.0.len() as i64;
+            let position = if *raw < 0 { length + raw } else { *raw };
+            if position < 0 || position >= length {
+                return Err(format!(
+                    "Index p_index = {raw} is out of bounds (size = {length})."
+                ));
+            }
+            Ok(Variant::String(array.0[position as usize].clone()))
+        }
+        (Variant::PackedInt32Array(array), Variant::Int(raw)) => {
+            let length = array.0.len() as i64;
+            let position = if *raw < 0 { length + raw } else { *raw };
+            if position < 0 || position >= length {
+                return Err(format!(
+                    "Index p_index = {raw} is out of bounds (size = {length})."
+                ));
+            }
+            Ok(Variant::Int(array.0[position as usize] as i64))
+        }
+        (Variant::PackedInt64Array(array), Variant::Int(raw)) => {
+            let length = array.0.len() as i64;
+            let position = if *raw < 0 { length + raw } else { *raw };
+            if position < 0 || position >= length {
+                return Err(format!(
+                    "Index p_index = {raw} is out of bounds (size = {length})."
+                ));
+            }
+            Ok(Variant::Int(array.0[position as usize]))
+        }
+        (Variant::PackedFloat64Array(array), Variant::Int(raw)) => {
+            let length = array.0.len() as i64;
+            let position = if *raw < 0 { length + raw } else { *raw };
+            if position < 0 || position >= length {
+                return Err(format!(
+                    "Index p_index = {raw} is out of bounds (size = {length})."
+                ));
+            }
+            Ok(Variant::Float(array.0[position as usize]))
+        }
+        (Variant::PackedFloat32Array(array), Variant::Int(raw)) => {
+            let length = array.0.len() as i64;
+            let position = if *raw < 0 { length + raw } else { *raw };
+            if position < 0 || position >= length {
+                return Err(format!(
+                    "Index p_index = {raw} is out of bounds (size = {length})."
+                ));
+            }
+            Ok(Variant::Float(array.0[position as usize] as f64))
+        }
+        (Variant::Vector2(value), Variant::Int(raw)) => match raw {
+            0 => Ok(Variant::Float(value.x as f64)),
+            1 => Ok(Variant::Float(value.y as f64)),
+            _ => Err(format!("Index p_index = {raw} is out of bounds (size = 2).")),
+        },
+        (Variant::Vector3(value), Variant::Int(raw)) => match raw {
+            0 => Ok(Variant::Float(value.x as f64)),
+            1 => Ok(Variant::Float(value.y as f64)),
+            2 => Ok(Variant::Float(value.z as f64)),
+            _ => Err(format!("Index p_index = {raw} is out of bounds (size = 3).")),
+        },
+        _ => Err(format!(
+            "Invalid index of type '{}' on base '{}'.",
+            index.type_name(),
+            base.type_name()
+        )),
+    }
+}
+
+fn index_set(base: &Variant, index: &Variant, value: Variant) -> Result<(), String> {
+    match (base, index) {
+        (Variant::Array(array), Variant::Int(raw)) => {
+            let length = array.size() as i64;
+            let position = if *raw < 0 { length + raw } else { *raw };
+            if position < 0 || position >= length {
+                return Err(format!(
+                    "Index p_index = {raw} is out of bounds (size = {length})."
+                ));
+            }
+            array.set(position as usize, value);
+            Ok(())
+        }
+        (Variant::Dictionary(dictionary), key) => {
+            dictionary.insert(key.clone(), value);
+            Ok(())
+        }
+        _ => Err(format!(
+            "Invalid set index of type '{}' on base '{}'.",
+            index.type_name(),
+            base.type_name()
+        )),
+    }
+}
+
+#[cfg(test)]
+#[path = "vm_tests.rs"]
+mod tests;

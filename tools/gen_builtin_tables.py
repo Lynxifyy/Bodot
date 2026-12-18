@@ -59,6 +59,21 @@ def rust_type(name: str) -> str:
     return TYPE_MAP.get(name, f'Object("{name}".to_string())')
 
 
+def rust_value(value: str) -> str:
+    try:
+        return f"Variant::Int({int(value)})"
+    except ValueError:
+        pass
+    number = float(value)
+    if number != number:
+        return "Variant::Float(f64::NAN)"
+    if number == float("inf"):
+        return "Variant::Float(f64::INFINITY)"
+    if number == float("-inf"):
+        return "Variant::Float(f64::NEG_INFINITY)"
+    return f"Variant::Float({value!r})"
+
+
 def generate(xml_path: str) -> str:
     root = ET.parse(xml_path).getroot()
 
@@ -76,6 +91,7 @@ def generate(xml_path: str) -> str:
     methods.sort(key=lambda entry: entry[0])
 
     constants = []
+    values = []
     for constant in root.find("constants").findall("constant"):
         name = constant.get("name")
         value = constant.get("value", "")
@@ -92,7 +108,9 @@ def generate(xml_path: str) -> str:
                 except ValueError:
                     ty = "Variant"
         constants.append((name, ty))
+        values.append((name, value))
     constants.sort(key=lambda entry: entry[0])
+    values.sort(key=lambda entry: entry[0])
 
     members = root.find("members")
     singletons = [
@@ -106,6 +124,7 @@ def generate(xml_path: str) -> str:
         "//! Regenerate with `python3 tools/gen_builtin_tables.py`.",
         "",
         "use super::analyzer::GDScriptType;",
+        "use bodot_core::variant::Variant;",
         "",
         "/// `@GlobalScope` utility functions: (min args, max args, return type).",
         "pub fn global_function(name: &str) -> Option<(usize, usize, GDScriptType)> {",
@@ -124,6 +143,17 @@ def generate(xml_path: str) -> str:
         "    Some(match name {",
     ]
     lines += [f'        "{name}" => {ty},' for name, ty in constants]
+    lines += [
+        "        _ => return None,",
+        "    })",
+        "}",
+        "",
+        "/// `@GlobalScope` constants as runtime values.",
+        "pub fn global_constant_value(name: &str) -> Option<Variant> {",
+        "    use bodot_core::variant::Variant;",
+        "    Some(match name {",
+    ]
+    lines += [f'        "{name}" => {rust_value(value)},' for name, value in values]
     lines += [
         "        _ => return None,",
         "    })",

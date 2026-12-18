@@ -8,16 +8,21 @@
 pub mod analyzer;
 pub mod ast;
 pub mod builtins;
+pub mod bytecode;
+pub mod compiler;
 pub mod class_cache;
 pub mod native_classes;
 pub mod parser;
 pub mod tokenizer;
+pub mod vm;
 
 pub use analyzer::{
     analyze, analyze_with_class_cache, Analysis, FunctionSignature, GDScriptType, Symbol,
     SymbolKind,
 };
+pub use bytecode::{CompiledFunction, CompiledScript, Op};
 pub use class_cache::ClassCache;
+pub use compiler::{compile, CompileError};
 pub use ast::{
     Annotation, AssignOp, BinaryOp, ClassNode, ConstantNode, DictStyle, EnumNode, Expr,
     FunctionNode, Member, Parameter, ParseError, Pattern, PropertyKind, Script, SignalNode, Stmt,
@@ -25,3 +30,4 @@ pub use ast::{
 };
 pub use parser::{parse, Parser};
 pub use tokenizer::{Token, TokenType, Tokenizer};
+pub use vm::Vm;

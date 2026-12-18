@@ -697,3 +697,40 @@ Anything not listed is intended to match upstream exactly.
 - UID cache integration for saved resources (UIDs currently written as invalid).
 - Everything in `bodot-drivers`, `bodot-servers`, `bodot-modules`, `bodot-platform`,
   `bodot-editor`, `bodot-main` beyond their crate scaffolds.
+
+## GDScript compiler and VM
+
+- `bytecode.rs` defines a stack-machine instruction set (`Op`), `CompiledFunction` and
+  `CompiledScript`. The upstream VM is register-based; the encoding is ours, the
+  observable behaviour is what the tests pin down.
+- `compiler.rs` lowers the analyzed AST: locals and parameters get slots (no reuse across
+  blocks yet), `for` allocates hidden iterator slots, `if`/`while`/`for` and
+  `break`/`continue` become jumps with back-patching, `and`/`or` short-circuit through
+  keep-jumps, assignments leave their value on the stack, and member initializers compile
+  to a synthetic `@init` function. Class constants, enum values and literal expressions
+  are folded at compile time (`const_fold`, using `Variant::evaluate`).
+- Constant pooling compares the `Variant` type as well as the value: Godot's `==`
+  promotes `int`/`float`, so without that `7` and `7.0` shared one pool slot.
+- `vm.rs` executes with `Variant` values; script instances live in a VM-owned heap and are
+  referenced as `Variant::Object(id)`. Arithmetic and comparisons go through
+  `bodot_core::variant::evaluate`, so promotion, integer division and string/array `+`
+  match the core rules. Iteration accepts arrays, strings, dictionaries (keys) and packed
+  arrays.
+- Builtins implemented: the `print` family, `str`/`len`/`range`/`int`/`float`/`bool`/
+  `String`, the numeric set (`abs`..`db_to_linear`), `typeof`/`type_string`, `char`/`ord`,
+  `is_instance_valid`, and the `Vector2`/`Vector2i`/`Vector3`/`Vector3i`/`Vector4`/
+  `Vector4i`/`Color`/`Rect2` constructors. Methods: `String` (length, case, strip, find,
+  replace, substr, repeat, split, to_int/to_float, predicates), `Array` (size, has, push/pop,
+  front/back, clear, erase, find, duplicate, slice, reverse), `Dictionary` (size, has, get,
+  keys, values, erase, clear, duplicate), `PackedStringArray` (size, has, join) and the
+  vector length/normalize/dot/distance/cross set.
+- `bodot --run-script <file>` parses, analyzes, compiles, instantiates, calls `_init` and
+  then `_ready`.
+- Deviations:
+  - No `match` statements, lambdas/`Callable` values, `super` calls, `await` suspension,
+    signals, `preload` (evaluates to `null`), `$`/`%` node paths (`null`) or scene tree.
+  - The builtin function/method surface is a subset; unknown ones raise
+    "not implemented in the VM yet" instead of a Godot error.
+  - Error messages and stack traces are simplified (function name only), and the call
+    depth is capped at 256.
+  - Type casts (`as`) are identity operations and `is` only checks builtin Variant types.

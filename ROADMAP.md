@@ -138,8 +138,14 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       upstream class reference (`tools/gen_builtin_tables.py`).
 - [ ] GDScript analyzer pass 2e (polish): `INT_AS_ENUM_WITHOUT_MATCH`,
       `RETURN_VALUE_DISCARDED`, `STATIC_CALLED_ON_INSTANCE`, `MISSING_TOOL`, doc comments.
-- [ ] GDScript bytecode compiler and VM with `await`, `class_name`, `@tool`, and the 4.8
-      `namespace`/`trait` keywords.
+- [x] GDScript compiler and VM: stack-machine bytecode (`bytecode.rs`), AST lowering
+      (`compiler.rs`) and an interpreter (`vm.rs`) with functions, recursion, locals,
+      class members and methods, `if`/`while`/`for`/`break`/`continue`/`return`, arrays,
+      dictionaries, string/array/dictionary methods, the `@GlobalScope` math set, and
+      `bodot --run-script` (runs `_init` then `_ready`).
+- [ ] GDScript VM completion: `match`, lambdas/`Callable`, `super` calls, `await`
+      suspension and coroutines, signals, the full builtin method surface, and scene-tree
+      integration (`Node` lifecycle, `_process`/`_physics_process`).
 - [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).
 - GDExtension C ABI compatibility layer; glTF/FBX/OBJ import; regex, JSON, WebSocket, ENet,
   multiplayer, CSG, GridMap, navigation, text servers.
