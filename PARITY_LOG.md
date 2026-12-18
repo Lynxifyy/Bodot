@@ -179,6 +179,26 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `RegEx` and `RegExMatch`
+- Ported from `core/string/regex.{h,cpp}`: `compile`, `clear`, `is_valid`,
+  `get_pattern`, `get_group_count`, `get_names`, `search`, `search_all`, `sub`, and the
+  full `RegExMatch` surface (`get_subject`, `get_group_count`, `get_names`,
+  `get_strings`, `get_string`, `get_start`, `get_end` with numeric or named groups).
+- Offsets are **character** offsets like Godot's UTF-32 `String`, converted to byte
+  offsets at the `regex` crate boundary; `end` is exclusive and the tail past `end` is
+  appended unchanged by `sub`, as upstream does.
+- `search_all` copies upstream's loop, including advancing one character past an empty
+  match, so `a*` over `"ab"` terminates with the same match list.
+- `sub` keeps PCRE2's `$1`/`${name}` replacement syntax and the "search region" split
+  (prefix + replaced body + untouched tail).
+- **Engine difference (documented, not approximated):** the Rust `regex` crate is used
+  instead of PCRE2. It is Unicode-correct and linear-time but has no backreferences,
+  lookaround, atomic groups, recursion or possessive quantifiers; such patterns fail
+  `compile()` with `ERR_FAILED` and a message rather than silently behaving differently.
+  `PCRE2_DUPNAMES` semantics (duplicate names) are not reproduced either.
+- **Architecture:** added `bodot_core::init_core_classes()`, the equivalent of
+  `register_core_types()`, so every core class is registered from one place.
+
 ### `Geometry3D`
 - Ported from `core/math/geometry_3d.h`/`.cpp`: `get_closest_points_between_segments`
   (Eberly's algorithm, branch for branch), `get_closest_distance_between_segments`,
