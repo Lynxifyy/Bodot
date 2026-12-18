@@ -587,7 +587,25 @@ Anything not listed is intended to match upstream exactly.
   - `native_classes.rs` is generated from `parity_manifest.json`
     (`tools/gen_native_class_list.py`) so native class names resolve before their
     `ClassDB` entry exists.
-- `bodot --check-script <file>` parses, analyzes and exits 1 on semantic errors.
+- `bodot --check-script <file>` parses, analyzes and exits 1 on semantic errors;
+  warnings are printed but do not affect the exit code.
+- Warnings (pass 2a): unused local variables, local constants and parameters (names
+  prefixed with `_` are exempt), locals shadowing an outer local or a class member, and
+  standalone expressions without side effects.
+- Constants: subsets of the builtin math tables (`Vector2/2i/3/3i/4/4i`, `Color`, `Basis`,
+  `Quaternion`, `Transform2D/3D`, `Plane`, `Projection`) and integer families matched by
+  prefix (`TYPE_*`, `KEY_*`, `MOUSE_BUTTON_*`, `PROPERTY_USAGE_*`, `METHOD_FLAG_*`, `OP_*`,
+  `SIDE_*`, `CORNER_*`, alignment enums).
+- `ClassCache::scan` walks a project for `*.gd` files and records their `class_name`
+  (hidden directories are skipped), so `bodot --path <project> --check-script` resolves
+  script classes; without a project the same name is reported as unknown.
+- Deviations for pass 2a:
+  - The warning set is partial: no `UNSAFE_*`, narrowing, unused-signal or
+    unreachable-code warnings.
+  - Constant tables are subsets; unknown members stay `Variant` rather than erroring.
+  - Prefix matching accepts any `TYPE_*`/`KEY_*`/... name without checking membership.
+  - The cache carries names only, not members or inheritance: `Player.new()` types as
+    `Player`, but `player.health` stays `Variant` until cross-script analysis exists.
 
 ## Not yet implemented (tracked, not silently dropped)
 

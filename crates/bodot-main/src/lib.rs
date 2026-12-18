@@ -41,6 +41,7 @@ Options:
   --render-size <WxH> Framebuffer size for --render (default 1152x648)
   --parse-script <f>  Parse a GDScript file and report syntax errors, then exit
   --check-script <f>  Parse and analyze a GDScript file, then exit
+                      (with --path, resolves class_name from the project)
   --version           Print engine version information
   --help              Show this help
 ";
@@ -195,13 +196,23 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             return Ok(1);
         }
         init_scene_classes();
-        let analysis = bodot_modules::gdscript::analyze(&script);
+        let cache = config
+            .path
+            .as_ref()
+            .map(|dir| bodot_modules::gdscript::ClassCache::scan(dir))
+            .unwrap_or_default();
+        let analysis = bodot_modules::gdscript::analyze_with_class_cache(&script, &cache);
+        for warning in &analysis.warnings {
+            eprintln!("warning: {warning}");
+        }
         if analysis.errors.is_empty() {
             println!(
-                "bodot: '{}' checked successfully ({} member(s), {} expression(s) typed)",
+                "bodot: '{}' checked successfully ({} member(s), {} expression(s) typed, {} class_name(s) cached, {} warning(s))",
                 path.display(),
                 analysis.members.len(),
-                analysis.types.len()
+                analysis.types.len(),
+                cache.len(),
+                analysis.warnings.len()
             );
             return Ok(0);
         }
