@@ -9,6 +9,7 @@ pub mod pck;
 pub mod project;
 pub mod text_resource;
 pub mod uid;
+pub mod xml_parser;
 pub mod variant_text;
 
 pub use config_file::ConfigFile;
