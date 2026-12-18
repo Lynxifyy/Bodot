@@ -72,7 +72,7 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] `PCK` reader/writer, format v2 (MD5-verified file data, alignment, file base).
 - [x] UID codec (`uid://`, base 35) and UID cache.
 - [x] `.res` binary resource parser and writer, format version 6 (`core/io/resource_format_binary.cpp`).
-- [ ] `.scn` binary scene reader/writer.
+- [x] `.scn` binary scene reader/writer.
 - [x] `Variant` binary encoding used by `.res` (`variant_parser` binary mode) and `Marshalls`.
 - [ ] PCK v1/v3/v4 extras (encryption, directory encryption, relocation table).
 - [ ] Compressed/encrypted `FileAccess`, ZIP mounting, import remaps.
