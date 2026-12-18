@@ -661,6 +661,34 @@ Anything not listed is intended to match upstream exactly.
     empty, while upstream keys off the first token being EOF.
   - Member usage is syntactic, so reflective access (`get("_x")`) does not count as a read.
 
+### GDScript analyzer pass 2d
+- The builtin tables are generated from `doc/classes/@GlobalScope.xml` (114 utility
+  functions with arity and return types, 529 constants, and the singleton members) by
+  `tools/gen_builtin_tables.py`, replacing the hand-written subset. Constants are now
+  matched exactly instead of by name prefix.
+- Untyped parameters and uninitialized untyped locals are `Variant`, as upstream; the
+  language-level constructors (`int`, `float`, `bool`, `String`, `StringName`, `NodePath`)
+  and `range` stay hand-written because they are not part of `@GlobalScope.xml`.
+- `UNSAFE_PROPERTY_ACCESS`, `UNSAFE_METHOD_ACCESS`, `UNSAFE_CAST` and
+  `UNSAFE_CALL_ARGUMENT` fire when a `Variant` value is used for a typed operation.
+- `INT_AS_ENUM_WITHOUT_CAST` for integer literals flowing into enum-typed declarations,
+  assignments, returns and call arguments; `int` -> enum is accepted as an implicit
+  conversion (previously an error).
+- `ASSERT_ALWAYS_TRUE`/`ASSERT_ALWAYS_FALSE` for literal conditions, and
+  `ENUM_VARIABLE_WITHOUT_DEFAULT` for enum-typed variables without an initializer.
+- Enum type annotations now resolve to `Enum(name)` inside the class (previously they were
+  treated as an unrelated object type).
+- Deviations for pass 2d:
+  - `UNSAFE_*` warnings are limited to `Variant` sources; unresolved members on class
+    types stay silent because the `ClassDB` metadata is partial.
+  - Integer-to-enum detection is literal-based, so `1 + 1` or a helper returning `int`
+    does not warn.
+  - Generated arities use the documented parameter lists: variadic functions accept
+    `min = listed params`, and optional defaults (not in the XML) are not encoded, so
+    some functions require more arguments than upstream.
+  - `INT_AS_ENUM_WITHOUT_MATCH`, `RETURN_VALUE_DISCARDED`, `STATIC_CALLED_ON_INSTANCE`,
+    `UNSAFE_VOID_RETURN` and `MISSING_TOOL` are not implemented yet.
+
 ## Not yet implemented (tracked, not silently dropped)
 
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.

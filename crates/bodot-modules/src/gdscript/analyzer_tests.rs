@@ -851,3 +851,105 @@ fn empty_scripts_warn() {
         .iter()
         .any(|warning| warning.message == "Empty script file."));
 }
+
+#[test]
+fn warns_about_unsafe_member_access() {
+    let (_, analysis) = analyze_warnings(
+        "func f(target) -> void:\n\
+         \ttarget.health = 1\n\
+         \ttarget.take_damage(2)\n",
+    );
+    let text = warning_text(&analysis);
+    assert!(text.contains(
+        "The property \"health\" is not present on the inferred type \"Variant\" (but may be present on a subtype)."
+    ));
+    assert!(text.contains(
+        "The method \"take_damage()\" is not present on the inferred type \"Variant\" (but may be present on a subtype)."
+    ));
+}
+
+#[test]
+fn warns_about_unsafe_cast_and_call_argument() {
+    let (_, analysis) = analyze_warnings(
+        "func g(value) -> void:\n\
+         \tvar health := value as int\n\
+         \tdamage(value)\n\
+         \n\
+         func damage(amount: int) -> void:\n\
+         \tprint(amount)\n",
+    );
+    let text = warning_text(&analysis);
+    assert!(text.contains("Casting \"Variant\" to \"int\" is unsafe."));
+    assert!(text.contains(
+        "The argument 1 of the function \"damage()\" requires the subtype \"int\" but the supertype \"Variant\" was provided."
+    ));
+}
+
+#[test]
+fn warns_about_int_as_enum() {
+    let (_, analysis) = analyze_warnings(
+        "enum State { IDLE, RUN }\n\
+         func f() -> void:\n\
+         \tvar state: State = 1\n\
+         \tstate = 2\n",
+    );
+    let text = warning_text(&analysis);
+    assert_eq!(
+        text.matches("Integer used when an enum value is expected.").count(),
+        2
+    );
+
+    let script = parse_script(
+        "enum State { IDLE, RUN }\n\
+         func f() -> void:\n\
+         \tvar state: State = State.IDLE\n\
+         \tstate = State.RUN\n\
+         \tprint(state)\n",
+    );
+    let analysis = analyze(&script);
+    assert!(analysis.errors.is_empty());
+    assert_no_warnings(&analysis);
+}
+
+#[test]
+fn warns_about_constant_asserts() {
+    let (_, analysis) =
+        analyze_warnings("func f() -> void:\n\tassert(true)\n\tassert(false)\n");
+    let text = warning_text(&analysis);
+    assert!(text.contains("Assert statement is redundant because the expression is always true."));
+    assert!(
+        text.contains("Assert statement will raise an error because the expression is always false.")
+    );
+}
+
+#[test]
+fn warns_about_enum_variables_without_default() {
+    let (_, analysis) = analyze_warnings(
+        "enum State { IDLE }\n\
+         func f() -> void:\n\
+         \tvar state: State\n\
+         \tprint(state)\n",
+    );
+    assert!(warning_text(&analysis).contains(
+        "The variable \"state\" has an enum type and does not set an explicit default value. The default will be set to \"0\"."
+    ));
+}
+
+#[test]
+fn types_generated_global_functions() {
+    let (script, analysis) = analyze_ok(
+        "func f() -> void:\n\
+         \tvar text := var_to_str(1)\n\
+         \tvar error := error_string(0)\n\
+         \tvar wrapped := wrapi(5, 0, 3)\n\
+         \tvar angle := lerp_angle(0.0, 1.0, 0.5)\n\
+         \tvar joy := JOY_BUTTON_A\n\
+         \tprint(text, error, wrapped, angle, joy)\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "text"), GDScriptType::String);
+    assert_eq!(local_type(&analysis, f, "error"), GDScriptType::String);
+    assert_eq!(local_type(&analysis, f, "wrapped"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "angle"), GDScriptType::Float);
+    assert_eq!(local_type(&analysis, f, "joy"), GDScriptType::Int);
+}

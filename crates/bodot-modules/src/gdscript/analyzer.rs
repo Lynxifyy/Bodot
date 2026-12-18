@@ -26,6 +26,12 @@ const REDUNDANT_AWAIT_WARNING: &str =
     "\"await\" keyword is unnecessary because the expression isn't a coroutine nor a signal.";
 const MISSING_AWAIT_WARNING: &str =
     "\"await\" keyword might be desired because the expression is a coroutine.";
+const INT_AS_ENUM_WARNING: &str =
+    "Integer used when an enum value is expected. If this is intended, cast the integer to the enum type using the \"as\" keyword.";
+const ASSERT_TRUE_WARNING: &str =
+    "Assert statement is redundant because the expression is always true.";
+const ASSERT_FALSE_WARNING: &str =
+    "Assert statement will raise an error because the expression is always false.";
 
 /// A GDScript static type.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -108,6 +114,7 @@ impl GDScriptType {
             (Int, Float) => true,
             (Float, Int) => true,
             (Enum(_), Int) => true,
+            (Int, Enum(_)) => true,
             (Array(Some(inner)), Array(Some(want))) => inner.is_assignable_to(want),
             (Array(_), Array(None)) => true,
             (Array(None), Array(Some(_))) => true,
@@ -345,96 +352,31 @@ pub fn class_inherits(child: &str, ancestor: &str) -> bool {
 }
 
 /// A global singleton exposed by the engine (`Input`, `Engine`, ...).
-pub fn global_singleton(name: &str) -> Option<&'static str> {
-    Some(match name {
-        "Input" => "Input",
-        "Engine" => "Engine",
-        "OS" => "OS",
-        "Time" => "Time",
-        "ProjectSettings" => "ProjectSettings",
-        "ResourceLoader" => "ResourceLoader",
-        "ResourceSaver" => "ResourceSaver",
-        "ThemeDB" => "ThemeDB",
-        "Performance" => "Performance",
-        "WorkerThreadPool" => "WorkerThreadPool",
-        "Marshalls" => "Marshalls",
-        "EngineDebugger" => "EngineDebugger",
-        "TranslationServer" => "TranslationServer",
-        "DisplayServer" => "DisplayServer",
-        "RenderingServer" => "RenderingServer",
-        "PhysicsServer2D" => "PhysicsServer2D",
-        "PhysicsServer3D" => "PhysicsServer3D",
-        "NavigationServer2D" => "NavigationServer2D",
-        "NavigationServer3D" => "NavigationServer3D",
-        "AudioServer" => "AudioServer",
-        "TextServerManager" => "TextServerManager",
-        "XRServer" => "XRServer",
-        "JavaClassWrapper" => "JavaClassWrapper",
-        "JavaScriptBridge" => "JavaScriptBridge",
-        _ => return None,
-    })
+pub fn global_singleton(name: &str) -> Option<GDScriptType> {
+    super::builtins::global_singleton(name)
 }
 
 /// Signature of a GDScript builtin (utility) function: min/max arguments and
 /// return type. Unknown functions are not reported so that the partial builtin
 /// surface does not produce false positives.
 pub fn builtin_function(name: &str) -> Option<(usize, usize, GDScriptType)> {
+    if let Some(entry) = super::builtins::global_function(name) {
+        return Some(entry);
+    }
+    language_function(name)
+}
+
+/// Constructors and keywords that are not part of `@GlobalScope.xml`.
+fn language_function(name: &str) -> Option<(usize, usize, GDScriptType)> {
     use GDScriptType::*;
     Some(match name {
-        "print" | "printt" | "prints" | "printerr" | "printraw" | "print_debug"
-        | "push_error" | "push_warning" | "print_stack" | "breakpoint" => {
-            (0, usize::MAX, Nil)
-        }
-        "str" | "var_to_str" | "type_string" | "error_string" | "get_stack" => {
-            (0, 2, String)
-        }
         "int" => (0, 1, Int),
         "float" => (0, 1, Float),
         "bool" => (0, 1, Bool),
         "String" => (0, 1, String),
         "StringName" => (0, 1, StringName),
         "NodePath" => (0, 1, NodePath),
-        "len" => (1, 1, Int),
         "range" => (1, 3, Array(None)),
-        "load" => (1, 1, Object("Resource".to_string())),
-        "abs" | "absi" | "absf" => (1, 1, Variant),
-        "sign" | "signi" | "signf" => (1, 1, Variant),
-        "min" | "max" => (2, 2, Variant),
-        "mini" | "maxi" => (2, 2, Int),
-        "minf" | "maxf" => (2, 2, Float),
-        "clamp" | "clampf" => (3, 3, Variant),
-        "clampi" => (3, 3, Int),
-        "lerp" | "lerpf" | "inverse_lerp" | "remap" | "smoothstep" => (3, 3, Float),
-        "snapped" | "snappedf" => (2, 2, Float),
-        "snappedi" => (2, 2, Int),
-        "sqrt" | "exp" | "log" | "sin" | "cos" | "tan" | "asin" | "acos" | "atan"
-        | "deg_to_rad" | "rad_to_deg" | "pow" | "fmod" | "fposmod" | "wrapf" | "atan2"
-        | "ease" | "beziers" => (1, 3, Float),
-        "floor" | "floorf" => (1, 1, Float),
-        "floori" => (1, 1, Int),
-        "ceil" | "ceilf" => (1, 1, Float),
-        "ceili" => (1, 1, Int),
-        "round" | "roundf" => (1, 1, Float),
-        "roundi" => (1, 1, Int),
-        "wrap" | "wrapi" => (2, 3, Int),
-        "is_equal_approx" | "is_zero_approx" | "is_inf" | "is_nan" | "is_instance_valid" => {
-            (1, 2, Bool)
-        }
-        "type_of" | "hash" => (1, 1, Int),
-        "instance_from_id" => (1, 1, Object("Object".to_string())),
-        "weakref" => (1, 1, Object("WeakRef".to_string())),
-        "var_to_bytes" | "var_to_bytes_with_objects" => (1, 1, PackedByteArray),
-        "bytes_to_var" | "bytes_to_var_with_objects" => (1, 1, Variant),
-        "char" => (1, 1, String),
-        "ord" => (1, 1, Int),
-        "typeof" => (1, 1, Int),
-        "nearest_po2" => (1, 1, Int),
-        "step_decimals" => (1, 1, Int),
-        "stepify" => (2, 2, Float),
-        "linear_to_db" | "db_to_linear" => (1, 1, Float),
-        "cubic_interpolate" | "cubic_interpolate_in_time" => (5, 7, Float),
-        "randi" | "randi_range" | "randf" | "randf_range" | "randfn" | "randomize"
-        | "seed" => (0, 3, Variant),
         _ => return None,
     })
 }
@@ -729,6 +671,20 @@ impl Analyzer {
             match member {
                 Member::Variable(variable) => {
                     self.current_line = variable.line;
+                    if let Some(node) = &variable.type_ {
+                        if matches!(self.type_of_node(node), GDScriptType::Enum(_))
+                            && variable.initializer.is_none()
+                        {
+                            self.warn(enum_default_warning(&variable.name));
+                        }
+                        if matches!(
+                            variable.initializer.as_ref().and_then(|expr| expr.as_literal()),
+                            Some(Variant::Int(_))
+                        ) && matches!(self.type_of_node(node), GDScriptType::Enum(_))
+                        {
+                            self.warn(INT_AS_ENUM_WARNING);
+                        }
+                    }
                     self.push_scope();
                     if let Some(initializer) = &variable.initializer {
                         let inferred = self.infer(initializer);
@@ -814,7 +770,7 @@ impl Analyzer {
             function
                 .return_type
                 .as_ref()
-                .map(type_from_node)
+                .map(|node| self.type_of_node(node))
                 .unwrap_or(GDScriptType::Unknown),
         );
         self.is_static = function.is_static;
@@ -824,8 +780,8 @@ impl Analyzer {
             let type_ = parameter
                 .type_
                 .as_ref()
-                .map(type_from_node)
-                .unwrap_or(GDScriptType::Unknown);
+                .map(|node| self.type_of_node(node))
+                .unwrap_or(GDScriptType::Variant);
             if let Some(default) = &parameter.default_value {
                 self.infer(default);
             }
@@ -976,7 +932,7 @@ impl Analyzer {
             return Some(Symbol {
                 name: name.to_string(),
                 kind: SymbolKind::Variable,
-                type_: GDScriptType::Object(singleton.to_string()),
+                type_: singleton,
                 line: 0,
                 is_static: true,
                 signature: None,
@@ -1039,6 +995,21 @@ impl Analyzer {
             .push(ParseError::new(message, self.current_line, 1));
     }
 
+    /// Like `type_from_node`, but resolves enum names declared in this class.
+    fn type_of_node(&self, node: &TypeNode) -> GDScriptType {
+        let base = type_from_node(node);
+        if let GDScriptType::Object(name) = &base {
+            if self
+                .class_symbols
+                .get(name)
+                .is_some_and(|symbol| symbol.kind == SymbolKind::Enum)
+            {
+                return GDScriptType::Enum(name.clone());
+            }
+        }
+        base
+    }
+
     fn check_declaration(
         &mut self,
         declared: Option<&TypeNode>,
@@ -1049,7 +1020,7 @@ impl Analyzer {
         let Some(node) = declared else {
             return;
         };
-        let want = type_from_node(node);
+        let want = self.type_of_node(node);
         if !inferred.is_assignable_to(&want) {
             self.error(format!(
                 "Cannot assign a value of type \"{inferred}\" to {kind} \"{name}\" of type \"{want}\"."
@@ -1098,9 +1069,19 @@ impl Analyzer {
                 let type_ = variable
                     .type_
                     .as_ref()
-                    .map(type_from_node)
+                    .map(|node| self.type_of_node(node))
                     .or(initializer_type)
-                    .unwrap_or(GDScriptType::Unknown);
+                    .unwrap_or(GDScriptType::Variant);
+                if matches!(type_, GDScriptType::Enum(_)) && variable.initializer.is_none() {
+                    self.warn(enum_default_warning(&variable.name));
+                }
+                if let (Some(node), Some(expr)) = (&variable.type_, &variable.initializer) {
+                    if matches!(self.type_of_node(node), GDScriptType::Enum(_))
+                        && matches!(expr.as_literal(), Some(Variant::Int(_)))
+                    {
+                        self.warn(INT_AS_ENUM_WARNING);
+                    }
+                }
                 self.declare(Symbol {
                     name: variable.name.clone(),
                     kind: SymbolKind::Variable,
@@ -1130,7 +1111,7 @@ impl Analyzer {
                 let type_ = constant
                     .type_
                     .as_ref()
-                    .map(type_from_node)
+                    .map(|node| self.type_of_node(node))
                     .or(value_type)
                     .unwrap_or(GDScriptType::Unknown);
                 self.declare(Symbol {
@@ -1166,7 +1147,7 @@ impl Analyzer {
                 let iter_type = self.infer(iter);
                 let type_ = datatype
                     .as_ref()
-                    .map(type_from_node)
+                    .map(|node| self.type_of_node(node))
                     .unwrap_or_else(|| match &iter_type {
                         GDScriptType::Array(Some(element)) => (**element).clone(),
                         GDScriptType::String => GDScriptType::String,
@@ -1228,11 +1209,25 @@ impl Analyzer {
                         {
                             self.warn(NARROWING_WARNING);
                         }
+                        Some(_)
+                            if matches!(return_type, GDScriptType::Enum(_))
+                                && matches!(
+                                    value.as_ref().and_then(|expr| expr.as_literal()),
+                                    Some(Variant::Int(_))
+                                ) =>
+                        {
+                            self.warn(INT_AS_ENUM_WARNING);
+                        }
                         _ => {}
                     }
                 }
             }
             Stmt::Assert { condition, message } => {
+                match condition.as_literal() {
+                    Some(Variant::Bool(true)) => self.warn(ASSERT_TRUE_WARNING),
+                    Some(Variant::Bool(false)) => self.warn(ASSERT_FALSE_WARNING),
+                    _ => {}
+                }
                 self.infer(condition);
                 if let Some(message) = message {
                     self.infer(message);
@@ -1508,6 +1503,11 @@ impl Analyzer {
                             {
                                 self.warn(NARROWING_WARNING);
                             }
+                            _ if matches!(symbol.type_, GDScriptType::Enum(_))
+                                && matches!(value.as_literal(), Some(Variant::Int(_))) =>
+                            {
+                                self.warn(INT_AS_ENUM_WARNING);
+                            }
                             _ => {}
                         }
                     }
@@ -1559,8 +1559,12 @@ impl Analyzer {
             Expr::Cast {
                 operand, cast_type, ..
             } => {
-                self.infer(operand);
-                type_from_node(cast_type)
+                let operand_type = self.infer(operand);
+                let cast = self.type_of_node(cast_type);
+                if operand_type == GDScriptType::Variant {
+                    self.warn(format!("Casting \"Variant\" to \"{cast}\" is unsafe."));
+                }
+                cast
             }
             Expr::TypeTest { operand, .. } => {
                 self.infer(operand);
@@ -1619,7 +1623,7 @@ impl Analyzer {
                     Some(symbol) => {
                         self.types.insert(expr_key(callee), symbol.type_.clone());
                         if let Some(signature) = &symbol.signature {
-                            self.check_call_args(name, signature, &argument_types);
+                            self.check_call_args(name, signature, &argument_types, arguments);
                             if signature.is_coroutine && !self.in_await {
                                 self.warn(MISSING_AWAIT_WARNING);
                             }
@@ -1653,8 +1657,14 @@ impl Analyzer {
                         self.used_members.insert(name.clone());
                     }
                 }
+                if base_type == GDScriptType::Variant {
+                    self.warn(format!(
+                        "The method \"{name}()\" is not present on the inferred type \"Variant\" (but may be present on a subtype)."
+                    ));
+                    return GDScriptType::Variant;
+                }
                 if let Some(signature) = self.method_signature(&base_type, name) {
-                    self.check_call_args(function_name, &signature, &argument_types);
+                    self.check_call_args(function_name, &signature, &argument_types, arguments);
                     if signature.is_coroutine && !self.in_await {
                         self.warn(MISSING_AWAIT_WARNING);
                     }
@@ -1696,6 +1706,12 @@ impl Analyzer {
                 GDScriptType::Unknown
             }
             GDScriptType::Enum(_) => GDScriptType::Int,
+            GDScriptType::Variant => {
+                self.warn(format!(
+                    "The property \"{name}\" is not present on the inferred type \"Variant\" (but may be present on a subtype)."
+                ));
+                GDScriptType::Variant
+            }
             other => builtin_constant(other, name).unwrap_or(GDScriptType::Unknown),
         }
     }
@@ -1768,7 +1784,7 @@ impl Analyzer {
         let var_type = variable
             .type_
             .as_ref()
-            .map(type_from_node)
+            .map(|node| self.type_of_node(node))
             .unwrap_or(GDScriptType::Unknown);
         let mut getter_return = None;
         let mut setter_parameter = None;
@@ -1849,6 +1865,7 @@ impl Analyzer {
         name: &str,
         signature: &FunctionSignature,
         argument_types: &[GDScriptType],
+        arguments: &[Expr],
     ) {
         self.check_arg_range(
             name,
@@ -1862,6 +1879,28 @@ impl Analyzer {
             };
             if parameter.type_ == GDScriptType::Int && *argument == GDScriptType::Float {
                 self.warn(NARROWING_WARNING);
+            } else if *argument == GDScriptType::Variant && !parameter.type_.is_unknown() {
+                self.warn(format!(
+                    "The argument {} of the function \"{name}()\" requires the subtype \"{}\" but the supertype \"Variant\" was provided.",
+                    index + 1,
+                    parameter.type_
+                ));
+            }
+            let parameter_is_enum = match &parameter.type_ {
+                GDScriptType::Enum(_) => true,
+                GDScriptType::Object(class) => self
+                    .class_symbols
+                    .get(class)
+                    .is_some_and(|symbol| symbol.kind == SymbolKind::Enum),
+                _ => false,
+            };
+            if parameter_is_enum
+                && matches!(
+                    arguments.get(index).and_then(|argument| argument.as_literal()),
+                    Some(Variant::Int(_))
+                )
+            {
+                self.warn(INT_AS_ENUM_WARNING);
             }
         }
     }
@@ -1917,6 +1956,12 @@ fn builtin_result_type(name: &str, arguments: &[GDScriptType]) -> Option<GDScrip
         "mini" | "maxi" | "clampi" | "snappedi" | "wrapi" => Int,
         _ => return None,
     })
+}
+
+fn enum_default_warning(name: &str) -> String {
+    format!(
+        "The variable \"{name}\" has an enum type and does not set an explicit default value. The default will be set to \"0\"."
+    )
 }
 
 /// What a local declaration shadows, if it collides with a global name.
@@ -2243,26 +2288,9 @@ pub fn builtin_constant(type_: &GDScriptType, name: &str) -> Option<GDScriptType
     known.then(|| type_.clone())
 }
 
-/// Global integer constants (`TYPE_INT`, `KEY_ESCAPE`, ...). Matching by prefix
-/// keeps unimplemented members quiet while still typing the family.
+/// `@GlobalScope` constants (`TYPE_INT`, `KEY_ESCAPE`, ...).
 pub fn global_constant(name: &str) -> Option<GDScriptType> {
-    const PREFIXES: &[&str] = &[
-        "TYPE_",
-        "KEY_",
-        "MOUSE_BUTTON_",
-        "PROPERTY_USAGE_",
-        "METHOD_FLAG_",
-        "OP_",
-        "SIDE_",
-        "CORNER_",
-        "HORIZONTAL_ALIGNMENT_",
-        "VERTICAL_ALIGNMENT_",
-    ];
-    if PREFIXES.iter().any(|prefix| name.starts_with(prefix)) {
-        Some(GDScriptType::Int)
-    } else {
-        None
-    }
+    super::builtins::global_constant(name)
 }
 
 #[cfg(test)]
