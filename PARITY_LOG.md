@@ -179,6 +179,24 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### Canvas renderer, PNG encoder and `bodot --render`
+- `canvas_renderer.rs` is Bodot's CPU canvas path: it walks the scene, applies each
+  item's global transform composed with the active camera's canvas transform, replays
+  the recorded `DrawCommand`s (rects, lines, polylines, circles, arcs, textures and
+  texture-rect/region blits) and draws `Sprite2D` frames from `frame_region()`, with
+  source-over blending, modulate multiplication, hidden-subtree skipping and
+  `Transform2D`-aware rect bounds. It produces a straight-alpha RGBA8 framebuffer that
+  converts to an `Image`. This is the headless render path; the GPU `RenderingServer`
+  backends remain ROADMAP items.
+- `io/png.rs` is a dependency-free PNG encoder: signature, `IHDR` (8-bit RGBA), an
+  `IDAT` zlib stream built from stored deflate blocks, `IEND`, with CRC32 and Adler32
+  implemented and checked against known vectors. `Image.save_png` uses it.
+  **Deviation:** there is no PNG *decoder* yet (needs an inflater) and only RGBA8 is
+  emitted; both are tracked in ROADMAP.md.
+- `bodot --render <file> [--render-size WxH]` loads the main scene, finds the first
+  enabled current `Camera2D` (identity canvas transform otherwise), renders one frame
+  and writes a PNG, so a project can be verified end to end without a window.
+
 ### `Camera2D` and `CanvasLayer`
 - `Camera2D` (`scene/2d/camera_2d.cpp`) ports `get_camera_transform` step for step: drag
   margin clamping in both the "offset changed" and "continuous drag" branches, the

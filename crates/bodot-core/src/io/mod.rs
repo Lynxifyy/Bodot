@@ -7,6 +7,7 @@ pub mod resource_loader;
 pub mod resource_binary;
 pub mod marshalls;
 pub mod pck;
+pub mod png;
 pub mod project;
 pub mod text_resource;
 pub mod uid;

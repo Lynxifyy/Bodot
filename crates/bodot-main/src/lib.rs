@@ -16,6 +16,9 @@ pub struct RunConfig {
     pub scene: Option<String>,
     pub quit_after: Option<u64>,
     pub check_only: bool,
+    /// Render one frame of the main scene to a PNG and exit (`--render`).
+    pub render: Option<String>,
+    pub render_size: (i32, i32),
     pub version: bool,
     pub help: bool,
 }
@@ -30,19 +33,42 @@ Options:
   --headless          Run without a window (no renderer yet)
   --quit-after <n>    Quit after n process frames
   --check-only        Load and validate the main scene, then exit
+  --render <file>     Draw one frame of the main scene to a PNG and exit
+  --render-size <WxH> Framebuffer size for --render (default 1152x648)
   --version           Print engine version information
   --help              Show this help
 ";
 
 /// Parses engine arguments. Unknown options are rejected, as upstream does.
 pub fn parse_args(args: &[String]) -> std::result::Result<RunConfig, String> {
-    let mut config = RunConfig::default();
+    let mut config = RunConfig {
+        render_size: (1152, 648),
+        ..RunConfig::default()
+    };
     let mut i = 0;
     while i < args.len() {
         let arg = args[i].as_str();
         match arg {
             "--headless" => config.headless = true,
             "--check-only" => config.check_only = true,
+            "--render" => {
+                i += 1;
+                let value = args.get(i).ok_or("--render requires an output path")?;
+                config.render = Some(value.clone());
+            }
+            "--render-size" => {
+                i += 1;
+                let value = args.get(i).ok_or("--render-size requires <WxH>")?;
+                let (w, h) = value
+                    .split_once('x')
+                    .ok_or_else(|| format!("invalid render size '{value}' (expected WxH)"))?;
+                let width = w.parse::<i32>().map_err(|_| format!("invalid width '{w}'"))?;
+                let height = h.parse::<i32>().map_err(|_| format!("invalid height '{h}'"))?;
+                if width <= 0 || height <= 0 {
+                    return Err(format!("invalid render size '{value}'"));
+                }
+                config.render_size = (width, height);
+            }
             "--version" | "-v" => config.version = true,
             "--help" | "-h" | "--?" => config.help = true,
             "--path" | "-path" => {
@@ -84,6 +110,44 @@ pub fn main_scene(settings: &ProjectSettings, config: &RunConfig) -> Option<Stri
     }
 }
 
+/// Canvas transform of the first enabled, current `Camera2D` under `root`, else
+/// identity (upstream's default when no camera is active).
+pub fn current_canvas_transform(root: &bodot_core::object::ObjectHandle) -> bodot_core::math::Transform2D {
+    use bodot_core::object::ObjectId;
+    let mut stack = vec![root.clone()];
+    while let Some(handle) = stack.pop() {
+        let (children, canvas) = {
+            let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+            let children = object
+                .node()
+                .map(|node| node.children.clone())
+                .unwrap_or_default();
+            let is_camera = object
+                .state::<bodot_scene::camera_2d::Camera2DState>()
+                .map(|camera| camera.current && camera.enabled)
+                .unwrap_or(false);
+            let canvas = if is_camera {
+                match object.call("get_canvas_transform", &[]) {
+                    Ok(bodot_core::variant::Variant::Transform2D(transform)) => Some(transform),
+                    _ => None,
+                }
+            } else {
+                None
+            };
+            (children, canvas)
+        };
+        if let Some(transform) = canvas {
+            return transform;
+        }
+        for child in children {
+            if let Some(child) = bodot_core::object::ObjectDb::get(ObjectId::from_raw(child)) {
+                stack.push(child);
+            }
+        }
+    }
+    bodot_core::math::Transform2D::IDENTITY
+}
+
 /// Runs the engine. Returns the process exit code.
 pub fn run(config: &RunConfig) -> Result<i32> {
     if config.version {
@@ -119,6 +183,41 @@ pub fn run(config: &RunConfig) -> Result<i32> {
         }
         if config.check_only {
             println!("bodot: '{scene_path}' loaded successfully");
+            return Ok(0);
+        }
+        if let Some(output) = &config.render {
+            let root = tree_obj
+                .state::<SceneTreeState>()
+                .and_then(|state| bodot_core::object::ObjectDb::get(
+                    bodot_core::object::ObjectId::from_raw(state.current_scene),
+                ))
+                .ok_or(Error::InvalidData)?;
+            let canvas = current_canvas_transform(&root);
+            let (width, height) = config.render_size;
+            let renderer = bodot_scene::canvas_renderer::render_tree(&root, canvas, (width, height));
+            let image = bodot_core::io::image::make_image(
+                width,
+                height,
+                bodot_core::io::image::ImageFormat::Rgba8,
+            );
+            if let Some(state) = image
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .state_mut::<bodot_core::io::image::ImageState>()
+            {
+                state.data = renderer.pixels.clone();
+            }
+            let saved = image
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .call("save_png", &[bodot_core::variant::Variant::String(output.as_str().into())]);
+            match saved {
+                Ok(_) => println!("bodot: rendered '{scene_path}' to {output}"),
+                Err(err) => {
+                    eprintln!("bodot: failed to write '{output}': {err}");
+                    return Ok(1);
+                }
+            }
             return Ok(0);
         }
     }
@@ -194,6 +293,47 @@ mod tests {
         let text = format_version();
         assert!(text.contains("Bodot Engine"));
         assert!(text.contains("4.8.0-stable"));
+    }
+
+    #[test]
+    fn render_writes_a_png_of_the_requested_size() {
+        let _guard = serial();
+        let dir = temp_project("render");
+        std::fs::write(
+            dir.join("project.godot"),
+            "[application]\n\nrun/main_scene=\"res://main.tscn\"\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("main.tscn"),
+            "[gd_scene format=3]\n\n[node name=\"Root\" type=\"Node2D\"]\n\n[node name=\"Camera\" type=\"Camera2D\" parent=\".\"]\n",
+        )
+        .unwrap();
+        let output = dir.join("frame.png");
+        let config = RunConfig {
+            path: Some(dir.clone()),
+            render: Some(output.to_string_lossy().to_string()),
+            render_size: (64, 32),
+            ..RunConfig::default()
+        };
+        assert_eq!(run(&config).unwrap(), 0);
+        let png = std::fs::read(&output).unwrap();
+        assert_eq!(&png[..8], &[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]);
+        assert_eq!(u32::from_be_bytes([png[16], png[17], png[18], png[19]]), 64);
+        assert_eq!(u32::from_be_bytes([png[20], png[21], png[22], png[23]]), 32);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn render_arguments_are_parsed() {
+        let args: Vec<String> = ["--render", "/tmp/frame.png", "--render-size", "320x240"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let config = parse_args(&args).unwrap();
+        assert_eq!(config.render.as_deref(), Some("/tmp/frame.png"));
+        assert_eq!(config.render_size, (320, 240));
+        assert!(parse_args(&["--render-size".to_string(), "320".to_string()]).is_err());
     }
 
     #[test]

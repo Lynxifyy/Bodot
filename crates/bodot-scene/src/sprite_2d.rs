@@ -136,6 +136,7 @@ impl Sprite2DState {
 pub fn init_texture_classes() {
     bodot_core::io::resource_loader::init_resource_classes();
     init_canvas_item_class();
+    crate::node::init_node_classes();
     if class_db().class_exists("Sprite2D") {
         return;
     }
@@ -180,7 +181,7 @@ pub fn init_texture_classes() {
     .unwrap();
 
     register_class(
-        ClassInfo::new("Sprite2D", Some("CanvasItem"))
+        ClassInfo::new("Sprite2D", Some("Node2D"))
             .constructor(|| Box::new(Sprite2DState::default()))
             .property(property("texture", VariantType::Object, get_texture, set_texture))
             .property(PropertyDef {

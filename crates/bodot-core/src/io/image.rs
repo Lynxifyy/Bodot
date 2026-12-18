@@ -571,6 +571,7 @@ pub fn register_image_class() {
                 m_resize,
             ))
             .method(method("convert", &[("format", VariantType::Int)], VariantType::Nil, m_convert))
+            .method(method("save_png", &[("path", VariantType::String)], VariantType::Int, m_save_png))
             .method(method("flip_x", &[], VariantType::Nil, m_flip_x))
             .method(method("flip_y", &[], VariantType::Nil, m_flip_y))
             .method(method(
@@ -764,6 +765,16 @@ fn m_convert(object: &mut Object, args: &[Variant]) -> std::result::Result<Varia
     };
     image_mut(object)?.convert(format);
     Ok(Variant::Nil)
+}
+
+fn m_save_png(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let Some(path) = args.first().map(|v| v.as_string().to_string()) else {
+        return Err("save_png expects a path".to_string());
+    };
+    let state = image_ref(object)?.clone();
+    let png = crate::io::png::encode_png(&state).map_err(|e| format!("{e:?}"))?;
+    crate::io::fs::FileAccess::write_file(&path, &png).map_err(|e| format!("{e:?}"))?;
+    Ok(Variant::Int(Error::Ok as i64))
 }
 
 fn m_flip_x(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {

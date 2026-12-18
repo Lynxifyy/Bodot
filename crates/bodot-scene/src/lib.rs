@@ -2,6 +2,7 @@
 
 pub mod camera_2d;
 pub mod canvas_item;
+pub mod canvas_renderer;
 pub mod containers;
 pub mod control;
 pub mod node;
