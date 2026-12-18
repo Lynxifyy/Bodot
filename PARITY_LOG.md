@@ -179,6 +179,27 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `Camera2D` and `CanvasLayer`
+- `Camera2D` (`scene/2d/camera_2d.cpp`) ports `get_camera_transform` step for step: drag
+  margin clamping in both the "offset changed" and "continuous drag" branches, the
+  anchor modes (`DRAG_CENTER` / `FIXED_TOP_LEFT`), the first pass of limits applied to
+  `camera_pos` when `limit_smoothed` is on, position smoothing
+  (`smoothed += (target - smoothed) * speed * delta`), rotation smoothing through
+  `lerp_angle`, the second limit pass against `bottom_right_corner = pos + 2*(ret - pos)`,
+  the offset shift, and finally `scale_basis(zoom)` -> `set_rotation(camera_angle)` ->
+  `set_origin(screen_rect.position)` with `camera_screen_center = xform * (0.5 * screen)`
+  before returning the affine inverse.
+- Exposed as `get_canvas_transform`, `get_camera_screen_center`, `get_camera_position`,
+  `get_target_position`, `align`, `reset_smoothing`, `force_update_scroll`,
+  `make_current`/`is_current`/`clear_current`, `set_limit`/`get_limit`, and the full
+  property set (zoom, offset, anchor_mode, ignore_rotation, smoothing, drag margins).
+  **Deviation:** the viewport size comes from a `screen_size` field the viewport sets
+  (default 1152x648) instead of `Viewport::get_visible_rect()`; physics interpolation
+  is not modelled yet.
+- `CanvasLayer` (`scene/main/canvas_layer.cpp`): layer, visible, offset, rotation,
+  scale, transform, follow-viewport flags, `get_final_transform` =
+  `Transform2D(rotation, offset) * scale * transform`.
+
 ### `CanvasItem`, `Image`, `ImageTexture`, `Sprite2D`
 - `CanvasItem` (`scene/main/canvas_item.cpp`) now owns real state instead of the empty
   shell: `visible`, `modulate`, `self_modulate`, `z_index`, `z_as_relative`,
