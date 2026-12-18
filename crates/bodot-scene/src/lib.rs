@@ -5,6 +5,7 @@ pub mod control;
 pub mod node;
 pub mod node_3d;
 pub mod packed_scene;
+pub mod scene_state;
 pub mod scene_tree;
 pub mod terrain;
 

@@ -1,19 +1,22 @@
-//! `PackedScene` and `.tscn` loading/saving, mirroring
-//! `scene/resources/packed_scene.cpp` for the text format.
+//! `PackedScene` and `.tscn`/`.scn` loading/saving, mirroring
+//! `scene/resources/packed_scene.cpp`.
 //!
-//! `.scn` (binary scenes) are not implemented yet; `ResourceLoader` reports
-//! `ERR_FILE_UNRECOGNIZED` for them until the binary scene layout lands.
+//! Text scenes use the `.tscn` document parser; binary scenes are `PackedScene`
+//! resources whose `_bundled` property holds a `SceneState` bundle (see
+//! `scene_state.rs`), which is exactly how upstream stores them.
 
 use crate::node::{attach_child, init_node_classes, is_node_meta_property, set_scene_owner};
 use bodot_core::error::{Error, Result};
 use bodot_core::io::resource_loader::{
     init_resource_classes, register_loader, register_saver, ResourceLoader, ResourceSaver,
 };
+use bodot_core::io::resource_binary::BinaryResource;
 use bodot_core::io::text_resource::{Connection, ExtResource, Header, NodeDef, SubResource, TextDocument};
 use bodot_core::io::variant_text::TextValue;
 use bodot_core::object::{
-    class_db, method, register_class, ClassInfo, Object, ObjectHandle, PropertyUsage,
+    class_db, method, property, register_class, ClassInfo, Object, ObjectHandle, PropertyUsage,
 };
+use crate::scene_state::SceneState;
 use bodot_core::string::GString;
 use bodot_core::variant::{Variant, VariantType};
 use std::collections::HashMap;
@@ -25,6 +28,8 @@ pub struct PackedSceneState {
     pub document: Option<TextDocument>,
     pub root: Option<u64>,
     pub connections: Vec<Connection>,
+    /// `SceneState` bundle, present for `.scn` scenes and whenever `_bundled` is set.
+    pub scene_state: Option<SceneState>,
 }
 
 fn id_of(handle: &ObjectHandle) -> u64 {
@@ -55,11 +60,24 @@ pub fn init_scene_classes() {
                 &[],
                 VariantType::Bool,
                 can_instantiate_method,
+            ))
+            .property(property(
+                "_bundled",
+                VariantType::Dictionary,
+                get_bundled,
+                set_bundled,
             )),
     )
     .unwrap();
+    class_db().set_property_usage(
+        "PackedScene",
+        "_bundled",
+        PropertyUsage::STORAGE | PropertyUsage::INTERNAL,
+    );
     register_loader("tscn", load_tscn);
     register_saver("tscn", save_tscn);
+    register_loader("scn", load_scn);
+    register_saver("scn", save_scn);
 }
 
 fn load_tscn(path: &str) -> Result<ObjectHandle> {
@@ -92,6 +110,69 @@ fn save_tscn(handle: &ObjectHandle, path: &str) -> Result<()> {
         }
     };
     document.save(path)
+}
+
+fn get_bundled(object: &Object) -> Variant {
+    match object.state::<PackedSceneState>().and_then(|s| s.scene_state.as_ref()) {
+        Some(scene) => Variant::Dictionary(scene.to_bundle()),
+        None => Variant::Nil,
+    }
+}
+
+/// `PackedScene::_set_bundled_scene`: rebuilds the text document so `instantiate()`
+/// works from either representation.
+fn set_bundled(object: &mut Object, value: Variant) {
+    let Variant::Dictionary(bundle) = value else {
+        return;
+    };
+    let Ok(scene) = SceneState::from_bundle(&bundle) else {
+        return;
+    };
+    let Ok(document) = scene.to_document() else {
+        return;
+    };
+    if let Some(state) = object.state_mut::<PackedSceneState>() {
+        state.connections = document.connections.clone();
+        state.document = Some(document);
+        state.scene_state = Some(scene);
+    }
+}
+
+fn load_scn(path: &str) -> Result<ObjectHandle> {
+    init_scene_classes();
+    let bytes = bodot_core::io::fs::FileAccess::get_file_as_bytes(path).ok_or(Error::FileNotFound)?;
+    let resource = BinaryResource::parse(&bytes)?;
+    let handle = resource.to_object()?;
+    handle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .set_path(path);
+    Ok(handle)
+}
+
+fn save_scn(handle: &ObjectHandle, path: &str) -> Result<()> {
+    init_scene_classes();
+    let document = {
+        let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        let state = object.state::<PackedSceneState>().ok_or(Error::InvalidData)?;
+        match (&state.document, state.root) {
+            (Some(doc), _) => doc.clone(),
+            (None, Some(root)) => {
+                let root = handle_of(root).ok_or(Error::InvalidData)?;
+                pack_tree(&root)?
+            }
+            (None, None) => return Err(Error::Unavailable),
+        }
+    };
+    let scene = SceneState::from_document(&document)?;
+    let packed = class_db().instantiate("PackedScene").ok_or(Error::InvalidData)?;
+    {
+        let mut object = packed.lock().unwrap_or_else(|e| e.into_inner());
+        object.set("_bundled", Variant::Dictionary(scene.to_bundle()));
+    }
+    let binary = BinaryResource::from_object(&packed)?;
+    let bytes = binary.serialize()?;
+    bodot_core::io::fs::FileAccess::write_file(path, &bytes)
 }
 
 fn can_instantiate_method(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
@@ -463,6 +544,59 @@ mod tests {
     }
 
     #[test]
+    fn scn_round_trips_through_the_binary_format() {
+        init_scene_classes();
+        let dir = temp_dir("scn");
+        let tscn = dir.join("scene.tscn");
+        std::fs::write(
+            &tscn,
+            r#"
+[gd_scene load_steps=2 format=3]
+
+[node name="Root" type="Node2D"]
+
+[node name="Sprite" type="Node2D" parent="."]
+position = Vector2(3, 4)
+"#,
+        )
+        .unwrap();
+
+        let packed = ResourceLoader::load(tscn.to_str().unwrap()).expect("loads tscn");
+        let scn = dir.join("scene.scn");
+        save_scn(&packed, scn.to_str().unwrap()).expect("saves scn");
+
+        let bytes = std::fs::read(&scn).unwrap();
+        assert_eq!(&bytes[..4], b"RSRC", "binary resource magic");
+
+        let reloaded = load_scn(scn.to_str().unwrap()).expect("loads scn");
+        {
+            let object = reloaded.lock().unwrap();
+            let state = object.state::<PackedSceneState>().expect("PackedScene state");
+            assert!(state.scene_state.is_some(), "bundle decoded");
+            assert_eq!(state.document.as_ref().unwrap().nodes.len(), 2);
+        }
+        let root = instantiate_method(&mut reloaded.lock().unwrap(), &[]).expect("instantiates");
+        let Variant::Object(root_id) = root else {
+            panic!("instantiate returned {root:?}");
+        };
+        let root = handle_of(root_id).expect("root alive");
+        let (name, children) = {
+            let object = root.lock().unwrap();
+            let node = object.node().expect("is a node");
+            (node.name.clone(), node.children.clone())
+        };
+        assert_eq!(name, "Root");
+        assert_eq!(children.len(), 1);
+        let child = handle_of(children[0]).expect("child alive");
+        let child = child.lock().unwrap();
+        assert_eq!(child.node().unwrap().name, "Sprite");
+        assert_eq!(
+            child.get("position"),
+            Variant::Vector2(bodot_core::math::Vector2::new(3.0, 4.0))
+        );
+    }
+
+    #[test]
     fn instantiates_nested_nodes_and_properties() {
         init_scene_classes();
         let text = r#"
@@ -758,3 +892,4 @@ rotation = 0.5
         assert!(!ResourceLoader::exists("res://missing.scn"));
     }
 }
+
