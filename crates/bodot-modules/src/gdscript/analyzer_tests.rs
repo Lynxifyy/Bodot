@@ -718,3 +718,136 @@ fn types_polymorphic_builtins() {
     assert_eq!(local_type(&analysis, f, "d"), GDScriptType::Vector2);
     assert_eq!(local_type(&analysis, f, "e"), GDScriptType::Float);
 }
+
+#[test]
+fn types_typed_array_methods() {
+    let (script, analysis) = analyze_ok(
+        "func f() -> void:\n\
+         \tvar numbers: Array[int] = [1, 2, 3]\n\
+         \tvar first = numbers.front()\n\
+         \tvar picked = numbers.pick_random()\n\
+         \tvar copy = numbers.duplicate()\n\
+         \tvar found = numbers.has(1)\n\
+         \tvar count = numbers.size()\n\
+         \tprint(first, picked, copy, found, count)\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "first"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "picked"), GDScriptType::Int);
+    assert_eq!(
+        local_type(&analysis, f, "copy"),
+        GDScriptType::array_of(GDScriptType::Int)
+    );
+    assert_eq!(local_type(&analysis, f, "found"), GDScriptType::Bool);
+    assert_eq!(local_type(&analysis, f, "count"), GDScriptType::Int);
+}
+
+#[test]
+fn types_typed_dictionary_methods() {
+    let (script, analysis) = analyze_ok(
+        "func f() -> void:\n\
+         \tvar scores: Dictionary[String, int] = {}\n\
+         \tvar value = scores.get(\"a\")\n\
+         \tvar keys = scores.keys()\n\
+         \tvar values = scores.values()\n\
+         \tprint(value, keys, values)\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "value"), GDScriptType::Int);
+    assert_eq!(
+        local_type(&analysis, f, "keys"),
+        GDScriptType::array_of(GDScriptType::String)
+    );
+    assert_eq!(
+        local_type(&analysis, f, "values"),
+        GDScriptType::array_of(GDScriptType::Int)
+    );
+}
+
+#[test]
+fn types_string_and_packed_methods() {
+    let (script, analysis) = analyze_ok(
+        "func f() -> void:\n\
+         \tvar text := \"a,b\"\n\
+         \tvar parts = text.split(\",\")\n\
+         \tvar upper = text.to_upper()\n\
+         \tvar amount = text.length()\n\
+         \tvar joined = parts.join(\"|\")\n\
+         \tprint(parts, upper, amount, joined)\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(
+        local_type(&analysis, f, "parts"),
+        GDScriptType::PackedStringArray
+    );
+    assert_eq!(local_type(&analysis, f, "upper"), GDScriptType::String);
+    assert_eq!(local_type(&analysis, f, "amount"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "joined"), GDScriptType::String);
+}
+
+#[test]
+fn warns_about_unreachable_code() {
+    let (_, analysis) =
+        analyze_warnings("func f() -> int:\n\treturn 1\n\tprint(\"never\")\n");
+    assert!(warning_text(&analysis)
+        .contains("Unreachable code (statement after return) in function \"f()\"."));
+}
+
+#[test]
+fn warns_about_unused_private_class_variables() {
+    let (_, analysis) = analyze_warnings("var _cache: int = 0\nfunc f() -> void:\n\tpass\n");
+    assert!(warning_text(&analysis)
+        .contains("The class variable \"_cache\" is declared but never used in the class."));
+
+    let script = parse_script("var _cache: int = 0\nfunc f() -> void:\n\tprint(_cache)\n");
+    let analysis = analyze(&script);
+    assert!(analysis.errors.is_empty());
+    assert_no_warnings(&analysis);
+}
+
+#[test]
+fn warns_about_shadowed_globals() {
+    let (_, analysis) = analyze_warnings("func f() -> void:\n\tvar print := 1\n\tprint(print)\n");
+    assert!(warning_text(&analysis)
+        .contains("The local variable \"print\" has the same name as a built-in function."));
+}
+
+#[test]
+fn property_accessors_are_checked() {
+    let (_, analysis) = analyze_warnings(
+        "var health: int = 100:\n\
+         \tget = get_health,\n\
+         \tset = set_health\n\
+         \n\
+         func get_health() -> float:\n\
+         \treturn 100.0\n\
+         \n\
+         func set_health(value: int) -> void:\n\
+         \tprint(value)\n",
+    );
+    assert!(warning_text(&analysis)
+        .contains("Narrowing conversion (float is converted to int and loses precision)."));
+
+    let script = parse_script(
+        "var health: int = 100:\n\
+         \tget = get_health\n\
+         \n\
+         func get_health() -> String:\n\
+         \treturn \"x\"\n",
+    );
+    let analysis = analyze(&script);
+    assert!(analysis.errors.iter().any(|error| error
+        .message
+        .contains("cannot be used as getter for a property of type \"int\"")));
+}
+
+#[test]
+fn empty_scripts_warn() {
+    let script = parse_script("");
+    let analysis = analyze(&script);
+    assert!(analysis.errors.is_empty());
+    assert!(analysis
+        .warnings
+        .iter()
+        .any(|warning| warning.message == "Empty script file."));
+}

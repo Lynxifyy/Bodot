@@ -633,6 +633,34 @@ Anything not listed is intended to match upstream exactly.
   - `UNUSED_SIGNAL` does not see reflective uses (`get("sig")`, `Callable` lookups).
   - Native-method argument narrowing only fires when `ClassDB` exposes the parameter type.
 
+### GDScript analyzer pass 2c
+- Typed container methods follow `get_generic_type_parameter`: `Array[T]` accessors
+  (`front`, `back`, `pick_random`, `pop_*`, `max`, `min`, `get`) yield `T`, `duplicate`/
+  `slice`/`filter` keep the element type, `map` yields an untyped array, and the
+  `is_empty`/`has`/`size`/`find`/mutator families yield `bool`/`int`/`void`.
+  `Dictionary[K, V].get` yields `V`, `keys()`/`values()` yield `Array[K]`/`Array[V]`,
+  `find_key` yields `K`, and `duplicate` keeps both types. `String` and the packed arrays
+  get their common methods (`split`, `join`, `substr`, `length`, `get`, ...).
+- Property accessors declared with `get = name` / `set = name` are checked: missing
+  accessor, wrong arity, missing return type, incompatible getter return/setter parameter,
+  getter/setter disagreement on an untyped property, and float/int narrowing on either side.
+- `UNREACHABLE_CODE` for statements after `return`/`break`/`continue`/`breakpoint` in the
+  same suite, with the enclosing function name (lambdas use `<anonymous lambda>`).
+- `UNUSED_PRIVATE_CLASS_VARIABLE` for `_`-prefixed class variables never read; reads are
+  tracked through identifiers, `self.x`, and `Class.x` on the current class.
+- `SHADOWED_GLOBAL_IDENTIFIER` for locals, parameters and constants named like a builtin
+  function, native class, cached global class or builtin type.
+- `EMPTY_FILE` when the script has no name, no `extends` and no members.
+- Deviations for pass 2c:
+  - The container method table is a subset; unlisted methods stay `Variant`.
+  - Property checks cover named accessors only; inline `get:`/`set(value):` bodies are
+    analyzed but their signatures are not cross-checked against the property.
+  - `UNREACHABLE_CODE` only follows direct terminators in the same suite (no constant
+    `if true:` folding).
+  - `EMPTY_FILE` is an approximation: files with only comments or annotations count as
+    empty, while upstream keys off the first token being EOF.
+  - Member usage is syntactic, so reflective access (`get("_x")`) does not count as a read.
+
 ## Not yet implemented (tracked, not silently dropped)
 
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.

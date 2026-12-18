@@ -467,6 +467,7 @@ pub struct FunctionSignature {
     pub rest: bool,
     pub return_type: GDScriptType,
     pub is_coroutine: bool,
+    pub has_return_type: bool,
 }
 
 impl FunctionSignature {
@@ -492,6 +493,7 @@ impl FunctionSignature {
                 .map(type_from_node)
                 .unwrap_or(GDScriptType::Unknown),
             is_coroutine: function.is_coroutine,
+            has_return_type: function.return_type.is_some(),
         }
     }
 
@@ -600,7 +602,9 @@ struct Analyzer {
     scopes: Vec<Scope>,
     class_cache: ClassCache,
     used_signals: BTreeSet<String>,
+    used_members: BTreeSet<String>,
     in_await: bool,
+    current_function: String,
     class_name: String,
     current_line: i32,
     current_return: Option<GDScriptType>,
@@ -618,7 +622,9 @@ impl Analyzer {
             scopes: Vec::new(),
             class_cache,
             used_signals: BTreeSet::new(),
+            used_members: BTreeSet::new(),
             in_await: false,
+            current_function: String::new(),
             class_name: String::new(),
             current_line: 1,
             current_return: None,
@@ -632,6 +638,13 @@ impl Analyzer {
             .name
             .clone()
             .unwrap_or_else(|| "<anonymous>".to_string());
+        if script.class.members.is_empty()
+            && script.class.name.is_none()
+            && script.class.extends_path.is_none()
+            && script.class.extends_chain.is_empty()
+        {
+            self.warn_at(1, "Empty script file.");
+        }
         self.collect_nested(&script.class);
         self.class_symbols = self.collect_symbols(&script.class);
         self.analyze_body(&script.class);
@@ -651,6 +664,22 @@ impl Analyzer {
                 format!(
                     "The signal \"{name}\" is declared but never explicitly used in the class."
                 ),
+            );
+        }
+        let unused_private: Vec<(String, i32)> = self
+            .class_symbols
+            .iter()
+            .filter(|(name, symbol)| {
+                symbol.kind == SymbolKind::Variable
+                    && name.starts_with('_')
+                    && !self.used_members.contains(*name)
+            })
+            .map(|(name, symbol)| (name.clone(), symbol.line))
+            .collect();
+        for (name, line) in unused_private {
+            self.warn_at(
+                line,
+                format!("The class variable \"{name}\" is declared but never used in the class."),
             );
         }
         Analysis {
@@ -716,6 +745,9 @@ impl Analyzer {
                     if let Some(getter) = &variable.getter {
                         self.analyze_function(getter);
                     }
+                    if variable.property == PropertyKind::SetGet {
+                        self.check_property(variable);
+                    }
                     self.pop_scope();
                 }
                 Member::Constant(constant) => {
@@ -769,6 +801,13 @@ impl Analyzer {
         let saved_return = self.current_return.clone();
         let saved_static = self.is_static;
         let saved_line = self.current_line;
+        let saved_function = std::mem::replace(
+            &mut self.current_function,
+            function
+                .name
+                .clone()
+                .unwrap_or_else(|| "<anonymous lambda>".to_string()),
+        );
 
         self.current_line = function.line;
         self.current_return = Some(
@@ -818,6 +857,7 @@ impl Analyzer {
         self.current_return = saved_return;
         self.is_static = saved_static;
         self.current_line = saved_line;
+        self.current_function = saved_function;
     }
 
     fn push_scope(&mut self) {
@@ -886,6 +926,16 @@ impl Analyzer {
                         "The local variable \"{name}\" is shadowing an already-declared class member."
                     ),
                 );
+            } else if let Some(global_kind) = shadowed_global_kind(&name, &self.class_cache) {
+                let context = match symbol.kind {
+                    SymbolKind::Parameter => "parameter",
+                    SymbolKind::Constant => "constant",
+                    _ => "local variable",
+                };
+                self.warn_at(
+                    line,
+                    format!("The {context} \"{name}\" has the same name as a {global_kind}."),
+                );
             }
         }
         if let Some(scope) = self.scopes.last_mut() {
@@ -901,8 +951,14 @@ impl Analyzer {
             }
         }
         if let Some(symbol) = self.class_symbols.get(name).cloned() {
-            if symbol.kind == SymbolKind::Signal {
-                self.used_signals.insert(name.to_string());
+            match symbol.kind {
+                SymbolKind::Signal => {
+                    self.used_signals.insert(name.to_string());
+                }
+                SymbolKind::Variable | SymbolKind::Constant => {
+                    self.used_members.insert(name.to_string());
+                }
+                _ => {}
             }
             return Some(symbol);
         }
@@ -1004,8 +1060,24 @@ impl Analyzer {
     }
 
     fn walk_suite(&mut self, suite: &Suite) {
+        let mut terminated = false;
         for statement in &suite.statements {
+            if terminated {
+                let function = self.current_function.clone();
+                self.warn_at(
+                    self.current_line,
+                    format!(
+                        "Unreachable code (statement after return) in function \"{function}()\"."
+                    ),
+                );
+            }
             self.walk_stmt(statement);
+            if matches!(
+                statement,
+                Stmt::Return(_) | Stmt::Break | Stmt::Continue | Stmt::Breakpoint
+            ) {
+                terminated = true;
+            }
         }
     }
 
@@ -1280,6 +1352,7 @@ fn symbol_for_member(member: &Member) -> Option<Symbol> {
                 rest: false,
                 return_type: GDScriptType::Void,
                 is_coroutine: false,
+                has_return_type: false,
             }),
             signal.line,
         ),
@@ -1575,12 +1648,20 @@ impl Analyzer {
             Expr::Attribute { base, name } => {
                 let base_type = self.infer(base);
                 self.types.insert(expr_key(callee), GDScriptType::Callable);
+                if let GDScriptType::Object(class) = &base_type {
+                    if class == &self.class_name {
+                        self.used_members.insert(name.clone());
+                    }
+                }
                 if let Some(signature) = self.method_signature(&base_type, name) {
                     self.check_call_args(function_name, &signature, &argument_types);
                     if signature.is_coroutine && !self.in_await {
                         self.warn(MISSING_AWAIT_WARNING);
                     }
                     return signature.return_type.clone();
+                }
+                if let Some(type_) = container_method_result(&base_type, name) {
+                    return type_;
                 }
                 GDScriptType::Unknown
             }
@@ -1599,7 +1680,8 @@ impl Analyzer {
                     return base_type.clone();
                 }
                 if class == &self.class_name {
-                    if let Some(symbol) = self.class_symbols.get(name) {
+                    if let Some(symbol) = self.class_symbols.get(name).cloned() {
+                        self.used_members.insert(name.to_string());
                         return symbol.type_.clone();
                     }
                 }
@@ -1628,6 +1710,7 @@ impl Analyzer {
                 rest: false,
                 return_type: base_type.clone(),
                 is_coroutine: false,
+                has_return_type: true,
             });
         }
         if class == &self.class_name {
@@ -1678,6 +1761,86 @@ impl Analyzer {
                 self.method_signature(base_type, name)
             }
             _ => None,
+        }
+    }
+
+    fn check_property(&mut self, variable: &VariableNode) {
+        let var_type = variable
+            .type_
+            .as_ref()
+            .map(type_from_node)
+            .unwrap_or(GDScriptType::Unknown);
+        let mut getter_return = None;
+        let mut setter_parameter = None;
+
+        if let Some(getter_name) = &variable.getter_method {
+            match self
+                .class_symbols
+                .get(getter_name)
+                .and_then(|symbol| symbol.signature.clone())
+            {
+                None => self.error(format!("Getter \"{getter_name}\" not found.")),
+                Some(signature) => {
+                    if !signature.parameters.is_empty() || !signature.has_return_type {
+                        self.error(format!(
+                            "Function \"{getter_name}\" cannot be used as getter because of its signature."
+                        ));
+                    } else if !signature.return_type.is_assignable_to(&var_type) {
+                        self.error(format!(
+                            "Function with return type \"{}\" cannot be used as getter for a property of type \"{var_type}\".",
+                            signature.return_type
+                        ));
+                    } else {
+                        if var_type == GDScriptType::Int
+                            && signature.return_type == GDScriptType::Float
+                        {
+                            self.warn(NARROWING_WARNING);
+                        }
+                        getter_return = Some(signature.return_type.clone());
+                    }
+                }
+            }
+        }
+
+        if let Some(setter_name) = &variable.setter_method {
+            match self
+                .class_symbols
+                .get(setter_name)
+                .and_then(|symbol| symbol.signature.clone())
+            {
+                None => self.error(format!("Setter \"{setter_name}\" not found.")),
+                Some(signature) => {
+                    if signature.parameters.len() != 1 || signature.rest {
+                        self.error(format!(
+                            "Function \"{setter_name}\" cannot be used as setter because of its signature."
+                        ));
+                    } else {
+                        let parameter_type = signature.parameters[0].type_.clone();
+                        if !parameter_type.is_assignable_to(&var_type) {
+                            self.error(format!(
+                                "Function with argument type \"{parameter_type}\" cannot be used as setter for a property of type \"{var_type}\"."
+                            ));
+                        } else {
+                            if var_type == GDScriptType::Float
+                                && parameter_type == GDScriptType::Int
+                            {
+                                self.warn(NARROWING_WARNING);
+                            }
+                            setter_parameter = Some(parameter_type);
+                        }
+                    }
+                }
+            }
+        }
+
+        if var_type.is_unknown() {
+            if let (Some(getter), Some(setter)) = (getter_return, setter_parameter) {
+                if !getter.is_assignable_to(&setter) {
+                    self.error(format!(
+                        "Getter with type \"{getter}\" cannot be used along with setter of type \"{setter}\"."
+                    ));
+                }
+            }
         }
     }
 
@@ -1754,6 +1917,116 @@ fn builtin_result_type(name: &str, arguments: &[GDScriptType]) -> Option<GDScrip
         "mini" | "maxi" | "clampi" | "snappedi" | "wrapi" => Int,
         _ => return None,
     })
+}
+
+/// What a local declaration shadows, if it collides with a global name.
+fn shadowed_global_kind(name: &str, cache: &ClassCache) -> Option<&'static str> {
+    if builtin_function(name).is_some() {
+        Some("built-in function")
+    } else if is_native_class(name) || class_db().class_exists(name) {
+        Some("native class")
+    } else if cache.contains(name) {
+        Some("global class")
+    } else if builtin_type(name).is_some() {
+        Some("built-in type")
+    } else {
+        None
+    }
+}
+
+/// Return type of container methods that depend on the container's element type
+/// (`Array[T].front()`, `Dictionary[K, V].keys()`, `PackedStringArray.join()`, ...).
+fn container_method_result(base: &GDScriptType, name: &str) -> Option<GDScriptType> {
+    use GDScriptType::*;
+    let element_of = |items: &Option<Box<GDScriptType>>| {
+        items
+            .as_ref()
+            .map(|inner| (**inner).clone())
+            .unwrap_or(Unknown)
+    };
+    let value_of = |values: &Option<Box<GDScriptType>>| {
+        values
+            .as_ref()
+            .map(|inner| (**inner).clone())
+            .unwrap_or(Unknown)
+    };
+    match base {
+        Array(items) => Some(match name {
+            "front" | "back" | "pick_random" | "pop_back" | "pop_front" | "pop_at" | "max"
+            | "min" | "get" => element_of(items),
+            "duplicate" | "slice" | "filter" => Array(items.clone()),
+            "map" => Array(None),
+            "is_empty" | "has" | "any" | "all" => Bool,
+            "size" | "count" | "find" | "rfind" | "bsearch" => Int,
+            "append" | "push_back" | "push_front" | "clear" | "sort" | "reverse" | "resize"
+            | "erase" | "insert" | "shuffle" | "remove_at" | "fill" | "assign" => Void,
+            "reduce" => Unknown,
+            _ => return None,
+        }),
+        Dictionary(keys, values) => Some(match name {
+            "get" | "get_or_add" => value_of(values),
+            "find_key" => keys
+                .as_ref()
+                .map(|inner| (**inner).clone())
+                .unwrap_or(Unknown),
+            "keys" => Array(keys.clone()),
+            "values" => Array(values.clone()),
+            "duplicate" => Dictionary(keys.clone(), values.clone()),
+            "is_empty" | "has" | "has_all" => Bool,
+            "size" => Int,
+            "clear" | "erase" | "merge" => Void,
+            _ => return None,
+        }),
+        String => Some(match name {
+            "substr" | "to_upper" | "to_lower" | "strip_edges" | "lstrip" | "rstrip"
+            | "replace" | "repeat" | "left" | "right" | "capitalize" | "to_camel_case"
+            | "to_pascal_case" | "to_snake_case" | "trim_prefix" | "trim_suffix"
+            | "pad_decimals" | "pad_zeros" | "uri_decode" | "uri_encode" | "xml_escape"
+            | "xml_unescape" | "c_escape" | "c_unescape" | "json_escape"
+            | "validate_filename" | "get_base_dir" | "get_basename" | "get_extension"
+            | "get_file" | "path_join" | "simplify_path" | "get_slice" | "format"
+            | "indent" | "dedent" => String,
+            "split" => PackedStringArray,
+            "split_floats" => PackedFloat64Array,
+            "length" | "find" | "rfind" | "count" | "hash" | "hex_to_int" | "bin_to_int"
+            | "to_int" | "unicode_at" => Int,
+            "to_float" => Float,
+            "begins_with" | "ends_with" | "contains" | "is_empty" | "is_valid_int"
+            | "is_valid_float" | "is_valid_hex_number" | "is_valid_html_color"
+            | "is_valid_identifier" | "is_valid_ip_address" | "is_valid_filename"
+            | "is_absolute_path" | "is_relative_path" | "match" | "matchn" => Bool,
+            _ => return None,
+        }),
+        PackedByteArray | PackedInt32Array | PackedInt64Array | PackedFloat32Array
+        | PackedFloat64Array | PackedStringArray | PackedVector2Array | PackedVector3Array
+        | PackedVector4Array | PackedColorArray => {
+            let element = match base {
+                PackedByteArray | PackedInt32Array | PackedInt64Array => Int,
+                PackedFloat32Array | PackedFloat64Array => Float,
+                PackedStringArray => String,
+                PackedVector2Array => Vector2,
+                PackedVector3Array => Vector3,
+                PackedVector4Array => Vector4,
+                _ => Color,
+            };
+            Some(match name {
+                "get" | "front" | "back" | "pop_back" | "pop_front" | "pop_at" => element,
+                "duplicate" | "slice" => base.clone(),
+                "join" if *base == PackedStringArray => String,
+                "get_string_from_utf8" | "get_string_from_ascii"
+                    if *base == PackedByteArray =>
+                {
+                    String
+                }
+                "has" | "is_empty" => Bool,
+                "size" | "find" | "rfind" | "bsearch" => Int,
+                "append" | "push_back" | "clear" | "resize" | "fill" | "sort" | "reverse"
+                | "insert" | "remove_at" => Void,
+                _ => return None,
+            })
+        }
+        _ => None,
+    }
 }
 
 fn binary_result(op: BinaryOp, left: &GDScriptType, right: &GDScriptType) -> GDScriptType {
@@ -1853,6 +2126,7 @@ fn class_method_signature(class: &str, method: &str) -> Option<FunctionSignature
                     .has(bodot_core::object::MethodFlags::VARARG),
                 return_type: type_from_variant_type(method_info.return_info.type_),
                 is_coroutine: false,
+                has_return_type: method_info.return_info.type_ != VariantType::Nil,
             });
         }
         guard += 1;
