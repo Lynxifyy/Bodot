@@ -22,6 +22,8 @@ pub struct RunConfig {
     pub parse_script: Option<PathBuf>,
     /// Parse and analyze a GDScript file, then exit (`--check-script`).
     pub check_script: Option<PathBuf>,
+    /// Compile and run a GDScript file, then exit (`--run-script`).
+    pub run_script: Option<PathBuf>,
     pub render_size: (i32, i32),
     pub version: bool,
     pub help: bool,
@@ -42,6 +44,7 @@ Options:
   --parse-script <f>  Parse a GDScript file and report syntax errors, then exit
   --check-script <f>  Parse and analyze a GDScript file, then exit
                       (with --path, resolves class_name from the project)
+  --run-script <f>    Compile and run a GDScript file (calls _init and _ready)
   --version           Print engine version information
   --help              Show this help
 ";
@@ -72,6 +75,11 @@ pub fn parse_args(args: &[String]) -> std::result::Result<RunConfig, String> {
                 i += 1;
                 let value = args.get(i).ok_or("--check-script requires a file path")?;
                 config.check_script = Some(PathBuf::from(value));
+            }
+            "--run-script" => {
+                i += 1;
+                let value = args.get(i).ok_or("--run-script requires a file path")?;
+                config.run_script = Some(PathBuf::from(value));
             }
             "--render-size" => {
                 i += 1;
@@ -173,6 +181,70 @@ pub fn run(config: &RunConfig) -> Result<i32> {
     }
     if config.help {
         print!("{HELP}");
+        return Ok(0);
+    }
+    if let Some(path) = &config.run_script {
+        let source = match std::fs::read_to_string(path) {
+            Ok(source) => source,
+            Err(err) => {
+                eprintln!("bodot: cannot read '{}': {err}", path.display());
+                return Ok(1);
+            }
+        };
+        let (script, parse_errors) = bodot_modules::gdscript::parse(&source);
+        if !parse_errors.is_empty() {
+            for error in &parse_errors {
+                eprintln!("{error}");
+            }
+            eprintln!(
+                "bodot: {} parse error(s) in '{}'",
+                parse_errors.len(),
+                path.display()
+            );
+            return Ok(1);
+        }
+        init_scene_classes();
+        let analysis = bodot_modules::gdscript::analyze(&script);
+        for warning in &analysis.warnings {
+            eprintln!("warning: {warning}");
+        }
+        if !analysis.errors.is_empty() {
+            for error in &analysis.errors {
+                eprintln!("{error}");
+            }
+            eprintln!(
+                "bodot: {} analysis error(s) in '{}'",
+                analysis.errors.len(),
+                path.display()
+            );
+            return Ok(1);
+        }
+        let compiled = match bodot_modules::gdscript::compile(&script) {
+            Ok(compiled) => std::rc::Rc::new(compiled),
+            Err(errors) => {
+                for error in &errors {
+                    eprintln!("{error}");
+                }
+                eprintln!(
+                    "bodot: {} compile error(s) in '{}'",
+                    errors.len(),
+                    path.display()
+                );
+                return Ok(1);
+            }
+        };
+        let mut vm = bodot_modules::gdscript::Vm::with_echo();
+        let instance = match vm.instantiate(compiled) {
+            Ok(instance) => instance,
+            Err(message) => {
+                eprintln!("{message}");
+                return Ok(1);
+            }
+        };
+        if let Err(message) = vm.ready(&instance) {
+            eprintln!("{message}");
+            return Ok(1);
+        }
         return Ok(0);
     }
     if let Some(path) = &config.check_script {
