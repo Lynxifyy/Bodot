@@ -589,3 +589,132 @@ fn class_cache_resolves_script_classes() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn types_await_of_a_coroutine() {
+    let (script, analysis) = analyze_ok(
+        "func work() -> int:\n\
+         \tawait get_tree().process_frame\n\
+         \treturn 1\n\
+         \n\
+         func f() -> void:\n\
+         \tvar result = await work()\n\
+         \tprint(result)\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "result"), GDScriptType::Int);
+    assert_no_warnings(&analysis);
+}
+
+#[test]
+fn warns_about_redundant_await() {
+    let (script, analysis) = analyze_warnings(
+        "func work() -> int:\n\
+         \treturn 1\n\
+         \n\
+         func f() -> void:\n\
+         \tvar result = await work()\n\
+         \tprint(result)\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "result"), GDScriptType::Int);
+    assert!(warning_text(&analysis).contains(
+        "\"await\" keyword is unnecessary because the expression isn't a coroutine nor a signal."
+    ));
+}
+
+#[test]
+fn warns_about_missing_await() {
+    let (_, analysis) = analyze_warnings(
+        "func work() -> int:\n\
+         \tawait get_tree().process_frame\n\
+         \treturn 1\n\
+         \n\
+         func f() -> void:\n\
+         \twork()\n",
+    );
+    assert!(warning_text(&analysis)
+        .contains("\"await\" keyword might be desired because the expression is a coroutine."));
+}
+
+#[test]
+fn warns_about_integer_division() {
+    let (_, analysis) = analyze_warnings("func f() -> void:\n\tprint(5 / 2)\n");
+    assert!(warning_text(&analysis)
+        .contains("Integer division. Decimal part will be discarded."));
+
+    let script = parse_script("func f() -> void:\n\tprint(5.0 / 2)\n");
+    let analysis = analyze(&script);
+    assert!(analysis.errors.is_empty());
+    assert_no_warnings(&analysis);
+}
+
+#[test]
+fn warns_about_narrowing_declarations() {
+    let (_, analysis) = analyze_warnings("func f() -> void:\n\tvar x: int = 1.5\n\tprint(x)\n");
+    assert!(warning_text(&analysis)
+        .contains("Narrowing conversion (float is converted to int and loses precision)."));
+}
+
+#[test]
+fn warns_about_narrowing_assignments() {
+    let (_, analysis) =
+        analyze_warnings("func f() -> void:\n\tvar x: int = 0\n\tx = 1.5\n\tprint(x)\n");
+    assert!(warning_text(&analysis)
+        .contains("Narrowing conversion (float is converted to int and loses precision)."));
+}
+
+#[test]
+fn warns_about_narrowing_returns() {
+    let (_, analysis) = analyze_warnings("func f() -> int:\n\treturn 1.5\n");
+    assert!(warning_text(&analysis)
+        .contains("Narrowing conversion (float is converted to int and loses precision)."));
+}
+
+#[test]
+fn warns_about_narrowing_arguments() {
+    let (_, analysis) = analyze_warnings(
+        "func g(v: int) -> void:\n\tprint(v)\n\nfunc f() -> void:\n\tg(1.5)\n",
+    );
+    assert!(warning_text(&analysis)
+        .contains("Narrowing conversion (float is converted to int and loses precision)."));
+}
+
+#[test]
+fn warns_about_unused_signals() {
+    let (_, analysis) = analyze_warnings("signal hit\nfunc f() -> void:\n\tpass\n");
+    assert!(warning_text(&analysis)
+        .contains("The signal \"hit\" is declared but never explicitly used in the class."));
+}
+
+#[test]
+fn signal_usage_is_tracked() {
+    for source in [
+        "signal hit\nfunc f() -> void:\n\thit.emit()\n",
+        "signal hit\nfunc f() -> void:\n\temit_signal(\"hit\")\n",
+    ] {
+        let script = parse_script(source);
+        let analysis = analyze(&script);
+        assert!(analysis.errors.is_empty(), "{:?}", analysis.errors);
+        assert_no_warnings(&analysis);
+    }
+}
+
+#[test]
+fn types_polymorphic_builtins() {
+    let (script, analysis) = analyze_ok(
+        "func f() -> void:\n\
+         \tvar a = abs(-1)\n\
+         \tvar b = min(1, 2.0)\n\
+         \tvar c = max(1, 2)\n\
+         \tvar d = lerp(Vector2.ZERO, Vector2.ONE, 0.5)\n\
+         \tvar e = snapped(1.5, 0.5)\n\
+         \tprint(a, b, c, d, e)\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "a"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "b"), GDScriptType::Float);
+    assert_eq!(local_type(&analysis, f, "c"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "d"), GDScriptType::Vector2);
+    assert_eq!(local_type(&analysis, f, "e"), GDScriptType::Float);
+}

@@ -123,9 +123,12 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       locals and members, standalone expressions), builtin math constants
       (`Vector2.ZERO`, `Color.WHITE`, ...), global `TYPE_*`/`KEY_*` constants, and the
       project-wide `class_name` cache used by `bodot --path <project> --check-script`.
-- [ ] GDScript analyzer pass 2b: full generic-type solving, the remaining warnings
-      (`UNSAFE_*`, narrowing, unused signals), `await` coroutine typing, and the complete
-      builtin function/constant tables.
+- [x] GDScript analyzer pass 2b: `await` typing with `REDUNDANT_AWAIT`/`MISSING_AWAIT`
+      (the parser now marks functions containing `await` as coroutines), `INTEGER_DIVISION`,
+      `NARROWING_CONVERSION` (declarations, assignments, returns, arguments), `UNUSED_SIGNAL`,
+      and polymorphic return types for `abs`/`min`/`max`/`clamp`/`lerp`/`snapped`/`wrap`.
+- [ ] GDScript analyzer pass 2c: generic-type solving, `UNSAFE_*` warnings, property-setter
+      narrowing, the remaining warnings, and the complete builtin function/constant tables.
 - [ ] GDScript bytecode compiler and VM with `await`, `class_name`, `@tool`, and the 4.8
       `namespace`/`trait` keywords.
 - [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).

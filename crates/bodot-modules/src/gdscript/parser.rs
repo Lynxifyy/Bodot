@@ -307,6 +307,7 @@ pub struct Parser {
     lambda_ended: bool,
     current_function_is_static: bool,
     current_function_name: Option<String>,
+    coroutine_stack: Vec<bool>,
 }
 
 impl Parser {
@@ -324,6 +325,7 @@ impl Parser {
             lambda_ended: false,
             current_function_is_static: false,
             current_function_name: None,
+            coroutine_stack: Vec::new(),
         }
     }
 
@@ -1214,6 +1216,7 @@ impl Parser {
         let saved_name = self.current_function_name.clone();
         self.current_function_is_static = is_static;
         self.current_function_name = function.name.clone();
+        self.coroutine_stack.push(false);
 
         let mut body = Suite::default();
         self.push_multiline(true);
@@ -1232,6 +1235,7 @@ impl Parser {
             function.body = Some(self.parse_suite("function declaration", Some(body), false));
         }
 
+        function.is_coroutine = self.coroutine_stack.pop().unwrap_or(false);
         self.current_function_is_static = saved_static;
         self.current_function_name = saved_name;
 
@@ -2003,6 +2007,9 @@ impl Parser {
             PrefixKind::Unary => self.parse_unary_operator(),
             PrefixKind::GetNode => self.parse_get_node(),
             PrefixKind::Await => {
+                if let Some(coroutine) = self.coroutine_stack.last_mut() {
+                    *coroutine = true;
+                }
                 let element = self.parse_precedence(Prec::Await, false, false);
                 if element.is_none() {
                     self.error("Expected signal or coroutine after \"await\".");
@@ -2632,6 +2639,7 @@ impl Parser {
         let saved_name = self.current_function_name.clone();
         self.current_function_is_static = function.is_static;
         self.current_function_name = function.name.clone();
+        self.coroutine_stack.push(false);
 
         let mut body = Suite::default();
         self.parse_function_signature(&mut function, &mut body, "lambda");
@@ -2659,6 +2667,7 @@ impl Parser {
             self.tokenizer.pop_expression_indented_block();
         }
 
+        function.is_coroutine = self.coroutine_stack.pop().unwrap_or(false);
         self.current_function_is_static = saved_static;
         self.current_function_name = saved_name;
         self.in_lambda = previous_in_lambda;

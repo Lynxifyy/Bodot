@@ -19,6 +19,14 @@ use bodot_core::object::class_db;
 use bodot_core::variant::{Variant, VariantType};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+const NARROWING_WARNING: &str =
+    "Narrowing conversion (float is converted to int and loses precision).";
+const INTEGER_DIVISION_WARNING: &str = "Integer division. Decimal part will be discarded.";
+const REDUNDANT_AWAIT_WARNING: &str =
+    "\"await\" keyword is unnecessary because the expression isn't a coroutine nor a signal.";
+const MISSING_AWAIT_WARNING: &str =
+    "\"await\" keyword might be desired because the expression is a coroutine.";
+
 /// A GDScript static type.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GDScriptType {
@@ -98,6 +106,7 @@ impl GDScriptType {
         match (self, target) {
             (Nil, Object(_) | Array(_) | Dictionary(_, _) | Callable | Signal | NodePath) => true,
             (Int, Float) => true,
+            (Float, Int) => true,
             (Enum(_), Int) => true,
             (Array(Some(inner)), Array(Some(want))) => inner.is_assignable_to(want),
             (Array(_), Array(None)) => true,
@@ -457,6 +466,7 @@ pub struct FunctionSignature {
     pub parameters: Vec<ParameterInfo>,
     pub rest: bool,
     pub return_type: GDScriptType,
+    pub is_coroutine: bool,
 }
 
 impl FunctionSignature {
@@ -481,6 +491,7 @@ impl FunctionSignature {
                 .as_ref()
                 .map(type_from_node)
                 .unwrap_or(GDScriptType::Unknown),
+            is_coroutine: function.is_coroutine,
         }
     }
 
@@ -588,6 +599,8 @@ struct Analyzer {
     nested: BTreeMap<String, BTreeMap<String, Symbol>>,
     scopes: Vec<Scope>,
     class_cache: ClassCache,
+    used_signals: BTreeSet<String>,
+    in_await: bool,
     class_name: String,
     current_line: i32,
     current_return: Option<GDScriptType>,
@@ -604,6 +617,8 @@ impl Analyzer {
             nested: BTreeMap::new(),
             scopes: Vec::new(),
             class_cache,
+            used_signals: BTreeSet::new(),
+            in_await: false,
             class_name: String::new(),
             current_line: 1,
             current_return: None,
@@ -620,6 +635,24 @@ impl Analyzer {
         self.collect_nested(&script.class);
         self.class_symbols = self.collect_symbols(&script.class);
         self.analyze_body(&script.class);
+        let unused_signals: Vec<(String, i32)> = self
+            .class_symbols
+            .iter()
+            .filter(|(name, symbol)| {
+                symbol.kind == SymbolKind::Signal
+                    && !self.used_signals.contains(*name)
+                    && !name.starts_with('_')
+            })
+            .map(|(name, symbol)| (name.clone(), symbol.line))
+            .collect();
+        for (name, line) in unused_signals {
+            self.warn_at(
+                line,
+                format!(
+                    "The signal \"{name}\" is declared but never explicitly used in the class."
+                ),
+            );
+        }
         Analysis {
             errors: self.errors,
             warnings: self.warnings,
@@ -867,8 +900,11 @@ impl Analyzer {
                 return self.scopes[index].symbols.get(name).cloned();
             }
         }
-        if let Some(symbol) = self.class_symbols.get(name) {
-            return Some(symbol.clone());
+        if let Some(symbol) = self.class_symbols.get(name).cloned() {
+            if symbol.kind == SymbolKind::Signal {
+                self.used_signals.insert(name.to_string());
+            }
+            return Some(symbol);
         }
         if name == self.class_name {
             return Some(Symbol {
@@ -962,6 +998,8 @@ impl Analyzer {
             self.error(format!(
                 "Cannot assign a value of type \"{inferred}\" to {kind} \"{name}\" of type \"{want}\"."
             ));
+        } else if want == GDScriptType::Int && *inferred == GDScriptType::Float {
+            self.warn(NARROWING_WARNING);
         }
     }
 
@@ -1112,6 +1150,12 @@ impl Analyzer {
                                 "Cannot return value of type \"{inferred}\" because the function return type is \"{return_type}\"."
                             ));
                         }
+                        Some(inferred)
+                            if return_type == GDScriptType::Int
+                                && *inferred == GDScriptType::Float =>
+                        {
+                            self.warn(NARROWING_WARNING);
+                        }
                         _ => {}
                     }
                 }
@@ -1235,6 +1279,7 @@ fn symbol_for_member(member: &Member) -> Option<Symbol> {
                     .collect(),
                 rest: false,
                 return_type: GDScriptType::Void,
+                is_coroutine: false,
             }),
             signal.line,
         ),
@@ -1340,6 +1385,9 @@ impl Analyzer {
             Expr::Binary { op, left, right } => {
                 let left_type = self.infer(left);
                 let right_type = self.infer(right);
+                if *op == BinaryOp::Div && is_integer_division(&left_type, &right_type) {
+                    self.warn(INTEGER_DIVISION_WARNING);
+                }
                 binary_result(*op, &left_type, &right_type)
             }
             Expr::Ternary {
@@ -1381,6 +1429,12 @@ impl Analyzer {
                                     symbol.type_
                                 ));
                             }
+                            _ if *op == AssignOp::None
+                                && symbol.type_ == GDScriptType::Int
+                                && value_type == GDScriptType::Float =>
+                            {
+                                self.warn(NARROWING_WARNING);
+                            }
                             _ => {}
                         }
                     }
@@ -1392,8 +1446,30 @@ impl Analyzer {
                 }
             }
             Expr::Await(inner) => {
-                self.infer(inner);
-                GDScriptType::Variant
+                let saved_await = self.in_await;
+                self.in_await = true;
+                let inner_type = self.infer(inner);
+                self.in_await = saved_await;
+                let is_coroutine = match &**inner {
+                    Expr::Call {
+                        callee, is_super, ..
+                    } => callee
+                        .as_ref()
+                        .and_then(|callee| self.resolve_call_signature(callee, *is_super))
+                        .is_some_and(|signature| signature.is_coroutine),
+                    _ => false,
+                };
+                if !is_coroutine
+                    && !inner_type.is_unknown()
+                    && inner_type != GDScriptType::Signal
+                {
+                    self.warn(REDUNDANT_AWAIT_WARNING);
+                }
+                if inner_type == GDScriptType::Signal {
+                    GDScriptType::Variant
+                } else {
+                    inner_type
+                }
             }
             Expr::Call {
                 callee,
@@ -1436,10 +1512,11 @@ impl Analyzer {
         is_super: bool,
         arguments: &[Expr],
     ) -> GDScriptType {
-        let argument_count = arguments.len();
-        for argument in arguments {
-            self.infer(argument);
-        }
+        let argument_types: Vec<GDScriptType> = arguments
+            .iter()
+            .map(|argument| self.infer(argument))
+            .collect();
+        let argument_count = argument_types.len();
         if is_super {
             return GDScriptType::Unknown;
         }
@@ -1448,11 +1525,31 @@ impl Analyzer {
         };
         match &**callee {
             Expr::Identifier(name) => {
+                if matches!(
+                    name.as_str(),
+                    "emit_signal" | "connect" | "disconnect" | "is_connected"
+                ) {
+                    if let Some(Variant::String(signal)) =
+                        arguments.first().and_then(|argument| argument.as_literal())
+                    {
+                        let signal = signal.as_str().to_string();
+                        if self
+                            .class_symbols
+                            .get(&signal)
+                            .is_some_and(|symbol| symbol.kind == SymbolKind::Signal)
+                        {
+                            self.used_signals.insert(signal);
+                        }
+                    }
+                }
                 match self.lookup(name) {
                     Some(symbol) => {
                         self.types.insert(expr_key(callee), symbol.type_.clone());
                         if let Some(signature) = &symbol.signature {
-                            self.check_call_args(name, signature, argument_count);
+                            self.check_call_args(name, signature, &argument_types);
+                            if signature.is_coroutine && !self.in_await {
+                                self.warn(MISSING_AWAIT_WARNING);
+                            }
                             return signature.return_type.clone();
                         }
                     }
@@ -1465,7 +1562,7 @@ impl Analyzer {
                 }
                 if let Some((min, max, return_type)) = builtin_function(name) {
                     self.check_arg_range(name, min, max, argument_count);
-                    return return_type;
+                    return builtin_result_type(name, &argument_types).unwrap_or(return_type);
                 }
                 if let Some(type_) = builtin_type(name) {
                     return type_;
@@ -1479,7 +1576,10 @@ impl Analyzer {
                 let base_type = self.infer(base);
                 self.types.insert(expr_key(callee), GDScriptType::Callable);
                 if let Some(signature) = self.method_signature(&base_type, name) {
-                    self.check_call_args(function_name, &signature, argument_count);
+                    self.check_call_args(function_name, &signature, &argument_types);
+                    if signature.is_coroutine && !self.in_await {
+                        self.warn(MISSING_AWAIT_WARNING);
+                    }
                     return signature.return_type.clone();
                 }
                 GDScriptType::Unknown
@@ -1527,6 +1627,7 @@ impl Analyzer {
                 parameters: Vec::new(),
                 rest: false,
                 return_type: base_type.clone(),
+                is_coroutine: false,
             });
         }
         if class == &self.class_name {
@@ -1549,8 +1650,57 @@ impl Analyzer {
         class_method_signature(class, name)
     }
 
-    fn check_call_args(&mut self, name: &str, signature: &FunctionSignature, count: usize) {
-        self.check_arg_range(name, signature.min_args(), signature.max_args(), count);
+    fn resolve_call_signature(
+        &self,
+        callee: &Expr,
+        is_super: bool,
+    ) -> Option<FunctionSignature> {
+        if is_super {
+            return None;
+        }
+        match callee {
+            Expr::Identifier(name) => {
+                for scope in self.scopes.iter().rev() {
+                    if let Some(signature) = scope
+                        .symbols
+                        .get(name)
+                        .and_then(|symbol| symbol.signature.clone())
+                    {
+                        return Some(signature);
+                    }
+                }
+                self.class_symbols
+                    .get(name)
+                    .and_then(|symbol| symbol.signature.clone())
+            }
+            Expr::Attribute { base, name } => {
+                let base_type = self.types.get(&expr_key(base))?;
+                self.method_signature(base_type, name)
+            }
+            _ => None,
+        }
+    }
+
+    fn check_call_args(
+        &mut self,
+        name: &str,
+        signature: &FunctionSignature,
+        argument_types: &[GDScriptType],
+    ) {
+        self.check_arg_range(
+            name,
+            signature.min_args(),
+            signature.max_args(),
+            argument_types.len(),
+        );
+        for (index, argument) in argument_types.iter().enumerate() {
+            let Some(parameter) = signature.parameters.get(index) else {
+                break;
+            };
+            if parameter.type_ == GDScriptType::Int && *argument == GDScriptType::Float {
+                self.warn(NARROWING_WARNING);
+            }
+        }
     }
 
     fn check_arg_range(&mut self, name: &str, min: usize, max: usize, count: usize) {
@@ -1564,6 +1714,46 @@ impl Analyzer {
             ));
         }
     }
+}
+
+/// `/` on integers truncates, which upstream warns about.
+fn is_integer_division(left: &GDScriptType, right: &GDScriptType) -> bool {
+    use GDScriptType::*;
+    matches!(left, Int | Vector2i | Vector3i | Vector4i)
+        && (matches!(right, Int) || right == left)
+}
+
+/// Return type of the polymorphic builtin functions (`abs`, `min`, `clamp`,
+/// `lerp`, ...), which depends on their arguments.
+fn builtin_result_type(name: &str, arguments: &[GDScriptType]) -> Option<GDScriptType> {
+    use GDScriptType::*;
+    let first = arguments.first()?;
+    let promote = |left: &GDScriptType, right: &GDScriptType| {
+        if left == right {
+            left.clone()
+        } else if left.is_numeric() && right.is_numeric() {
+            Float
+        } else {
+            Variant
+        }
+    };
+    Some(match name {
+        "abs" | "sign" | "snapped" | "wrap" => first.clone(),
+        "min" | "max" | "clamp" => arguments
+            .iter()
+            .skip(1)
+            .fold(first.clone(), |result, argument| {
+                promote(&result, argument)
+            }),
+        "lerp" => {
+            let to = arguments.get(1).unwrap_or(first);
+            promote(first, to)
+        }
+        "minf" | "maxf" | "clampf" | "snappedf" | "wrapf" | "lerpf" | "inverse_lerp"
+        | "remap" => Float,
+        "mini" | "maxi" | "clampi" | "snappedi" | "wrapi" => Int,
+        _ => return None,
+    })
 }
 
 fn binary_result(op: BinaryOp, left: &GDScriptType, right: &GDScriptType) -> GDScriptType {
@@ -1662,6 +1852,7 @@ fn class_method_signature(class: &str, method: &str) -> Option<FunctionSignature
                     .flags
                     .has(bodot_core::object::MethodFlags::VARARG),
                 return_type: type_from_variant_type(method_info.return_info.type_),
+                is_coroutine: false,
             });
         }
         guard += 1;
