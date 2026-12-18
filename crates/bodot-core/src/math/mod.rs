@@ -6,6 +6,7 @@
 mod a_star;
 mod expression;
 mod geometry_2d;
+mod geometry_3d;
 mod basis;
 mod color;
 mod misc;
@@ -18,6 +19,7 @@ mod vectors;
 pub use a_star::{init_astar_classes, AStar, AStarPosition};
 pub use expression::{init_expression_class, Expression};
 pub use geometry_2d::*;
+pub use geometry_3d::*;
 pub use basis::{Basis, EulerOrder, Quaternion};
 pub use color::{Color, NamedColor};
 pub use misc::{Aabb, Plane, Projection};

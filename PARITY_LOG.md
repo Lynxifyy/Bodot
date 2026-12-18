@@ -179,6 +179,25 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `Geometry3D`
+- Ported from `core/math/geometry_3d.h`/`.cpp`: `get_closest_points_between_segments`
+  (Eberly's algorithm, branch for branch), `get_closest_distance_between_segments`,
+  `ray_intersects_triangle`, `segment_intersects_triangle`,
+  `get_closest_point_to_segment(_uncapped)`, `clip_polygon`, `build_box_planes`,
+  `build_cylinder_planes`, `build_sphere_planes`, `build_capsule_planes`,
+  `compute_convex_mesh_points`, `generate_edf` (with the 1D squared-distance transform
+  run xy->z, xz->y, yz->x), `generate_sdf8`, `triangle_get_barycentric_coords`,
+  `tetrahedron_get_barycentric_coords` and `octahedron_map_decode`.
+- `build_capsule_planes` uses upstream's `Plane(normal, point)` constructor, i.e.
+  `d = normal.dot(point)` — not `|point|` — for the lat rings, which is easy to get
+  wrong when translating the C++.
+- `edt()` is the same lower-envelope algorithm with a heap-allocated `v`/`z` pair per row
+  instead of `alloca`; the distance values are identical.
+- **Not ported (ROADMAP):** `wrap_geometry`/`MeshData::optimize_vertices` (mesh
+  optimizer), `build_convex_mesh`, `tetrahedralize_delaunay` (needs `Delaunay3D`),
+  `segment_intersects_sphere`/`_cylinder`/`_convex`, `point_in_projected_triangle` and
+  the `triangle_sphere_intersection_test` family.
+
 ### `Geometry2D` (non-Clipper part) and `Triangulate`
 - Ported from `core/math/geometry_2d.h`, `geometry_2d.cpp` and `triangulate.cpp`:
   `vec2_cross`, `segment_intersects_segment`, `is_equal_approx` (real_t side),
