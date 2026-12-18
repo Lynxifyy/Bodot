@@ -4,6 +4,7 @@
 //! 32-bit float (`REAL_T_IS_DOUBLE` off), while `Variant` floats are 64-bit.
 
 mod a_star;
+mod expression;
 mod basis;
 mod color;
 mod misc;
@@ -14,6 +15,7 @@ mod transform;
 mod vectors;
 
 pub use a_star::{init_astar_classes, AStar, AStarPosition};
+pub use expression::{init_expression_class, Expression};
 pub use basis::{Basis, EulerOrder, Quaternion};
 pub use color::{Color, NamedColor};
 pub use misc::{Aabb, Plane, Projection};

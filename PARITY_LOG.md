@@ -179,6 +179,42 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `XMLParser`
+- Full port of `core/io/xml_parser.cpp`: `read`, `open`, `open_buffer`, `seek`,
+  `skip_section`, `get_node_type/name/data/offset`, `get_attribute_count/name/value`,
+  `has_attribute`, `get_named_attribute_value(_safe)`, `is_empty`, `get_current_line`.
+- The byte walker keeps upstream's exact pointer arithmetic (`*(P + 1)`, `*(P - 2)`,
+  `data[length] == 0`) by returning `0` past the end of the owned buffer, so the CDATA
+  skip of eight characters, the `-->` scan and the "comment with nested angle brackets"
+  fallback all behave identically. `node_offset` is where the *preceding text run*
+  started, as upstream (not the `<`), and `current_line` only advances through
+  `next_char()`, so the `-->`/CDATA scans do not count lines, matching upstream.
+- Text runs shorter than three bytes are dropped only when whitespace-only; longer
+  whitespace runs are reported as `NODE_TEXT`, exactly as upstream.
+- `get_node_data` returns empty unless the node is text and `get_node_name` returns empty
+  for text nodes; a missing named attribute is an error (message
+  `Attribute not found: '<name>'.`) while the `_safe` variant returns empty.
+
+### `Expression`
+- Tokenizer ported from `core/math/expression.cpp`: all operators, `$<n>` inputs,
+  single/double quoted strings with the upstream escape table (including `\uXXXX` /
+  `\UXXXXXX`), the INT/BIN/HEX/DEC/EXP numeric state machine, `in`/`not`/`and`/`or`/
+  `self`, `true`/`false`/`null`, `PI`/`TAU`/`INF`/`NAN`, identifiers and utility names.
+- Parser is upstream's flat node list plus the priority reduction loop (power 0,
+  bit-invert 1, unary +/- 2, `* / %` 3, `+ -` 4, shifts 5, `&` 6, `^` 7, `|` 8,
+  comparisons 9, `in` 11, `not` 12, `and` 13, `or` 14), including the "consecutive
+  unary operators collapse right-to-left" step and leftmost-wins associativity, so
+  `2 ** 3 ** 2` is `64` exactly like upstream.
+- Evaluation reuses `variant::evaluate`, so every operator has the same semantics as the
+  Variant operator table. Arrays, dictionaries, `[]` indexing and `.method()` calls are
+  supported; calls on `Object` values go through `Object::call`.
+- **Gaps (tracked in ROADMAP):** the utility-function table is a curated subset
+  (`abs`, `clamp`, `lerp`, `pow`, `sqrt`, trig, rounding, `wrap`, `snap`, type
+  conversions, `Vector2`/`Vector3` constructors, `range`, `print`); `.property` access on
+  objects (only dictionary keys work), `Variant` basic-type tokenization and
+  `const_calls_only` are not implemented. The full table arrives with the
+  `Variant::call_utility_function` registry.
+
 ### `Container` family
 - `Container` (base), `BoxContainer`, `VBoxContainer`, `HBoxContainer`,
   `CenterContainer` and `MarginContainer`.
