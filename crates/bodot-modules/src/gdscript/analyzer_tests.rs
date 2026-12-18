@@ -2,6 +2,7 @@
 //! that mirror `gdscript_analyzer.cpp`.
 
 use super::*;
+use crate::gdscript::class_cache::ClassCache;
 use crate::gdscript::parser::parse;
 
 fn parse_script(source: &str) -> Script {
@@ -385,4 +386,206 @@ fn self_member_access_resolves() {
 #[test]
 fn untyped_array_literal_fits_typed_array_declaration() {
     analyze_ok("func f() -> void:\n\tvar values: Array[int] = [1, 2, 3]\n");
+}
+
+fn analyze_warnings(source: &str) -> (Script, Analysis) {
+    let script = parse_script(source);
+    let analysis = analyze(&script);
+    assert!(
+        analysis.errors.is_empty(),
+        "unexpected errors: {:?}",
+        analysis
+            .errors
+            .iter()
+            .map(|error| error.message.as_str())
+            .collect::<Vec<_>>()
+    );
+    assert!(
+        !analysis.warnings.is_empty(),
+        "expected warnings, got none"
+    );
+    (script, analysis)
+}
+
+fn warning_text(analysis: &Analysis) -> String {
+    analysis
+        .warnings
+        .iter()
+        .map(|warning| warning.message.as_str())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn assert_no_warnings(analysis: &Analysis) {
+    assert!(
+        analysis.warnings.is_empty(),
+        "unexpected warnings: {:?}",
+        analysis
+            .warnings
+            .iter()
+            .map(|warning| warning.message.as_str())
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn warns_about_unused_locals() {
+    let (_, analysis) = analyze_warnings("func f() -> void:\n\tvar unused := 1\n");
+    assert!(warning_text(&analysis).contains(
+        "The local variable \"unused\" is declared but never used in the block."
+    ));
+}
+
+#[test]
+fn underscore_prefix_silences_unused_warnings() {
+    let script = parse_script(
+        "func f(_value: int) -> void:\n\tvar _unused := 1\n\tpass\n",
+    );
+    let analysis = analyze(&script);
+    assert!(analysis.errors.is_empty());
+    assert_no_warnings(&analysis);
+}
+
+#[test]
+fn warns_about_unused_parameters() {
+    let (_, analysis) = analyze_warnings("func f(value: int) -> void:\n\tpass\n");
+    assert!(warning_text(&analysis)
+        .contains("The parameter \"value\" is unused in this function."));
+}
+
+#[test]
+fn warns_about_unused_local_constants() {
+    let (_, analysis) = analyze_warnings("func f() -> void:\n\tconst UNUSED = 1\n");
+    assert!(warning_text(&analysis).contains(
+        "The local constant \"UNUSED\" is declared but never used in the block."
+    ));
+}
+
+#[test]
+fn does_not_warn_about_used_locals() {
+    let script = parse_script(
+        "func f() -> void:\n\
+         \tvar used := 1\n\
+         \tif true:\n\
+         \t\tprint(used)\n\
+         \tvar cb := func() -> int:\n\
+         \t\treturn used\n\
+         \tprint(cb)\n",
+    );
+    let analysis = analyze(&script);
+    assert!(analysis.errors.is_empty());
+    assert_no_warnings(&analysis);
+}
+
+#[test]
+fn warns_about_shadowed_locals() {
+    let (_, analysis) = analyze_warnings(
+        "func f() -> void:\n\
+         \tvar value := 1\n\
+         \tif true:\n\
+         \t\tvar value := 2\n\
+         \t\tprint(value)\n\
+         \tprint(value)\n",
+    );
+    assert!(warning_text(&analysis)
+        .contains("The local variable \"value\" is shadowing an already-declared variable at line 2."));
+}
+
+#[test]
+fn warns_about_shadowed_class_members() {
+    let (_, analysis) = analyze_warnings(
+        "var health: int = 10\nfunc f() -> void:\n\tvar health := 5\n\tprint(health)\n",
+    );
+    assert!(warning_text(&analysis)
+        .contains("The local variable \"health\" is shadowing an already-declared class member."));
+}
+
+#[test]
+fn warns_about_standalone_expressions() {
+    let (_, analysis) = analyze_warnings("func f() -> void:\n\t1 + 1\n");
+    assert!(warning_text(&analysis).contains("Standalone expression (the line has no effect)."));
+}
+
+#[test]
+fn does_not_warn_about_calls_as_statements() {
+    let script = parse_script("func f() -> void:\n\tprint(\"x\")\n");
+    let analysis = analyze(&script);
+    assert!(analysis.errors.is_empty());
+    assert_no_warnings(&analysis);
+}
+
+#[test]
+fn warns_about_unused_for_variables() {
+    let (_, analysis) = analyze_warnings("func f() -> void:\n\tfor i in range(3):\n\t\tpass\n");
+    assert!(warning_text(&analysis)
+        .contains("The local variable \"i\" is declared but never used in the block."));
+}
+
+#[test]
+fn types_builtin_math_constants() {
+    let (script, analysis) = analyze_ok(
+        "func f() -> void:\n\
+         \tvar a = Vector2.ZERO\n\
+         \tvar b = Color.WHITE\n\
+         \tvar c = Basis.IDENTITY\n\
+         \tvar d = Transform3D.IDENTITY\n\
+         \tvar e = Plane.PLANE_XY\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "a"), GDScriptType::Vector2);
+    assert_eq!(local_type(&analysis, f, "b"), GDScriptType::Color);
+    assert_eq!(local_type(&analysis, f, "c"), GDScriptType::Basis);
+    assert_eq!(local_type(&analysis, f, "d"), GDScriptType::Transform3D);
+    assert_eq!(local_type(&analysis, f, "e"), GDScriptType::Plane);
+}
+
+#[test]
+fn types_global_integer_constants() {
+    let (script, analysis) = analyze_ok(
+        "func f() -> void:\n\tvar a = TYPE_INT\n\tvar b = KEY_ESCAPE\n\tvar c = MOUSE_BUTTON_LEFT\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "a"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "b"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "c"), GDScriptType::Int);
+}
+
+fn unique_temp_dir(tag: &str) -> std::path::PathBuf {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static COUNTER: AtomicUsize = AtomicUsize::new(0);
+    let index = COUNTER.fetch_add(1, Ordering::Relaxed);
+    std::env::temp_dir().join(format!(
+        "bodot-analyzer-{tag}-{}-{index}",
+        std::process::id()
+    ))
+}
+
+#[test]
+fn class_cache_resolves_script_classes() {
+    let dir = unique_temp_dir("cache");
+    std::fs::create_dir_all(dir.join(".godot")).expect("create dir");
+    std::fs::write(dir.join("player.gd"), "class_name Player\nextends Node2D\n")
+        .expect("write player");
+    std::fs::write(dir.join(".godot").join("hidden.gd"), "class_name Hidden\n")
+        .expect("write hidden");
+
+    let cache = ClassCache::scan(&dir);
+    assert!(cache.contains("Player"));
+    assert!(!cache.contains("Hidden"));
+
+    let script = parse_script("func f() -> void:\n\tvar p = Player.new()\n\tprint(p)\n");
+    let with_cache = analyze_with_class_cache(&script, &cache);
+    assert!(
+        with_cache.errors.is_empty(),
+        "unexpected errors: {:?}",
+        with_cache
+            .errors
+            .iter()
+            .map(|error| error.message.as_str())
+            .collect::<Vec<_>>()
+    );
+    let without_cache = analyze(&script);
+    assert!(!without_cache.errors.is_empty());
+
+    let _ = std::fs::remove_dir_all(&dir);
 }

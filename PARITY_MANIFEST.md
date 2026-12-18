@@ -1313,10 +1313,11 @@ implemented and covered by tests, `[~]` means the class exists with a documented
 | `.tscn`/`.tres` (`ResourceFormatLoaderText`) | `[~]` | full document model and round trip; missing binary sub-resource variants and typed-array attributes |
 | `Object`, `RefCounted`, `ClassDB` | `[ ]` | next core milestone (M4) |
 
-The GDScript 2.0 tokenizer, parser and analyzer pass 1 are implemented in
-`bodot-modules/src/gdscript` (100 token types, 53 tests, `bodot --parse-script` and
-`bodot --check-script`); the `GDScript` resource, the rest of the analyzer (generics,
-warnings), the compiler, the VM and the language server remain `[ ]`.
+The GDScript 2.0 tokenizer, parser and analyzer passes 1/2a are implemented in
+`bodot-modules/src/gdscript` (100 token types, 66 tests, `bodot --parse-script` and
+`bodot --check-script` with warnings and a project `class_name` cache); the `GDScript`
+resource, the rest of the analyzer (generics, remaining warnings), the compiler, the VM
+and the language server remain `[ ]`.
 
 Everything else in `core/` and all of `drivers/`, `servers/`, `scene/` (except the terrain
 streamer), `modules/` (except the GDScript front end), `platform/`, `editor/`, `main/` is `[ ]`.

@@ -13,10 +13,11 @@
 //! `Script` value does not move its heap-allocated nodes).
 
 use super::ast::*;
+use super::class_cache::ClassCache;
 use super::native_classes::is_native_class;
 use bodot_core::object::class_db;
 use bodot_core::variant::{Variant, VariantType};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// A GDScript static type.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -513,6 +514,7 @@ pub struct Symbol {
 /// Result of the analyzer pass.
 pub struct Analysis {
     pub errors: Vec<ParseError>,
+    pub warnings: Vec<ParseError>,
     pub class_name: Option<String>,
     /// Class-level symbols (members, signals, enums, inner classes).
     pub members: BTreeMap<String, Symbol>,
@@ -564,15 +566,28 @@ pub fn type_from_node(node: &TypeNode) -> GDScriptType {
 
 /// Analyzes `script` and returns the inferred types plus diagnostics.
 pub fn analyze(script: &Script) -> Analysis {
-    Analyzer::new().run(script)
+    Analyzer::new(ClassCache::default()).run(script)
+}
+
+/// Like [`analyze`], resolving `class_name` declarations from `cache`.
+pub fn analyze_with_class_cache(script: &Script, cache: &ClassCache) -> Analysis {
+    Analyzer::new(cache.clone()).run(script)
+}
+
+/// One block scope, with the set of names looked up inside it.
+struct Scope {
+    symbols: BTreeMap<String, Symbol>,
+    used: BTreeSet<String>,
 }
 
 struct Analyzer {
     errors: Vec<ParseError>,
+    warnings: Vec<ParseError>,
     types: HashMap<usize, GDScriptType>,
     class_symbols: BTreeMap<String, Symbol>,
     nested: BTreeMap<String, BTreeMap<String, Symbol>>,
-    scopes: Vec<BTreeMap<String, Symbol>>,
+    scopes: Vec<Scope>,
+    class_cache: ClassCache,
     class_name: String,
     current_line: i32,
     current_return: Option<GDScriptType>,
@@ -580,13 +595,15 @@ struct Analyzer {
 }
 
 impl Analyzer {
-    fn new() -> Self {
+    fn new(class_cache: ClassCache) -> Self {
         Self {
             errors: Vec::new(),
+            warnings: Vec::new(),
             types: HashMap::new(),
             class_symbols: BTreeMap::new(),
             nested: BTreeMap::new(),
             scopes: Vec::new(),
+            class_cache,
             class_name: String::new(),
             current_line: 1,
             current_return: None,
@@ -605,6 +622,7 @@ impl Analyzer {
         self.analyze_body(&script.class);
         Analysis {
             errors: self.errors,
+            warnings: self.warnings,
             class_name: script.class.name.clone(),
             members: self.class_symbols,
             types: self.types,
@@ -649,7 +667,7 @@ impl Analyzer {
             match member {
                 Member::Variable(variable) => {
                     self.current_line = variable.line;
-                    self.scopes.push(BTreeMap::new());
+                    self.push_scope();
                     if let Some(initializer) = &variable.initializer {
                         let inferred = self.infer(initializer);
                         self.check_declaration(
@@ -665,7 +683,7 @@ impl Analyzer {
                     if let Some(getter) = &variable.getter {
                         self.analyze_function(getter);
                     }
-                    self.scopes.pop();
+                    self.pop_scope();
                 }
                 Member::Constant(constant) => {
                     self.current_line = constant.line;
@@ -728,7 +746,7 @@ impl Analyzer {
                 .unwrap_or(GDScriptType::Unknown),
         );
         self.is_static = function.is_static;
-        self.scopes.push(BTreeMap::new());
+        self.push_scope();
 
         for parameter in &function.parameters {
             let type_ = parameter
@@ -763,30 +781,90 @@ impl Analyzer {
             self.walk_suite(body);
         }
 
-        self.scopes.pop();
+        self.pop_scope();
         self.current_return = saved_return;
         self.is_static = saved_static;
         self.current_line = saved_line;
     }
 
-    fn declare(&mut self, symbol: Symbol) {
-        let Some(scope) = self.scopes.last_mut() else {
+    fn push_scope(&mut self) {
+        self.scopes.push(Scope {
+            symbols: BTreeMap::new(),
+            used: BTreeSet::new(),
+        });
+    }
+
+    fn pop_scope(&mut self) {
+        let Some(scope) = self.scopes.pop() else {
             return;
         };
-        if scope.contains_key(&symbol.name) {
+        for (name, symbol) in &scope.symbols {
+            if scope.used.contains(name) || name.starts_with('_') {
+                continue;
+            }
+            let message = match symbol.kind {
+                SymbolKind::Parameter => format!(
+                    "The parameter \"{name}\" is unused in this function. To indicate that this is intentional, prefix it with an underscore like \"_{name}\"."
+                ),
+                SymbolKind::Constant => format!(
+                    "The local constant \"{name}\" is declared but never used in the block. To indicate that this is intentional, prefix it with an underscore like \"_{name}\"."
+                ),
+                SymbolKind::Variable => format!(
+                    "The local variable \"{name}\" is declared but never used in the block. To indicate that this is intentional, prefix it with an underscore like \"_{name}\"."
+                ),
+                _ => continue,
+            };
+            self.warn_at(symbol.line, message);
+        }
+    }
+
+    fn declare(&mut self, symbol: Symbol) {
+        let Some(scope) = self.scopes.last() else {
+            return;
+        };
+        if scope.symbols.contains_key(&symbol.name) {
             let name = symbol.name.clone();
             self.error(format!(
                 "There is already a variable named \"{name}\" declared in this scope."
             ));
             return;
         }
-        scope.insert(symbol.name.clone(), symbol);
+        let name = symbol.name.clone();
+        let line = symbol.line;
+        if !name.starts_with('_') {
+            if let Some(existing) = self
+                .scopes
+                .iter()
+                .rev()
+                .skip(1)
+                .find_map(|scope| scope.symbols.get(&name))
+            {
+                self.warn_at(
+                    line,
+                    format!(
+                        "The local variable \"{name}\" is shadowing an already-declared variable at line {}.",
+                        existing.line
+                    ),
+                );
+            } else if self.class_symbols.contains_key(&name) {
+                self.warn_at(
+                    line,
+                    format!(
+                        "The local variable \"{name}\" is shadowing an already-declared class member."
+                    ),
+                );
+            }
+        }
+        if let Some(scope) = self.scopes.last_mut() {
+            scope.symbols.insert(name, symbol);
+        }
     }
 
-    fn lookup(&self, name: &str) -> Option<Symbol> {
-        for scope in self.scopes.iter().rev() {
-            if let Some(symbol) = scope.get(name) {
-                return Some(symbol.clone());
+    fn lookup(&mut self, name: &str) -> Option<Symbol> {
+        for index in (0..self.scopes.len()).rev() {
+            if self.scopes[index].symbols.contains_key(name) {
+                self.scopes[index].used.insert(name.to_string());
+                return self.scopes[index].symbols.get(name).cloned();
             }
         }
         if let Some(symbol) = self.class_symbols.get(name) {
@@ -822,11 +900,31 @@ impl Analyzer {
                 signature: None,
             });
         }
-        if builtin_type(name).is_some() || is_native_class(name) || class_db().class_exists(name) {
+        if let Some(type_) = global_constant(name) {
+            return Some(Symbol {
+                name: name.to_string(),
+                kind: SymbolKind::Constant,
+                type_,
+                line: 0,
+                is_static: true,
+                signature: None,
+            });
+        }
+        if let Some(type_) = builtin_type(name) {
             return Some(Symbol {
                 name: name.to_string(),
                 kind: SymbolKind::Class,
-                type_: GDScriptType::Callable,
+                type_,
+                line: 0,
+                is_static: true,
+                signature: None,
+            });
+        }
+        if self.class_cache.contains(name) || is_native_class(name) || class_db().class_exists(name) {
+            return Some(Symbol {
+                name: name.to_string(),
+                kind: SymbolKind::Class,
+                type_: GDScriptType::Object(name.to_string()),
                 line: 0,
                 is_static: true,
                 signature: None,
@@ -837,6 +935,15 @@ impl Analyzer {
 
     fn error(&mut self, message: impl Into<String>) {
         self.errors
+            .push(ParseError::new(message, self.current_line, 1));
+    }
+
+    fn warn_at(&mut self, line: i32, message: impl Into<String>) {
+        self.warnings.push(ParseError::new(message, line, 1));
+    }
+
+    fn warn(&mut self, message: impl Into<String>) {
+        self.warnings
             .push(ParseError::new(message, self.current_line, 1));
     }
 
@@ -931,13 +1038,13 @@ impl Analyzer {
                 false_block,
             } => {
                 self.infer(condition);
-                self.scopes.push(BTreeMap::new());
+                self.push_scope();
                 self.walk_suite(true_block);
-                self.scopes.pop();
+                self.pop_scope();
                 if let Some(false_block) = false_block {
-                    self.scopes.push(BTreeMap::new());
+                    self.push_scope();
                     self.walk_suite(false_block);
-                    self.scopes.pop();
+                    self.pop_scope();
                 }
             }
             Stmt::For {
@@ -955,7 +1062,7 @@ impl Analyzer {
                         GDScriptType::String => GDScriptType::String,
                         _ => GDScriptType::Unknown,
                     });
-                self.scopes.push(BTreeMap::new());
+                self.push_scope();
                 let line = self.current_line;
                 self.declare(Symbol {
                     name: variable.clone(),
@@ -966,18 +1073,18 @@ impl Analyzer {
                     signature: None,
                 });
                 self.walk_suite(body);
-                self.scopes.pop();
+                self.pop_scope();
             }
             Stmt::While { condition, body } => {
                 self.infer(condition);
-                self.scopes.push(BTreeMap::new());
+                self.push_scope();
                 self.walk_suite(body);
-                self.scopes.pop();
+                self.pop_scope();
             }
             Stmt::Match { test, branches } => {
                 let test_type = self.infer(test);
                 for branch in branches {
-                    self.scopes.push(BTreeMap::new());
+                    self.push_scope();
                     for pattern in &branch.patterns {
                         self.walk_pattern(pattern, &test_type);
                     }
@@ -985,7 +1092,7 @@ impl Analyzer {
                         self.infer(guard);
                     }
                     self.walk_suite(&branch.body);
-                    self.scopes.pop();
+                    self.pop_scope();
                 }
             }
             Stmt::Return(value) => {
@@ -1017,6 +1124,9 @@ impl Analyzer {
             }
             Stmt::Expr(expr) => {
                 self.infer(expr);
+                if !expr_has_side_effect(expr) {
+                    self.warn("Standalone expression (the line has no effect).");
+                }
             }
         }
     }
@@ -1385,6 +1495,9 @@ impl Analyzer {
         let base_type = self.infer(base);
         match &base_type {
             GDScriptType::Object(class) => {
+                if name == "new" {
+                    return base_type.clone();
+                }
                 if class == &self.class_name {
                     if let Some(symbol) = self.class_symbols.get(name) {
                         return symbol.type_.clone();
@@ -1401,7 +1514,7 @@ impl Analyzer {
                 GDScriptType::Unknown
             }
             GDScriptType::Enum(_) => GDScriptType::Int,
-            _ => GDScriptType::Unknown,
+            other => builtin_constant(other, name).unwrap_or(GDScriptType::Unknown),
         }
     }
 
@@ -1409,6 +1522,13 @@ impl Analyzer {
         let GDScriptType::Object(class) = base_type else {
             return None;
         };
+        if name == "new" {
+            return Some(FunctionSignature {
+                parameters: Vec::new(),
+                rest: false,
+                return_type: base_type.clone(),
+            });
+        }
         if class == &self.class_name {
             if let Some(signature) = self
                 .class_symbols
@@ -1573,6 +1693,111 @@ fn class_property_type(class: &str, property: &str) -> Option<GDScriptType> {
         current = info.parent.map(|parent| parent.to_string());
     }
     None
+}
+
+
+/// True when evaluating `expr` may have an effect (and so a standalone
+/// expression statement is meaningful).
+fn expr_has_side_effect(expr: &Expr) -> bool {
+    matches!(
+        expr,
+        Expr::Call { .. } | Expr::Assignment { .. } | Expr::Await(_)
+    )
+}
+
+/// Constants of builtin math types (`Vector2.ZERO`, `Color.WHITE`, ...).
+/// The list is a subset of the upstream tables; unknown members stay `Unknown`.
+pub fn builtin_constant(type_: &GDScriptType, name: &str) -> Option<GDScriptType> {
+    use GDScriptType::*;
+    let known = match type_ {
+        Vector2 => matches!(
+            name,
+            "ZERO" | "ONE" | "INF" | "LEFT" | "RIGHT" | "UP" | "DOWN"
+        ),
+        Vector2i => matches!(name, "ZERO" | "ONE" | "LEFT" | "RIGHT" | "UP" | "DOWN"),
+        Vector3 => matches!(
+            name,
+            "ZERO" | "ONE" | "INF" | "LEFT" | "RIGHT" | "UP" | "DOWN" | "FORWARD" | "BACK"
+        ),
+        Vector3i => matches!(
+            name,
+            "ZERO" | "ONE" | "LEFT" | "RIGHT" | "UP" | "DOWN" | "FORWARD" | "BACK"
+        ),
+        Vector4 => matches!(name, "ZERO" | "ONE" | "INF"),
+        Vector4i => matches!(name, "ZERO" | "ONE"),
+        Color => matches!(
+            name,
+            "TRANSPARENT"
+                | "BLACK"
+                | "WHITE"
+                | "RED"
+                | "GREEN"
+                | "BLUE"
+                | "YELLOW"
+                | "CYAN"
+                | "MAGENTA"
+                | "GRAY"
+                | "ORANGE"
+                | "PURPLE"
+                | "PINK"
+                | "BROWN"
+                | "GOLD"
+                | "SILVER"
+                | "NAVY"
+                | "TEAL"
+                | "OLIVE"
+                | "MAROON"
+                | "LIME"
+                | "AQUA"
+                | "FUCHSIA"
+                | "VIOLET"
+                | "INDIGO"
+                | "TOMATO"
+                | "SALMON"
+                | "SKY_BLUE"
+                | "STEEL_BLUE"
+                | "ROYAL_BLUE"
+                | "CRIMSON"
+                | "CORAL"
+                | "BEIGE"
+                | "IVORY"
+                | "KHAKI"
+                | "LAVENDER"
+                | "PLUM"
+                | "ORCHID"
+                | "TURQUOISE"
+        ),
+        Basis => matches!(name, "IDENTITY" | "FLIP_X" | "FLIP_Y" | "FLIP_Z"),
+        Quaternion => matches!(name, "IDENTITY"),
+        Transform2D => matches!(name, "IDENTITY" | "FLIP_X" | "FLIP_Y"),
+        Transform3D => matches!(name, "IDENTITY" | "FLIP_X" | "FLIP_Y" | "FLIP_Z"),
+        Plane => matches!(name, "PLANE_YZ" | "PLANE_XZ" | "PLANE_XY"),
+        Projection => matches!(name, "IDENTITY" | "ZERO"),
+        _ => false,
+    };
+    known.then(|| type_.clone())
+}
+
+/// Global integer constants (`TYPE_INT`, `KEY_ESCAPE`, ...). Matching by prefix
+/// keeps unimplemented members quiet while still typing the family.
+pub fn global_constant(name: &str) -> Option<GDScriptType> {
+    const PREFIXES: &[&str] = &[
+        "TYPE_",
+        "KEY_",
+        "MOUSE_BUTTON_",
+        "PROPERTY_USAGE_",
+        "METHOD_FLAG_",
+        "OP_",
+        "SIDE_",
+        "CORNER_",
+        "HORIZONTAL_ALIGNMENT_",
+        "VERTICAL_ALIGNMENT_",
+    ];
+    if PREFIXES.iter().any(|prefix| name.starts_with(prefix)) {
+        Some(GDScriptType::Int)
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
