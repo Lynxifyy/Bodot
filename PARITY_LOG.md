@@ -179,6 +179,37 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `CanvasItem`, `Image`, `ImageTexture`, `Sprite2D`
+- `CanvasItem` (`scene/main/canvas_item.cpp`) now owns real state instead of the empty
+  shell: `visible`, `modulate`, `self_modulate`, `z_index`, `z_as_relative`,
+  `show_behind_parent`, `top_level`, `y_sort_enabled`, `clip_children`, `light_mask`,
+  `visibility_layer`, `texture_filter`, `texture_repeat`, `use_parent_material`,
+  `material`; `show`/`hide`/`set_visible` emit `visibility_changed` and `hidden`, and
+  `is_visible_in_tree` walks the ancestor chain exactly like upstream.
+- Draw API records commands (`draw_rect`, `draw_line`, `draw_polyline`, `draw_circle`,
+  `draw_arc`, `draw_texture`, `draw_texture_rect`, `draw_texture_rect_region`) with
+  `draw_set_transform`/`draw_set_transform_matrix`/`draw_reset_transform` applied at
+  record time, the same order upstream bakes them into the canvas item's command list.
+  `queue_redraw` clears the list and sets `pending_redraw`, mirroring the
+  "redraw at end of frame" contract. **Deviation:** `draw_string`/`draw_char` need the
+  text server and are tracked in ROADMAP.md.
+- `Image` (`core/io/image.cpp`) covers the full 49-entry `Format` table with upstream
+  discriminants, `create`/`create_empty`/`create_from_data`/`get_data`/`set_data`,
+  `get_pixel`/`set_pixel`/`get_pixelv`/`set_pixelv`, `fill`, `resize`, `convert`,
+  `flip_x`/`flip_y`, `get_pixel_size` and `is_empty`. 8-bit, float32, half (own
+  f16<->f32 conversion) and 16-bit integer channels are all decoded; compressed
+  formats keep bytes verbatim and reject pixel access, as upstream does.
+  **Deviation:** `resize` is nearest-neighbour (upstream defaults to bilinear) and the
+  PNG/JPEG codecs are not wired yet; both are ROADMAP items.
+- `Texture2D`/`ImageTexture` (`scene/resources/texture.cpp`, `image_texture.cpp`):
+  `create_from_image`/`set_image`/`update`/`get_image`/`get_width`/`get_height`/
+  `get_size`/`has_alpha`.
+- `Sprite2D` (`scene/2d/sprite_2d.cpp`): all frame properties (`hframes`, `vframes`,
+  `frame`, `frame_coords`), `centered`/`offset`/`flip_h`/`flip_v`, region support, and
+  `get_rect()` / frame-region maths matching `_get_rect_offset` and the
+  `s / Point2(hframes, vframes)` division. `is_pixel_opaque` samples the backing image
+  through the frame/region transform.
+
 ### Binary scenes (`.scn`) and the `SceneState` bundle
 - Ported `SceneState::set_bundled_scene` / `get_bundled_scene`
   (`scene/resources/packed_scene.cpp`, bundle version 3) into

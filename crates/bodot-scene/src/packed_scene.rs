@@ -48,6 +48,7 @@ fn handle_of(id: u64) -> Option<ObjectHandle> {
 pub fn init_scene_classes() {
     init_resource_classes();
     init_node_classes();
+    crate::sprite_2d::init_texture_classes();
     if class_db().class_exists("PackedScene") {
         return;
     }
