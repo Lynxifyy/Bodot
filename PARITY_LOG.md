@@ -179,6 +179,28 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### Binary scenes (`.scn`) and the `SceneState` bundle
+- Ported `SceneState::set_bundled_scene` / `get_bundled_scene`
+  (`scene/resources/packed_scene.cpp`, bundle version 3) into
+  `bodot-scene/src/scene_state.rs`: the `names` / `variants` / `nodes` /
+  `conns` / `node_paths` / `id_paths` / `editable_instances` / `base_scene` layout,
+  `NAME_INDEX_BITS = 18` packing with the "index 0 means absent, store index + 1"
+  rule, `TYPE_INSTANTIATED = 0x7FFFFFFF`, `FLAG_INSTANCE_IS_PLACEHOLDER = 1 << 30`,
+  `FLAG_MASK = (1 << 24) - 1`, and the `unbinds` word that only exists from version 3.
+- `PackedScene` now registers the real `_bundled` property (Dictionary,
+  `PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_INTERNAL`) with `_set_bundled_scene` /
+  `_get_bundled_scene` semantics; setting it rebuilds the text document so
+  `instantiate()` works from either representation.
+- `.scn` load goes through the existing binary `RSRC` parser and `to_object()`, so the
+  bundle decodes through the same property path Godot uses; saving packs the tree,
+  converts to a bundle and writes a binary resource whose class is `PackedScene`.
+- Text/binary conversion is lossless for typed nodes, properties, groups, child
+  indices and connections. Root-relative paths follow the text format: the root is
+  `"."` in connection targets and children of the root use `parent="."`.
+- **Not yet converted (ROADMAP):** `TextValue::SubResource`/`Resource` property values
+  in `from_document` (needs the sub-resource table in the bundle path), instance
+  placeholders / editable instances (`id_paths`), and `base_scene` inheritance.
+
 ### `RegEx` and `RegExMatch`
 - Ported from `core/string/regex.{h,cpp}`: `compile`, `clear`, `is_valid`,
   `get_pattern`, `get_group_count`, `get_names`, `search`, `search_all`, `sub`, and the
