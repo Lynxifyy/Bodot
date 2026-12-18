@@ -527,6 +527,36 @@ Anything not listed is intended to match upstream exactly.
   `max(reserve_space, map capacity)` instead of the C++ `AHashMap` bucket count.
 - Classes are registered from `bodot-core` (upstream keeps `AStar2D` in `scene/2d`).
 
+## `bodot-modules`
+
+### GDScript 2.0 front end (`modules/gdscript`)
+- Ported from `gdscript_tokenizer.cpp` and `gdscript_parser.cpp`: all 100 token types, the
+  Pratt precedence table, tab-based indentation with `\` continuation, `#` comments,
+  `\u`/`\U` escapes with UTF-16 surrogate pairing, raw (`r"..."`), `&"..."` (StringName)
+  and `^"..."` (NodePath) literals, triple-quoted strings, hex/binary/decimal/exponent
+  numbers with `_` separators, `$`/`%` node paths, annotations with targets and arguments,
+  properties (`set`/`get` blocks and `set = name, get = name`), signals, enums, lambdas,
+  `match` patterns (literal, bind, wildcard, rest, array, dictionary) with `when` guards,
+  `await`, `preload`, typed collections, and `as`/`is`/`in`/ternary expressions.
+- `is_statement_end()` follows upstream: it is true when `lambda_ended`, `in_lambda`, or the
+  current token is `NEWLINE`/`SEMICOLON`/`EOF`. This is what lets a single-line lambda
+  (`var f = func(): return 1`) end the enclosing statement with no token.
+- Deviations:
+  - Identifier classification uses `char::is_alphabetic`/`char::is_alphanumeric` rather
+    than the full UAX #31 tables behind `is_unicode_identifier_start/continue`.
+    Confusable-identifier diagnostics need the TextServer and are not emitted.
+  - `TOOLS_ENABLED` behaviour is absent: doc comments, completion context and
+    `@warning_ignore_start` bookkeeping are tokenized/parsed but not resolved.
+  - There is no analyzer, compiler or VM yet, so the AST is not type-checked, constant
+    expressions are not folded, and annotation arguments are only syntax-checked.
+  - Error recovery is simpler than upstream's `synchronize()`; messages are untranslated
+    and parser warnings (as opposed to errors) are not produced.
+  - Integer literals saturate at `i64::MAX`/`i64::MIN`, matching `String::to_int`,
+    `hex_to_int` and `bin_to_int`.
+  - `\U` reads six hex digits, as upstream does (not the eight digits some languages use).
+- `bodot --parse-script <file>` runs the front end without a project and returns exit
+  code 1 when there are syntax errors, so CI can gate scripts.
+
 ## Not yet implemented (tracked, not silently dropped)
 
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.

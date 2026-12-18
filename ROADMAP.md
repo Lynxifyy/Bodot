@@ -110,14 +110,21 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [ ] AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.
 
 ### M8 — Modules
-- GDScript 2.0 lexer/parser/analyzer/compiler/VM with `await`, annotations, `class_name`,
-  `@tool`, and the 4.8 `namespace`/`trait` keywords found in the tokenizer.
+- [x] GDScript 2.0 tokenizer and parser (`modules/gdscript`): all 100 token types,
+      tab indentation, `\` continuation, raw/`&`/`^`/multiline strings with `\u`/`\U`
+      escapes and surrogate pairs, hex/binary/exponent numbers, node paths, annotations,
+      properties (`set`/`get` blocks and `set = name, get = name`), lambdas, `match`
+      patterns with guards, `await`, `preload`, typed collections.
+- [ ] GDScript analyzer (types, warnings, completion), bytecode compiler and VM with
+      `await`, `class_name`, `@tool`, and the 4.8 `namespace`/`trait` keywords.
+- [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).
 - GDExtension C ABI compatibility layer; glTF/FBX/OBJ import; regex, JSON, WebSocket, ENet,
   multiplayer, CSG, GridMap, navigation, text servers.
 
 ### M9 — Platform and main
 - Windowing/input for Linux/Windows/macOS; Android/iOS/Web runtime and export templates.
-- [x] `bodot` CLI: `--headless`, `--path`, `--quit-after`, `--check-only`, `--version`, `--help`.
+- [x] `bodot` CLI: `--headless`, `--path`, `--quit-after`, `--check-only`, `--render`,
+      `--parse-script`, `--version`, `--help`.
 - [ ] `--editor`, `--script`, `--export-*`, `--doctool`, `--test`; windowed startup and shutdown.
 
 ### M10 — Editor

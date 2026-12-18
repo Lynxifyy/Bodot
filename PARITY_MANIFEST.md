@@ -958,7 +958,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `FBXDocument` | `GLTFDocument` | 0 | 0 | 0 |
 | [ ] | `FBXState` | `GLTFState` | 0 | 1 | 0 |
 | [ ] | `FastNoiseLite` | `Noise` | 0 | 21 | 0 |
-| [ ] | `GDScript` | `Script` | 1 | 0 | 0 |
+| [~] | `GDScript` | `Script` | 1 | 0 | 0 |
 | [ ] | `GDScriptLanguageProtocol` | `JSONRPC` | 9 | 0 | 0 |
 | [ ] | `GDScriptSyntaxHighlighter` | `EditorSyntaxHighlighter` | 0 | 0 | 0 |
 | [ ] | `GDScriptTextDocument` | `RefCounted` | 18 | 0 | 0 |
@@ -1313,5 +1313,9 @@ implemented and covered by tests, `[~]` means the class exists with a documented
 | `.tscn`/`.tres` (`ResourceFormatLoaderText`) | `[~]` | full document model and round trip; missing binary sub-resource variants and typed-array attributes |
 | `Object`, `RefCounted`, `ClassDB` | `[ ]` | next core milestone (M4) |
 
+The GDScript 2.0 tokenizer and parser are implemented in `bodot-modules/src/gdscript`
+(100 token types, 27 tests, `bodot --parse-script`); the `GDScript` resource, analyzer,
+compiler, VM and language server remain `[ ]`.
+
 Everything else in `core/` and all of `drivers/`, `servers/`, `scene/` (except the terrain
-streamer), `modules/`, `platform/`, `editor/`, `main/` is `[ ]`.
+streamer), `modules/` (except the GDScript front end), `platform/`, `editor/`, `main/` is `[ ]`.
