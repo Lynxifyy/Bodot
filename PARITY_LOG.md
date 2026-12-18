@@ -786,3 +786,27 @@ Anything not listed is intended to match upstream exactly.
   - Parent scripts are compiled without the analyzer, so their warnings are not reported.
   - Only one base script per chain is supported (no `class_name` re-export/multiple
     inheritance, which GDScript does not have either).
+
+## GDScript on real nodes
+
+- `Vm::attach_script(node, script)` builds the script's chain, stores the instance
+  keyed by a VM id, remembers `native id -> VM id`, runs `@init`/`_init`, and gives the
+  instance the node handle. `Vm::instantiate_on_node(script, name)` walks the chain to
+  find the native base class (`extends Node`), creates that node, and attaches.
+- Node-backed instances answer member lookups in this order: script members, script
+  signals, script functions, then native properties (`name`, `position`, ...) and native
+  methods (`get_node`, `add_child`, ...). Assignment writes script members when they
+  exist and native properties otherwise. Bare calls (`get_node("X")`) fall through
+  script -> signal API -> native method -> builtin.
+- Native object ids and script object ids live in separate ranges: script ids start at
+  `1 << 40`, so `Variant::Object(id)` can hold either and `ObjectDb` lookups never
+  collide. `get_member`/`call_method`/`set_member` accept either kind.
+- `--run-script` now instantiates scripts on a real node when their chain has a native
+  base, so `name` and other node properties work.
+- Deviations:
+  - Signals emitted from a script on a node are dispatched by the VM; native emitters
+    (`Object::emit_signal`) do not reach VM callables, and native listeners registered
+    with `Object::connect` do not receive script emissions.
+  - There is no `GDScript` resource or `Object.set_script` yet, and no SceneTree loop
+    calling `_process` automatically; callers drive `Vm::process`/`physics_process`.
+  - Node-backed instances do not free the node (`queue_free`/`free` is native-only).
