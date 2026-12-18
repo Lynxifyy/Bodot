@@ -1109,6 +1109,80 @@ impl VariantOperator {
     }
 }
 
+/// `String % value`: Godot's `sprintf`-style formatting.
+///
+/// Supports `%s`, `%d`/`%i`, `%f`, `%x`, `%X`, `%o`, `%c`, `%v` and `%%` with an
+/// optional width and precision (`%05d`, `%.2f`). An array right-hand side
+/// supplies one value per specifier.
+fn format_percent(template: &str, value: &Variant) -> Result<GString, String> {
+    let values: Vec<Variant> = match value {
+        Variant::Array(array) => array.to_vec(),
+        other => vec![other.clone()],
+    };
+    let mut next = 0usize;
+    let mut out = String::new();
+    let mut chars = template.chars().peekable();
+    while let Some(character) = chars.next() {
+        if character != '%' {
+            out.push(character);
+            continue;
+        }
+        if chars.peek() == Some(&'%') {
+            chars.next();
+            out.push('%');
+            continue;
+        }
+        let mut spec = String::new();
+        while let Some(&character) = chars.peek() {
+            if character.is_ascii_alphabetic() {
+                break;
+            }
+            spec.push(character);
+            chars.next();
+        }
+        let Some(kind) = chars.next() else {
+            return Err("Incomplete format specifier.".to_string());
+        };
+        let zero_pad = spec.starts_with('0');
+        let spec = spec.trim_start_matches('0');
+        let (width, precision) = match spec.split_once('.') {
+            Some((width, precision)) => (width.parse().ok(), precision.parse().ok()),
+            None => (spec.parse().ok(), None),
+        };
+        let value = values.get(next).cloned().unwrap_or(Variant::Nil);
+        next += 1;
+        let payload = match kind {
+            's' => value.stringify(false),
+            'v' => value.stringify(true),
+            'd' | 'i' => format!("{}", value.as_int()),
+            'f' => match precision {
+                Some(precision) => format!("{:.precision$}", value.as_float()),
+                None => format!("{:.6}", value.as_float()),
+            },
+            'x' => format!("{:x}", value.as_int()),
+            'X' => format!("{:X}", value.as_int()),
+            'o' => format!("{:o}", value.as_int()),
+            'c' => char::from_u32(value.as_int() as u32)
+                .unwrap_or('\u{fffd}')
+                .to_string(),
+            other => return Err(format!("Invalid format specifier '%{other}'.")),
+        };
+        match width {
+            Some(width) if payload.chars().count() < width => {
+                let padding = width - payload.chars().count();
+                if zero_pad {
+                    out.extend(std::iter::repeat('0').take(padding));
+                } else {
+                    out.extend(std::iter::repeat(' ').take(padding));
+                }
+                out.push_str(&payload);
+            }
+            _ => out.push_str(&payload),
+        }
+    }
+    Ok(GString::from_utf8(&out))
+}
+
 /// Evaluates `a <op> b` with Godot's promotion rules.
 pub fn evaluate(op: VariantOperator, a: &Variant, b: &Variant) -> Result<Variant, String> {
     use Variant as V;
@@ -1188,6 +1262,9 @@ pub fn evaluate(op: VariantOperator, a: &Variant, b: &Variant) -> Result<Variant
             return Ok(V::Float(a.as_float().powf(b.as_float())));
         }
         VariantOperator::Module => {
+            if let V::String(template) = a {
+                return Ok(V::String(format_percent(template.as_str(), b)?));
+            }
             if let (V::Int(x), V::Int(y)) = (a, b) {
                 if *y == 0 {
                     return Err("Division by zero".to_string());
@@ -1205,11 +1282,14 @@ pub fn evaluate(op: VariantOperator, a: &Variant, b: &Variant) -> Result<Variant
 
     // Arithmetic.
     if let (V::String(x), _) = (a, b) {
-        if op == VariantOperator::Add {
-            let mut s = x.clone();
-            let rhs = b.as_string();
-            s += rhs.as_str();
-            return Ok(V::String(s));
+        match op {
+            VariantOperator::Add => {
+                let mut s = x.clone();
+                let rhs = b.as_string();
+                s += rhs.as_str();
+                return Ok(V::String(s));
+            }
+            _ => {}
         }
     }
     if let (V::Array(x), V::Array(y)) = (a, b) {
@@ -1328,6 +1408,22 @@ fn compare(a: &Variant, b: &Variant) -> Result<std::cmp::Ordering, String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn percent_formatting_matches_godot() {
+        use super::{evaluate, Array, GString, Variant, VariantOperator};
+        let template = Variant::String(GString::from_utf8("hp %d/%d %s %.1f%%"));
+        let args = Variant::Array(Array::from_vec(vec![
+            Variant::Int(3),
+            Variant::Int(10),
+            Variant::String(GString::from_utf8("ok")),
+            Variant::Float(12.34),
+        ]));
+        match evaluate(VariantOperator::Module, &template, &args) {
+            Ok(Variant::String(text)) => assert_eq!(text.as_str(), "hp 3/10 ok 12.3%"),
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
     use super::*;
 
     #[test]

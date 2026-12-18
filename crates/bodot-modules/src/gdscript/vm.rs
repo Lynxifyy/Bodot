@@ -23,7 +23,8 @@ use super::bytecode::{CompiledFunction, CompiledScript, Op};
 static NEXT_OBJECT_ID: AtomicU64 = AtomicU64::new(1);
 
 struct Instance {
-    script: Rc<CompiledScript>,
+    /// Most derived script first; later entries are its ancestors.
+    scripts: Vec<Rc<CompiledScript>>,
     members: HashMap<String, Variant>,
 }
 
@@ -34,6 +35,10 @@ pub struct Vm {
     errors: Vec<String>,
     echo: bool,
     depth: usize,
+    project_root: Option<std::path::PathBuf>,
+    script_cache: HashMap<String, Rc<CompiledScript>>,
+    registered: HashMap<String, Rc<CompiledScript>>,
+    class_paths: Option<HashMap<String, std::path::PathBuf>>,
 }
 
 impl Default for Vm {
@@ -50,6 +55,10 @@ impl Vm {
             errors: Vec::new(),
             echo: false,
             depth: 0,
+            project_root: None,
+            script_cache: HashMap::new(),
+            registered: HashMap::new(),
+            class_paths: None,
         }
     }
 
@@ -68,6 +77,109 @@ impl Vm {
         self.objects
             .get(id)
             .and_then(|instance| instance.members.get(name).cloned())
+    }
+
+    /// Sets the project directory used to resolve `res://` and `class_name`.
+    pub fn set_project_root(&mut self, root: impl Into<std::path::PathBuf>) {
+        self.project_root = Some(root.into());
+        self.class_paths = None;
+    }
+
+    /// Registers a compiled script under a `class_name`.
+    pub fn register_script(&mut self, class_name: &str, script: Rc<CompiledScript>) {
+        self.registered.insert(class_name.to_string(), script);
+    }
+
+    /// Resolves `extends "res://..."` / `extends ClassName` to a compiled script.
+    fn resolve_script(&mut self, reference: &str) -> Result<Rc<CompiledScript>, String> {
+        if let Some(script) = self.registered.get(reference) {
+            return Ok(script.clone());
+        }
+        let path = self.resolve_path(reference)?;
+        let key = path.to_string_lossy().to_string();
+        if let Some(script) = self.script_cache.get(&key) {
+            return Ok(script.clone());
+        }
+        let source = std::fs::read_to_string(&path)
+            .map_err(|err| format!("Cannot load script '{reference}': {err}"))?;
+        let (parsed, errors) = super::parser::parse(&source);
+        if let Some(error) = errors.first() {
+            return Err(format!("Cannot parse script '{reference}': {error}"));
+        }
+        let compiled = super::compiler::compile_with_id(&parsed, &key)
+            .map_err(|errors| format!("Cannot compile script '{reference}': {}", errors[0]))?;
+        let compiled = Rc::new(compiled);
+        self.script_cache.insert(key, compiled.clone());
+        Ok(compiled)
+    }
+
+    fn resolve_path(&mut self, reference: &str) -> Result<std::path::PathBuf, String> {
+        if let Some(rest) = reference.strip_prefix("res://") {
+            let root = self.project_root.clone().ok_or_else(|| {
+                format!("Cannot resolve '{reference}' without a project root (--path).")
+            })?;
+            return Ok(root.join(rest));
+        }
+        if let Some(root) = &self.project_root {
+            let candidate = root.join(reference);
+            if candidate.exists() {
+                return Ok(candidate);
+            }
+        }
+        let direct = std::path::PathBuf::from(reference);
+        if direct.exists() {
+            return Ok(direct);
+        }
+        if let Some(root) = self.project_root.clone() {
+            if self.class_paths.is_none() {
+                self.class_paths = Some(scan_class_paths(&root));
+            }
+            if let Some(path) = self
+                .class_paths
+                .as_ref()
+                .and_then(|paths| paths.get(reference))
+            {
+                return Ok(path.clone());
+            }
+        }
+        Err(format!("Cannot find script '{reference}'."))
+    }
+
+    fn script_chain(
+        &mut self,
+        script: Rc<CompiledScript>,
+    ) -> Result<Vec<Rc<CompiledScript>>, String> {
+        let mut chain = vec![script.clone()];
+        let mut current = script;
+        let mut seen: Vec<String> = Vec::new();
+        loop {
+            let reference = current
+                .extends_path
+                .clone()
+                .or_else(|| current.extends.clone());
+            let Some(reference) = reference else {
+                break;
+            };
+            if seen.iter().any(|item| item == &reference) {
+                return Err(format!(
+                    "Cyclic script inheritance through '{reference}'."
+                ));
+            }
+            seen.push(reference.clone());
+            match self.resolve_script(&reference) {
+                Ok(parent) => {
+                    chain.push(parent.clone());
+                    current = parent;
+                }
+                Err(error) => {
+                    if super::native_classes::is_native_class(&reference) {
+                        break;
+                    }
+                    return Err(error);
+                }
+            }
+        }
+        Ok(chain)
     }
 
     pub fn output(&self) -> &[String] {
@@ -106,23 +218,29 @@ impl Vm {
         script: Rc<CompiledScript>,
         args: Vec<Variant>,
     ) -> Result<Variant, String> {
+        let chain = self.script_chain(script)?;
         let id = NEXT_OBJECT_ID.fetch_add(1, Ordering::Relaxed);
         let mut members = HashMap::new();
-        for (name, default) in script.members.iter().zip(script.member_defaults.iter()) {
-            members.insert(name.clone(), default.clone().unwrap_or(Variant::Nil));
+        for script in chain.iter().rev() {
+            for (name, default) in script.members.iter().zip(script.member_defaults.iter()) {
+                members.insert(name.clone(), default.clone().unwrap_or(Variant::Nil));
+            }
         }
         self.objects.insert(
             id,
             Instance {
-                script: script.clone(),
+                scripts: chain.clone(),
                 members,
             },
         );
-        if let Some(init) = script.init.clone() {
-            self.exec(id, &init, Vec::new())?;
+        for (index, script) in chain.iter().enumerate().rev() {
+            if let Some(init) = script.init.clone() {
+                self.exec(id, index, &init, Vec::new())?;
+            }
         }
-        if let Some(constructor) = script.function("_init").cloned() {
-            self.exec(id, &constructor, args)?;
+        if let Some((index, constructor)) = find_in_chain(&chain, "_init") {
+            let constructor = constructor.clone();
+            self.exec(id, index, &constructor, args)?;
         }
         Ok(Variant::Object(id))
     }
@@ -140,15 +258,21 @@ impl Vm {
         if let Some(value) = self.call_object_signal_method(*id, name, &args)? {
             return Ok(value);
         }
-        let script = match self.objects.get(id) {
-            Some(instance) => instance.script.clone(),
+        let scripts = match self.objects.get(id) {
+            Some(instance) => instance.scripts.clone(),
             None => return Err("Invalid instance.".to_string()),
         };
-        match script.function(name).cloned() {
-            Some(function) => self.exec(*id, &function, args),
+        match find_in_chain(&scripts, name) {
+            Some((index, function)) => {
+                let function = function.clone();
+                self.exec(*id, index, &function, args)
+            }
             None => Err(format!(
                 "Invalid call. Nonexistent function '{name}' in base '{}'.",
-                script.name.as_deref().unwrap_or("<script>")
+                scripts
+                    .first()
+                    .and_then(|script| script.name.as_deref())
+                    .unwrap_or("<script>")
             )),
         }
     }
@@ -158,12 +282,15 @@ impl Vm {
         let Variant::Object(id) = object else {
             return Err("Invalid instance.".to_string());
         };
-        let script = match self.objects.get(id) {
-            Some(instance) => instance.script.clone(),
+        let scripts = match self.objects.get(id) {
+            Some(instance) => instance.scripts.clone(),
             None => return Err("Invalid instance.".to_string()),
         };
-        match script.function("_ready").cloned() {
-            Some(function) => self.exec(*id, &function, Vec::new()).map(Some),
+        match find_in_chain(&scripts, "_ready") {
+            Some((index, function)) => {
+                let function = function.clone();
+                self.exec(*id, index, &function, Vec::new()).map(Some)
+            }
             None => Ok(None),
         }
     }
@@ -171,6 +298,7 @@ impl Vm {
     fn exec(
         &mut self,
         self_id: u64,
+        script_index: usize,
         function: &CompiledFunction,
         args: Vec<Variant>,
     ) -> Result<Variant, String> {
@@ -179,7 +307,7 @@ impl Vm {
             self.depth -= 1;
             return Err("Stack overflow (too many nested calls).".to_string());
         }
-        let result = self.exec_inner(self_id, function, args);
+        let result = self.exec_inner(self_id, script_index, function, args);
         self.depth -= 1;
         result.map_err(|message| {
             format!(
@@ -192,6 +320,7 @@ impl Vm {
     fn exec_inner(
         &mut self,
         self_id: u64,
+        script_index: usize,
         function: &CompiledFunction,
         args: Vec<Variant>,
     ) -> Result<Variant, String> {
@@ -347,12 +476,15 @@ impl Vm {
                 Op::Call { name, argc } => {
                     let name = function.constant_name(*name).to_string();
                     let args = pop_args(&mut stack, *argc)?;
-                    let script = match self.objects.get(&self_id) {
-                        Some(instance) => instance.script.clone(),
+                    let scripts = match self.objects.get(&self_id) {
+                        Some(instance) => instance.scripts.clone(),
                         None => return Err("Invalid instance.".to_string()),
                     };
-                    let value = match script.function(&name).cloned() {
-                        Some(callee) => self.exec(self_id, &callee, args)?,
+                    let value = match find_in_chain(&scripts, &name) {
+                        Some((index, callee)) => {
+                            let callee = callee.clone();
+                            self.exec(self_id, index, &callee, args)?
+                        }
                         None => match self.call_object_signal_method(self_id, &name, &args)? {
                             Some(value) => value,
                             None => self.call_builtin(&name, args)?,
@@ -458,6 +590,28 @@ impl Vm {
                     let callable = pop(&mut stack)?;
                     stack.push(self.call_callable(&callable, args)?);
                 }
+                Op::CallSuper { name, argc } => {
+                    let name = function.constant_name(*name).to_string();
+                    let args = pop_args(&mut stack, *argc)?;
+                    let scripts = match self.objects.get(&self_id) {
+                        Some(instance) => instance.scripts.clone(),
+                        None => return Err("Invalid instance.".to_string()),
+                    };
+                    let parents = scripts.get(script_index + 1..).unwrap_or_default();
+                    match find_in_chain(parents, &name) {
+                        Some((offset, callee)) => {
+                            let callee = callee.clone();
+                            let value =
+                                self.exec(self_id, script_index + 1 + offset, &callee, args)?;
+                            stack.push(value);
+                        }
+                        None => {
+                            return Err(format!(
+                                "super: no parent implementation of '{name}()'."
+                            ))
+                        }
+                    }
+                }
             }
         }
         Ok(Variant::Nil)
@@ -535,10 +689,14 @@ impl Vm {
                     if let Some(value) = instance.members.get(name) {
                         return Ok(value.clone());
                     }
-                    if instance.script.signals.iter().any(|signal| signal == name) {
+                    let scripts = instance.scripts.clone();
+                    if scripts
+                        .iter()
+                        .any(|script| script.signals.iter().any(|signal| signal == name))
+                    {
                         return Ok(Variant::Signal(Signal::new(*id, name)));
                     }
-                    if instance.script.function(name).is_some() {
+                    if find_in_chain(&scripts, name).is_some() {
                         return Ok(Variant::Callable(Callable::Object {
                             object: *id,
                             method: StringName::new(name),
@@ -1244,6 +1402,55 @@ impl Vm {
             )),
         }
     }
+}
+
+/// Finds a function in an inheritance chain, returning its script index.
+fn find_in_chain<'a>(
+    scripts: &'a [Rc<CompiledScript>],
+    name: &str,
+) -> Option<(usize, &'a CompiledFunction)> {
+    scripts
+        .iter()
+        .enumerate()
+        .find_map(|(index, script)| script.function(name).map(|function| (index, function)))
+}
+
+/// Maps `class_name` declarations to script paths under `root`.
+fn scan_class_paths(root: &std::path::Path) -> HashMap<String, std::path::PathBuf> {
+    let mut paths = HashMap::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(directory) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&directory) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                if path.file_name().map(|name| name != ".godot").unwrap_or(false) {
+                    stack.push(path);
+                }
+                continue;
+            }
+            if path.extension().map(|extension| extension != "gd").unwrap_or(true) {
+                continue;
+            }
+            let Ok(source) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            for line in source.lines() {
+                let line = line.trim();
+                let Some(rest) = line.strip_prefix("class_name ") else {
+                    continue;
+                };
+                let name = rest.split_whitespace().next().unwrap_or_default();
+                if !name.is_empty() {
+                    paths.insert(name.to_string(), path.clone());
+                }
+                break;
+            }
+        }
+    }
+    paths
 }
 
 fn signal_name(value: &Variant) -> Option<String> {

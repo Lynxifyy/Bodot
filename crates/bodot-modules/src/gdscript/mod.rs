@@ -22,7 +22,7 @@ pub use analyzer::{
 };
 pub use bytecode::{CompiledFunction, CompiledScript, Op};
 pub use class_cache::ClassCache;
-pub use compiler::{compile, CompileError};
+pub use compiler::{compile, compile_with_id, CompileError};
 pub use ast::{
     Annotation, AssignOp, BinaryOp, ClassNode, ConstantNode, DictStyle, EnumNode, Expr,
     FunctionNode, Member, Parameter, ParseError, Pattern, PropertyKind, Script, SignalNode, Stmt,

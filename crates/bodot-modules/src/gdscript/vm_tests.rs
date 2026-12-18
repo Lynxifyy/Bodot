@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use bodot_core::variant::Variant;
 
-use crate::gdscript::compiler::compile;
+use crate::gdscript::compiler::{compile, compile_with_id};
 use crate::gdscript::parser::parse;
 use crate::gdscript::vm::Vm;
 
@@ -303,4 +303,103 @@ fn runs_emit_signal_with_lambda_connection() {
          \tprint(total, \" \", scored.is_connected(add_points))\n",
     );
     assert_eq!(output, vec!["7 true"]);
+}
+
+fn temp_project(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("bodot-vm-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("create temp project");
+    dir
+}
+
+fn write_script(dir: &std::path::Path, name: &str, source: &str) {
+    std::fs::write(dir.join(name), source).expect("write script");
+}
+
+#[test]
+fn runs_inherited_members_and_super_calls() {
+    let dir = temp_project("inherit");
+    write_script(
+        &dir,
+        "base.gd",
+        "extends Node\n\nvar label := \"base\"\n\nfunc describe() -> String:\n\treturn \"base:\" + label\n",
+    );
+    write_script(
+        &dir,
+        "child.gd",
+        "extends \"res://base.gd\"\n\nfunc describe() -> String:\n\treturn \"child(\" + super.describe() + \")\"\n\nfunc _ready() -> void:\n\tprint(label)\n\tprint(describe())\n",
+    );
+
+    let source = std::fs::read_to_string(dir.join("child.gd")).expect("read child");
+    let (script, errors) = parse(&source);
+    assert!(errors.is_empty(), "{errors:?}");
+    let compiled = compile_with_id(&script, "child.gd").expect("compile");
+
+    let mut vm = Vm::new();
+    vm.set_project_root(dir.clone());
+    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    vm.ready(&instance).expect("ready");
+    assert_eq!(vm.take_output(), vec!["base", "child(base:base)"]);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn resolves_class_name_inheritance() {
+    let dir = temp_project("classname");
+    write_script(
+        &dir,
+        "animal.gd",
+        "class_name Animal\nextends Node\n\nfunc speak() -> String:\n\treturn \"...\"\n",
+    );
+    write_script(
+        &dir,
+        "dog.gd",
+        "extends Animal\n\nfunc speak() -> String:\n\treturn \"woof \" + super.speak()\n",
+    );
+
+    let source = std::fs::read_to_string(dir.join("dog.gd")).expect("read dog");
+    let (script, errors) = parse(&source);
+    assert!(errors.is_empty(), "{errors:?}");
+    let compiled = compile_with_id(&script, "dog.gd").expect("compile");
+
+    let mut vm = Vm::new();
+    vm.set_project_root(dir.clone());
+    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let spoken = vm
+        .call_method(&instance, "speak", Vec::new())
+        .expect("speak");
+    assert_eq!(spoken, Variant::String(bodot_core::string::GString::from_utf8("woof ...")));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn reports_missing_parent_methods_for_super() {
+    let dir = temp_project("super-missing");
+    write_script(
+        &dir,
+        "base.gd",
+        "extends Node\n\nfunc hello() -> String:\n\treturn \"hi\"\n",
+    );
+    write_script(
+        &dir,
+        "child.gd",
+        "extends \"res://base.gd\"\n\nfunc hello() -> String:\n\treturn super.goodbye()\n",
+    );
+
+    let source = std::fs::read_to_string(dir.join("child.gd")).expect("read child");
+    let (script, errors) = parse(&source);
+    assert!(errors.is_empty(), "{errors:?}");
+    let compiled = compile_with_id(&script, "child.gd").expect("compile");
+
+    let mut vm = Vm::new();
+    vm.set_project_root(dir.clone());
+    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let error = vm
+        .call_method(&instance, "hello", Vec::new())
+        .expect_err("expected a super error");
+    assert!(error.contains("super"), "{error}");
+
+    let _ = std::fs::remove_dir_all(&dir);
 }

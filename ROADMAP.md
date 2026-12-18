@@ -149,9 +149,16 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       `Array.map`/`filter`/`reduce`/`any`/`all`, and signals (`signal` members as `Signal`
       values with `connect`/`disconnect`/`is_connected`/`emit`, plus
       `Object.emit_signal`).
-- [ ] GDScript VM completion: `super` calls and script inheritance, `await` suspension
-      and coroutines, the full builtin method surface, and scene-tree integration
-      (`Node` lifecycle, `_process`/`_physics_process`).
+- [x] GDScript script inheritance: `extends "res://path.gd"` and `extends ClassName`
+      resolve through a VM script loader (`--path` project root, `class_name` scan),
+      instances carry their whole chain, members/functions/signals are inherited and
+      overridden, `super.method()` and bare `super()` dispatch to the parent
+      implementation, and inherited member initializers run base-first.
+- [x] Core `String % value` formatting (`%s`, `%d`/`%i`, `%f`, `%x`, `%X`, `%o`, `%c`,
+      `%v`, `%%`, width/precision like `%05d`/`%.2f`, array arguments).
+- [ ] GDScript VM completion: `await` suspension and coroutines, the full builtin method
+      surface, and scene-tree integration (`Node` lifecycle, `_process`/
+      `_physics_process`).
 - [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).
 - GDExtension C ABI compatibility layer; glTF/FBX/OBJ import; regex, JSON, WebSocket, ENet,
   multiplayer, CSG, GridMap, navigation, text servers.

@@ -92,6 +92,8 @@ pub enum Op {
     MakeCallable(u32),
     /// Pop a callable, then `argc` arguments, and call it.
     CallValue { argc: u16 },
+    /// Call the parent class implementation of `constants[name]`.
+    CallSuper { name: u32, argc: u16 },
 }
 
 #[derive(Clone, Debug)]
@@ -130,6 +132,8 @@ impl CompiledFunction {
 pub struct CompiledScript {
     pub name: Option<String>,
     pub extends: Option<String>,
+    /// `extends "res://..."` path, kept for the script loader.
+    pub extends_path: Option<String>,
     pub functions: Vec<CompiledFunction>,
     pub members: Vec<String>,
     pub signals: Vec<String>,
