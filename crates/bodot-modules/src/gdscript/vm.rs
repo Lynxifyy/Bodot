@@ -10,6 +10,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use bodot_core::math::{Color, Rect2, Vector2, Vector2i, Vector3, Vector3i, Vector4, Vector4i};
+use bodot_core::object::{ObjectDb, ObjectHandle, ObjectId};
 use bodot_core::string::GString;
 use bodot_core::string_name::StringName;
 use bodot_core::variant::{
@@ -18,19 +19,25 @@ use bodot_core::variant::{
 
 use super::bytecode::{CompiledFunction, CompiledScript, Op};
 
-/// Object ids are unique for the whole process so the shared signal table
-/// cannot mix connections between VMs.
-static NEXT_OBJECT_ID: AtomicU64 = AtomicU64::new(1);
+/// Script object ids are unique for the whole process so the shared signal
+/// table cannot mix connections between VMs. They start above the native
+/// `ObjectId` range so the two id spaces never overlap.
+pub(super) static NEXT_OBJECT_ID: AtomicU64 = AtomicU64::new(1 << 40);
 
-struct Instance {
+pub(super) struct Instance {
     /// Most derived script first; later entries are its ancestors.
-    scripts: Vec<Rc<CompiledScript>>,
-    members: HashMap<String, Variant>,
+    pub(super) scripts: Vec<Rc<CompiledScript>>,
+    pub(super) members: HashMap<String, Variant>,
+    /// Native object backing this instance when a script is attached to a node.
+    pub(super) object: Option<ObjectHandle>,
+    pub(super) native_id: Option<u64>,
 }
 
 /// A stack-based GDScript virtual machine.
 pub struct Vm {
-    objects: HashMap<u64, Instance>,
+    pub(super) objects: HashMap<u64, Instance>,
+    /// Native object id -> script instance id for nodes with an attached script.
+    pub(super) node_instances: HashMap<u64, u64>,
     output: Vec<String>,
     errors: Vec<String>,
     echo: bool,
@@ -51,6 +58,7 @@ impl Vm {
     pub fn new() -> Self {
         Self {
             objects: HashMap::new(),
+            node_instances: HashMap::new(),
             output: Vec::new(),
             errors: Vec::new(),
             echo: false,
@@ -145,7 +153,7 @@ impl Vm {
         Err(format!("Cannot find script '{reference}'."))
     }
 
-    fn script_chain(
+    pub(super) fn script_chain(
         &mut self,
         script: Rc<CompiledScript>,
     ) -> Result<Vec<Rc<CompiledScript>>, String> {
@@ -231,6 +239,8 @@ impl Vm {
             Instance {
                 scripts: chain.clone(),
                 members,
+                object: None,
+                native_id: None,
             },
         );
         for (index, script) in chain.iter().enumerate().rev() {
@@ -255,26 +265,46 @@ impl Vm {
         let Variant::Object(id) = object else {
             return self.call_builtin_method(object, name, args);
         };
+        if !self.objects.contains_key(id) {
+            if let Some(vm_id) = self.node_instances.get(id).copied() {
+                return self.call_method(&Variant::Object(vm_id), name, args);
+            }
+            let Some(handle) = native_handle(*id) else {
+                return Err("Invalid instance.".to_string());
+            };
+            let mut native = handle.lock().unwrap_or_else(|e| e.into_inner());
+            if !native.has_method(name) {
+                return Err(format!(
+                    "Invalid call. Nonexistent function '{name}' in base '{}'.",
+                    native.get_class_name()
+                ));
+            }
+            return native.call(name, &args);
+        }
         if let Some(value) = self.call_object_signal_method(*id, name, &args)? {
             return Ok(value);
         }
-        let scripts = match self.objects.get(id) {
-            Some(instance) => instance.scripts.clone(),
+        let (scripts, native) = match self.objects.get(id) {
+            Some(instance) => (instance.scripts.clone(), instance.object.clone()),
             None => return Err("Invalid instance.".to_string()),
         };
-        match find_in_chain(&scripts, name) {
-            Some((index, function)) => {
-                let function = function.clone();
-                self.exec(*id, index, &function, args)
-            }
-            None => Err(format!(
-                "Invalid call. Nonexistent function '{name}' in base '{}'.",
-                scripts
-                    .first()
-                    .and_then(|script| script.name.as_deref())
-                    .unwrap_or("<script>")
-            )),
+        if let Some((index, function)) = find_in_chain(&scripts, name) {
+            let function = function.clone();
+            return self.exec(*id, index, &function, args);
         }
+        if let Some(handle) = native {
+            let mut native = handle.lock().unwrap_or_else(|e| e.into_inner());
+            if native.has_method(name) {
+                return native.call(name, &args);
+            }
+        }
+        Err(format!(
+            "Invalid call. Nonexistent function '{name}' in base '{}'.",
+            scripts
+                .first()
+                .and_then(|script| script.name.as_deref())
+                .unwrap_or("<script>")
+        ))
     }
 
     /// Calls a method of the script instance's `_ready`, if it has one.
@@ -282,6 +312,12 @@ impl Vm {
         let Variant::Object(id) = object else {
             return Err("Invalid instance.".to_string());
         };
+        if !self.objects.contains_key(id) {
+            if let Some(vm_id) = self.node_instances.get(id).copied() {
+                return self.ready(&Variant::Object(vm_id));
+            }
+            return Err("Invalid instance.".to_string());
+        }
         let scripts = match self.objects.get(id) {
             Some(instance) => instance.scripts.clone(),
             None => return Err("Invalid instance.".to_string()),
@@ -295,7 +331,7 @@ impl Vm {
         }
     }
 
-    fn exec(
+    pub(super) fn exec(
         &mut self,
         self_id: u64,
         script_index: usize,
@@ -487,7 +523,10 @@ impl Vm {
                         }
                         None => match self.call_object_signal_method(self_id, &name, &args)? {
                             Some(value) => value,
-                            None => self.call_builtin(&name, args)?,
+                            None => match self.call_native_method(self_id, &name, &args) {
+                                Some(result) => result?,
+                                None => self.call_builtin(&name, args)?,
+                            },
                         },
                     };
                     stack.push(value);
@@ -617,6 +656,24 @@ impl Vm {
         Ok(Variant::Nil)
     }
 
+    /// Calls a native method on the object backing a script instance.
+    fn call_native_method(
+        &mut self,
+        self_id: u64,
+        name: &str,
+        args: &[Variant],
+    ) -> Option<Result<Variant, String>> {
+        let handle = self
+            .objects
+            .get(&self_id)
+            .and_then(|instance| instance.object.clone())?;
+        let mut native = handle.lock().unwrap_or_else(|e| e.into_inner());
+        if !native.has_method(name) {
+            return None;
+        }
+        Some(native.call(name, args))
+    }
+
     /// Handles `Object.emit_signal()`/`connect()`/`disconnect()`/`is_connected()`.
     fn call_object_signal_method(
         &mut self,
@@ -633,7 +690,12 @@ impl Vm {
         let Some(signal_name) = args.first().and_then(signal_name) else {
             return Err(format!("{name}() expects a signal name as its first argument."));
         };
-        let signal = Signal::new(id, &signal_name);
+        let signal_id = self
+            .objects
+            .get(&id)
+            .and_then(|instance| instance.native_id)
+            .unwrap_or(id);
+        let signal = Signal::new(signal_id, &signal_name);
         match name {
             "emit_signal" => {
                 let rest = args.get(1..).unwrap_or_default().to_vec();
@@ -684,17 +746,19 @@ impl Vm {
 
     fn get_member(&mut self, base: &Variant, name: &str) -> Result<Variant, String> {
         match base {
-            Variant::Object(id) => match self.objects.get(id) {
-                Some(instance) => {
+            Variant::Object(id) => {
+                if let Some(instance) = self.objects.get(id) {
                     if let Some(value) = instance.members.get(name) {
                         return Ok(value.clone());
                     }
                     let scripts = instance.scripts.clone();
+                    let native = instance.object.clone();
+                    let signal_id = instance.native_id.unwrap_or(*id);
                     if scripts
                         .iter()
                         .any(|script| script.signals.iter().any(|signal| signal == name))
                     {
-                        return Ok(Variant::Signal(Signal::new(*id, name)));
+                        return Ok(Variant::Signal(Signal::new(signal_id, name)));
                     }
                     if find_in_chain(&scripts, name).is_some() {
                         return Ok(Variant::Callable(Callable::Object {
@@ -702,10 +766,38 @@ impl Vm {
                             method: StringName::new(name),
                         }));
                     }
-                    Ok(Variant::Nil)
+                    if let Some(handle) = native {
+                        let mut native = handle.lock().unwrap_or_else(|e| e.into_inner());
+                        if native.has_property(name) {
+                            return Ok(native.get(name));
+                        }
+                        if native.has_method(name) {
+                            return Ok(Variant::Callable(Callable::Object {
+                                object: *id,
+                                method: StringName::new(name),
+                            }));
+                        }
+                    }
+                    return Ok(Variant::Nil);
                 }
-                None => Err("Invalid instance.".to_string()),
-            },
+                if let Some(vm_id) = self.node_instances.get(id).copied() {
+                    return self.get_member(&Variant::Object(vm_id), name);
+                }
+                let Some(handle) = native_handle(*id) else {
+                    return Err("Invalid instance.".to_string());
+                };
+                let mut native = handle.lock().unwrap_or_else(|e| e.into_inner());
+                if native.has_property(name) {
+                    return Ok(native.get(name));
+                }
+                if native.has_method(name) {
+                    return Ok(Variant::Callable(Callable::Object {
+                        object: *id,
+                        method: StringName::new(name),
+                    }));
+                }
+                Ok(Variant::Nil)
+            }
             Variant::Vector2(value) => match name {
                 "x" => Ok(Variant::Float(value.x as f64)),
                 "y" => Ok(Variant::Float(value.y as f64)),
@@ -760,13 +852,34 @@ impl Vm {
 
     fn set_member(&mut self, base: &Variant, name: &str, value: Variant) -> Result<(), String> {
         match base {
-            Variant::Object(id) => match self.objects.get_mut(id) {
-                Some(instance) => {
+            Variant::Object(id) => {
+                if let Some(instance) = self.objects.get_mut(id) {
+                    if instance.members.contains_key(name) {
+                        instance.members.insert(name.to_string(), value);
+                        return Ok(());
+                    }
+                    if let Some(handle) = instance.object.clone() {
+                        handle
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .set(name, value);
+                        return Ok(());
+                    }
                     instance.members.insert(name.to_string(), value);
-                    Ok(())
+                    return Ok(());
                 }
-                None => Err("Invalid instance.".to_string()),
-            },
+                if let Some(vm_id) = self.node_instances.get(id).copied() {
+                    return self.set_member(&Variant::Object(vm_id), name, value);
+                }
+                let Some(handle) = native_handle(*id) else {
+                    return Err("Invalid instance.".to_string());
+                };
+                handle
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .set(name, value);
+                Ok(())
+            }
             _ => Err(format!(
                 "Invalid set index '{name}' (on base: '{}').",
                 base.type_name()
@@ -1405,7 +1518,7 @@ impl Vm {
 }
 
 /// Finds a function in an inheritance chain, returning its script index.
-fn find_in_chain<'a>(
+pub(super) fn find_in_chain<'a>(
     scripts: &'a [Rc<CompiledScript>],
     name: &str,
 ) -> Option<(usize, &'a CompiledFunction)> {
@@ -1451,6 +1564,10 @@ fn scan_class_paths(root: &std::path::Path) -> HashMap<String, std::path::PathBu
         }
     }
     paths
+}
+
+fn native_handle(id: u64) -> Option<ObjectHandle> {
+    ObjectDb::get(ObjectId::from_raw(id))
 }
 
 fn signal_name(value: &Variant) -> Option<String> {

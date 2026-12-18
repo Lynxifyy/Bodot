@@ -237,7 +237,7 @@ pub fn run(config: &RunConfig) -> Result<i32> {
         if let Some(root) = &config.path {
             vm.set_project_root(root.clone());
         }
-        let instance = match vm.instantiate(compiled) {
+        let instance = match vm.instantiate_on_node(compiled, "Main") {
             Ok(instance) => instance,
             Err(message) => {
                 eprintln!("{message}");

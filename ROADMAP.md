@@ -156,9 +156,14 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       implementation, and inherited member initializers run base-first.
 - [x] Core `String % value` formatting (`%s`, `%d`/`%i`, `%f`, `%x`, `%X`, `%o`, `%c`,
       `%v`, `%%`, width/precision like `%05d`/`%.2f`, array arguments).
+- [x] GDScript on real nodes: `Vm::attach_script` binds a script chain to a native
+      object, `instantiate_on_node` picks the native base class of the chain,
+      `notification`/`process`/`physics_process` dispatch `_enter_tree`/`_exit_tree`/
+      `_ready`/`_process`/`_physics_process`, and scripts read and write native
+      properties and call native methods (`name`, `get_node`, ...).
 - [ ] GDScript VM completion: `await` suspension and coroutines, the full builtin method
-      surface, and scene-tree integration (`Node` lifecycle, `_process`/
-      `_physics_process`).
+      surface, the `GDScript` resource + `Object.set_script`, and a SceneTree main loop
+      that drives `_process`/`_physics_process` for attached scripts.
 - [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).
 - GDExtension C ABI compatibility layer; glTF/FBX/OBJ import; regex, JSON, WebSocket, ENet,
   multiplayer, CSG, GridMap, navigation, text servers.

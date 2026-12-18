@@ -12,6 +12,7 @@ pub mod bytecode;
 pub mod compiler;
 pub mod class_cache;
 pub mod native_classes;
+pub mod node_bridge;
 pub mod parser;
 pub mod tokenizer;
 pub mod vm;
