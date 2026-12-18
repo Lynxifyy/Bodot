@@ -1,0 +1,388 @@
+//! Analyzer tests: name resolution, type inference and the semantic checks
+//! that mirror `gdscript_analyzer.cpp`.
+
+use super::*;
+use crate::gdscript::parser::parse;
+
+fn parse_script(source: &str) -> Script {
+    let (script, errors) = parse(source);
+    assert!(errors.is_empty(), "unexpected parse errors: {errors:?}");
+    script
+}
+
+fn analyze_ok(source: &str) -> (Script, Analysis) {
+    let script = parse_script(source);
+    let analysis = analyze(&script);
+    assert!(
+        analysis.errors.is_empty(),
+        "unexpected analysis errors: {:?}",
+        analysis
+            .errors
+            .iter()
+            .map(|error| error.message.as_str())
+            .collect::<Vec<_>>()
+    );
+    (script, analysis)
+}
+
+fn analyze_errors(source: &str) -> Vec<ParseError> {
+    let script = parse_script(source);
+    let analysis = analyze(&script);
+    assert!(
+        !analysis.errors.is_empty(),
+        "expected analysis errors, got none"
+    );
+    analysis.errors
+}
+
+fn messages(errors: &[ParseError]) -> String {
+    errors
+        .iter()
+        .map(|error| error.message.as_str())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn function<'a>(script: &'a Script, name: &str) -> &'a FunctionNode {
+    script
+        .class
+        .members
+        .iter()
+        .find_map(|member| match member {
+            Member::Function(function) if function.name.as_deref() == Some(name) => Some(function),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("function {name} not found"))
+}
+
+fn local<'a>(function: &'a FunctionNode, name: &str) -> &'a VariableNode {
+    function
+        .body
+        .as_ref()
+        .expect("function body")
+        .statements
+        .iter()
+        .find_map(|statement| match statement {
+            Stmt::Var(variable) if variable.name == name => Some(variable),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("local {name} not found"))
+}
+
+fn local_type(analysis: &Analysis, function: &FunctionNode, name: &str) -> GDScriptType {
+    let variable = local(function, name);
+    let initializer = variable.initializer.as_ref().expect("initializer");
+    analysis
+        .type_of(initializer)
+        .cloned()
+        .unwrap_or_else(|| panic!("no type recorded for {name}"))
+}
+
+fn register_probe_class() {
+    use bodot_core::object::{
+        class_db, register_class, ClassInfo, PropertyDef, PropertyInfo,
+    };
+    use bodot_core::variant::VariantType;
+    use std::sync::Once;
+
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        if !class_db().class_exists("Object") {
+            register_class(ClassInfo::new("Object", None)).ok();
+        }
+        let mut info = ClassInfo::new("BodotAnalyzerProbe", Some("Object"));
+        info.properties.push(PropertyDef {
+            info: PropertyInfo::new("speed", VariantType::Float),
+            getter: None,
+            setter: None,
+            default: None,
+        });
+        register_class(info).ok();
+    });
+}
+
+#[test]
+fn accepts_a_typed_script() {
+    analyze_ok(
+        "class_name Player\n\
+         extends Node2D\n\
+         \n\
+         signal hit(damage: int)\n\
+         enum State { IDLE, RUN }\n\
+         const MAX_HEALTH: int = 100\n\
+         var health: int = MAX_HEALTH\n\
+         var speed := 120.0\n\
+         var target: Node2D\n\
+         \n\
+         func _ready() -> void:\n\
+         \thealth = 50\n\
+         \tvar label := \"hp: \" + str(health)\n\
+         \tprint(label, speed, target, State.IDLE, MAX_HEALTH)\n\
+         \n\
+         func damage(amount: int) -> int:\n\
+         \thealth -= amount\n\
+         \tif health <= 0:\n\
+         \t\thit.emit(amount)\n\
+         \t\treturn 0\n\
+         \treturn health\n\
+         \n\
+         func spawn() -> Player:\n\
+         \treturn Player.new()\n",
+    );
+}
+
+#[test]
+fn reports_unknown_identifiers() {
+    let errors = analyze_errors("func f() -> void:\n\tprint(missing)\n");
+    assert!(messages(&errors).contains("Identifier \"missing\" not declared in the current scope."));
+}
+
+#[test]
+fn reports_use_before_declaration() {
+    let errors = analyze_errors("func f() -> void:\n\tprint(later)\n\tvar later := 1\n");
+    assert!(messages(&errors).contains("Identifier \"later\" not declared in the current scope."));
+}
+
+#[test]
+fn reports_duplicate_locals() {
+    let errors = analyze_errors("func f() -> void:\n\tvar x := 1\n\tvar x := 2\n");
+    assert!(messages(&errors)
+        .contains("There is already a variable named \"x\" declared in this scope."));
+}
+
+#[test]
+fn allows_shadowing_in_nested_scopes() {
+    analyze_ok(
+        "func f() -> void:\n\
+         \tvar x := 1\n\
+         \tif true:\n\
+         \t\tvar x := 2\n\
+         \t\tprint(x)\n\
+         \tprint(x)\n",
+    );
+}
+
+#[test]
+fn reports_assignment_to_constants() {
+    let errors = analyze_errors(
+        "const LIMIT = 10\nfunc f() -> void:\n\tLIMIT = 5\n\tconst LOCAL = 1\n\tLOCAL = 2\n",
+    );
+    let text = messages(&errors);
+    assert_eq!(
+        text.matches("Cannot assign a new value to a constant.")
+            .count(),
+        2,
+        "{text}"
+    );
+}
+
+#[test]
+fn reports_declared_type_mismatch() {
+    let errors = analyze_errors("func f() -> void:\n\tvar x: int = \"text\"\n");
+    assert!(messages(&errors).contains(
+        "Cannot assign a value of type \"String\" to variable \"x\" of type \"int\"."
+    ));
+}
+
+#[test]
+fn widens_int_to_float() {
+    analyze_ok("func f() -> void:\n\tvar x: float = 1\n\tvar y: float = 2.5\n");
+}
+
+#[test]
+fn reports_return_type_mismatch() {
+    let errors = analyze_errors("func f() -> int:\n\treturn \"text\"\n");
+    assert!(messages(&errors).contains(
+        "Cannot return value of type \"String\" because the function return type is \"int\"."
+    ));
+}
+
+#[test]
+fn reports_return_value_in_void_function() {
+    let errors = analyze_errors("func f() -> void:\n\treturn 1\n");
+    assert!(messages(&errors).contains("Cannot return a value from a void function."));
+}
+
+#[test]
+fn reports_missing_return_value() {
+    let errors = analyze_errors("func f() -> int:\n\treturn\n");
+    assert!(messages(&errors)
+        .contains("Cannot return without a value because the function return type is \"int\"."));
+}
+
+#[test]
+fn reports_too_few_arguments() {
+    let errors = analyze_errors(
+        "func add(a: int, b: int) -> int:\n\treturn a + b\nfunc f() -> void:\n\tadd(1)\n",
+    );
+    assert!(messages(&errors)
+        .contains("Too few arguments for \"add()\" call: expected at least 2, but got 1."));
+}
+
+#[test]
+fn reports_too_many_arguments() {
+    let errors = analyze_errors(
+        "func add(a: int, b: int = 0) -> int:\n\treturn a + b\nfunc f() -> void:\n\tadd(1, 2, 3)\n",
+    );
+    assert!(messages(&errors)
+        .contains("Too many arguments for \"add()\" call: expected at most 2, but got 3."));
+}
+
+#[test]
+fn rest_parameters_allow_extra_arguments() {
+    analyze_ok(
+        "func log_all(first: int, ...rest) -> void:\n\tprint(first, rest)\n\
+         func f() -> void:\n\tlog_all(1, 2, 3, 4)\n",
+    );
+}
+
+#[test]
+fn checks_method_call_arguments_on_self() {
+    let errors = analyze_errors(
+        "func add(a: int, b: int) -> int:\n\treturn a + b\nfunc f() -> void:\n\tself.add(1)\n",
+    );
+    assert!(messages(&errors)
+        .contains("Too few arguments for \"add()\" call: expected at least 2, but got 1."));
+}
+
+#[test]
+fn infers_expression_types() {
+    let (script, analysis) = analyze_ok(
+        "func f() -> void:\n\
+         \tvar a = 1 + 2.0\n\
+         \tvar b = \"x\" + \"y\"\n\
+         \tvar c = 1 < 2\n\
+         \tvar d = [1, 2]\n\
+         \tvar e = {\"k\": 1}\n\
+         \tvar g = -1\n\
+         \tvar h = 1 if true else 2\n\
+         \tvar i = 7 / 2\n\
+         \tvar j = 7 % 2\n\
+         \tvar k = not true\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "a"), GDScriptType::Float);
+    assert_eq!(local_type(&analysis, f, "b"), GDScriptType::String);
+    assert_eq!(local_type(&analysis, f, "c"), GDScriptType::Bool);
+    assert_eq!(local_type(&analysis, f, "d"), GDScriptType::Array(None));
+    assert_eq!(
+        local_type(&analysis, f, "e"),
+        GDScriptType::Dictionary(None, None)
+    );
+    assert_eq!(local_type(&analysis, f, "g"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "h"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "i"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "j"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "k"), GDScriptType::Bool);
+}
+
+#[test]
+fn resolves_enums_and_constants() {
+    let (script, analysis) = analyze_ok(
+        "enum State { IDLE, RUN }\n\
+         const LIMIT = 5\n\
+         func f() -> void:\n\
+         \tvar a = State.RUN\n\
+         \tvar b = LIMIT\n\
+         \tvar c = IDLE\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "a"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "b"), GDScriptType::Int);
+    assert_eq!(local_type(&analysis, f, "c"), GDScriptType::Int);
+}
+
+#[test]
+fn infers_typed_array_elements_in_for_loops() {
+    analyze_ok(
+        "func f() -> void:\n\
+         \tvar values: Array[int] = [1, 2]\n\
+         \tfor value in values:\n\
+         \t\tprint(value + 1)\n",
+    );
+}
+
+#[test]
+fn match_bindings_are_scoped_to_their_branch() {
+    analyze_ok(
+        "func f(x: int) -> void:\n\
+         \tmatch x:\n\
+         \t\t1:\n\
+         \t\t\tpass\n\
+         \t\tvar other when other > 0:\n\
+         \t\t\tprint(other)\n\
+         \t\t_:\n\
+         \t\t\tpass\n",
+    );
+}
+
+#[test]
+fn resolves_builtins_and_singletons() {
+    analyze_ok(
+        "func f() -> void:\n\
+         \tprint(Input.is_action_pressed(\"ui_accept\"))\n\
+         \tvar v := Vector2(1, 2)\n\
+         \tvar c := Color(1, 1, 1)\n\
+         \tprint(v, c, Engine.get_frames_per_second())\n",
+    );
+}
+
+#[test]
+fn reads_native_property_types_from_class_db() {
+    register_probe_class();
+    let (script, analysis) =
+        analyze_ok("func f(node: BodotAnalyzerProbe) -> void:\n\tvar s = node.speed\n");
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "s"), GDScriptType::Float);
+}
+
+#[test]
+fn resolves_inner_class_constants() {
+    let (script, analysis) = analyze_ok(
+        "class Inner:\n\
+         \tconst VALUE = 1\n\
+         func f() -> void:\n\
+         \tvar v = Inner.VALUE\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "v"), GDScriptType::Int);
+}
+
+#[test]
+fn lambdas_are_callables_with_typed_parameters() {
+    let (script, analysis) = analyze_ok(
+        "func f() -> void:\n\
+         \tvar cb = func(x: int) -> int:\n\
+         \t\treturn x + 1\n\
+         \tvar r = cb.call(1)\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "cb"), GDScriptType::Callable);
+}
+
+#[test]
+fn accepts_native_classes_from_the_upstream_list() {
+    analyze_ok(
+        "var body: CharacterBody2D\n\
+         func f() -> void:\n\
+         \tvar tween := create_tween()\n\
+         \tprint(body, tween)\n",
+    );
+}
+
+#[test]
+fn self_member_access_resolves() {
+    let (script, analysis) = analyze_ok(
+        "var health: int = 10\n\
+         func f() -> void:\n\
+         \tself.health = 5\n\
+         \tvar total = self.health + 1\n",
+    );
+    let f = function(&script, "f");
+    assert_eq!(local_type(&analysis, f, "total"), GDScriptType::Int);
+}
+
+#[test]
+fn untyped_array_literal_fits_typed_array_declaration() {
+    analyze_ok("func f() -> void:\n\tvar values: Array[int] = [1, 2, 3]\n");
+}

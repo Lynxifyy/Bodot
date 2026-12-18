@@ -557,6 +557,38 @@ Anything not listed is intended to match upstream exactly.
 - `bodot --parse-script <file>` runs the front end without a project and returns exit
   code 1 when there are syntax errors, so CI can gate scripts.
 
+### GDScript analyzer (`analyzer.rs`, pass 1)
+- Ported behaviour: class, function and block scopes; identifier resolution through
+  locals, class members, the script's own `class_name`, unqualified enum values,
+  global singletons and native class names; type inference for literals, unary and
+  binary operators, ternaries, containers, subscripts, casts, `is` tests, `$`/`%`
+  node paths, `preload`, lambdas, script functions and `ClassDB` methods/properties.
+- Diagnostics: unknown identifiers, use before declaration, duplicate locals,
+  assignment to constants, declared-type mismatches for known expressions,
+  return-type mismatches, returning a value from a `void` function, and argument
+  counts for script functions and native methods.
+- Deviations:
+  - Inferred types are kept in a side table keyed by expression-node address; the AST
+    is immutable, while upstream stores `datatype` on every `ExpressionNode`.
+  - Expression nodes have no source positions yet, so semantic diagnostics report the
+    line of the enclosing declaration/statement rather than the exact expression.
+  - Unknown type annotations become `Object("<name>")` instead of
+    "Could not find type ...": resolving `class_name` scripts from other files needs a
+    global class cache that does not exist yet.
+  - Object assignability is optimistic whenever `ClassDB` has no metadata for either
+    class, so unimplemented native subclasses and script classes never produce false
+    positives.
+  - An unqualified call that resolves to nothing is assumed to be an inherited native
+    method (`create_tween()`, `queue_free()`, ...) and is not reported.
+  - Builtin functions and singletons come from a hand-written table covering the
+    common surface; unknown globals are accepted as `Variant` rather than reported.
+  - No generic-type solving, no warnings, no `await` coroutine typing, and no
+    `@warning_ignore` handling.
+  - `native_classes.rs` is generated from `parity_manifest.json`
+    (`tools/gen_native_class_list.py`) so native class names resolve before their
+    `ClassDB` entry exists.
+- `bodot --check-script <file>` parses, analyzes and exits 1 on semantic errors.
+
 ## Not yet implemented (tracked, not silently dropped)
 
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.
