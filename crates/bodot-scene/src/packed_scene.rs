@@ -49,6 +49,7 @@ pub fn init_scene_classes() {
     init_resource_classes();
     init_node_classes();
     crate::sprite_2d::init_texture_classes();
+    crate::camera_2d::init_camera_classes();
     if class_db().class_exists("PackedScene") {
         return;
     }

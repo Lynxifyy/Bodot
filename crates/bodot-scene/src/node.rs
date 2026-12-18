@@ -1584,7 +1584,7 @@ fn parent_global_transform(object: &Object) -> Transform2D {
     result
 }
 
-fn global_transform_of(object: &Object) -> Transform2D {
+pub fn global_transform_of(object: &Object) -> Transform2D {
     parent_global_transform(object) * local_transform(object)
 }
 

@@ -134,6 +134,7 @@ impl Sprite2DState {
 }
 
 pub fn init_texture_classes() {
+    bodot_core::io::resource_loader::init_resource_classes();
     init_canvas_item_class();
     if class_db().class_exists("Sprite2D") {
         return;
