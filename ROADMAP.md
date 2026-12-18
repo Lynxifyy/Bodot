@@ -161,9 +161,14 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       `notification`/`process`/`physics_process` dispatch `_enter_tree`/`_exit_tree`/
       `_ready`/`_process`/`_physics_process`, and scripts read and write native
       properties and call native methods (`name`, `get_node`, ...).
-- [ ] GDScript VM completion: `await` suspension and coroutines, the full builtin method
-      surface, the `GDScript` resource + `Object.set_script`, and a SceneTree main loop
-      that drives `_process`/`_physics_process` for attached scripts.
+- [x] GDScript coroutines: `await` saves the frame (locals, operand stack, ip, function)
+      into a coroutine; awaiting a signal resumes it from `emit_signal`/`Signal.emit` with
+      the signal's arguments, awaiting a suspended coroutine links the frames so the
+      caller resumes with the callee's return value, and awaiting a plain value
+      continues immediately.
+- [ ] GDScript VM completion: the full builtin method surface, the `GDScript` resource +
+      `Object.set_script`, and a SceneTree main loop that drives `_process`/
+      `_physics_process` for attached scripts.
 - [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).
 - GDExtension C ABI compatibility layer; glTF/FBX/OBJ import; regex, JSON, WebSocket, ENet,
   multiplayer, CSG, GridMap, navigation, text servers.

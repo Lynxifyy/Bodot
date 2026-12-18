@@ -24,6 +24,39 @@ use super::bytecode::{CompiledFunction, CompiledScript, Op};
 /// `ObjectId` range so the two id spaces never overlap.
 pub(super) static NEXT_OBJECT_ID: AtomicU64 = AtomicU64::new(1 << 40);
 
+/// Coroutine ids live above both the native and script object id ranges.
+pub(super) static NEXT_COROUTINE_ID: AtomicU64 = AtomicU64::new(1 << 48);
+
+/// Result of running one bytecode frame.
+pub(super) enum Outcome {
+    Value(Variant),
+    /// The frame suspended; the id names the coroutine holding its state.
+    Suspended(u64),
+}
+
+/// A saved bytecode frame, resumed by [`Vm::resume`].
+pub(super) struct Frame {
+    pub(super) self_id: u64,
+    pub(super) script_index: usize,
+    pub(super) function: CompiledFunction,
+    pub(super) ip: usize,
+    pub(super) locals: Vec<Variant>,
+    pub(super) stack: Vec<Variant>,
+}
+
+/// What a suspended frame is waiting for.
+pub(super) enum Awaited {
+    Signal { object: u64, signal: String },
+    Coroutine(u64),
+}
+
+pub(super) struct Suspended {
+    pub(super) frame: Frame,
+    pub(super) awaited: Awaited,
+    /// Coroutine awaiting this one, resumed with its return value.
+    pub(super) waiter: Option<u64>,
+}
+
 pub(super) struct Instance {
     /// Most derived script first; later entries are its ancestors.
     pub(super) scripts: Vec<Rc<CompiledScript>>,
@@ -38,6 +71,9 @@ pub struct Vm {
     pub(super) objects: HashMap<u64, Instance>,
     /// Native object id -> script instance id for nodes with an attached script.
     pub(super) node_instances: HashMap<u64, u64>,
+    /// Suspended frames keyed by coroutine id.
+    pub(super) coroutines: HashMap<u64, Suspended>,
+    pub(super) resume_depth: usize,
     output: Vec<String>,
     errors: Vec<String>,
     echo: bool,
@@ -59,6 +95,8 @@ impl Vm {
         Self {
             objects: HashMap::new(),
             node_instances: HashMap::new(),
+            coroutines: HashMap::new(),
+            resume_depth: 0,
             output: Vec::new(),
             errors: Vec::new(),
             echo: false,
@@ -290,7 +328,10 @@ impl Vm {
         };
         if let Some((index, function)) = find_in_chain(&scripts, name) {
             let function = function.clone();
-            return self.exec(*id, index, &function, args);
+            return match self.exec(*id, index, &function, args)? {
+                Outcome::Value(value) => Ok(value),
+                Outcome::Suspended(coroutine) => Ok(Variant::Object(coroutine)),
+            };
         }
         if let Some(handle) = native {
             let mut native = handle.lock().unwrap_or_else(|e| e.into_inner());
@@ -325,7 +366,10 @@ impl Vm {
         match find_in_chain(&scripts, "_ready") {
             Some((index, function)) => {
                 let function = function.clone();
-                self.exec(*id, index, &function, Vec::new()).map(Some)
+                match self.exec(*id, index, &function, Vec::new())? {
+                    Outcome::Value(value) => Ok(Some(value)),
+                    Outcome::Suspended(coroutine) => Ok(Some(Variant::Object(coroutine))),
+                }
             }
             None => Ok(None),
         }
@@ -337,7 +381,7 @@ impl Vm {
         script_index: usize,
         function: &CompiledFunction,
         args: Vec<Variant>,
-    ) -> Result<Variant, String> {
+    ) -> Result<Outcome, String> {
         self.depth += 1;
         if self.depth > 256 {
             self.depth -= 1;
@@ -359,7 +403,23 @@ impl Vm {
         script_index: usize,
         function: &CompiledFunction,
         args: Vec<Variant>,
-    ) -> Result<Variant, String> {
+    ) -> Result<Outcome, String> {
+        let locals = Self::make_locals(function, args)?;
+        self.exec_inner_from(
+            self_id,
+            script_index,
+            function,
+            locals,
+            Vec::with_capacity(16),
+            0,
+        )
+    }
+
+    /// Builds the local slots for a call, checking the argument count.
+    fn make_locals(
+        function: &CompiledFunction,
+        args: Vec<Variant>,
+    ) -> Result<Vec<Variant>, String> {
         let mut locals = vec![Variant::Nil; function.slots as usize];
         let fixed = if function.rest {
             function.params.len().saturating_sub(1)
@@ -391,9 +451,19 @@ impl Vm {
             };
             locals[fixed] = Variant::Array(Array::from_vec(extra));
         }
+        Ok(locals)
+    }
 
-        let mut stack: Vec<Variant> = Vec::with_capacity(16);
-        let mut ip = 0usize;
+    /// Runs a frame from a saved (or fresh) instruction pointer and stack.
+    fn exec_inner_from(
+        &mut self,
+        self_id: u64,
+        script_index: usize,
+        function: &CompiledFunction,
+        mut locals: Vec<Variant>,
+        mut stack: Vec<Variant>,
+        mut ip: usize,
+    ) -> Result<Outcome, String> {
         while ip < function.code.len() {
             let op = &function.code[ip];
             ip += 1;
@@ -519,7 +589,10 @@ impl Vm {
                     let value = match find_in_chain(&scripts, &name) {
                         Some((index, callee)) => {
                             let callee = callee.clone();
-                            self.exec(self_id, index, &callee, args)?
+                            match self.exec(self_id, index, &callee, args)? {
+                                Outcome::Value(value) => value,
+                                Outcome::Suspended(id) => Variant::Object(id),
+                            }
                         }
                         None => match self.call_object_signal_method(self_id, &name, &args)? {
                             Some(value) => value,
@@ -539,7 +612,40 @@ impl Vm {
                     stack.push(value);
                 }
                 Op::Return => {
-                    return Ok(stack.pop().unwrap_or(Variant::Nil));
+                    return Ok(Outcome::Value(stack.pop().unwrap_or(Variant::Nil)));
+                }
+                Op::Await => {
+                    let value = pop(&mut stack)?;
+                    let awaited = match &value {
+                        Variant::Signal(signal) => Some(Awaited::Signal {
+                            object: signal.object,
+                            signal: signal.name.to_string(),
+                        }),
+                        Variant::Object(id) if self.coroutines.contains_key(id) => {
+                            Some(Awaited::Coroutine(*id))
+                        }
+                        _ => None,
+                    };
+                    let Some(awaited) = awaited else {
+                        // Awaiting a plain value (or a finished call) continues at once.
+                        stack.push(value);
+                        continue;
+                    };
+                    let frame = Frame {
+                        self_id,
+                        script_index,
+                        function: function.clone(),
+                        ip,
+                        locals: locals.clone(),
+                        stack: std::mem::take(&mut stack),
+                    };
+                    let id = self.suspend_frame(frame, awaited);
+                    if let Awaited::Coroutine(callee) = self.coroutines[&id].awaited {
+                        if let Some(suspended) = self.coroutines.get_mut(&callee) {
+                            suspended.waiter = Some(id);
+                        }
+                    }
+                    return Ok(Outcome::Suspended(id));
                 }
                 Op::BuildArray(count) => {
                     let mut values = vec![Variant::Nil; *count as usize];
@@ -641,7 +747,10 @@ impl Vm {
                         Some((offset, callee)) => {
                             let callee = callee.clone();
                             let value =
-                                self.exec(self_id, script_index + 1 + offset, &callee, args)?;
+                                match self.exec(self_id, script_index + 1 + offset, &callee, args)? {
+                                    Outcome::Value(value) => value,
+                                    Outcome::Suspended(id) => Variant::Object(id),
+                                };
                             stack.push(value);
                         }
                         None => {
@@ -653,7 +762,7 @@ impl Vm {
                 }
             }
         }
-        Ok(Variant::Nil)
+        Ok(Outcome::Value(Variant::Nil))
     }
 
     /// Calls a native method on the object backing a script instance.
@@ -672,6 +781,104 @@ impl Vm {
             return None;
         }
         Some(native.call(name, args))
+    }
+
+    /// Saves a frame that is waiting for `awaited`, returning its coroutine id.
+    fn suspend_frame(&mut self, frame: Frame, awaited: Awaited) -> u64 {
+        let id = NEXT_COROUTINE_ID.fetch_add(1, Ordering::Relaxed);
+        self.coroutines.insert(
+            id,
+            Suspended {
+                frame,
+                awaited,
+                waiter: None,
+            },
+        );
+        id
+    }
+
+    /// Whether `value` is a coroutine that has not finished yet.
+    pub fn is_pending(&self, value: &Variant) -> bool {
+        matches!(value, Variant::Object(id) if self.coroutines.contains_key(id))
+    }
+
+    /// Number of suspended frames.
+    pub fn suspended_count(&self) -> usize {
+        self.coroutines.len()
+    }
+
+    /// Resumes coroutine `id`, pushing `value` as the result of its `await`.
+    pub fn resume(&mut self, id: u64, value: Variant) -> Result<(), String> {
+        self.resume_depth += 1;
+        if self.resume_depth > 32 {
+            self.resume_depth -= 1;
+            return Err("Too many nested awaits (possible signal loop).".to_string());
+        }
+        let result = self.resume_loop(id, value);
+        self.resume_depth -= 1;
+        result
+    }
+
+    fn resume_loop(&mut self, id: u64, value: Variant) -> Result<(), String> {
+        let mut next = (id, value);
+        loop {
+            let Some(suspended) = self.coroutines.remove(&next.0) else {
+                return Ok(());
+            };
+            let Suspended {
+                frame,
+                waiter,
+                awaited: _,
+            } = suspended;
+            let Frame {
+                self_id,
+                script_index,
+                function,
+                ip,
+                locals,
+                mut stack,
+            } = frame;
+            stack.push(next.1);
+            let outcome =
+                self.exec_inner_from(self_id, script_index, &function, locals, stack, ip)?;
+            match outcome {
+                Outcome::Value(value) => match waiter {
+                    Some(waiter) => next = (waiter, value),
+                    None => return Ok(()),
+                },
+                Outcome::Suspended(_) => return Ok(()),
+            }
+        }
+    }
+
+    /// Resumes every coroutine awaiting `signal` on `object`.
+    fn resume_awaiters(
+        &mut self,
+        object: u64,
+        signal: &str,
+        args: &[Variant],
+    ) -> Result<(), String> {
+        let value = match args {
+            [] => Variant::Nil,
+            [single] => single.clone(),
+            many => Variant::Array(Array::from_vec(many.to_vec())),
+        };
+        let waiting: Vec<u64> = self
+            .coroutines
+            .iter()
+            .filter(|(_, suspended)| {
+                matches!(
+                    &suspended.awaited,
+                    Awaited::Signal { object: target, signal: name }
+                        if *target == object && name == signal
+                )
+            })
+            .map(|(id, _)| *id)
+            .collect();
+        for id in waiting {
+            self.resume(id, value.clone())?;
+        }
+        Ok(())
     }
 
     /// Handles `Object.emit_signal()`/`connect()`/`disconnect()`/`is_connected()`.
@@ -702,6 +909,7 @@ impl Vm {
                 for callable in signal.get_connections() {
                     self.call_callable(&Variant::Callable(callable), rest.clone())?;
                 }
+                self.resume_awaiters(signal_id, &signal_name, &rest)?;
                 Ok(Some(Variant::Nil))
             }
             "connect" | "disconnect" => {
@@ -1449,6 +1657,8 @@ impl Vm {
                     for callable in signal.get_connections() {
                         self.call_callable(&Variant::Callable(callable), args.clone())?;
                     }
+                    let (object, name) = (signal.object, signal.name.to_string());
+                    self.resume_awaiters(object, &name, &args)?;
                     Ok(Variant::Nil)
                 }
                 "connect" | "disconnect" => {
@@ -1901,3 +2111,7 @@ fn index_set(base: &Variant, index: &Variant, value: Variant) -> Result<(), Stri
 #[cfg(test)]
 #[path = "vm_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "await_tests.rs"]
+mod await_tests;

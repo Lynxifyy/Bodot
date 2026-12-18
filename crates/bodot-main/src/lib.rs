@@ -248,6 +248,12 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             eprintln!("{message}");
             return Ok(1);
         }
+        if vm.is_pending(&instance) || vm.suspended_count() > 0 {
+            eprintln!(
+                "bodot: script suspended awaiting a signal ({} coroutine(s)); nothing left to resume it",
+                vm.suspended_count()
+            );
+        }
         return Ok(0);
     }
     if let Some(path) = &config.check_script {

@@ -740,7 +740,10 @@ impl<'a> FnCompiler<'a> {
                 assignee,
                 value,
             } => self.compile_assignment(*op, assignee, value),
-            Expr::Await(inner) => self.compile_expr(inner),
+            Expr::Await(inner) => {
+                self.compile_expr(inner);
+                self.emit(Op::Await);
+            }
             Expr::Call {
                 callee,
                 function_name,
