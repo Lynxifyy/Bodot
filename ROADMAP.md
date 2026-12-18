@@ -131,9 +131,13 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       (`Array[T].front()`, `Dictionary[K, V].keys()`, `String.split`, ...), property
       getter/setter signature checks with narrowing warnings, `UNREACHABLE_CODE`,
       `UNUSED_PRIVATE_CLASS_VARIABLE`, `SHADOWED_GLOBAL_IDENTIFIER` and `EMPTY_FILE`.
-- [ ] GDScript analyzer pass 2d: the `UNSAFE_*` family (needs a `Variant` vs unknown
-      distinction on member access), `INT_AS_ENUM_*`/`ASSERT_ALWAYS_*` and the remaining
-      warnings, plus the complete builtin function/constant tables.
+- [x] GDScript analyzer pass 2d: `UNSAFE_PROPERTY_ACCESS`/`UNSAFE_METHOD_ACCESS`/
+      `UNSAFE_CAST`/`UNSAFE_CALL_ARGUMENT`, `INT_AS_ENUM_WITHOUT_CAST`,
+      `ASSERT_ALWAYS_TRUE`/`ASSERT_ALWAYS_FALSE`, `ENUM_VARIABLE_WITHOUT_DEFAULT`, and
+      complete `@GlobalScope` function/constant/singleton tables generated from the
+      upstream class reference (`tools/gen_builtin_tables.py`).
+- [ ] GDScript analyzer pass 2e (polish): `INT_AS_ENUM_WITHOUT_MATCH`,
+      `RETURN_VALUE_DISCARDED`, `STATIC_CALLED_ON_INSTANCE`, `MISSING_TOOL`, doc comments.
 - [ ] GDScript bytecode compiler and VM with `await`, `class_name`, `@tool`, and the 4.8
       `namespace`/`trait` keywords.
 - [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).

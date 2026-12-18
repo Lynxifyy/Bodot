@@ -7,6 +7,7 @@
 
 pub mod analyzer;
 pub mod ast;
+pub mod builtins;
 pub mod class_cache;
 pub mod native_classes;
 pub mod parser;
