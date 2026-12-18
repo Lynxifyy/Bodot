@@ -595,6 +595,9 @@ pub struct NodeData {
     pub scene_file_path: String,
     pub internal: bool,
     pub in_tree: bool,
+    /// Set the first time the node enters a `SceneTree`. Standalone nodes (the
+    /// `--run-script` harness) never get one and keep processing outside a tree.
+    pub tree_entered: bool,
     pub ready_sent: bool,
 }
 

@@ -183,3 +183,154 @@ fn scene_tree_without_script_keeps_the_default_loop() {
     assert_eq!(vm.main_loop_process(&tree, 0.5).expect("loop"), None);
     assert!(vm.take_output().is_empty());
 }
+
+/// Root node of a fresh `SceneTree`, so the tests below run "in tree".
+fn tree_root() -> (ObjectHandle, ObjectHandle) {
+    let tree = bodot_scene::scene_tree::create_scene_tree().expect("tree");
+    let root_id = tree
+        .lock()
+        .unwrap()
+        .state::<bodot_scene::scene_tree::SceneTreeState>()
+        .expect("state")
+        .root;
+    let root = bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(root_id))
+        .expect("root");
+    (tree, root)
+}
+
+fn set_pause(tree: &ObjectHandle, paused: bool) {
+    tree.lock()
+        .unwrap()
+        .call("set_pause", &[Variant::Bool(paused)])
+        .expect("set_pause");
+}
+
+#[test]
+fn process_mode_disabled_stops_process() {
+    let (_tree, root) = tree_root();
+    let node = node("Node", "Frozen");
+    add_child(&root, &node);
+    with_script(
+        &node,
+        "extends Node\n\nfunc _ready() -> void:\n\tprocess_mode = PROCESS_MODE_DISABLED\n\tprint(\"can_process \", can_process())\n\nfunc _process(delta: float) -> void:\n\tprint(\"frame\")\n",
+    );
+
+    let mut vm = Vm::new();
+    assert!(vm.attach_script_object(&node).expect("attach"));
+    assert_eq!(vm.ready_all().expect("ready"), 1);
+    assert_eq!(vm.process_all(0.5).expect("process"), 0);
+    assert_eq!(vm.take_output(), vec!["can_process false"]);
+}
+
+#[test]
+fn paused_tree_only_runs_always_and_when_paused() {
+    let (tree, root) = tree_root();
+    let pausable = node("Node", "Pausable");
+    let always = node("Node", "Always");
+    let when_paused = node("Node", "WhenPaused");
+    add_child(&root, &pausable);
+    add_child(&root, &always);
+    add_child(&root, &when_paused);
+    with_script(
+        &pausable,
+        "extends Node\n\nfunc _ready() -> void:\n\tprint(\"pausable \", can_process())\n\nfunc _process(delta: float) -> void:\n\tprint(\"pausable frame\")\n",
+    );
+    with_script(
+        &always,
+        "extends Node\n\nfunc _ready() -> void:\n\tprocess_mode = PROCESS_MODE_ALWAYS\n\nfunc _process(delta: float) -> void:\n\tprint(\"always frame\")\n",
+    );
+    with_script(
+        &when_paused,
+        "extends Node\n\nfunc _ready() -> void:\n\tprocess_mode = PROCESS_MODE_WHEN_PAUSED\n\nfunc _process(delta: float) -> void:\n\tprint(\"when_paused frame\")\n",
+    );
+
+    let mut vm = Vm::new();
+    for handle in [&pausable, &always, &when_paused] {
+        assert!(vm.attach_script_object(handle).expect("attach"));
+    }
+    assert_eq!(vm.ready_all().expect("ready"), 3);
+    assert_eq!(vm.take_output(), vec!["pausable true"]);
+
+    assert_eq!(vm.process_all(0.5).expect("running"), 2);
+    assert_eq!(
+        vm.take_output(),
+        vec!["pausable frame", "always frame"],
+        "WHEN_PAUSED stays idle while the tree runs"
+    );
+
+    set_pause(&tree, true);
+    assert_eq!(vm.process_all(0.5).expect("paused"), 2);
+    assert_eq!(
+        vm.take_output(),
+        vec!["always frame", "when_paused frame"],
+        "PAUSABLE stops while paused, ALWAYS keeps running"
+    );
+}
+
+#[test]
+fn process_mode_inherits_from_the_parent() {
+    let (_tree, root) = tree_root();
+    let parent = node("Node", "Parent");
+    add_child(&root, &parent);
+    parent
+        .lock()
+        .unwrap()
+        .set("process_mode", Variant::Int(4)); // PROCESS_MODE_DISABLED
+    let child = node("Node", "Child");
+    add_child(&parent, &child);
+    with_script(
+        &child,
+        "extends Node\n\nfunc _ready() -> void:\n\tprint(\"mode \", process_mode, \" \", can_process())\n\nfunc _process(delta: float) -> void:\n\tprint(\"frame\")\n",
+    );
+
+    let mut vm = Vm::new();
+    assert!(vm.attach_script_object(&child).expect("attach"));
+    assert_eq!(vm.ready_all().expect("ready"), 1);
+    assert_eq!(vm.process_all(0.5).expect("process"), 0);
+    assert_eq!(
+        vm.take_output(),
+        vec!["mode 0 false"],
+        "the child keeps INHERIT but inherits DISABLED"
+    );
+}
+
+#[test]
+fn nodes_that_leave_the_tree_stop_processing() {
+    let (_tree, root) = tree_root();
+    let node = node("Node", "Leaver");
+    add_child(&root, &node);
+    with_script(
+        &node,
+        "extends Node\n\nfunc _process(delta: float) -> void:\n\tprint(\"frame\")\n",
+    );
+
+    let mut vm = Vm::new();
+    assert!(vm.attach_script_object(&node).expect("attach"));
+    assert_eq!(vm.ready_all().expect("ready"), 0);
+    assert_eq!(vm.process_all(0.5).expect("in tree"), 1);
+
+    let node_id = node.lock().unwrap().get_instance_id().get_id();
+    root.lock()
+        .unwrap()
+        .call("remove_child", &[Variant::Object(node_id)])
+        .expect("remove_child");
+    assert_eq!(vm.process_all(0.5).expect("out of tree"), 0);
+    assert_eq!(vm.take_output(), vec!["frame"]);
+}
+
+#[test]
+fn physics_process_honours_process_mode() {
+    let (_tree, root) = tree_root();
+    let node = node("Node", "Frozen");
+    add_child(&root, &node);
+    with_script(
+        &node,
+        "extends Node\n\nfunc _ready() -> void:\n\tprocess_mode = PROCESS_MODE_DISABLED\n\nfunc _physics_process(delta: float) -> void:\n\tprint(\"physics\")\n",
+    );
+
+    let mut vm = Vm::new();
+    assert!(vm.attach_script_object(&node).expect("attach"));
+    assert_eq!(vm.ready_all().expect("ready"), 1);
+    assert_eq!(vm.physics_process_all(0.5).expect("physics"), 0);
+    assert!(vm.take_output().is_empty());
+}

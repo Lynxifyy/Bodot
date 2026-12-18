@@ -731,11 +731,11 @@ fn m_is_physics_processing(
     Ok(Variant::Bool(!node.physics_process_disabled))
 }
 
-/// `Node.can_process`: in the tree and not `PROCESS_MODE_DISABLED`.
+/// `Node.can_process`: in the tree and its effective process mode allows
+/// processing for the current pause state.
 fn m_can_process(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
-    let node = node_data(object).map_err(|_| "Invalid node.".to_string())?;
-    let enabled = node.in_tree && node.process_mode != crate::scene_tree::PROCESS_MODE_DISABLED;
-    Ok(Variant::Bool(enabled))
+    node_data(object).map_err(|_| "Invalid node.".to_string())?;
+    Ok(Variant::Bool(crate::scene_tree::can_process_object(object)))
 }
 
 fn get_process_mode(object: &Object) -> Variant {
@@ -885,6 +885,7 @@ fn enter_tree_locked(object: &mut Object) {
             (false, Vec::new())
         } else {
             node.in_tree = true;
+            node.tree_entered = true;
             (true, node.children.clone())
         }
     };
@@ -2132,6 +2133,7 @@ fn enter_tree_recursive(handle: &ObjectHandle) {
         let children = node.children.clone();
         if changed {
             node.in_tree = true;
+            node.tree_entered = true;
         }
         (changed, children)
     };

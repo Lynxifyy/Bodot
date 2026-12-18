@@ -284,12 +284,168 @@ pub fn change_scene(tree: &mut Object, path: &str) -> Result<()> {
     Ok(())
 }
 
+/// The root of the parent chain that starts at `parent`.
+fn root_from(parent: Option<u64>) -> Option<u64> {
+    let mut current = parent?;
+    loop {
+        let handle = handle_of(current)?;
+        let next = {
+            let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+            object.node()?.parent
+        };
+        match next {
+            Some(parent) => current = parent,
+            None => return Some(current),
+        }
+    }
+}
+
+/// The `SceneTree` owning `id`, read from the root node's `scene_tree` meta.
+pub fn tree_of_id(id: u64) -> Option<ObjectHandle> {
+    let parent = {
+        let handle = handle_of(id)?;
+        let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        object.node()?.parent
+    };
+    let root_id = match parent {
+        Some(parent) => root_from(Some(parent))?,
+        None => id,
+    };
+    let tree = {
+        let root = handle_of(root_id)?;
+        let object = root.lock().unwrap_or_else(|e| e.into_inner());
+        object.get_meta("scene_tree")
+    };
+    match tree {
+        Variant::Object(tree_id) if tree_id != 0 => handle_of(tree_id),
+        _ => None,
+    }
+}
+
+/// Whether the tree owning `root` is paused, for a root whose lock we hold.
+fn paused_of_root_object(root: &Object) -> bool {
+    let Variant::Object(tree_id) = root.get_meta("scene_tree") else {
+        return false;
+    };
+    handle_of(tree_id)
+        .and_then(|tree| {
+            tree.lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .state::<SceneTreeState>()
+                .map(|state| state.paused)
+        })
+        .unwrap_or(false)
+}
+
+/// [`paused_of_root_object`] for a root looked up by id.
+fn paused_of_root(root_id: u64) -> bool {
+    let Some(root) = handle_of(root_id) else {
+        return false;
+    };
+    let object = root.lock().unwrap_or_else(|e| e.into_inner());
+    paused_of_root_object(&object)
+}
+
+/// `mode` with `PROCESS_MODE_INHERIT` resolved through `parent`'s ancestors.
+/// The topmost node inherits `PROCESS_MODE_PAUSABLE`, as upstream's root does.
+fn resolve_process_mode(mode: i64, parent: Option<u64>) -> i64 {
+    let mut mode = mode;
+    let mut parent = parent;
+    while mode == PROCESS_MODE_INHERIT {
+        let Some(id) = parent else {
+            return PROCESS_MODE_PAUSABLE;
+        };
+        let Some(handle) = handle_of(id) else {
+            return PROCESS_MODE_PAUSABLE;
+        };
+        let (next_mode, next_parent) = {
+            let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+            match object.node() {
+                Some(node) => (node.process_mode, node.parent),
+                None => return PROCESS_MODE_PAUSABLE,
+            }
+        };
+        mode = next_mode;
+        parent = next_parent;
+    }
+    mode
+}
+
+fn allows_process(mode: i64, paused: bool) -> bool {
+    match mode {
+        PROCESS_MODE_DISABLED => false,
+        PROCESS_MODE_ALWAYS => true,
+        PROCESS_MODE_WHEN_PAUSED => paused,
+        _ => !paused,
+    }
+}
+
+/// Effective process mode of `id` (`INHERIT` resolved through its ancestors).
+pub fn effective_process_mode(id: u64) -> i64 {
+    let Some(handle) = handle_of(id) else {
+        return PROCESS_MODE_PAUSABLE;
+    };
+    let (mode, parent) = {
+        let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        match object.node() {
+            Some(node) => (node.process_mode, node.parent),
+            None => return PROCESS_MODE_PAUSABLE,
+        }
+    };
+    resolve_process_mode(mode, parent)
+}
+
+/// [`can_process_object`] for a known pause state. Never touches the
+/// `SceneTree`, so it is safe while the tree lock is held (as `tick` does).
+pub fn can_process_with(object: &Object, paused: bool) -> bool {
+    let Some(node) = object.node() else {
+        return false;
+    };
+    if !node.in_tree {
+        // Nodes that never entered a tree (headless `--run-script` harness)
+        // are driven by the VM directly; nodes that left one stop processing.
+        return !node.tree_entered;
+    }
+    allows_process(resolve_process_mode(node.process_mode, node.parent), paused)
+}
+
+/// `true` when `object` receives process notifications right now: in the tree
+/// and its process mode allows it for the current pause state.
+///
+/// Takes `&Object` because callers usually hold its lock; ancestors are looked
+/// up by id instead of being re-locked through a handle.
+pub fn can_process_object(object: &Object) -> bool {
+    let Some(node) = object.node() else {
+        return false;
+    };
+    if !node.in_tree {
+        return !node.tree_entered;
+    }
+    // The root is `object` itself when it has no parent: read its meta through
+    // the lock we already hold instead of re-locking it.
+    let paused = match node.parent {
+        Some(parent) => match root_from(Some(parent)) {
+            Some(root) => paused_of_root(root),
+            None => return false,
+        },
+        None => paused_of_root_object(object),
+    };
+    can_process_with(object, paused)
+}
+
+/// [`can_process_object`] for an id (locks the object).
+pub fn can_process_id(id: u64) -> bool {
+    let Some(handle) = handle_of(id) else {
+        return false;
+    };
+    let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+    can_process_object(&object)
+}
+
 /// One main-loop iteration: notifications, deferred calls, deletions.
 pub fn tick(tree: &mut Object, _delta: f64, physics: bool) -> Result<()> {
-    let (root, paused) = {
-        let state = state_of(tree)?;
-        (state.root, state.paused)
-    };
+    let root = state_of(tree)?.root;
+    let paused = state_of(tree)?.paused;
     let Some(root) = handle_of(root) else {
         return Err(Error::InvalidData);
     };
@@ -297,19 +453,8 @@ pub fn tick(tree: &mut Object, _delta: f64, physics: bool) -> Result<()> {
     collect_preorder(&root, &mut order);
     for id in order {
         let Some(handle) = handle_of(id) else { continue };
-        let mode = {
-            let obj = handle.lock().unwrap_or_else(|e| e.into_inner());
-            obj.node().map(|n| n.process_mode).unwrap_or(PROCESS_MODE_INHERIT)
-        };
-        let should_process = match mode {
-            PROCESS_MODE_DISABLED => false,
-            PROCESS_MODE_ALWAYS => true,
-            PROCESS_MODE_WHEN_PAUSED => paused,
-            PROCESS_MODE_PAUSABLE => !paused,
-            _ => !paused,
-        };
-        if should_process {
-            let mut obj = handle.lock().unwrap_or_else(|e| e.into_inner());
+        let mut obj = handle.lock().unwrap_or_else(|e| e.into_inner());
+        if can_process_with(&obj, paused) {
             obj.notification(if physics {
                 NOTIFICATION_PHYSICS_PROCESS
             } else {
