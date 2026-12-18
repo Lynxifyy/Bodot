@@ -855,5 +855,13 @@ Anything not listed is intended to match upstream exactly.
   (`true` ends the loop) or `None` when the tree has no script.
 - `@GlobalScope` lives in `gdscript::builtin_functions`: the math/random/hash helpers plus
   the `Packed*Array` constructors, with `Vm::call_builtin_method` handling the matching
-  instance methods. Deviation: `_process` still runs for scripts whose node left the tree
-  (detach removes the script).
+  instance methods.
+- Process modes are resolved per node: `PROCESS_MODE_INHERIT` walks the ancestors (the root
+  inherits `PAUSABLE`), `PAUSABLE`/`WHEN_PAUSED` follow `SceneTree.paused` and `ALWAYS`
+  ignores it. `SceneTree::tick` and the VM's `_process`/`_physics_process` both go through
+  `scene_tree::can_process_with`, so pausing the tree or disabling a parent stops the
+  scripted callbacks too, and `Node.can_process()` reports the same answer.
+- A node that leaves the tree stops processing (`NodeData.tree_entered`); nodes that never
+  entered one (the `--run-script` harness) keep ticking, as the harness has no tree.
+- Deviation: `process_mode` changes are not propagated to children eagerly (upstream caches
+  the effective mode); we resolve it lazily on every check instead.

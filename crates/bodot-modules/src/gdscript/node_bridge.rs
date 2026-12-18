@@ -384,14 +384,21 @@ impl Vm {
             .filter(|(_, instance)| {
                 instance
                     .native_id
-                    .and_then(|id| ObjectDb::get(ObjectId::from_raw(id)))
-                    .map(|handle| {
-                        let object = handle.lock().unwrap_or_else(|e| e.into_inner());
-                        match object.node() {
-                            Some(node) if physics => !node.physics_process_disabled,
-                            Some(node) => !node.process_disabled,
-                            None => true,
-                        }
+                    .and_then(|id| ObjectDb::get(ObjectId::from_raw(id)).map(|handle| (id, handle)))
+                    .map(|(native_id, handle)| {
+                        let enabled = {
+                            let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+                            match object.node() {
+                                // A node only ticks while it is in a tree whose
+                                // process mode and pause state let it.
+                                Some(node) if physics => !node.physics_process_disabled,
+                                Some(node) => !node.process_disabled,
+                                // Non-node scripts (SceneTree, RefCounted) are
+                                // never gated by node state.
+                                None => return true,
+                            }
+                        };
+                        enabled && bodot_scene::scene_tree::can_process_id(native_id)
                     })
                     .unwrap_or(false)
             })
