@@ -179,6 +179,26 @@ Anything not listed is intended to match upstream exactly.
   with `try_lock` (skipped while the parent is locked) and `child_named` re-validates
   cached hits and falls back to a non-blocking scan, so stale names never resolve.
 
+### `Geometry2D` (non-Clipper part) and `Triangulate`
+- Ported from `core/math/geometry_2d.h`, `geometry_2d.cpp` and `triangulate.cpp`:
+  `vec2_cross`, `segment_intersects_segment`, `is_equal_approx` (real_t side),
+  `is_point_in_circle`, `is_polygon_clockwise`, `is_point_in_polygon`,
+  `is_segment_intersecting_polygon`, `convex_hull`, `get_area`, `triangulate`
+  (ear clipping with the relaxed second pass), `triangulate_polygon` and `make_atlas`.
+- `is_point_in_polygon` keeps upstream's trick of casting toward a far-away point derived
+  from the bounding box (so edge hits count as inside) instead of a plain ray cast.
+- `triangulate` reproduces the `2 * nv` error counter and the "relax to zero-area
+  triangles as a last resort" retry, which is what lets polygons with collinear vertices
+  triangulate instead of failing.
+- `make_atlas` keeps the scanline stacking fitter and the square-aspect selection over
+  powers of two 1..4096; the width-descending sort is stable here (Godot's `Vector::sort`
+  is not stable, so equal widths may order differently).
+- **Not ported (ROADMAP):** `merge_polygons`, `clip_polygons`, `intersect_polygons`,
+  `exclude_polygons`, `offset_polygon`, `clip_polyline_with_polygon`,
+  `offset_polyline`, `decompose_polygon_in_convex` (all Clipper2) and
+  `partial_pack_rects` (stb_rect_pack). Porting those third-party libraries is its own
+  task; no behaviour is silently approximated.
+
 ### `XMLParser`
 - Full port of `core/io/xml_parser.cpp`: `read`, `open`, `open_buffer`, `seek`,
   `skip_section`, `get_node_type/name/data/offset`, `get_attribute_count/name/value`,
