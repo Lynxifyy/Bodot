@@ -607,6 +607,32 @@ Anything not listed is intended to match upstream exactly.
   - The cache carries names only, not members or inheritance: `Player.new()` types as
     `Player`, but `player.health` stays `Variant` until cross-script analysis exists.
 
+### GDScript analyzer pass 2b
+- `await` typing follows `reduce_await`: awaiting a call yields the call's return type,
+  awaiting a signal yields `Variant`, and any other expression keeps its own type. The
+  parser now marks functions and lambdas that contain `await` as coroutines (innermost
+  function wins, as upstream does with `current_function`).
+- `REDUNDANT_AWAIT` when the awaited value is neither a coroutine, a signal nor `Variant`;
+  `MISSING_AWAIT` when a coroutine call is not awaited.
+- `INTEGER_DIVISION` for `/` whose left operand is `int`/`Vector2i`/`Vector3i`/`Vector4i`
+  and whose right operand is `int` or the same type.
+- `NARROWING_CONVERSION` when a `float` flows into an `int` declaration, plain assignment,
+  return value, or script/native call argument. `float` -> `int` is accepted as an implicit
+  conversion instead of an assignment error.
+- `UNUSED_SIGNAL` for signals never referenced: identifier use (including `sig.emit()`),
+  `emit_signal("sig")`, and `connect`/`disconnect`/`is_connected` with a literal name.
+- Polymorphic builtin return types: `abs`/`sign`/`snapped`/`wrap` return their first
+  argument's type, `min`/`max`/`clamp`/`lerp` promote their arguments (same type, else
+  `float` for numeric mixes), and the `*f`/`*i` variants return `float`/`int`.
+- Deviations for pass 2b:
+  - Coroutine-ness is not stored on values: `var c = work()` loses it, so a later `await c`
+    is not recognised as a coroutine and `c` keeps the function's return type.
+  - Awaited values of unknown type stay `Variant` (no `REDUNDANT_AWAIT`), matching the
+    upstream "variant" exemption.
+  - Warnings carry no warning code and cannot be disabled with `@warning_ignore`.
+  - `UNUSED_SIGNAL` does not see reflective uses (`get("sig")`, `Callable` lookups).
+  - Native-method argument narrowing only fires when `ClassDB` exposes the parameter type.
+
 ## Not yet implemented (tracked, not silently dropped)
 
 - Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.
