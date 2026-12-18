@@ -501,7 +501,16 @@ pub fn init_object_classes() {
     ONCE.get_or_init(|| {
         if !class_db().class_exists("Object") {
             class_db()
-                .register(ClassInfo::new("Object", None).constructor(|| Box::new(())))
+                .register(
+                    ClassInfo::new("Object", None)
+                        .constructor(|| Box::new(()))
+                        .property(PropertyDef {
+                            info: PropertyInfo::new("script", crate::variant::VariantType::Object),
+                            getter: Some(get_script_property),
+                            setter: Some(set_script_property),
+                            default: Some(crate::variant::Variant::Nil),
+                        }),
+                )
                 .ok();
         }
         if !class_db().class_exists("RefCounted") {
@@ -742,6 +751,19 @@ impl Object {
 
     pub fn get_script(&self) -> Option<ObjectHandle> {
         self.script.clone()
+    }
+    /// `Object.script` property getter: the attached script object, or `Nil`.
+    fn script_property(&self) -> crate::variant::Variant {
+        match &self.script {
+            Some(handle) => crate::variant::Variant::Object(
+                handle
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .get_instance_id()
+                    .get_id(),
+            ),
+            None => crate::variant::Variant::Nil,
+        }
     }
 
     pub fn has_script(&self) -> bool {
@@ -1002,6 +1024,19 @@ impl Object {
 impl std::fmt::Display for Object {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "<{}#{}>", self.class, self.id.0)
+    }
+}
+
+fn get_script_property(object: &Object) -> crate::variant::Variant {
+    object.script_property()
+}
+
+fn set_script_property(object: &mut Object, value: crate::variant::Variant) {
+    match value {
+        crate::variant::Variant::Object(id) => {
+            object.set_script(ObjectDb::get(ObjectId::from_raw(id)));
+        }
+        _ => object.set_script(None),
     }
 }
 

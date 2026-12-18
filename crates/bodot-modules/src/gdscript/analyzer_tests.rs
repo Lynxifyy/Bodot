@@ -88,9 +88,7 @@ fn register_probe_class() {
 
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
-        if !class_db().class_exists("Object") {
-            register_class(ClassInfo::new("Object", None)).ok();
-        }
+        bodot_core::object::init_object_classes();
         let mut info = ClassInfo::new("BodotAnalyzerProbe", Some("Object"));
         info.properties.push(PropertyDef {
             info: PropertyInfo::new("speed", VariantType::Float),

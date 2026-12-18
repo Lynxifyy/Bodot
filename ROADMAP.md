@@ -166,9 +166,15 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       the signal's arguments, awaiting a suspended coroutine links the frames so the
       caller resumes with the callee's return value, and awaiting a plain value
       continues immediately.
-- [ ] GDScript VM completion: the full builtin method surface, the `GDScript` resource +
-      `Object.set_script`, and a SceneTree main loop that drives `_process`/
-      `_physics_process` for attached scripts.
+- [x] Script resources: `Script`/`GDScript` classes with `source_code`, `path`,
+      `can_instantiate`, `reload`, `has_source_code` and `get_instance_base_type`; a
+      `ResourceLoader` handler for `.gd`; and the `Object.script` property, so
+      `script = ExtResource(...)` in a `.tscn` attaches the script to its node.
+- [x] Driven loop: `Vm::attach_tree_scripts`, `ready_all` (children first, once per
+      node), `process_all` and `physics_process_all`; the main-scene loop and
+      `--run-script --quit-after N` tick them every frame.
+- [ ] GDScript VM completion: the full builtin method surface, `set_process`/
+      `set_physics_process` gating, and scripted `SceneTree`/`Node` overrides.
 - [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).
 - GDExtension C ABI compatibility layer; glTF/FBX/OBJ import; regex, JSON, WebSocket, ENet,
   multiplayer, CSG, GridMap, navigation, text servers.
