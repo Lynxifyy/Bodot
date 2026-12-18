@@ -734,3 +734,31 @@ Anything not listed is intended to match upstream exactly.
   - Error messages and stack traces are simplified (function name only), and the call
     depth is capped at 256.
   - Type casts (`as`) are identity operations and `is` only checks builtin Variant types.
+
+## GDScript VM language features
+
+- `match` compiles to a subject slot plus per-pattern tests with back-patched failure
+  jumps: literals and expressions compare with `==`, `var name` binds a local (visible in
+  the guard and body), `_` and `...` always match, array patterns check the element count
+  before binding each position, and dictionary patterns check `key in value` before
+  binding each entry. Multiple patterns per branch share one body.
+- Lambdas compile to anonymous functions (`lambda@N`) appended to the script's function
+  table and evaluate to `Callable::Object { object: self, method: "lambda@N" }`, so the
+  VM dispatches them exactly like methods. Method references (`greet`, `self.greet`) and
+  signal values are produced the same way.
+- `Callable.call()` and `Array.map/filter/reduce/any/all` invoke callables through
+  `Vm::call_callable`.
+- `signal` declarations are recorded in `CompiledScript::signals`; reading one yields a
+  `Signal` handle. `connect`/`disconnect`/`is_connected`/`emit` on the handle and
+  `Object.emit_signal()`/`connect()`/`disconnect()`/`is_connected()` are handled by the
+  VM, which invokes the connected callables itself.
+- Object ids come from a process-wide counter so the shared signal table cannot mix
+  connections between VMs (tests run in parallel).
+- Deviations:
+  - Lambdas capture `self` (members work) but not the enclosing function's locals.
+  - `match` array patterns require an exact element count (`Rest` is a wildcard, not a
+    slice binding) and dictionary patterns only check literal keys.
+  - Signal connections have no `CONNECT_ONE_SHOT`/`CONNECT_DEFERRED` flags, no
+    `Callable.bind()`/`unbind()`, and no `Object.free()`-style cleanup.
+  - `Callable` equality follows the core `same_callable` rules (custom callables compare
+    by pointer, object callables by object and method).

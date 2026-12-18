@@ -7,12 +7,20 @@
 
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use bodot_core::math::{Color, Rect2, Vector2, Vector2i, Vector3, Vector3i, Vector4, Vector4i};
 use bodot_core::string::GString;
-use bodot_core::variant::{evaluate, Array, Dictionary, Variant, VariantOperator};
+use bodot_core::string_name::StringName;
+use bodot_core::variant::{
+    evaluate, Array, Callable, Dictionary, Signal, Variant, VariantOperator,
+};
 
 use super::bytecode::{CompiledFunction, CompiledScript, Op};
+
+/// Object ids are unique for the whole process so the shared signal table
+/// cannot mix connections between VMs.
+static NEXT_OBJECT_ID: AtomicU64 = AtomicU64::new(1);
 
 struct Instance {
     script: Rc<CompiledScript>,
@@ -22,7 +30,6 @@ struct Instance {
 /// A stack-based GDScript virtual machine.
 pub struct Vm {
     objects: HashMap<u64, Instance>,
-    next_object: u64,
     output: Vec<String>,
     errors: Vec<String>,
     echo: bool,
@@ -39,7 +46,6 @@ impl Vm {
     pub fn new() -> Self {
         Self {
             objects: HashMap::new(),
-            next_object: 0,
             output: Vec::new(),
             errors: Vec::new(),
             echo: false,
@@ -100,8 +106,7 @@ impl Vm {
         script: Rc<CompiledScript>,
         args: Vec<Variant>,
     ) -> Result<Variant, String> {
-        self.next_object += 1;
-        let id = self.next_object;
+        let id = NEXT_OBJECT_ID.fetch_add(1, Ordering::Relaxed);
         let mut members = HashMap::new();
         for (name, default) in script.members.iter().zip(script.member_defaults.iter()) {
             members.insert(name.clone(), default.clone().unwrap_or(Variant::Nil));
@@ -132,6 +137,9 @@ impl Vm {
         let Variant::Object(id) = object else {
             return self.call_builtin_method(object, name, args);
         };
+        if let Some(value) = self.call_object_signal_method(*id, name, &args)? {
+            return Ok(value);
+        }
         let script = match self.objects.get(id) {
             Some(instance) => instance.script.clone(),
             None => return Err("Invalid instance.".to_string()),
@@ -345,7 +353,10 @@ impl Vm {
                     };
                     let value = match script.function(&name).cloned() {
                         Some(callee) => self.exec(self_id, &callee, args)?,
-                        None => self.call_builtin(&name, args)?,
+                        None => match self.call_object_signal_method(self_id, &name, &args)? {
+                            Some(value) => value,
+                            None => self.call_builtin(&name, args)?,
+                        },
                     };
                     stack.push(value);
                 }
@@ -435,19 +446,106 @@ impl Vm {
                     let message = pop(&mut stack)?;
                     return Err(format!("Assertion failed: {}", gd_string(&message)));
                 }
+                Op::MakeCallable(index) => {
+                    let name = function.constant_name(*index);
+                    stack.push(Variant::Callable(Callable::Object {
+                        object: self_id,
+                        method: StringName::new(name),
+                    }));
+                }
+                Op::CallValue { argc } => {
+                    let args = pop_args(&mut stack, *argc)?;
+                    let callable = pop(&mut stack)?;
+                    stack.push(self.call_callable(&callable, args)?);
+                }
             }
         }
         Ok(Variant::Nil)
     }
 
+    /// Handles `Object.emit_signal()`/`connect()`/`disconnect()`/`is_connected()`.
+    fn call_object_signal_method(
+        &mut self,
+        id: u64,
+        name: &str,
+        args: &[Variant],
+    ) -> Result<Option<Variant>, String> {
+        if !matches!(
+            name,
+            "emit_signal" | "connect" | "disconnect" | "is_connected"
+        ) {
+            return Ok(None);
+        }
+        let Some(signal_name) = args.first().and_then(signal_name) else {
+            return Err(format!("{name}() expects a signal name as its first argument."));
+        };
+        let signal = Signal::new(id, &signal_name);
+        match name {
+            "emit_signal" => {
+                let rest = args.get(1..).unwrap_or_default().to_vec();
+                for callable in signal.get_connections() {
+                    self.call_callable(&Variant::Callable(callable), rest.clone())?;
+                }
+                Ok(Some(Variant::Nil))
+            }
+            "connect" | "disconnect" => {
+                let Some(Variant::Callable(callable)) = args.get(1) else {
+                    return Err(format!("{name}() expects a Callable as its second argument."));
+                };
+                if name == "connect" {
+                    signal.connect(callable.clone());
+                } else {
+                    signal.disconnect(callable);
+                }
+                Ok(Some(Variant::Nil))
+            }
+            _ => {
+                let Some(Variant::Callable(callable)) = args.get(1) else {
+                    return Err(
+                        "is_connected() expects a Callable as its second argument.".to_string()
+                    );
+                };
+                Ok(Some(Variant::Bool(signal.is_connected(callable))))
+            }
+        }
+    }
+
+    /// Invokes a `Callable` value (lambdas, method references, custom callables).
+    fn call_callable(
+        &mut self,
+        callable: &Variant,
+        args: Vec<Variant>,
+    ) -> Result<Variant, String> {
+        match callable {
+            Variant::Callable(Callable::Object { object, method }) => {
+                self.call_method(&Variant::Object(*object), method.as_str(), args)
+            }
+            Variant::Callable(Callable::Custom(function)) => Ok(function(&args)),
+            other => Err(format!(
+                "Invalid callable of type '{}'.",
+                other.type_name()
+            )),
+        }
+    }
+
     fn get_member(&mut self, base: &Variant, name: &str) -> Result<Variant, String> {
         match base {
             Variant::Object(id) => match self.objects.get(id) {
-                Some(instance) => Ok(instance
-                    .members
-                    .get(name)
-                    .cloned()
-                    .unwrap_or(Variant::Nil)),
+                Some(instance) => {
+                    if let Some(value) = instance.members.get(name) {
+                        return Ok(value.clone());
+                    }
+                    if instance.script.signals.iter().any(|signal| signal == name) {
+                        return Ok(Variant::Signal(Signal::new(*id, name)));
+                    }
+                    if instance.script.function(name).is_some() {
+                        return Ok(Variant::Callable(Callable::Object {
+                            object: *id,
+                            method: StringName::new(name),
+                        }));
+                    }
+                    Ok(Variant::Nil)
+                }
                 None => Err("Invalid instance.".to_string()),
             },
             Variant::Vector2(value) => match name {
@@ -984,6 +1082,52 @@ impl Vm {
                     }
                     Ok(Variant::Nil)
                 }
+                "map" => {
+                    let callable = argument(0)?.clone();
+                    let mut mapped = Vec::new();
+                    for value in array.to_vec() {
+                        mapped.push(self.call_callable(&callable, vec![value])?);
+                    }
+                    Ok(Variant::Array(Array::from_vec(mapped)))
+                }
+                "filter" => {
+                    let callable = argument(0)?.clone();
+                    let mut kept = Vec::new();
+                    for value in array.to_vec() {
+                        let keep = self.call_callable(&callable, vec![value.clone()])?;
+                        if keep.as_bool() {
+                            kept.push(value);
+                        }
+                    }
+                    Ok(Variant::Array(Array::from_vec(kept)))
+                }
+                "reduce" => {
+                    let callable = argument(0)?.clone();
+                    let mut accumulator = args.get(1).cloned().unwrap_or(Variant::Nil);
+                    for value in array.to_vec() {
+                        accumulator =
+                            self.call_callable(&callable, vec![accumulator, value])?;
+                    }
+                    Ok(accumulator)
+                }
+                "any" => {
+                    let callable = argument(0)?.clone();
+                    for value in array.to_vec() {
+                        if self.call_callable(&callable, vec![value])?.as_bool() {
+                            return Ok(Variant::Bool(true));
+                        }
+                    }
+                    Ok(Variant::Bool(false))
+                }
+                "all" => {
+                    let callable = argument(0)?.clone();
+                    for value in array.to_vec() {
+                        if !self.call_callable(&callable, vec![value])?.as_bool() {
+                            return Ok(Variant::Bool(false));
+                        }
+                    }
+                    Ok(Variant::Bool(true))
+                }
                 _ => Err(format!("Array has no method '{name}()' in the VM yet.")),
             },
             Variant::Dictionary(dictionary) => match name {
@@ -1029,6 +1173,38 @@ impl Vm {
                     "PackedStringArray has no method '{name}()' in the VM yet."
                 )),
             },
+            Variant::Signal(signal) => match name {
+                "emit" => {
+                    for callable in signal.get_connections() {
+                        self.call_callable(&Variant::Callable(callable), args.clone())?;
+                    }
+                    Ok(Variant::Nil)
+                }
+                "connect" | "disconnect" => {
+                    let Some(Variant::Callable(callable)) = args.first() else {
+                        return Err(format!("{name}() expects a Callable."));
+                    };
+                    if name == "connect" {
+                        signal.connect(callable.clone());
+                    } else {
+                        signal.disconnect(callable);
+                    }
+                    Ok(Variant::Nil)
+                }
+                "is_connected" => {
+                    let Some(Variant::Callable(callable)) = args.first() else {
+                        return Err("is_connected() expects a Callable.".to_string());
+                    };
+                    Ok(Variant::Bool(signal.is_connected(callable)))
+                }
+                "get_name" => Ok(Variant::StringName(signal.get_name())),
+                _ => Err(format!("Signal has no method '{name}()' in the VM yet.")),
+            },
+            Variant::Callable(callable) => match name {
+                "call" => self.call_callable(base, args),
+                "is_valid" => Ok(Variant::Bool(callable.is_valid())),
+                _ => Err(format!("Callable has no method '{name}()' in the VM yet.")),
+            },
             Variant::Vector2(value) => match name {
                 "length" => Ok(Variant::Float((value.length()) as f64)),
                 "length_squared" => Ok(Variant::Float((value.length_squared()) as f64)),
@@ -1067,6 +1243,14 @@ impl Vm {
                 other.type_name()
             )),
         }
+    }
+}
+
+fn signal_name(value: &Variant) -> Option<String> {
+    match value {
+        Variant::String(name) => Some(name.as_str().to_string()),
+        Variant::StringName(name) => Some(name.as_str().to_string()),
+        _ => None,
     }
 }
 

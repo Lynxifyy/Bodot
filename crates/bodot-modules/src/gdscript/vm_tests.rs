@@ -183,3 +183,124 @@ fn reports_assertion_failures() {
     );
     assert!(message.contains("Assertion failed"), "{message}");
 }
+
+#[test]
+fn runs_match_statements() {
+    let output = run(
+        "func describe(value: int) -> String:\n\
+         \tmatch value:\n\
+         \t\t0:\n\
+         \t\t\treturn \"zero\"\n\
+         \t\t1, 2:\n\
+         \t\t\treturn \"small\"\n\
+         \t\t_:\n\
+         \t\t\treturn \"big\"\n\
+         \n\
+         func _ready() -> void:\n\
+         \tprint(describe(0), \" \", describe(2), \" \", describe(9))\n",
+    );
+    assert_eq!(output, vec!["zero small big"]);
+}
+
+#[test]
+fn runs_match_with_bindings_and_guards() {
+    let output = run(
+        "func _ready() -> void:\n\
+         \tfor value in [1, 2, 3]:\n\
+         \t\tmatch value:\n\
+         \t\t\tvar x when x > 2:\n\
+         \t\t\t\tprint(\"large \", x)\n\
+         \t\t\t_:\n\
+         \t\t\t\tprint(\"small \", value)\n",
+    );
+    assert_eq!(output, vec!["small 1", "small 2", "large 3"]);
+}
+
+#[test]
+fn runs_array_patterns() {
+    let output = run(
+        "func _ready() -> void:\n\
+         \tvar pair := [3, 4]\n\
+         \tmatch pair:\n\
+         \t\t[1, var second]:\n\
+         \t\t\tprint(\"one and \", second)\n\
+         \t\t[var first, var second]:\n\
+         \t\t\tprint(\"two: \", first + second)\n\
+         \t\t_:\n\
+         \t\t\tprint(\"other\")\n",
+    );
+    assert_eq!(output, vec!["two: 7"]);
+}
+
+#[test]
+fn runs_lambdas_and_callables() {
+    let output = run(
+        "func _ready() -> void:\n\
+         \tvar double := func(value: int) -> int:\n\
+         \t\treturn value * 2\n\
+         \tprint(double.call(4))\n\
+         \tvar values := [1, 2, 3]\n\
+         \tprint(values.map(double))\n\
+         \tvar is_even := func(value: int) -> bool:\n\
+         \t\treturn value % 2 == 0\n\
+         \tprint(values.filter(is_even))\n\
+         \tvar add := func(a: int, b: int) -> int:\n\
+         \t\treturn a + b\n\
+         \tprint(values.reduce(add, 0))\n",
+    );
+    assert_eq!(output, vec!["8", "[2, 4, 6]", "[2]", "6"]);
+}
+
+#[test]
+fn runs_method_references() {
+    let output = run(
+        "func greet(name: String) -> String:\n\
+         \treturn \"hi \" + name\n\
+         \n\
+         func _ready() -> void:\n\
+         \tvar callback := greet\n\
+         \tprint(callback.call(\"bodot\"))\n\
+         \tprint(self.greet(\"self\"))\n",
+    );
+    assert_eq!(output, vec!["hi bodot", "hi self"]);
+}
+
+#[test]
+fn runs_signal_connect_and_emit() {
+    let output = run(
+        "signal died\n\
+         \n\
+         var deaths := 0\n\
+         \n\
+         func on_died(reason: String) -> void:\n\
+         \tdeaths += 1\n\
+         \tprint(\"died: \", reason)\n\
+         \n\
+         func _ready() -> void:\n\
+         \tdied.connect(on_died)\n\
+         \tdied.emit(\"fire\")\n\
+         \tprint(\"deaths=\", deaths)\n\
+         \tdied.disconnect(on_died)\n\
+         \tdied.emit(\"again\")\n\
+         \tprint(\"deaths=\", deaths)\n",
+    );
+    assert_eq!(output, vec!["died: fire", "deaths=1", "deaths=1"]);
+}
+
+#[test]
+fn runs_emit_signal_with_lambda_connection() {
+    let output = run(
+        "signal scored\n\
+         \n\
+         var total := 0\n\
+         \n\
+         func _ready() -> void:\n\
+         \tvar add_points := func(points: int) -> void:\n\
+         \t\ttotal += points\n\
+         \tscored.connect(add_points)\n\
+         \temit_signal(\"scored\", 3)\n\
+         \temit_signal(\"scored\", 4)\n\
+         \tprint(total, \" \", scored.is_connected(add_points))\n",
+    );
+    assert_eq!(output, vec!["7 true"]);
+}

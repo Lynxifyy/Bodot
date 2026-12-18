@@ -143,9 +143,15 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       class members and methods, `if`/`while`/`for`/`break`/`continue`/`return`, arrays,
       dictionaries, string/array/dictionary methods, the `@GlobalScope` math set, and
       `bodot --run-script` (runs `_init` then `_ready`).
-- [ ] GDScript VM completion: `match`, lambdas/`Callable`, `super` calls, `await`
-      suspension and coroutines, signals, the full builtin method surface, and scene-tree
-      integration (`Node` lifecycle, `_process`/`_physics_process`).
+- [x] GDScript VM language features: `match` (literal/expression/bind/wildcard/array/
+      dictionary patterns, guards, multiple patterns), lambdas compiled to anonymous
+      functions and exposed as `Callable` values, method references, `Callable.call`,
+      `Array.map`/`filter`/`reduce`/`any`/`all`, and signals (`signal` members as `Signal`
+      values with `connect`/`disconnect`/`is_connected`/`emit`, plus
+      `Object.emit_signal`).
+- [ ] GDScript VM completion: `super` calls and script inheritance, `await` suspension
+      and coroutines, the full builtin method surface, and scene-tree integration
+      (`Node` lifecycle, `_process`/`_physics_process`).
 - [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).
 - GDExtension C ABI compatibility layer; glTF/FBX/OBJ import; regex, JSON, WebSocket, ENet,
   multiplayer, CSG, GridMap, navigation, text servers.
