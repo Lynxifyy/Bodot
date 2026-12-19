@@ -8339,8 +8339,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 24,
+    "implemented_properties": 8
    },
    "inherits": "Resource",
    "methods": [
@@ -8381,7 +8381,7 @@
     "up_vector_enabled"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "CurveTexture": {
@@ -12750,8 +12750,8 @@
     "TONE_MAPPER_REINHARDT"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 2,
+    "implemented_properties": 100
    },
    "inherits": "Resource",
    "methods": [
@@ -12862,7 +12862,7 @@
     "volumetric_fog_temporal_reprojection_enabled"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Expression": {
@@ -24311,7 +24311,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2
    },
    "inherits": "Node3D",
    "methods": [],
@@ -24324,7 +24324,7 @@
     "curve_changed",
     "debug_color_changed"
    ],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "PathFollow2D": {
@@ -29091,8 +29091,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 15,
+    "implemented_properties": 10
    },
    "inherits": "Node3D",
    "methods": [
@@ -29126,7 +29126,7 @@
     "target_position"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Rect2": {
@@ -34631,8 +34631,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 4,
+    "implemented_properties": 4
    },
    "inherits": "Node3D",
    "methods": [
@@ -34649,7 +34649,7 @@
     "spring_length"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "SpringBoneCollision3D": {
@@ -43702,7 +43702,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 3
    },
    "inherits": "Node",
    "methods": [],
@@ -43713,7 +43713,7 @@
     "environment"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "X509Certificate": {

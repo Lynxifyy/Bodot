@@ -61,6 +61,9 @@ pub fn init_scene_classes() {
     crate::surface_tool::init_surface_tool_classes();
     crate::camera_3d::init_camera_3d_classes();
     crate::light_3d::init_light_3d_classes();
+    crate::curve_3d::init_curve_classes();
+    crate::ray_cast_3d::init_ray_cast_classes();
+    crate::environment::init_environment_classes();
     crate::multimesh::init_multimesh_classes();
     if class_db().class_exists("PackedScene") {
         return;

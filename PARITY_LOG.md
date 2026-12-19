@@ -1246,3 +1246,40 @@ Anything not listed is intended to match upstream exactly.
   `immediate_mesh_commits_surfaces` (536 workspace tests).
 - `tools/sync_manifest_status.py` also recognises `subdivision_property!("...")` and
   `text_prop!("...")` registrations. 98 classes registered, 22 `parity_verified`.
+
+## 2026-12-19 — Environment, Curve3D/Path3D, RayCast3D/SpringArm3D
+
+Verified against the manifest (6 classes): `Environment` (100 props, 2 methods),
+`WorldEnvironment` (3 props), `Curve3D` (24 methods, 8 props), `Path3D`,
+`RayCast3D` (15 methods, 10 props), `SpringArm3D` (4 methods, 4 props).
+
+Deviations and unknowns, recorded rather than silently guessed:
+
+- `Environment` defaults are the documented Godot 4 values for every setting whose
+  default is stated in the class reference. Four values could not be confirmed from
+  this repository and follow the upstream constants as best known:
+  `sdfgi_cascades = 3` (SDFGI_CASCADES_4), `sdfgi_y_scale = 0` (50 %),
+  `glow_blend_mode = 2` (SOFTLIGHT) and `tonemap_agx_white = 16.29`.
+  The setters clamp the values upstream clamps (glow levels >= 0, `sdfgi_cascades`
+  0..5, `ssr_max_steps >= 1`, `background_camera_feed_id >= 1`,
+  `sdfgi_min_cell_size >= 0.001`); everything else is stored verbatim.
+- `Environment` properties are stored in a name-keyed table driven by one macro
+  (`env_properties!`), so the manifest scanner learns them from the table.
+- `Curve3D` baking subdivides each cubic segment by midpoint until the chord is at
+  most `bake_interval` (max depth 10). Upstream's recursion limit and its exact
+  per-segment sampling count are not reproduced bit-for-bit; arc lengths therefore
+  differ by the tessellation error (~1e-3 on the test curves). `sample_baked`
+  interpolates linearly and ignores the `cubic` flag; `sample_baked_with_rotation`
+  derives the frame from a parallel-transported up vector.
+- `Curve3D` registers the indexed properties as the literal manifest names
+  (`point_{index}/position` and friends). `Object` has no dynamic property hook
+  yet, so `point_0/position` style access is not resolved; the indexed
+  `set_point_*`/`get_point_*` methods are the supported path.
+- `RayCast3D` queries `PhysicsServer3D.intersect_ray` on the default space. The
+  server's `collide_with_areas`/`collide_with_faces` arguments are accepted but
+  only bodies are tested, `hit_from_inside` is not implemented (a ray starting
+  inside a shape reports no hit), and `get_collision_face_index` always returns
+  -1 because the ray query does not carry triangle indices.
+- `SpringArm3D` casts a ray down the arm axis; the configured `shape` is not swept
+  because `cast_motion` is still missing on `PhysicsServer3D`. With a shape set the
+  arm therefore behaves like a point probe.

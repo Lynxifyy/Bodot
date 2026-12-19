@@ -28,6 +28,9 @@ from pathlib import Path
 
 CLASS_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"|register_joint_class\(\s*"([^"]+)"')
 METHOD_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults)\(\s*"([^"]+)"')
+PROPERTY_TABLE_RE = re.compile(r"\w+_properties!\s*\{([^}]*)\}", re.S)
+PROPERTY_ROW_RE = re.compile(r'^\s*"([^"]+)"\s*,', re.M)
+
 PROPERTY_RE = re.compile(
     r'(?:(?:PropertyInfo::new\(|prop\(|property\(|subdivision_property!\(|text_prop!\(|'
     r'\w*property!\(\s*(?:[A-Za-z_][\w:<>]*,\s*)?))\s*"([^"]+)"'
@@ -57,6 +60,9 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
     tested: set[str] = set()
     for path in sorted(crates.rglob("*.rs")):
         text = path.read_text(encoding="utf-8", errors="replace")
+        table_props = set()
+        for table in PROPERTY_TABLE_RE.findall(text):
+            table_props.update(PROPERTY_ROW_RE.findall(table))
         starts = [
             (m.start(), next(g for g in m.groups() if g))
             for m in CLASS_RE.finditer(text)
@@ -69,6 +75,7 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             )
             entry["methods"].update(METHOD_RE.findall(region))
             entry["properties"].update(PROPERTY_RE.findall(region))
+            entry["properties"].update(table_props)
             entry["files"].add(path.name)
         for match in TEST_MOD_RE.finditer(text):
             tail = text[match.end():]

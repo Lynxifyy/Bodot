@@ -155,10 +155,17 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       `OmniLight3D`/`SpotLight3D` (all parameters, correlated colour), `MultiMesh` and
       `MultiMeshInstance3D` (transform/color/custom-data buffers, merged AABB). Camera
       projection and view transforms are pushed to `bodot-servers::rendering`.
+- [x] `Environment` (all 100 render settings incl. glow levels, SDFGI, SSAO/SSIL/SSR,
+      volumetric fog; `get/set_glow_level`) and `WorldEnvironment` (environment,
+      camera attributes, compositor slots).
+- [x] `Curve3D` (cubic control points, adaptive baking by `bake_interval`, arc-length
+      sampling, tilt/up-vector frames, `tessellate`/`tessellate_even_length`, closest
+      point/offset) and `Path3D`.
+- [x] `RayCast3D` (cached ray queries against the default 3D space, exceptions, mask
+      bits) and `SpringArm3D` (ray cast down +Z, children placed at the hit length).
 - [ ] 3D render nodes remaining: `Sprite3D`, `Label3D`, `Decal`, `GPUParticles3D`/
-      `CPUParticles3D`, `ReflectionProbe`, `VoxelGI`/`LightmapGI`, `Path3D`/`Curve3D`,
-      `RayCast3D`/`ShapeCast3D`/`SpringArm3D`, `GridMap`/`MeshLibrary`, `Environment`/
-      `WorldEnvironment`, `FogVolume`, `NavigationRegion3D`.
+      `CPUParticles3D`, `ReflectionProbe`, `VoxelGI`/`LightmapGI`, `ShapeCast3D`,
+      `GridMap`/`MeshLibrary`, `FogVolume`, `NavigationRegion3D`.
 - [ ] `RenderingServer` camera/viewport notifications: `Camera3D` pushes its transform when
       its projection changes or it enters the tree; movement updates arrive with the
       transform-changed notification plumbing the Vulkan pass needs.
