@@ -689,14 +689,58 @@ Anything not listed is intended to match upstream exactly.
   - `INT_AS_ENUM_WITHOUT_MATCH`, `RETURN_VALUE_DISCARDED`, `STATIC_CALLED_ON_INSTANCE`,
     `UNSAFE_VOID_RETURN` and `MISSING_TOOL` are not implemented yet.
 
+## `bodot-servers`
+
+### `PhysicsServer2D` narrow phase
+- Upstream: `servers/physics_2d` uses SAT with reference-face clipping for convex pairs,
+  dedicated circle/capsule manifolds and one-sided concave segments.
+- Bodot: circles and capsules reduce to a point or segment *core* plus a radius and use a
+  closest-feature contact (one point); polygon pairs use SAT plus reference-face clipping
+  (up to two points); concave shapes are one-sided segment soup; world boundaries are
+  half-planes.
+- Consequence: a capsule lying flat on a polygon reports one contact at the closest
+  feature, where upstream reports two (one per cap). It rests and slides correctly but
+  tips slightly sooner under torque.
+- Removable: add a segment-vs-face manifold that emits both endpoints when the core
+  segment is parallel to the reference face.
+
+### `PhysicsServer2D` solver
+- Upstream: 16 solver iterations, Baumgarte bias from `contact_max_allowed_penetration`,
+  restitution below a 1 px/s threshold ignored, friction `sqrt(mu_a * mu_b)`.
+- Bodot: same defaults and formulas; sequential impulses with accumulated normal and
+  tangent impulses; bias factor `0.2 / dt` capped at 10 px/s; bodies sleep using the space
+  thresholds and wake when an awake body moving faster than 0.1 px/s touches them.
+- `GRAVITY_IS_POINT` and `GRAVITY_POINT_UNIT_DISTANCE` are stored but gravity is always
+  uniform; point gravity needs a per-body gravity evaluation at the body origin.
+
+### `PhysicsServer2D` areas
+- Gravity override modes (`DISABLED`, `COMBINE`, `COMBINE_REPLACE`, `REPLACE`,
+  `REPLACE_COMBINE`) are implemented with priority ordering; linear/angular damp override
+  modes are applied the same way.
+- `area_set_monitor_callback` calls the callback with
+  `(status, area_object_id, area_shape_index, body_shape_index, body_rid)`; upstream passes
+  `(status, area_rid, area_object_id, area_shape_index, local_shape_index)`. The body RID is
+  more useful in Bodot because `Area2D` signals are not wired yet.
+
+### `PhysicsServer2D` surface
+- Not registered yet, therefore `not_started`/`in_progress` in the manifest rather than
+  stubbed: all joint methods (`joint_*`, `pin_joint_*`, `damped_spring_joint_*`),
+  `body_test_motion`, `body_set_force_integration_callback`,
+  `body_set_state_sync_callback`, `body_set_shape_as_one_way_collision`, the
+  `PhysicsDirectSpaceState2D.*_into` variants, `cast_motion`, `collide_shape`, and the
+  direct-body contact accessors (`get_contact_*`, `get_velocity_at_local_position`).
+- CCD mode is stored and returned but not applied.
+- `SegmentShape2D` collides one-sided (like a concave segment); upstream collides both
+  sides.
+
 ## Not yet implemented (tracked, not silently dropped)
 
-- Compressed/encrypted `FileAccess`, ZIP mounting, `RegEx`.
+- Compressed/encrypted `FileAccess`, ZIP mounting, `HTTPClient`, `StreamPeer*`,
+  `PacketPeer*`, `Translation`, `HashingContext`, `Crypto` bindings.
 - Binary scenes (`.scn`) and the `_bundled` `PackedScene` payload.
-- Scene connections/signal emission (needs GDScript).
 - UID cache integration for saved resources (UIDs currently written as invalid).
-- Everything in `bodot-drivers`, `bodot-servers`, `bodot-modules`, `bodot-platform`,
-  `bodot-editor`, `bodot-main` beyond their crate scaffolds.
+- `bodot-drivers`, `bodot-platform`, `bodot-editor` and `bodot-main` beyond their crate
+  scaffolds (no rendering, display server, editor or export pipeline yet).
 
 ## GDScript compiler and VM
 

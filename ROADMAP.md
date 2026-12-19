@@ -98,11 +98,16 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - Audio drivers (CoreAudio/WASAPI/ALSA/AAudio), text shaping (FreeType/HarfBuzz ports via
   `bodot-modules`), image codecs.
 
-### M6 — Servers
-- RenderingServer: Forward+/Mobile/Compatibility, shadows, SDFGI/VoxelGI/LightmapGI,
-  particles, multimesh, compositor effects, drawable textures.
-- PhysicsServer2D/3D with Jolt-compatible 3D behavior; AudioServer; NavigationServer2D/3D;
-  DisplayServer; TextServer; XRServer.
+### M6 — Servers (in progress)
+- [x] `PhysicsServer2D` (`bodot-servers/src/physics_2d`): spaces, static/kinematic/rigid
+      bodies, areas with gravity and damp overrides, all 2D shape types, the contact solver
+      with restitution/friction/sleeping, body and area state, direct space and body state
+      objects, ray/point/shape/rest queries, monitor callbacks. 99 of 119 upstream methods.
+- [ ] `PhysicsServer2D` joints, `body_test_motion`, CCD application, `*_into` query
+      variants, `cast_motion`/`collide_shape`, direct-body contact accessors.
+- [ ] `PhysicsServer3D` (Jolt-compatible behavior), `RenderingServer` (Forward+/Mobile/
+      Compatibility, shadows, GI, particles, multimesh, compositor effects),
+      `AudioServer`, `NavigationServer2D/3D`, `DisplayServer`, `TextServer`, `XRServer`.
 
 ### M7 — Scene (in progress)
 - [x] `Node`/`CanvasItem`/`Node2D` lifecycle, names (`@N` dedup), groups, ownership,
@@ -123,6 +128,8 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       resumes `await`), `Node` signals (`tree_entered`/`tree_exited`/`ready`).
 - [ ] `Control` themes/focus/theme overrides and the full `Range`/`Button`/`Label` widget set;
       `Window`/`Viewport`/`SubViewport` drawing and viewport textures.
+- [ ] `RigidBody2D`/`StaticBody2D`/`CharacterBody2D`/`Area2D`/`CollisionShape2D` nodes on top
+      of `PhysicsServer2D` (shapes, collision layers, `move_and_slide`, `body_entered`).
 - [ ] AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.
 
 ### M8 — Modules
@@ -250,7 +257,7 @@ on-device tests → update the manifest and this roadmap → next item.
 
 ## Current position
 
-Baseline is green: `cargo build`, 476 tests, `cargo clippy --workspace --all-targets --
+Baseline is green: `cargo build`, 492 tests, `cargo clippy --workspace --all-targets --
 -D warnings` and `tools/sync_manifest_status.py --check` all pass. The toolchain used is
 Debian's `rustc 1.85.1`; install `cargo`, `rustc` and `rust-clippy` from apt on a fresh
 container.
@@ -259,8 +266,10 @@ Landed: the `bodot-core` value/variant/container/IO layers, `Object`/`ClassDB`, 
 `.res`/`.scn`, the GDScript 2.0 front end and VM, the node/2D/GUI scene subset above, the
 M12 budget + terrain streamer, and the CLI.
 
-30 of 1112 classes are registered in `ClassDB` (4 verified, 26 in progress). The next
-phases are ordered as: M6 `PhysicsServer2D` and the 2D body nodes (M7), then
-`PhysicsServer3D`, then the rendering/driver layer (M5/M6), `DisplayServer` (M9), the
-editor/export pipeline (M10), GDScript completion (M8), and finally the mobile controller
-(M11) with on-device verification (M13) and demo-project validation (M14).
+44 of 1112 classes are registered in `ClassDB` (4 verified, 40 in progress), including
+`PhysicsServer2D` at 99/119 methods and its direct-state and query-parameter classes. The
+next phases are ordered as: the 2D body nodes on top of the physics server (M7), the
+remaining `PhysicsServer2D` surface (joints, motion tests, CCD), `PhysicsServer3D`, then
+the rendering/driver layer (M5/M6), `DisplayServer` (M9), the editor/export pipeline (M10),
+GDScript completion (M8), and finally the mobile controller (M11) with on-device
+verification (M13) and demo-project validation (M14).

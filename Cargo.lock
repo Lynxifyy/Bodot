@@ -41,6 +41,7 @@ dependencies = [
  "bodot-core",
  "bodot-modules",
  "bodot-scene",
+ "bodot-servers",
 ]
 
 [[package]]

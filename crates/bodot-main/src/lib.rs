@@ -6,6 +6,7 @@ use bodot_core::io::fs;
 use bodot_core::io::project::ProjectSettings;
 use bodot_scene::scene_tree::{create_scene_tree, should_quit, tick, SceneTreeState};
 use bodot_scene::{change_scene, init_scene_classes};
+use bodot_servers::init_server_classes;
 use std::path::PathBuf;
 
 /// Parsed command line (`main/main.cpp` argument subset implemented so far).
@@ -210,6 +211,7 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             return Ok(1);
         }
         init_scene_classes();
+        init_server_classes();
         let analysis = bodot_modules::gdscript::analyze(&script);
         for warning in &analysis.warnings {
             eprintln!("warning: {warning}");
@@ -295,6 +297,7 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             return Ok(1);
         }
         init_scene_classes();
+        init_server_classes();
         let cache = config
             .path
             .as_ref()
@@ -361,6 +364,7 @@ pub fn run(config: &RunConfig) -> Result<i32> {
     }
     let settings = ProjectSettings::load(fs::project_dir())?;
     init_scene_classes();
+    init_server_classes();
     bodot_modules::gdscript::init_gdscript_classes();
     let scene_path = match main_scene(&settings, config) {
         Some(path) => path,

@@ -365,11 +365,11 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PhysicsCastMotionResult3D` | `RefCounted` | 0 | 2 | 0 |
 | [ ] | `PhysicsCollideShapeResult2D` | `RefCounted` | 3 | 1 | 0 |
 | [ ] | `PhysicsCollideShapeResult3D` | `RefCounted` | 3 | 1 | 0 |
-| [ ] | `PhysicsDirectBodyState2D` | `Object` | 28 | 14 | 0 |
+| [~] | `PhysicsDirectBodyState2D` | `Object` | 28 | 14 | 0 |
 | [ ] | `PhysicsDirectBodyState2DExtension` | `PhysicsDirectBodyState2D` | 48 | 0 | 0 |
 | [ ] | `PhysicsDirectBodyState3D` | `Object` | 28 | 16 | 0 |
 | [ ] | `PhysicsDirectBodyState3DExtension` | `PhysicsDirectBodyState3D` | 50 | 0 | 0 |
-| [ ] | `PhysicsDirectSpaceState2D` | `Object` | 12 | 0 | 0 |
+| [~] | `PhysicsDirectSpaceState2D` | `Object` | 12 | 0 | 0 |
 | [ ] | `PhysicsDirectSpaceState2DExtension` | `PhysicsDirectSpaceState2D` | 7 | 0 | 0 |
 | [ ] | `PhysicsDirectSpaceState3D` | `Object` | 12 | 0 | 0 |
 | [ ] | `PhysicsDirectSpaceState3DExtension` | `PhysicsDirectSpaceState3D` | 8 | 0 | 0 |
@@ -381,18 +381,18 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PhysicsIntersectRayResult3D` | `RefCounted` | 0 | 7 | 0 |
 | [ ] | `PhysicsIntersectShapeResult2D` | `RefCounted` | 5 | 1 | 0 |
 | [ ] | `PhysicsIntersectShapeResult3D` | `RefCounted` | 5 | 1 | 0 |
-| [ ] | `PhysicsPointQueryParameters2D` | `RefCounted` | 0 | 6 | 0 |
+| [~] | `PhysicsPointQueryParameters2D` | `RefCounted` | 0 | 6 | 0 |
 | [ ] | `PhysicsPointQueryParameters3D` | `RefCounted` | 0 | 5 | 0 |
-| [ ] | `PhysicsRayQueryParameters2D` | `RefCounted` | 1 | 7 | 0 |
+| [~] | `PhysicsRayQueryParameters2D` | `RefCounted` | 1 | 7 | 0 |
 | [ ] | `PhysicsRayQueryParameters3D` | `RefCounted` | 1 | 8 | 0 |
-| [ ] | `PhysicsServer2D` | `Object` | 119 | 0 | 0 |
+| [~] | `PhysicsServer2D` | `Object` | 119 | 0 | 0 |
 | [ ] | `PhysicsServer2DExtension` | `PhysicsServer2D` | 140 | 0 | 0 |
 | [ ] | `PhysicsServer2DManager` | `Object` | 2 | 0 | 0 |
 | [ ] | `PhysicsServer3D` | `Object` | 177 | 0 | 0 |
 | [ ] | `PhysicsServer3DExtension` | `PhysicsServer3D` | 198 | 0 | 0 |
 | [ ] | `PhysicsServer3DManager` | `Object` | 2 | 0 | 0 |
 | [ ] | `PhysicsServer3DRenderingServerHandler` | `Object` | 6 | 0 | 0 |
-| [ ] | `PhysicsShapeQueryParameters2D` | `RefCounted` | 0 | 9 | 0 |
+| [~] | `PhysicsShapeQueryParameters2D` | `RefCounted` | 0 | 9 | 0 |
 | [ ] | `PhysicsShapeQueryParameters3D` | `RefCounted` | 0 | 9 | 0 |
 | [ ] | `PhysicsTestMotionParameters2D` | `RefCounted` | 0 | 7 | 0 |
 | [ ] | `PhysicsTestMotionParameters3D` | `RefCounted` | 0 | 8 | 0 |

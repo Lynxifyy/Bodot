@@ -28,7 +28,7 @@ from pathlib import Path
 
 CLASS_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"')
 METHOD_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults)\(\s*"([^"]+)"')
-PROPERTY_RE = re.compile(r'PropertyInfo::new\(\s*"([^"]+)"')
+PROPERTY_RE = re.compile(r'(?:PropertyInfo::new\(|prop\()\s*"([^"]+)"')
 TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
 TABLE_ROW_RE = re.compile(r"^\| (\[[ x~]\]) \| `([^`]+)` \|(.*)$", re.MULTILINE)
 
