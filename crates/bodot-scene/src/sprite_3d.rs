@@ -12,53 +12,8 @@ use bodot_core::object::{class_db, method, method_with_defaults, property, regis
 use bodot_core::variant::{
     Array, Dictionary, PackedInt32Array, PackedVector3Array, Variant, VariantType,
 };
-use std::collections::BTreeMap;
 
-macro_rules! prop_class {
-    ($state:ident, $($name:literal, $ty:ident, $default:expr;)*) => {
-        #[derive(Clone, Debug)]
-        pub struct $state {
-            pub values: BTreeMap<&'static str, Variant>,
-        }
-
-        impl Default for $state {
-            fn default() -> Self {
-                let mut values = BTreeMap::new();
-                $(values.insert($name, $default);)*
-                Self { values }
-            }
-        }
-
-        impl $state {
-            /// Every property the class registers, in manifest order.
-            pub const PROPERTIES: &'static [(&'static str, VariantType)] =
-                &[$(($name, VariantType::$ty)),*];
-
-            fn register(builder: ClassInfo) -> ClassInfo {
-                $(
-                    let builder = builder.property(property(
-                        $name,
-                        VariantType::$ty,
-                        |object| {
-                            object
-                                .state::<$state>()
-                                .and_then(|state| state.values.get($name).cloned())
-                                .unwrap_or(Variant::Nil)
-                        },
-                        |object, value| {
-                            if let Some(state) = object.state_mut::<$state>() {
-                                state.values.insert($name, value);
-                            }
-                        },
-                    ));
-                )*
-                builder
-            }
-        }
-    };
-}
-
-prop_class! {
+crate::prop_class! {
     SpriteBase3DState,
     "alpha_antialiasing_edge", Float, Variant::Float(0.0);
     "alpha_antialiasing_mode", Int, Variant::Int(0);
@@ -82,7 +37,7 @@ prop_class! {
     "transparent", Bool, Variant::Bool(true);
 }
 
-prop_class! {
+crate::prop_class! {
     Sprite3DState,
     "frame", Int, Variant::Int(0);
     "frame_coords", Vector2i, Variant::Vector2i(Vector2i::ZERO);
@@ -93,7 +48,7 @@ prop_class! {
     "vframes", Int, Variant::Int(1);
 }
 
-prop_class! {
+crate::prop_class! {
     AnimatedSprite3DState,
     "animation", String, Variant::String(bodot_core::string::GString::from_utf8("default"));
     "autoplay", String, Variant::String(bodot_core::string::GString::from_utf8(""));
@@ -103,7 +58,7 @@ prop_class! {
     "sprite_frames", Object, Variant::Nil;
 }
 
-prop_class! {
+crate::prop_class! {
     Label3DState,
     "alpha_antialiasing_edge", Float, Variant::Float(0.0);
     "alpha_antialiasing_mode", Int, Variant::Int(0);
@@ -140,7 +95,7 @@ prop_class! {
     "width", Float, Variant::Float(500.0);
 }
 
-prop_class! {
+crate::prop_class! {
     FogVolumeState,
     "material", Object, Variant::Nil;
     "shape", Int, Variant::Int(0);

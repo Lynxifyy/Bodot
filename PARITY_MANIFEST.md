@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 40 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 44 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **45** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **49** |
 
 ## Upstream unit tests
 
@@ -597,7 +597,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CylinderShape3D` | `Shape3D` | 0 | 2 | 0 |
 | [ ] | `DPITexture` | `Texture2D` | 5 | 6 | 0 |
 | [ ] | `DampedSpringJoint2D` | `Joint2D` | 0 | 4 | 0 |
-| [ ] | `Decal` | `VisualInstance3D` | 2 | 15 | 0 |
+| [x] | `Decal` | `VisualInstance3D` | 2 | 15 | 0 |
 | [ ] | `DirectionalLight2D` | `Light2D` | 0 | 2 | 0 |
 | [x] | `DirectionalLight3D` | `Light3D` | 0 | 9 | 0 |
 | [ ] | `DrawableTexture2D` | `Texture2D` | 7 | 1 | 0 |
@@ -668,8 +668,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Light2D` | `Node2D` | 2 | 15 | 0 |
 | [x] | `Light3D` | `VisualInstance3D` | 3 | 29 | 0 |
 | [ ] | `LightOccluder2D` | `Node2D` | 0 | 3 | 0 |
-| [ ] | `LightmapGI` | `VisualInstance3D` | 0 | 23 | 0 |
-| [ ] | `LightmapGIData` | `Resource` | 6 | 3 | 0 |
+| [x] | `LightmapGI` | `VisualInstance3D` | 0 | 23 | 0 |
+| [x] | `LightmapGIData` | `Resource` | 6 | 3 | 0 |
 | [ ] | `LightmapProbe` | `Node3D` | 0 | 0 | 0 |
 | [ ] | `Lightmapper` | `RefCounted` | 0 | 0 | 0 |
 | [ ] | `LimitAngularVelocityModifier3D` | `SkeletonModifier3D` | 10 | 4 | 0 |
@@ -775,7 +775,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `RayCast3D` | `Node3D` | 15 | 10 | 0 |
 | [~] | `RectangleShape2D` | `Shape2D` | 0 | 1 | 0 |
 | [ ] | `ReferenceRect` | `Control` | 0 | 3 | 0 |
-| [ ] | `ReflectionProbe` | `VisualInstance3D` | 0 | 15 | 0 |
+| [~] | `ReflectionProbe` | `VisualInstance3D` | 0 | 15 | 0 |
 | [ ] | `RemoteTransform2D` | `Node2D` | 1 | 5 | 0 |
 | [ ] | `RemoteTransform3D` | `Node3D` | 1 | 5 | 0 |
 | [ ] | `ResourcePreloader` | `Node` | 6 | 0 | 0 |
@@ -908,7 +908,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `VisibleOnScreenNotifier2D` | `Node2D` | 1 | 2 | 2 |
 | [ ] | `VisibleOnScreenNotifier3D` | `VisualInstance3D` | 1 | 1 | 2 |
 | [x] | `VisualInstance3D` | `Node3D` | 7 | 3 | 0 |
-| [ ] | `VoxelGI` | `VisualInstance3D` | 2 | 4 | 0 |
+| [x] | `VoxelGI` | `VisualInstance3D` | 2 | 4 | 0 |
 | [ ] | `VoxelGIData` | `Resource` | 7 | 7 | 0 |
 | [~] | `Window` | `Viewport` | 84 | 42 | 16 |
 | [ ] | `World2D` | `Resource` | 0 | 4 | 0 |

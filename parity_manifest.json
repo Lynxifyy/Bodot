@@ -8545,8 +8545,8 @@
     "TEXTURE_ORM"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 2,
+    "implemented_properties": 15
    },
    "inherits": "VisualInstance3D",
    "methods": [
@@ -8572,7 +8572,7 @@
     "upper_fade"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Dictionary": {
@@ -17849,7 +17849,7 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 23
    },
    "inherits": "VisualInstance3D",
    "methods": [],
@@ -17880,7 +17880,7 @@
     "use_texture_for_bounces"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "LightmapGIData": {
@@ -17891,8 +17891,8 @@
     "SHADOWMASK_MODE_REPLACE"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 6,
+    "implemented_properties": 3
    },
    "inherits": "Resource",
    "methods": [
@@ -17910,7 +17910,7 @@
     "shadowmask_textures"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "LightmapProbe": {
@@ -29271,7 +29271,23 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1,
+    "missing_properties": [
+     "ambient_color_energy",
+     "ambient_mode",
+     "blend_distance",
+     "box_projection",
+     "cull_mask",
+     "enable_shadows",
+     "intensity",
+     "interior",
+     "max_distance",
+     "mesh_lod_threshold",
+     "origin_offset",
+     "reflection_mask",
+     "size",
+     "update_mode"
+    ]
    },
    "inherits": "VisualInstance3D",
    "methods": [],
@@ -29294,7 +29310,7 @@
     "update_mode"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "RegEx": {
@@ -42898,8 +42914,8 @@
     "SUBDIV_MAX"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 2,
+    "implemented_properties": 4
    },
    "inherits": "VisualInstance3D",
    "methods": [
@@ -42914,7 +42930,7 @@
     "subdiv"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "VoxelGIData": {
