@@ -1362,3 +1362,19 @@ Deviations:
 - The shared `prop_class!` macro now lives in `bodot_scene::props` and keys its
   bag by `String` so dynamic property names (particle params, randomizer
   streams) can be stored.
+
+## 2026-12-19 — Navigation and leaf classes
+
+- `NavigationMesh` keeps vertices and polygon index arrays; `create_from_mesh`
+  clears both because no bake pipeline exists.
+- `NavigationRegion3D`/`NavigationLink3D`/`NavigationObstacle3D`/`NavigationAgent3D`
+  carry their full property surfaces, layer/mask bit helpers and lazily created
+  RIDs. **There is no `NavigationServer3D`**, so nothing is registered in a map,
+  `bake_navigation_mesh` does nothing, `is_baking` is always false, and the agent
+  reports a straight line to `target_position` as its path
+  (`is_target_reachable` is always true).
+- 22 leaf classes added (markers, `CanvasModulate`, `ColorRect`, `Panel`,
+  `Separator`, `ColorPalette`, `Compositor`, `EncodedObjectAsID`, `Tweener`,
+  audio/render/gizmo base types, ...). `Texture` is registered as a `Resource`
+  subclass, but our `Texture2D` still inherits `Resource` directly, so
+  `is_class("Texture")` is false for textures.

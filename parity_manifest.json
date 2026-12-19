@@ -1867,7 +1867,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Resource",
    "methods": [],
@@ -1876,7 +1876,7 @@
     "resource_local_to_scene"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "AnimationNodeObserverBlendSpace": {
@@ -6041,7 +6041,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Node2D",
    "methods": [],
@@ -6050,7 +6050,7 @@
     "color"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "CanvasTexture": {
@@ -7171,7 +7171,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Resource",
    "methods": [],
@@ -7180,7 +7180,7 @@
     "colors"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "ColorPicker": {
@@ -7267,7 +7267,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Control",
    "methods": [],
@@ -7276,7 +7276,7 @@
     "color"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Compositor": {
@@ -7284,7 +7284,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Resource",
    "methods": [],
@@ -7293,7 +7293,7 @@
     "compositor_effects"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "CompositorEffect": {
@@ -12626,7 +12626,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "RefCounted",
    "methods": [],
@@ -12635,7 +12635,7 @@
     "object_id"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Engine": {
@@ -13610,7 +13610,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 1,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -13620,7 +13620,7 @@
    "name": "FramebufferCacheRD",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "FuzzySearch": {
@@ -17225,7 +17225,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 1,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -17235,7 +17235,7 @@
    "name": "JNISingleton",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "core"
   },
   "JSON": {
@@ -18392,7 +18392,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Node2D",
    "methods": [],
@@ -18401,7 +18401,7 @@
     "gizmo_extents"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Marker3D": {
@@ -18409,7 +18409,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Node3D",
    "methods": [],
@@ -18418,7 +18418,7 @@
     "gizmo_extents"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Marshalls": {
@@ -19495,8 +19495,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 20,
+    "implemented_properties": 33
    },
    "inherits": "Node",
    "methods": [
@@ -19565,7 +19565,7 @@
     "velocity_computed",
     "waypoint_reached"
    ],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "NavigationLink2D": {
@@ -19605,8 +19605,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 9,
+    "implemented_properties": 7
    },
    "inherits": "Node3D",
    "methods": [
@@ -19631,7 +19631,7 @@
     "travel_cost"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "NavigationMesh": {
@@ -19651,8 +19651,8 @@
     "SOURCE_GEOMETRY_ROOT_NODE_CHILDREN"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 10,
+    "implemented_properties": 24
    },
    "inherits": "Resource",
    "methods": [
@@ -19695,7 +19695,7 @@
     "vertices_per_polygon"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "NavigationMeshGenerator": {
@@ -19815,8 +19815,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 5,
+    "implemented_properties": 9
    },
    "inherits": "Node3D",
    "methods": [
@@ -19839,7 +19839,7 @@
     "vertices"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "NavigationPathQueryParameters2D": {
@@ -20072,8 +20072,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 9,
+    "implemented_properties": 6
    },
    "inherits": "Node3D",
    "methods": [
@@ -20100,7 +20100,7 @@
     "bake_finished",
     "navigation_mesh_changed"
    ],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "NavigationServer2D": {
@@ -23545,7 +23545,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 1,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -23555,7 +23555,7 @@
    "name": "PackedDataContainerRef",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "PackedFloat32Array": {
@@ -29507,7 +29507,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 1,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -29517,7 +29517,7 @@
    "name": "RenderSceneBuffers",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "RenderSceneBuffersConfiguration": {
@@ -31604,7 +31604,7 @@
     "IMPORT_ORDER_SCENE"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 1,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -31614,7 +31614,7 @@
    "name": "ResourceImporter",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "core"
   },
   "ResourceImporterBMFont": {

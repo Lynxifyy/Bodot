@@ -9,15 +9,15 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 4 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 49 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 59 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **54** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **66** |
 
 ## Upstream unit tests
 
@@ -165,7 +165,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `DTLSServer` | `RefCounted` | 2 | 0 | 0 |
 | [ ] | `Dictionary` | `` | 34 | 0 | 0 |
 | [ ] | `DirAccess` | `RefCounted` | 38 | 2 | 0 |
-| [ ] | `EncodedObjectAsID` | `RefCounted` | 0 | 1 | 0 |
+| [x] | `EncodedObjectAsID` | `RefCounted` | 0 | 1 | 0 |
 | [ ] | `Engine` | `Object` | 27 | 7 | 0 |
 | [ ] | `EngineDebugger` | `Object` | 23 | 0 | 0 |
 | [ ] | `EngineProfiler` | `RefCounted` | 3 | 0 | 0 |
@@ -204,7 +204,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `InputEventShortcut` | `InputEvent` | 0 | 1 | 0 |
 | [ ] | `InputEventWithModifiers` | `InputEventFromWindow` | 2 | 6 | 0 |
 | [ ] | `InputMap` | `Object` | 14 | 0 | 1 |
-| [ ] | `JNISingleton` | `Object` | 1 | 0 | 0 |
+| [~] | `JNISingleton` | `Object` | 1 | 0 | 0 |
 | [ ] | `JSON` | `Resource` | 8 | 1 | 0 |
 | [ ] | `JavaClass` | `RefCounted` | 4 | 0 | 0 |
 | [ ] | `JavaClassWrapper` | `Object` | 4 | 0 | 0 |
@@ -224,7 +224,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PackedByteArray` | `` | 69 | 0 | 0 |
 | [ ] | `PackedColorArray` | `` | 23 | 0 | 0 |
 | [ ] | `PackedDataContainer` | `Resource` | 2 | 0 | 0 |
-| [ ] | `PackedDataContainerRef` | `RefCounted` | 1 | 0 | 0 |
+| [x] | `PackedDataContainerRef` | `RefCounted` | 1 | 0 | 0 |
 | [ ] | `PackedFloat32Array` | `` | 23 | 0 | 0 |
 | [ ] | `PackedFloat64Array` | `` | 23 | 0 | 0 |
 | [ ] | `PackedInt32Array` | `` | 23 | 0 | 0 |
@@ -253,7 +253,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `Resource` | `RefCounted` | 18 | 4 | 2 |
 | [ ] | `ResourceFormatLoader` | `RefCounted` | 11 | 0 | 0 |
 | [ ] | `ResourceFormatSaver` | `RefCounted` | 5 | 0 | 0 |
-| [ ] | `ResourceImporter` | `RefCounted` | 1 | 0 | 0 |
+| [~] | `ResourceImporter` | `RefCounted` | 1 | 0 | 0 |
 | [ ] | `ResourceLoader` | `Object` | 15 | 0 | 0 |
 | [ ] | `ResourceSaver` | `Object` | 6 | 0 | 0 |
 | [ ] | `ResourceUID` | `Object` | 12 | 0 | 0 |
@@ -350,7 +350,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CameraFeed` | `RefCounted` | 16 | 3 | 2 |
 | [ ] | `CameraServer` | `Object` | 5 | 1 | 3 |
 | [ ] | `DisplayServer` | `Object` | 290 | 0 | 1 |
-| [ ] | `FramebufferCacheRD` | `Object` | 1 | 0 | 0 |
+| [~] | `FramebufferCacheRD` | `Object` | 1 | 0 | 0 |
 | [ ] | `MovieWriter` | `Object` | 8 | 0 | 0 |
 | [ ] | `NativeMenu` | `Object` | 71 | 0 | 0 |
 | [ ] | `NavigationPathQueryParameters2D` | `RefCounted` | 0 | 15 | 0 |
@@ -421,7 +421,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `RenderData` | `Object` | 4 | 0 | 0 |
 | [ ] | `RenderDataExtension` | `RenderData` | 4 | 0 | 0 |
 | [ ] | `RenderDataRD` | `RenderData` | 0 | 0 | 0 |
-| [ ] | `RenderSceneBuffers` | `RefCounted` | 1 | 0 | 0 |
+| [~] | `RenderSceneBuffers` | `RefCounted` | 1 | 0 | 0 |
 | [ ] | `RenderSceneBuffersConfiguration` | `RefCounted` | 0 | 10 | 0 |
 | [ ] | `RenderSceneBuffersExtension` | `RenderSceneBuffers` | 5 | 0 | 0 |
 | [ ] | `RenderSceneBuffersRD` | `RenderSceneBuffers` | 27 | 0 | 0 |
@@ -472,7 +472,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `AnimationNodeBlendSpace2D` | `AnimationRootNode` | 15 | 10 | 1 |
 | [ ] | `AnimationNodeBlendTree` | `AnimationRootNode` | 10 | 1 | 1 |
 | [ ] | `AnimationNodeExtension` | `AnimationNode` | 3 | 0 | 0 |
-| [ ] | `AnimationNodeObserver` | `Resource` | 0 | 1 | 0 |
+| [~] | `AnimationNodeObserver` | `Resource` | 0 | 1 | 0 |
 | [ ] | `AnimationNodeObserverBlendSpace` | `AnimationNodeObserver` | 0 | 0 | 1 |
 | [ ] | `AnimationNodeObserverOneShot` | `AnimationNodeObserver` | 0 | 0 | 4 |
 | [ ] | `AnimationNodeObserverTransition` | `AnimationNodeObserver` | 0 | 0 | 2 |
@@ -543,7 +543,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `CanvasItem` | `Node` | 62 | 16 | 4 |
 | [ ] | `CanvasItemMaterial` | `Material` | 0 | 6 | 0 |
 | [~] | `CanvasLayer` | `Node` | 4 | 9 | 1 |
-| [ ] | `CanvasModulate` | `Node2D` | 0 | 1 | 0 |
+| [x] | `CanvasModulate` | `Node2D` | 0 | 1 | 0 |
 | [ ] | `CanvasTexture` | `Texture2D` | 0 | 8 | 0 |
 | [x] | `CapsuleMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
 | [~] | `CapsuleShape2D` | `Shape2D` | 0 | 3 | 0 |
@@ -564,11 +564,11 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CollisionPolygon3D` | `Node3D` | 0 | 6 | 0 |
 | [~] | `CollisionShape2D` | `Node2D` | 0 | 6 | 0 |
 | [~] | `CollisionShape3D` | `Node3D` | 2 | 4 | 0 |
-| [ ] | `ColorPalette` | `Resource` | 0 | 1 | 0 |
+| [x] | `ColorPalette` | `Resource` | 0 | 1 | 0 |
 | [ ] | `ColorPicker` | `VBoxContainer` | 6 | 12 | 3 |
 | [ ] | `ColorPickerButton` | `Button` | 2 | 4 | 3 |
-| [ ] | `ColorRect` | `Control` | 0 | 1 | 0 |
-| [ ] | `Compositor` | `Resource` | 0 | 1 | 0 |
+| [x] | `ColorRect` | `Control` | 0 | 1 | 0 |
+| [x] | `Compositor` | `Resource` | 0 | 1 | 0 |
 | [ ] | `CompositorEffect` | `Resource` | 1 | 7 | 0 |
 | [ ] | `CompressedCubemap` | `CompressedTextureLayered` | 0 | 0 | 0 |
 | [ ] | `CompressedCubemapArray` | `CompressedTextureLayered` | 0 | 0 | 0 |
@@ -679,8 +679,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `LinkButton` | `BaseButton` | 0 | 11 | 0 |
 | [ ] | `LookAtModifier3D` | `SkeletonModifier3D` | 3 | 31 | 0 |
 | [x] | `MarginContainer` | `Container` | 0 | 0 | 0 |
-| [ ] | `Marker2D` | `Node2D` | 0 | 1 | 0 |
-| [ ] | `Marker3D` | `Node3D` | 0 | 1 | 0 |
+| [x] | `Marker2D` | `Node2D` | 0 | 1 | 0 |
+| [x] | `Marker3D` | `Node3D` | 0 | 1 | 0 |
 | [ ] | `Material` | `Resource` | 6 | 2 | 0 |
 | [ ] | `MenuBar` | `Control` | 12 | 7 | 0 |
 | [ ] | `MenuButton` | `Button` | 3 | 14 | 1 |
@@ -702,17 +702,17 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `MultiplayerPeer` | `PacketPeer` | 11 | 3 | 2 |
 | [ ] | `MultiplayerPeerExtension` | `MultiplayerPeer` | 23 | 0 | 0 |
 | [ ] | `NavigationAgent2D` | `Node` | 20 | 30 | 6 |
-| [ ] | `NavigationAgent3D` | `Node` | 20 | 33 | 6 |
+| [x] | `NavigationAgent3D` | `Node` | 20 | 33 | 6 |
 | [ ] | `NavigationLink2D` | `Node2D` | 9 | 7 | 0 |
-| [ ] | `NavigationLink3D` | `Node3D` | 9 | 7 | 0 |
-| [ ] | `NavigationMesh` | `Resource` | 10 | 24 | 0 |
+| [x] | `NavigationLink3D` | `Node3D` | 9 | 7 | 0 |
+| [x] | `NavigationMesh` | `Resource` | 10 | 24 | 0 |
 | [ ] | `NavigationMeshSourceGeometryData2D` | `Resource` | 16 | 0 | 0 |
 | [ ] | `NavigationMeshSourceGeometryData3D` | `Resource` | 16 | 0 | 0 |
 | [ ] | `NavigationObstacle2D` | `Node2D` | 5 | 7 | 0 |
-| [ ] | `NavigationObstacle3D` | `Node3D` | 5 | 9 | 0 |
+| [~] | `NavigationObstacle3D` | `Node3D` | 5 | 9 | 0 |
 | [ ] | `NavigationPolygon` | `Resource` | 18 | 10 | 0 |
 | [ ] | `NavigationRegion2D` | `Node2D` | 9 | 6 | 2 |
-| [ ] | `NavigationRegion3D` | `Node3D` | 9 | 6 | 2 |
+| [x] | `NavigationRegion3D` | `Node3D` | 9 | 6 | 2 |
 | [ ] | `NinePatchRect` | `Control` | 2 | 10 | 1 |
 | [~] | `Node` | `Object` | 106 | 14 | 11 |
 | [~] | `Node2D` | `CanvasItem` | 11 | 12 | 0 |

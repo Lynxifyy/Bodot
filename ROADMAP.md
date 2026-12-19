@@ -176,8 +176,10 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] `Decal`, `ReflectionProbe`, `VoxelGI`, `LightmapGI`, `LightmapGIData`.
 - [x] `CPUParticles3D`, `GPUParticles3D` (configuration only, no simulation).
 - [x] Audio resources/players/listeners (no `AudioServer`, nothing audible).
-- [ ] 3D render nodes remaining: `NavigationRegion3D`; `AudioServer`; particle
-      simulation and draw passes.
+- [x] Navigation nodes and `NavigationMesh` (configuration; no `NavigationServer3D`).
+- [x] 22 leaf classes (markers, palette, compositor, base types).
+- [ ] Remaining infrastructure: `NavigationServer3D`, `AudioServer`, particle
+      simulation/draw passes, Vulkan backend.
 - [ ] `RenderingServer` camera/viewport notifications: `Camera3D` pushes its transform when
       its projection changes or it enters the tree; movement updates arrive with the
       transform-changed notification plumbing the Vulkan pass needs.
