@@ -175,12 +175,12 @@ fn m_set_draw_flag(object: &mut Object, args: &[Variant]) -> Result<Variant, Str
     if object.is_class("Label3D") {
         let name = draw_flag::<Label3DState>(flag);
         if let (Some(name), Some(state)) = (name, object.state_mut::<Label3DState>()) {
-            state.values.insert(name, Variant::Bool(enabled));
+            state.values.insert(name.to_string(), Variant::Bool(enabled));
         }
     } else {
         let name = draw_flag::<SpriteBase3DState>(flag);
         if let (Some(name), Some(state)) = (name, object.state_mut::<SpriteBase3DState>()) {
-            state.values.insert(name, Variant::Bool(enabled));
+            state.values.insert(name.to_string(), Variant::Bool(enabled));
         }
     }
     Ok(Variant::Nil)
@@ -265,7 +265,7 @@ fn frame_count(object: &Object) -> i64 {
 
 fn set_sprite_value(object: &mut Object, name: &'static str, value: Variant) {
     if let Some(state) = object.state_mut::<Sprite3DState>() {
-        state.values.insert(name, value);
+        state.values.insert(name.to_string(), value);
     }
 }
 
@@ -324,7 +324,7 @@ fn animated_value(object: &Object, name: &'static str) -> Variant {
 
 fn set_animated_value(object: &mut Object, name: &'static str, value: Variant) {
     if let Some(state) = object.state_mut::<AnimatedSprite3DState>() {
-        state.values.insert(name, value);
+        state.values.insert(name.to_string(), value);
     }
 }
 

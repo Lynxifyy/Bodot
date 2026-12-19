@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 44 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 46 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **49** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **51** |
 
 ## Upstream unit tests
 
@@ -531,7 +531,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `ButtonGroup` | `Resource` | 2 | 2 | 1 |
 | [ ] | `CCDIK3D` | `IterateIK3D` | 0 | 0 | 0 |
 | [ ] | `CPUParticles2D` | `Node2D` | 11 | 70 | 1 |
-| [ ] | `CPUParticles3D` | `GeometryInstance3D` | 12 | 77 | 1 |
+| [x] | `CPUParticles3D` | `GeometryInstance3D` | 12 | 77 | 1 |
 | [ ] | `CallbackTweener` | `Tweener` | 1 | 0 | 0 |
 | [~] | `Camera2D` | `Node2D` | 12 | 28 | 0 |
 | [x] | `Camera3D` | `Node3D` | 19 | 15 | 0 |
@@ -614,7 +614,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `FontFile` | `Font` | 67 | 22 | 0 |
 | [ ] | `FontVariation` | `Font` | 1 | 13 | 0 |
 | [ ] | `GPUParticles2D` | `Node2D` | 5 | 26 | 1 |
-| [ ] | `GPUParticles3D` | `GeometryInstance3D` | 7 | 32 | 1 |
+| [x] | `GPUParticles3D` | `GeometryInstance3D` | 7 | 32 | 1 |
 | [ ] | `GPUParticlesAttractor3D` | `VisualInstance3D` | 0 | 4 | 0 |
 | [ ] | `GPUParticlesAttractorBox3D` | `GPUParticlesAttractor3D` | 0 | 1 | 0 |
 | [ ] | `GPUParticlesAttractorSphere3D` | `GPUParticlesAttractor3D` | 0 | 1 | 0 |

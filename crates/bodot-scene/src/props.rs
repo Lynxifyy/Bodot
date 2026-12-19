@@ -16,13 +16,13 @@ macro_rules! prop_class {
     ($state:ident, $($name:literal, $ty:ident, $default:expr;)*) => {
         #[derive(Clone, Debug)]
         pub struct $state {
-            pub values: std::collections::BTreeMap<&'static str, bodot_core::variant::Variant>,
+            pub values: std::collections::BTreeMap<String, bodot_core::variant::Variant>,
         }
 
         impl Default for $state {
             fn default() -> Self {
                 let mut values = std::collections::BTreeMap::new();
-                $(values.insert($name, $default);)*
+                $(values.insert($name.to_string(), $default);)*
                 Self { values }
             }
         }
@@ -45,7 +45,7 @@ macro_rules! prop_class {
                         },
                         |object: &mut bodot_core::object::Object, value| {
                             if let Some(state) = object.state_mut::<$state>() {
-                                state.values.insert($name, value);
+                                state.values.insert($name.to_string(), value);
                             }
                         },
                     ));

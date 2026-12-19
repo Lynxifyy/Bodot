@@ -108,7 +108,7 @@ fn decal_value(object: &Object, name: &'static str) -> Variant {
 
 fn set_decal_value(object: &mut Object, name: &'static str, value: Variant) {
     if let Some(state) = object.state_mut::<DecalState>() {
-        state.values.insert(name, value);
+        state.values.insert(name.to_string(), value);
     }
 }
 
@@ -176,7 +176,7 @@ fn m_add_user(object: &mut Object, args: &[Variant]) -> Result<Variant, String> 
             Variant::Int(slice),
         );
         users.push_back(Variant::Dictionary(entry));
-        state.values.insert("users", Variant::Array(users));
+        state.values.insert("users".to_string(), Variant::Array(users));
     }
     Ok(Variant::Nil)
 }
@@ -193,7 +193,7 @@ fn users(object: &Object) -> Array {
 
 fn m_clear_users(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     if let Some(state) = object.state_mut::<LightmapGIDataState>() {
-        state.values.insert("users", Variant::Array(Array::new()));
+        state.values.insert("users".to_string(), Variant::Array(Array::new()));
     }
     Ok(Variant::Nil)
 }
@@ -226,7 +226,7 @@ fn m_set_uses_spherical_harmonics(
     if let Some(state) = object.state_mut::<LightmapGIDataState>() {
         state
             .values
-            .insert("uses_spherical_harmonics", Variant::Bool(enabled));
+            .insert("uses_spherical_harmonics".to_string(), Variant::Bool(enabled));
     }
     Ok(Variant::Nil)
 }
