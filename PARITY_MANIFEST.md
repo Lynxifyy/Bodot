@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 18 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 27 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 0 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **22** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **31** |
 
 ## Upstream unit tests
 
@@ -534,7 +534,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CPUParticles3D` | `GeometryInstance3D` | 12 | 77 | 1 |
 | [ ] | `CallbackTweener` | `Tweener` | 1 | 0 | 0 |
 | [~] | `Camera2D` | `Node2D` | 12 | 28 | 0 |
-| [ ] | `Camera3D` | `Node3D` | 19 | 15 | 0 |
+| [x] | `Camera3D` | `Node3D` | 19 | 15 | 0 |
 | [ ] | `CameraAttributes` | `Resource` | 0 | 5 | 0 |
 | [ ] | `CameraAttributesPhysical` | `CameraAttributes` | 1 | 8 | 0 |
 | [ ] | `CameraAttributesPractical` | `CameraAttributes` | 0 | 9 | 0 |
@@ -599,7 +599,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `DampedSpringJoint2D` | `Joint2D` | 0 | 4 | 0 |
 | [ ] | `Decal` | `VisualInstance3D` | 2 | 15 | 0 |
 | [ ] | `DirectionalLight2D` | `Light2D` | 0 | 2 | 0 |
-| [ ] | `DirectionalLight3D` | `Light3D` | 0 | 9 | 0 |
+| [x] | `DirectionalLight3D` | `Light3D` | 0 | 9 | 0 |
 | [ ] | `DrawableTexture2D` | `Texture2D` | 7 | 1 | 0 |
 | [ ] | `Environment` | `Resource` | 2 | 100 | 0 |
 | [ ] | `ExternalTexture` | `Texture2D` | 2 | 2 | 0 |
@@ -625,7 +625,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `GPUParticlesCollisionSDF3D` | `GPUParticlesCollision3D` | 2 | 5 | 0 |
 | [ ] | `GPUParticlesCollisionSphere3D` | `GPUParticlesCollision3D` | 0 | 1 | 0 |
 | [~] | `Generic6DOFJoint3D` | `Joint3D` | 16 | 90 | 0 |
-| [ ] | `GeometryInstance3D` | `VisualInstance3D` | 2 | 16 | 0 |
+| [x] | `GeometryInstance3D` | `VisualInstance3D` | 2 | 16 | 0 |
 | [ ] | `Gradient` | `Resource` | 9 | 4 | 0 |
 | [ ] | `GradientTexture1D` | `Texture2D` | 0 | 4 | 0 |
 | [ ] | `GradientTexture2D` | `Texture2D` | 0 | 9 | 0 |
@@ -666,7 +666,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Label3D` | `GeometryInstance3D` | 3 | 35 | 0 |
 | [ ] | `LabelSettings` | `Resource` | 16 | 17 | 0 |
 | [ ] | `Light2D` | `Node2D` | 2 | 15 | 0 |
-| [ ] | `Light3D` | `VisualInstance3D` | 3 | 29 | 0 |
+| [x] | `Light3D` | `VisualInstance3D` | 3 | 29 | 0 |
 | [ ] | `LightOccluder2D` | `Node2D` | 0 | 3 | 0 |
 | [ ] | `LightmapGI` | `VisualInstance3D` | 0 | 23 | 0 |
 | [ ] | `LightmapGIData` | `Resource` | 6 | 3 | 0 |
@@ -694,9 +694,9 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `MethodTweener` | `Tweener` | 3 | 0 | 0 |
 | [ ] | `MissingNode` | `Node` | 0 | 4 | 0 |
 | [ ] | `ModifierBoneTarget3D` | `SkeletonModifier3D` | 0 | 3 | 0 |
-| [ ] | `MultiMesh` | `Resource` | 12 | 13 | 0 |
+| [x] | `MultiMesh` | `Resource` | 12 | 13 | 0 |
 | [ ] | `MultiMeshInstance2D` | `Node2D` | 0 | 2 | 1 |
-| [ ] | `MultiMeshInstance3D` | `GeometryInstance3D` | 0 | 1 | 0 |
+| [x] | `MultiMeshInstance3D` | `GeometryInstance3D` | 0 | 1 | 0 |
 | [ ] | `MultiplayerAPI` | `RefCounted` | 12 | 1 | 5 |
 | [ ] | `MultiplayerAPIExtension` | `MultiplayerAPI` | 9 | 0 | 0 |
 | [ ] | `MultiplayerPeer` | `PacketPeer` | 11 | 3 | 2 |
@@ -722,7 +722,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Occluder3D` | `Resource` | 2 | 0 | 0 |
 | [ ] | `OccluderInstance3D` | `VisualInstance3D` | 2 | 3 | 0 |
 | [ ] | `OccluderPolygon2D` | `Resource` | 0 | 3 | 0 |
-| [ ] | `OmniLight3D` | `Light3D` | 0 | 5 | 0 |
+| [x] | `OmniLight3D` | `Light3D` | 0 | 5 | 0 |
 | [ ] | `OptionButton` | `Button` | 29 | 16 | 2 |
 | [~] | `PackedScene` | `Resource` | 4 | 0 | 0 |
 | [ ] | `Panel` | `Control` | 0 | 0 | 0 |
@@ -830,7 +830,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `SpinBox` | `Range` | 2 | 13 | 0 |
 | [ ] | `SplineIK3D` | `ChainIK3D` | 8 | 1 | 0 |
 | [ ] | `SplitContainer` | `Container` | 3 | 12 | 3 |
-| [ ] | `SpotLight3D` | `Light3D` | 0 | 7 | 0 |
+| [x] | `SpotLight3D` | `Light3D` | 0 | 7 | 0 |
 | [ ] | `SpringArm3D` | `Node3D` | 4 | 4 | 0 |
 | [ ] | `SpringBoneCollision3D` | `Node3D` | 1 | 5 | 0 |
 | [ ] | `SpringBoneCollisionCapsule3D` | `SpringBoneCollision3D` | 0 | 4 | 0 |
@@ -907,7 +907,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `VisibleOnScreenEnabler3D` | `VisibleOnScreenNotifier3D` | 0 | 2 | 0 |
 | [ ] | `VisibleOnScreenNotifier2D` | `Node2D` | 1 | 2 | 2 |
 | [ ] | `VisibleOnScreenNotifier3D` | `VisualInstance3D` | 1 | 1 | 2 |
-| [ ] | `VisualInstance3D` | `Node3D` | 7 | 3 | 0 |
+| [x] | `VisualInstance3D` | `Node3D` | 7 | 3 | 0 |
 | [ ] | `VoxelGI` | `VisualInstance3D` | 2 | 4 | 0 |
 | [ ] | `VoxelGIData` | `Resource` | 7 | 7 | 0 |
 | [~] | `Window` | `Viewport` | 84 | 42 | 16 |

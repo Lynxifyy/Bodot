@@ -314,6 +314,30 @@ impl Aabb {
         Some((from + rel * tmin, normal))
     }
 
+    /// `AABB::transform`: the AABB enclosing the eight transformed corners.
+    pub fn transformed(self, transform: super::Transform3D) -> Aabb {
+        let corners = [
+            self.position,
+            self.position + Vector3::new(self.size.x, 0.0, 0.0),
+            self.position + Vector3::new(0.0, self.size.y, 0.0),
+            self.position + Vector3::new(0.0, 0.0, self.size.z),
+            self.position + Vector3::new(self.size.x, self.size.y, 0.0),
+            self.position + Vector3::new(self.size.x, 0.0, self.size.z),
+            self.position + Vector3::new(0.0, self.size.y, self.size.z),
+            self.position + self.size,
+        ];
+        let mut first = transform.xform(corners[0]);
+        let mut min = first;
+        let mut max = first;
+        for corner in &corners[1..] {
+            let point = transform.xform(*corner);
+            min = Vector3::new(min.x.min(point.x), min.y.min(point.y), min.z.min(point.z));
+            max = Vector3::new(max.x.max(point.x), max.y.max(point.y), max.z.max(point.z));
+        }
+        first = min;
+        Aabb::new(first, max - min)
+    }
+
     pub fn is_equal_approx(self, b: Aabb) -> bool {
         self.position.is_equal_approx(b.position) && self.size.is_equal_approx(b.size)
     }
@@ -839,13 +863,16 @@ impl Projection {
             ProjectionPlane::Top => (1, -1.0),
             ProjectionPlane::Bottom => (1, 1.0),
         };
+        // Row `j * s + row 3` of the matrix is the clip-space inequality whose
+        // positive side is outside; the plane is its negation so that
+        // `is_point_over` reports outside points.
         let normal = Vector3::new(
-            c(0, 3) + s * c(j, 0),
-            c(1, 3) + s * c(j, 1),
-            c(2, 3) + s * c(j, 2),
+            -(s * c(0, j) + c(0, 3)),
+            -(s * c(1, j) + c(1, 3)),
+            -(s * c(2, j) + c(2, 3)),
         );
-        let d = c(3, 3) + s * c(j, 3);
-        Plane::new(-normal, -d).normalized()
+        let d = s * c(3, j) + c(3, 3);
+        Plane::new(normal, d).normalized()
     }
 
     pub fn flipped_y(&self) -> Self {
@@ -917,6 +944,29 @@ fn _keep_imports(a: real) -> real {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn projection_planes_mark_outside_points() {
+        let projection = Projection::create_perspective(75.0, 1.5, 0.1, 100.0, false);
+        let near = projection.get_projection_plane(ProjectionPlane::Near);
+        let far = projection.get_projection_plane(ProjectionPlane::Far);
+        let left = projection.get_projection_plane(ProjectionPlane::Left);
+        let right = projection.get_projection_plane(ProjectionPlane::Right);
+        let top = projection.get_projection_plane(ProjectionPlane::Top);
+        let bottom = projection.get_projection_plane(ProjectionPlane::Bottom);
+        // Inside the frustum, no plane reports the point as over.
+        let inside = Vector3::new(0.0, 0.0, -10.0);
+        for plane in [near, far, left, right, top, bottom] {
+            assert!(!plane.is_point_over(inside), "inside point flagged: {plane:?}");
+        }
+        assert!(near.is_point_over(Vector3::new(0.0, 0.0, 1.0)), "behind the camera");
+        assert!(far.is_point_over(Vector3::new(0.0, 0.0, -1000.0)), "beyond far");
+        assert!(right.is_point_over(Vector3::new(100.0, 0.0, -10.0)), "far right");
+        assert!(left.is_point_over(Vector3::new(-100.0, 0.0, -10.0)), "far left");
+        assert!(top.is_point_over(Vector3::new(0.0, 100.0, -10.0)), "far up");
+        assert!(bottom.is_point_over(Vector3::new(0.0, -100.0, -10.0)), "far down");
+        assert!((near.distance_to(Vector3::new(0.0, 0.0, -0.1))).abs() < 1e-3);
+    }
 
     #[test]
     fn aabb_basics() {

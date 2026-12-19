@@ -149,6 +149,19 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       the soft-body server (mesh upload, pinned points, body lifetime, forces/impulses).
 - [x] `PrimitiveMesh` and its procedural subclasses (plane, quad, box, sphere, cylinder,
       capsule, torus, prism, point, text), plus `SurfaceTool` and `ImmediateMesh`.
+- [x] 3D render nodes: `VisualInstance3D` (layers, sorting), `GeometryInstance3D` (shadows,
+      GI, visibility ranges, shader parameters), `Camera3D` (perspective/orthogonal/frustum
+      modes, frustum planes, screen/world projection, cull mask), `Light3D`/`DirectionalLight3D`/
+      `OmniLight3D`/`SpotLight3D` (all parameters, correlated colour), `MultiMesh` and
+      `MultiMeshInstance3D` (transform/color/custom-data buffers, merged AABB). Camera
+      projection and view transforms are pushed to `bodot-servers::rendering`.
+- [ ] 3D render nodes remaining: `Sprite3D`, `Label3D`, `Decal`, `GPUParticles3D`/
+      `CPUParticles3D`, `ReflectionProbe`, `VoxelGI`/`LightmapGI`, `Path3D`/`Curve3D`,
+      `RayCast3D`/`ShapeCast3D`/`SpringArm3D`, `GridMap`/`MeshLibrary`, `Environment`/
+      `WorldEnvironment`, `FogVolume`, `NavigationRegion3D`.
+- [ ] `RenderingServer` camera/viewport notifications: `Camera3D` pushes its transform when
+      its projection changes or it enters the tree; movement updates arrive with the
+      transform-changed notification plumbing the Vulkan pass needs.
 - [ ] `SoftBody3D.pinned_points` node paths, `TextMesh` glyph generation (needs the font
       stack) and `PrimitiveMesh` UV2/LOD parity.
 - [ ] AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.
@@ -278,7 +291,7 @@ on-device tests → update the manifest and this roadmap → next item.
 
 ## Current position
 
-Baseline is green: `cargo build`, 499 tests, `cargo clippy --workspace --all-targets --
+Baseline is green: `cargo build`, 550 tests, `cargo clippy --workspace --all-targets --
 -D warnings` and `tools/sync_manifest_status.py --check` all pass. The toolchain used is
 Debian's `rustc 1.85.1`; install `cargo`, `rustc` and `rust-clippy` from apt on a fresh
 container.
@@ -287,12 +300,13 @@ Landed: the `bodot-core` value/variant/container/IO layers, `Object`/`ClassDB`, 
 `.res`/`.scn`, the GDScript 2.0 front end and VM, the node/2D/GUI scene subset above, the
 M12 budget + terrain streamer, and the CLI.
 
-98 of 1112 classes are registered in `ClassDB` (22 verified, 76 in progress).
+107 of 1112 classes are registered in `ClassDB` (31 verified, 76 in progress).
 `PhysicsServer2D` (119/119) and `PhysicsServer3D` (177/177) are method-complete and verified
 by their own test modules; the 2D and 3D scene physics nodes sit on top of them.
 
-The next phases are ordered as: the rest of the 3D/2D node set
-(`MeshInstance3D`, `Camera3D`, `Sprite3D`, `TileMap`, `AnimationPlayer`, GUI widgets), the
-rendering/driver layer (M5/M6), `DisplayServer` (M9), the editor/export pipeline (M10),
-GDScript completion (M8), and finally the mobile controller (M11) with on-device
-verification (M13) and demo-project validation (M14).
+The next phases are ordered as: the rest of the 3D node set (`Environment`/`WorldEnvironment`,
+`Curve3D`/`Path3D`, `RayCast3D`/`SpringArm3D`, particles, `GridMap`), the 2D/GUI node set
+(`Sprite3D`, `Label3D`, `TileMap`, `AnimationPlayer`, widgets), the rendering/driver layer
+(M5/M6: Vulkan scene pass on the `rendering` server tables), `DisplayServer` (M9), the
+editor/export pipeline (M10), GDScript completion (M8), and finally the mobile controller
+(M11) with on-device verification (M13) and demo-project validation (M14).

@@ -79,7 +79,7 @@ pub(crate) fn m_custom_shape_create(
 
 pub(crate) fn m_shape_set_margin(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let shape = arg_rid(args, 0);
-    let margin = arg_float(args, 1) as f32;
+    let margin = arg_float(args, 1);
     physics_server_3d()
         .shape_margins
         .lock()
@@ -327,7 +327,7 @@ pub(crate) fn m_body_set_collision_priority(
     args: &[Variant],
 ) -> Result<Variant, String> {
     let body = arg_rid(args, 0);
-    let priority = arg_float(args, 1) as f32;
+    let priority = arg_float(args, 1);
     physics_server_3d()
         .bodies
         .with_mut(body, |slot| slot.collision_priority = priority);

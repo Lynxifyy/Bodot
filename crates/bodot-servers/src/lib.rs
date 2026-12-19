@@ -5,6 +5,7 @@
 
 pub mod physics_2d;
 pub mod physics_3d;
+pub mod rendering;
 
 /// Registers every server class with `ClassDB`. Idempotent.
 pub fn init_server_classes() {

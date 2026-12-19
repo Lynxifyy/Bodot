@@ -2821,7 +2821,7 @@ mod tests {
     }
 
     fn shape_variant_box(size: Vector3) -> Variant {
-        let mut dict = Dictionary::new();
+        let dict = Dictionary::new();
         dict.insert(
             Variant::String(bodot_core::string::GString::from_utf8("type")),
             Variant::String(bodot_core::string::GString::from_utf8("Box")),
@@ -2846,7 +2846,7 @@ mod tests {
         for index in [0, 1, 2, 0, 2, 3] {
             indices.push_back(index);
         }
-        let mut mesh = Dictionary::new();
+        let mesh = Dictionary::new();
         mesh.insert(
             Variant::String(bodot_core::string::GString::from_utf8("vertices")),
             Variant::PackedVector3Array(vertices),

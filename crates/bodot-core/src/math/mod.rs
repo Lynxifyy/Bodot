@@ -22,7 +22,7 @@ pub use geometry_2d::*;
 pub use geometry_3d::*;
 pub use basis::{Basis, EulerOrder, Quaternion};
 pub use color::{Color, NamedColor};
-pub use misc::{Aabb, Plane, Projection};
+pub use misc::{Aabb, Plane, Projection, ProjectionPlane};
 pub use rng::{init_random_classes, RandomPcg, PCG_DEFAULT_INC_64};
 pub use rect::{Rect2, Rect2i};
 pub use transform::{Transform2D, Transform3D};

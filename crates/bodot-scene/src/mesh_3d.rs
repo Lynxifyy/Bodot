@@ -85,7 +85,7 @@ pub fn surface_primitive(surface: &MeshSurface) -> i64 {
     }
 }
 
-fn mesh_aabb(state: &MeshState) -> Aabb {
+pub(crate) fn mesh_aabb(state: &MeshState) -> Aabb {
     if let Some(aabb) = state.custom_aabb {
         return aabb;
     }
@@ -798,6 +798,7 @@ fn m_mesh_instance_get_aabb(object: &mut Object, _args: &[Variant]) -> Result<Va
 pub fn init_mesh_3d_classes() {
     bodot_core::io::resource_loader::init_resource_classes();
     init_shape_3d_classes();
+    crate::visual_instance_3d::init_visual_instance_3d_classes();
     crate::node_3d::init_node3d_class();
     if class_db().class_exists("MeshInstance3D") {
         return;
@@ -1005,8 +1006,9 @@ pub fn init_mesh_3d_classes() {
     .unwrap();
 
     register_class(
-        ClassInfo::new("MeshInstance3D", Some("Node3D"))
+        ClassInfo::new("MeshInstance3D", Some("GeometryInstance3D"))
             .constructor(|| Box::new(MeshInstance3DState::default()))
+            .method(method("_get_aabb", &[], VariantType::Aabb, m_mesh_instance_get_aabb))
             .property(property("mesh", VariantType::Object, g_mesh, s_mesh))
             .property(property("skeleton", VariantType::Object, g_skeleton, s_skeleton))
             .property(property("skin", VariantType::Object, g_skin, s_skin))

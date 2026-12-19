@@ -5518,8 +5518,8 @@
     "PROJECTION_PERSPECTIVE"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 19,
+    "implemented_properties": 15
    },
    "inherits": "Node3D",
    "methods": [
@@ -5562,7 +5562,7 @@
     "v_offset"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "CameraAttributes": {
@@ -8712,7 +8712,7 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 9
    },
    "inherits": "Light3D",
    "methods": [],
@@ -8729,7 +8729,7 @@
     "sky_mode"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "DisplayServer": {
@@ -15121,8 +15121,8 @@
     "VISIBILITY_RANGE_FADE_SELF"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 2,
+    "implemented_properties": 16
    },
    "inherits": "VisualInstance3D",
    "methods": [
@@ -15149,7 +15149,7 @@
     "visibility_range_fade_mode"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "GodotInstance": {
@@ -17753,8 +17753,8 @@
     "PARAM_VOLUMETRIC_FOG_ENERGY"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 3,
+    "implemented_properties": 29
    },
    "inherits": "VisualInstance3D",
    "methods": [
@@ -17795,7 +17795,7 @@
     "shadow_transmittance_bias"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "LightOccluder2D": {
@@ -18982,8 +18982,8 @@
     "TRANSFORM_3D"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 12,
+    "implemented_properties": 13
    },
    "inherits": "Resource",
    "methods": [
@@ -19017,7 +19017,7 @@
     "visible_instance_count"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "MultiMeshInstance2D": {
@@ -19045,7 +19045,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "GeometryInstance3D",
    "methods": [],
@@ -19054,7 +19054,7 @@
     "multimesh"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "MultiplayerAPI": {
@@ -21511,7 +21511,7 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 5
    },
    "inherits": "Light3D",
    "methods": [],
@@ -21524,7 +21524,7 @@
     "shadow_normal_bias"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "OpenXRAPIExtension": {
@@ -34609,7 +34609,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 7
    },
    "inherits": "Light3D",
    "methods": [],
@@ -34624,7 +34624,7 @@
     "spot_range"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "SpringArm3D": {
@@ -40413,8 +40413,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 7,
+    "implemented_properties": 3
    },
    "inherits": "Node3D",
    "methods": [
@@ -40433,7 +40433,7 @@
     "sorting_use_aabb_center"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "VisualShader": {

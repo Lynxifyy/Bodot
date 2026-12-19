@@ -321,6 +321,19 @@ impl Transform3D {
         Self { basis, origin }
     }
 
+    /// The affine transform as a 4x4 matrix (`Transform3D::as_projection`).
+    pub fn as_projection(self) -> super::Projection {
+        let rows = &self.basis.rows;
+        super::Projection {
+            columns: [
+                super::Vector4::new(rows[0].x, rows[1].x, rows[2].x, 0.0),
+                super::Vector4::new(rows[0].y, rows[1].y, rows[2].y, 0.0),
+                super::Vector4::new(rows[0].z, rows[1].z, rows[2].z, 0.0),
+                super::Vector4::new(self.origin.x, self.origin.y, self.origin.z, 1.0),
+            ],
+        }
+    }
+
     pub fn xform(self, v: Vector3) -> Vector3 {
         self.basis.xform(v) + self.origin
     }
