@@ -451,7 +451,7 @@ impl<P: AStarPosition> AStar<P> {
             .next()
             .map(|p| p.pos)
             .unwrap_or(to);
-        for (key, _) in &self.segments {
+        for key in self.segments.keys() {
             let (Some(from), Some(to_point)) = (self.points.get(&key.0), self.points.get(&key.1))
             else {
                 continue;

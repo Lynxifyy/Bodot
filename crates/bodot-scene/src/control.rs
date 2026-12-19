@@ -301,9 +301,9 @@ pub(crate) fn size_changed(object: &mut Object) {
         return;
     };
     let mut edge = [0.0f32; 4];
-    for i in 0..4 {
+    for (i, slot) in edge.iter_mut().enumerate() {
         let area = if i % 2 == 0 { parent.size.x } else { parent.size.y };
-        edge[i] = current.offset[i] + current.anchor[i] * area;
+        *slot = current.offset[i] + current.anchor[i] * area;
     }
     let mut pos = Vector2::new(edge[0], edge[1]);
     let mut size = Vector2::new(edge[2] - pos.x, edge[3] - pos.y);
@@ -590,7 +590,7 @@ pub(crate) fn global_transform_of(object: &Object) -> Transform2D {
     }
     let mut result = Transform2D::IDENTITY;
     for transform in chain.into_iter().rev() {
-        result = result * transform;
+        result *= transform;
     }
     result * local_transform_of(object)
 }

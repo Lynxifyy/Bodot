@@ -16,9 +16,13 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 2. No stubs. A function either implements Godot's behavior or does not exist. Functions that
    exist must be covered by tests.
 3. Every phase ends green: `cargo build --workspace`, `cargo test --workspace`,
-   `cargo clippy --workspace -- -D warnings` and a scan for `todo!`/`unimplemented!`.
+   `cargo clippy --workspace --all-targets -- -D warnings`,
+   `python3 tools/sync_manifest_status.py --check` and a scan for
+   `todo!`/`unimplemented!`.
 4. Status changes are written to `PARITY_MANIFEST.md`/`parity_manifest.json` in the same commit
-   as the code.
+   as the code. `tools/sync_manifest_status.py` derives them from the `ClassInfo`
+   registrations, so a class that is registered but incomplete shows up as `[~]` with its
+   missing methods listed; never hand-edit the status column.
 
 ## Workspace map
 
@@ -51,11 +55,13 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       surface, `NodePath`.
 - [x] `RID` + generation-checked, thread-safe `RidAllocator`.
 - [x] Crypto primitives used by the engine: MD5, SHA-1, SHA-256 (RFC/FIPS vectors tested).
-- [ ] Remaining `core/` classes, one tracked item each: `AStar2D/3D`, `AStarGrid2D`,
-      `Expression`, `Geometry2D/3D`, `RandomNumberGenerator`/`PCG`, `Semaphore`/`Mutex`/
-      `Thread` wrappers, `XMLParser`, `ZIPReader/Writer`, `HTTPClient`, `StreamPeer*`,
-      `PacketPeer*`, `Marshalls`, `Time`, `OS`, `Engine`, `WorkerThreadPool`, `Translation`,
-      `ResourceLoader/ResourceSaver` registry, `JSON` parser, `RegEx` bridge.
+- [x] `AStar2D/3D`, `Expression`, `RandomNumberGenerator`/`PCG`, `XMLParser`, `RegEx`,
+      `Time`, `OS`/`Engine` (headless surface), `Geometry2D/3D`, `JSON`, `Marshalls`,
+      `ResourceLoader/ResourceSaver` registry, `WorkerThreadPool`, memory budget.
+- [ ] Remaining `core/` classes, one tracked item each: `AStarGrid2D`,
+      `Semaphore`/`Mutex`/`Thread` wrappers, `ZIPReader/Writer`, `HTTPClient`,
+      `StreamPeer*`, `PacketPeer*`, `Translation`, `HashingContext`, `Crypto`,
+      `ResourceUID` cache persistence, `UndoRedo`.
 
 ### M2 — `bodot-core` variant/container layer
 - [x] `Variant` with the full 38-type enum, truthiness, conversion, comparison, hashing,
@@ -81,7 +87,11 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] `Object`, `RefCounted`, `ObjectId`, `ClassDB` registration with properties, methods,
       signals, constants, inheritance, runtime binding, deferred calls, metadata.
 - [x] Optional trailing method arguments (`MethodInfo::defaults`) and node self-detach on free.
-- [ ] `ScriptInstance`/`ScriptLanguage` bridges for GDScript and GDExtension.
+- [x] `ScriptInstance` bridge for GDScript (`Vm::attach_script`/`notification` dispatch).
+- [ ] Class metadata for `Object` and `Node`: most of their Rust methods are not yet
+      registered in `ClassDB`, so GDScript, the Inspector and `has_method` cannot see them.
+      `tools/sync_manifest_status.py` reports the exact gap (0/62 and 29/106).
+- [ ] `ScriptLanguage` bridges for GDExtension.
 
 ### M5 — Drivers
 - Vulkan 1.3 device, swapchain, memory allocator with budget accounting; GLES3/WebGL2 path.
@@ -105,8 +115,14 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] `Node3D` transforms (`Transform3D`, global variants, rotate/translate/look_at).
 - [x] `reparent(keep_global_transform)` with owner reassignment and tree re-entry.
 - [x] `duplicate(flags)` with storage properties, groups, ordered children and owner remap.
-- [ ] Control layout/anchors/containers/themes/focus; Window/Viewport/SubViewport drawing.
-- [ ] Signals wiring to scripts; `Node` signals (`tree_entered`, `ready`, ...).
+- [x] `Control` anchors/offsets/minimum size, `Container`/`BoxContainer`/`MarginContainer`/
+      `CenterContainer` layout.
+- [x] `Camera2D` (zoom, limits, smoothing, drag margins, anchor modes), `CanvasLayer`
+      (offset/rotation/scale/transform/follow), `Sprite2D` (frames, region), `ImageTexture`.
+- [x] Signals wiring to scripts (`Object.emit_signal` reaches VM callables, `Signal.emit`
+      resumes `await`), `Node` signals (`tree_entered`/`tree_exited`/`ready`).
+- [ ] `Control` themes/focus/theme overrides and the full `Range`/`Button`/`Label` widget set;
+      `Window`/`Viewport`/`SubViewport` drawing and viewport textures.
 - [ ] AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.
 
 ### M8 — Modules
@@ -173,8 +189,9 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] Driven loop: `Vm::attach_tree_scripts`, `ready_all` (children first, once per
       node), `process_all` and `physics_process_all`; the main-scene loop and
       `--run-script --quit-after N` tick them every frame.
-- [ ] GDScript VM completion: the full builtin method surface, `set_process`/
-      `set_physics_process` gating, and scripted `SceneTree`/`Node` overrides.
+- [~] GDScript VM completion: `set_process`/`set_physics_process` gating, scripted
+      `SceneTree` main loops and process modes are done; the packed-array/container method
+      surface and scripted `Node` overrides are still growing.
 - [ ] GDScript language server (`GDScriptLanguageProtocol`, `GDScriptTextDocument`).
 - GDExtension C ABI compatibility layer; glTF/FBX/OBJ import; regex, JSON, WebSocket, ENet,
   multiplayer, CSG, GridMap, navigation, text servers.
@@ -233,8 +250,17 @@ on-device tests → update the manifest and this roadmap → next item.
 
 ## Current position
 
-`bodot-core` value/variant/container/IO layers and the M12 budget + terrain streamer are
-implemented and tested (145 tests green across the workspace). M4 (Object/ClassDB), binary
-`.res`/`.scn`, and the rest of M1/M3 are the remaining `bodot-core` work; then
-`bodot-drivers` (M5). Mobile gesture controller (M11) and on-device runs (M13) start once
-`bodot-platform` can present a window.
+Baseline is green: `cargo build`, 476 tests, `cargo clippy --workspace --all-targets --
+-D warnings` and `tools/sync_manifest_status.py --check` all pass. The toolchain used is
+Debian's `rustc 1.85.1`; install `cargo`, `rustc` and `rust-clippy` from apt on a fresh
+container.
+
+Landed: the `bodot-core` value/variant/container/IO layers, `Object`/`ClassDB`, binary
+`.res`/`.scn`, the GDScript 2.0 front end and VM, the node/2D/GUI scene subset above, the
+M12 budget + terrain streamer, and the CLI.
+
+30 of 1112 classes are registered in `ClassDB` (4 verified, 26 in progress). The next
+phases are ordered as: M6 `PhysicsServer2D` and the 2D body nodes (M7), then
+`PhysicsServer3D`, then the rendering/driver layer (M5/M6), `DisplayServer` (M9), the
+editor/export pipeline (M10), GDScript completion (M8), and finally the mobile controller
+(M11) with on-device verification (M13) and demo-project validation (M14).

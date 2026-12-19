@@ -395,7 +395,7 @@ fn decode_depth(buf: &[u8], pos: &mut usize, allow_objects: bool, depth: usize) 
     let mut reader = Reader { buf, pos: *pos };
     let header = reader.u32()?;
     let type_index = header & HEADER_TYPE_MASK;
-    if type_index >= VariantType::PackedVector4Array as u32 + 1 {
+    if type_index > VariantType::PackedVector4Array as u32 {
         return Err(Error::InvalidData);
     }
     let type_ = unsafe { std::mem::transmute::<u8, VariantType>(type_index as u8) };

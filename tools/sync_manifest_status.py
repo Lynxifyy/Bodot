@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Sync `parity_manifest.json` class statuses with the Rust sources.
+
+The manifest is the authoritative work list, but its status column is only
+useful if it follows the code. This tool reads every `ClassInfo::new("Name")`
+registration in `crates/`, counts the methods and properties registered on the
+same builder chain, and derives a status per class:
+
+    not_started      no `ClassInfo::new` registration
+    in_progress      registered, public surface still incomplete
+    parity_verified  every upstream method and property registered, and the
+                     class is exercised from a `#[cfg(test)] mod tests` block
+
+`--apply` (default) writes the JSON and the status marks in PARITY_MANIFEST.md.
+`--check` reports drift and exits 1, for CI.
+
+Usage:
+    python3 tools/sync_manifest_status.py [--check] [--root PATH]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+CLASS_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"')
+METHOD_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults)\(\s*"([^"]+)"')
+PROPERTY_RE = re.compile(r'PropertyInfo::new\(\s*"([^"]+)"')
+TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
+TABLE_ROW_RE = re.compile(r"^\| (\[[ x~]\]) \| `([^`]+)` \|(.*)$", re.MULTILINE)
+
+STATUS_MARK = {
+    "not_started": "[ ]",
+    "in_progress": "[~]",
+    "parity_verified": "[x]",
+}
+
+
+def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
+    """Map class name -> registered methods/properties, plus classes used in tests."""
+    registered: dict[str, dict] = {}
+    tested: set[str] = set()
+    for path in sorted(crates.rglob("*.rs")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        starts = [(m.start(), m.group(1)) for m in CLASS_RE.finditer(text)]
+        for index, (start, name) in enumerate(starts):
+            end = starts[index + 1][0] if index + 1 < len(starts) else len(text)
+            region = text[start:end]
+            entry = registered.setdefault(
+                name, {"methods": set(), "properties": set(), "files": set()}
+            )
+            entry["methods"].update(METHOD_RE.findall(region))
+            entry["properties"].update(PROPERTY_RE.findall(region))
+            entry["files"].add(path.name)
+        for match in TEST_MOD_RE.finditer(text):
+            tail = text[match.end():]
+            for name in registered:
+                if name in tail:
+                    tested.add(name)
+            # Classes registered only in this file are still discovered above;
+            # rescan the tail for names that appear before any registration.
+            for name in set(CLASS_RE.findall(text)):
+                if name in tail:
+                    tested.add(name)
+    return registered, tested
+
+
+def derive_status(
+    class_name: str, entry: dict, registered: dict[str, dict], tested: set[str]
+) -> tuple[str, dict]:
+    impl = registered.get(class_name)
+    if impl is None:
+        return "not_started", {
+            "implemented_methods": 0,
+            "implemented_properties": 0,
+        }
+    methods = set(entry["methods"])
+    properties = set(entry["properties"])
+    done_methods = sorted(methods & impl["methods"])
+    missing_methods = sorted(methods - impl["methods"])
+    missing_properties = sorted(properties - impl["properties"])
+    complete = not missing_methods and not missing_properties
+    status = "parity_verified" if complete and class_name in tested else "in_progress"
+    stats = {
+        "implemented_methods": len(done_methods),
+        "implemented_properties": len(properties) - len(missing_properties),
+    }
+    if missing_methods:
+        stats["missing_methods"] = missing_methods
+    if missing_properties:
+        stats["missing_properties"] = missing_properties
+    return status, stats
+
+
+def rewrite_markdown(path: Path, classes: dict) -> bool:
+    text = path.read_text(encoding="utf-8")
+
+    def replace_row(match: re.Match) -> str:
+        name = match.group(2)
+        entry = classes.get(name)
+        if entry is None:
+            return match.group(0)
+        return f"| {STATUS_MARK[entry['status']]} | `{name}` |{match.group(3)}"
+
+    updated = TABLE_ROW_RE.sub(replace_row, text)
+    # Refresh the Verified column of the summary table.
+    verified = {}
+    for entry in classes.values():
+        verified.setdefault(entry["subsystem"], 0)
+        if entry["status"] == "parity_verified":
+            verified[entry["subsystem"]] += 1
+    total_verified = sum(verified.values())
+
+    lines = []
+    for line in updated.splitlines():
+        if line.startswith("| `bodot-") and line.rstrip().endswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) == 6 and cells[1].isdigit():
+                subsystem = cells[0].strip("`").removeprefix("bodot-")
+                cells[5] = str(verified.get(subsystem, 0))
+                line = "| " + " | ".join(cells) + " |"
+        elif line.startswith("| **Total** |") and line.rstrip().endswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) == 6:
+                cells[5] = f"**{total_verified}**"
+                line = "| " + " | ".join(cells) + " |"
+        lines.append(line)
+    updated = "\n".join(lines) + "\n"
+    if updated != text:
+        path.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+
+    root = Path(args.root)
+    manifest_path = root / "parity_manifest.json"
+    markdown_path = root / "PARITY_MANIFEST.md"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    registered, tested = scan_sources(root / "crates")
+
+    changed = 0
+    counts = {"not_started": 0, "in_progress": 0, "parity_verified": 0}
+    for name, entry in manifest["classes"].items():
+        status, stats = derive_status(name, entry, registered, tested)
+        counts[status] += 1
+        if entry.get("status") != status:
+            changed += 1
+            entry["status"] = status
+        entry["implemented"] = stats
+
+    summary = (
+        f"registered classes: {len(registered)}  "
+        f"not started: {counts['not_started']}  "
+        f"in progress: {counts['in_progress']}  "
+        f"verified: {counts['parity_verified']}"
+    )
+    if args.check:
+        markdown_text = markdown_path.read_text(encoding="utf-8")
+        stale_rows = []
+        for match in TABLE_ROW_RE.finditer(markdown_text):
+            name = match.group(2)
+            entry = manifest["classes"].get(name)
+            if entry and match.group(1) != STATUS_MARK[entry["status"]]:
+                stale_rows.append(name)
+        if changed or stale_rows:
+            print(f"manifest drift: {changed} JSON status changes, "
+                  f"{len(stale_rows)} stale markdown rows")
+            return 1
+        print(summary)
+        return 0
+
+    manifest_path.write_text(
+        json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    markdown_changed = rewrite_markdown(markdown_path, manifest["classes"])
+    print(summary)
+    print(f"json status changes: {changed}  markdown rewritten: {markdown_changed}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

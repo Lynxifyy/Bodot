@@ -62,9 +62,9 @@ impl ConfigFile {
     }
 
     fn ensure_section(&mut self, section: Option<String>) {
-        if !self.sections.contains_key(&section) {
-            self.order.push(section.clone());
-            self.sections.insert(section, Vec::new());
+        if let std::collections::hash_map::Entry::Vacant(entry) = self.sections.entry(section.clone()) {
+            self.order.push(section);
+            entry.insert(Vec::new());
         }
     }
 

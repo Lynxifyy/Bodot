@@ -81,7 +81,7 @@ fn local_type(analysis: &Analysis, function: &FunctionNode, name: &str) -> GDScr
 
 fn register_probe_class() {
     use bodot_core::object::{
-        class_db, register_class, ClassInfo, PropertyDef, PropertyInfo,
+        register_class, ClassInfo, PropertyDef, PropertyInfo,
     };
     use bodot_core::variant::VariantType;
     use std::sync::Once;

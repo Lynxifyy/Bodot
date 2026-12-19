@@ -118,7 +118,7 @@ pub fn local_offset_seconds(unix_seconds: i64) -> i64 {
         }
         #[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
         {
-            tm.tm_gmtoff as i64
+            tm.tm_gmtoff
         }
         #[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos")))]
         {

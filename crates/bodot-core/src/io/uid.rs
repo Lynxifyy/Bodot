@@ -156,7 +156,7 @@ mod tests {
         // top bit exactly as they do in Godot.
         let id = text_to_id("uid://d4n4ub6itg400");
         assert!(id > 0);
-        assert!(id <= MAX_ID);
+        assert_eq!(text_to_id(&id_to_text(id)), id);
         assert_eq!(id_to_text(MAX_ID), "uid://czstwsuo717zh");
     }
 

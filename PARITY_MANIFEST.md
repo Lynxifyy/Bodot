@@ -9,15 +9,15 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 36 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 0 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 14 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 2 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 0 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **51** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **4** |
 
 ## Upstream unit tests
 
@@ -169,7 +169,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Engine` | `Object` | 27 | 7 | 0 |
 | [ ] | `EngineDebugger` | `Object` | 23 | 0 | 0 |
 | [ ] | `EngineProfiler` | `RefCounted` | 3 | 0 | 0 |
-| [ ] | `Expression` | `RefCounted` | 4 | 0 | 0 |
+| [x] | `Expression` | `RefCounted` | 4 | 0 | 0 |
 | [ ] | `FileAccess` | `RefCounted` | 66 | 1 | 0 |
 | [ ] | `FuzzySearch` | `RefCounted` | 2 | 8 | 0 |
 | [ ] | `FuzzySearchMatch` | `RefCounted` | 1 | 3 | 0 |
@@ -182,7 +182,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `HTTPClient` | `RefCounted` | 16 | 3 | 0 |
 | [ ] | `HashingContext` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `IP` | `Object` | 10 | 0 | 0 |
-| [ ] | `Image` | `Resource` | 76 | 1 | 0 |
+| [~] | `Image` | `Resource` | 76 | 1 | 0 |
 | [ ] | `ImageFormatLoader` | `RefCounted` | 0 | 0 | 0 |
 | [ ] | `ImageFormatLoaderExtension` | `ImageFormatLoader` | 4 | 0 | 0 |
 | [ ] | `Input` | `Object` | 75 | 5 | 1 |
@@ -212,13 +212,13 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `JavaScriptBridge` | `Object` | 10 | 0 | 1 |
 | [ ] | `JavaScriptObject` | `RefCounted` | 0 | 0 | 0 |
 | [ ] | `Logger` | `RefCounted` | 2 | 0 | 0 |
-| [ ] | `MainLoop` | `Object` | 4 | 0 | 1 |
+| [~] | `MainLoop` | `Object` | 4 | 0 | 1 |
 | [ ] | `Marshalls` | `Object` | 6 | 0 | 0 |
 | [ ] | `MissingResource` | `Resource` | 0 | 2 | 0 |
 | [ ] | `Mutex` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `NodePath` | `` | 11 | 0 | 0 |
 | [ ] | `OS` | `Object` | 78 | 3 | 0 |
-| [ ] | `Object` | `` | 62 | 0 | 2 |
+| [~] | `Object` | `` | 62 | 0 | 2 |
 | [ ] | `OptimizedTranslation` | `Translation` | 1 | 0 | 0 |
 | [ ] | `PCKPacker` | `RefCounted` | 5 | 0 | 0 |
 | [ ] | `PackedByteArray` | `` | 69 | 0 | 0 |
@@ -244,20 +244,20 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Projection` | `` | 26 | 4 | 0 |
 | [ ] | `Quaternion` | `` | 19 | 4 | 0 |
 | [ ] | `RID` | `` | 2 | 0 | 0 |
-| [ ] | `RandomNumberGenerator` | `RefCounted` | 7 | 2 | 0 |
+| [x] | `RandomNumberGenerator` | `RefCounted` | 7 | 2 | 0 |
 | [ ] | `Rect2` | `` | 16 | 3 | 0 |
 | [ ] | `Rect2i` | `` | 13 | 3 | 0 |
-| [ ] | `RefCounted` | `Object` | 4 | 0 | 0 |
-| [ ] | `RegEx` | `RefCounted` | 10 | 0 | 0 |
-| [ ] | `RegExMatch` | `RefCounted` | 4 | 3 | 0 |
-| [ ] | `Resource` | `RefCounted` | 18 | 4 | 2 |
+| [~] | `RefCounted` | `Object` | 4 | 0 | 0 |
+| [~] | `RegEx` | `RefCounted` | 10 | 0 | 0 |
+| [~] | `RegExMatch` | `RefCounted` | 4 | 3 | 0 |
+| [~] | `Resource` | `RefCounted` | 18 | 4 | 2 |
 | [ ] | `ResourceFormatLoader` | `RefCounted` | 11 | 0 | 0 |
 | [ ] | `ResourceFormatSaver` | `RefCounted` | 5 | 0 | 0 |
 | [ ] | `ResourceImporter` | `RefCounted` | 1 | 0 | 0 |
 | [ ] | `ResourceLoader` | `Object` | 15 | 0 | 0 |
 | [ ] | `ResourceSaver` | `Object` | 6 | 0 | 0 |
 | [ ] | `ResourceUID` | `Object` | 12 | 0 | 0 |
-| [ ] | `Script` | `Resource` | 17 | 1 | 0 |
+| [~] | `Script` | `Resource` | 17 | 1 | 0 |
 | [ ] | `ScriptBacktrace` | `RefCounted` | 16 | 0 | 0 |
 | [ ] | `ScriptExtension` | `Script` | 37 | 0 | 0 |
 | [ ] | `ScriptLanguage` | `Object` | 0 | 0 | 0 |
@@ -303,7 +303,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `WebRTCPeerConnection` | `RefCounted` | 12 | 0 | 3 |
 | [ ] | `WorkerThreadPool` | `Object` | 9 | 0 | 0 |
 | [ ] | `X509Certificate` | `Resource` | 4 | 0 | 0 |
-| [ ] | `XMLParser` | `RefCounted` | 17 | 0 | 0 |
+| [~] | `XMLParser` | `RefCounted` | 17 | 0 | 0 |
 | [ ] | `bool` | `` | 0 | 0 | 0 |
 | [ ] | `float` | `` | 0 | 0 | 0 |
 | [ ] | `int` | `` | 0 | 0 | 0 |
@@ -523,7 +523,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `BoneMap` | `Resource` | 3 | 1 | 2 |
 | [ ] | `BoneSpaceAdjuster3D` | `SkeletonModifier3D` | 9 | 2 | 0 |
 | [ ] | `BoneTwistDisperser3D` | `SkeletonModifier3D` | 30 | 2 | 0 |
-| [ ] | `BoxContainer` | `Container` | 1 | 3 | 0 |
+| [~] | `BoxContainer` | `Container` | 1 | 3 | 0 |
 | [ ] | `BoxMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
 | [ ] | `BoxOccluder3D` | `Occluder3D` | 0 | 1 | 0 |
 | [ ] | `BoxShape3D` | `Shape3D` | 0 | 1 | 0 |
@@ -533,22 +533,22 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CPUParticles2D` | `Node2D` | 11 | 70 | 1 |
 | [ ] | `CPUParticles3D` | `GeometryInstance3D` | 12 | 77 | 1 |
 | [ ] | `CallbackTweener` | `Tweener` | 1 | 0 | 0 |
-| [ ] | `Camera2D` | `Node2D` | 12 | 28 | 0 |
+| [~] | `Camera2D` | `Node2D` | 12 | 28 | 0 |
 | [ ] | `Camera3D` | `Node3D` | 19 | 15 | 0 |
 | [ ] | `CameraAttributes` | `Resource` | 0 | 5 | 0 |
 | [ ] | `CameraAttributesPhysical` | `CameraAttributes` | 1 | 8 | 0 |
 | [ ] | `CameraAttributesPractical` | `CameraAttributes` | 0 | 9 | 0 |
 | [ ] | `CameraTexture` | `Texture2D` | 0 | 4 | 0 |
 | [ ] | `CanvasGroup` | `Node2D` | 0 | 3 | 0 |
-| [ ] | `CanvasItem` | `Node` | 62 | 16 | 4 |
+| [~] | `CanvasItem` | `Node` | 62 | 16 | 4 |
 | [ ] | `CanvasItemMaterial` | `Material` | 0 | 6 | 0 |
-| [ ] | `CanvasLayer` | `Node` | 4 | 9 | 1 |
+| [~] | `CanvasLayer` | `Node` | 4 | 9 | 1 |
 | [ ] | `CanvasModulate` | `Node2D` | 0 | 1 | 0 |
 | [ ] | `CanvasTexture` | `Texture2D` | 0 | 8 | 0 |
 | [ ] | `CapsuleMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
 | [ ] | `CapsuleShape2D` | `Shape2D` | 0 | 3 | 0 |
 | [ ] | `CapsuleShape3D` | `Shape3D` | 0 | 3 | 0 |
-| [ ] | `CenterContainer` | `Container` | 0 | 1 | 0 |
+| [x] | `CenterContainer` | `Container` | 0 | 1 | 0 |
 | [ ] | `ChainIK3D` | `IKModifier3D` | 17 | 0 | 0 |
 | [ ] | `CharFXTransform` | `RefCounted` | 0 | 13 | 0 |
 | [ ] | `CharacterBody2D` | `PhysicsBody2D` | 18 | 15 | 0 |
@@ -580,8 +580,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `ConcavePolygonShape3D` | `Shape3D` | 2 | 1 | 0 |
 | [ ] | `ConeTwistJoint3D` | `Joint3D` | 2 | 5 | 0 |
 | [ ] | `ConfirmationDialog` | `AcceptDialog` | 1 | 3 | 0 |
-| [ ] | `Container` | `Control` | 4 | 3 | 2 |
-| [ ] | `Control` | `CanvasItem` | 106 | 62 | 10 |
+| [~] | `Container` | `Control` | 4 | 3 | 2 |
+| [~] | `Control` | `CanvasItem` | 106 | 62 | 10 |
 | [ ] | `ConvertTransformModifier3D` | `BoneConstraint3D` | 22 | 1 | 0 |
 | [ ] | `ConvexPolygonShape2D` | `Shape2D` | 1 | 1 | 0 |
 | [ ] | `ConvexPolygonShape3D` | `Shape3D` | 0 | 1 | 0 |
@@ -645,7 +645,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `HeightMapShape3D` | `Shape3D` | 3 | 3 | 0 |
 | [ ] | `HingeJoint3D` | `Joint3D` | 4 | 10 | 0 |
 | [ ] | `IKModifier3D` | `SkeletonModifier3D` | 4 | 1 | 0 |
-| [ ] | `ImageTexture` | `Texture2D` | 4 | 1 | 0 |
+| [~] | `ImageTexture` | `Texture2D` | 4 | 1 | 0 |
 | [ ] | `ImageTexture3D` | `Texture3D` | 2 | 0 | 0 |
 | [ ] | `ImageTextureLayered` | `TextureLayered` | 2 | 0 | 0 |
 | [ ] | `ImmediateMesh` | `Mesh` | 10 | 0 | 0 |
@@ -678,7 +678,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `LineEdit` | `Control` | 25 | 38 | 4 |
 | [ ] | `LinkButton` | `BaseButton` | 0 | 11 | 0 |
 | [ ] | `LookAtModifier3D` | `SkeletonModifier3D` | 3 | 31 | 0 |
-| [ ] | `MarginContainer` | `Container` | 0 | 0 | 0 |
+| [x] | `MarginContainer` | `Container` | 0 | 0 | 0 |
 | [ ] | `Marker2D` | `Node2D` | 0 | 1 | 0 |
 | [ ] | `Marker3D` | `Node3D` | 0 | 1 | 0 |
 | [ ] | `Material` | `Resource` | 6 | 2 | 0 |
@@ -714,9 +714,9 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `NavigationRegion2D` | `Node2D` | 9 | 6 | 2 |
 | [ ] | `NavigationRegion3D` | `Node3D` | 9 | 6 | 2 |
 | [ ] | `NinePatchRect` | `Control` | 2 | 10 | 1 |
-| [ ] | `Node` | `Object` | 106 | 14 | 11 |
-| [ ] | `Node2D` | `CanvasItem` | 11 | 12 | 0 |
-| [ ] | `Node3D` | `Node` | 37 | 17 | 1 |
+| [~] | `Node` | `Object` | 106 | 14 | 11 |
+| [~] | `Node2D` | `CanvasItem` | 11 | 12 | 0 |
+| [~] | `Node3D` | `Node` | 37 | 17 | 1 |
 | [ ] | `Node3DGizmo` | `RefCounted` | 0 | 0 | 0 |
 | [ ] | `ORMMaterial3D` | `BaseMaterial3D` | 0 | 0 | 0 |
 | [ ] | `Occluder3D` | `Resource` | 2 | 0 | 0 |
@@ -724,7 +724,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `OccluderPolygon2D` | `Resource` | 0 | 3 | 0 |
 | [ ] | `OmniLight3D` | `Light3D` | 0 | 5 | 0 |
 | [ ] | `OptionButton` | `Button` | 29 | 16 | 2 |
-| [ ] | `PackedScene` | `Resource` | 4 | 0 | 0 |
+| [~] | `PackedScene` | `Resource` | 4 | 0 | 0 |
 | [ ] | `Panel` | `Control` | 0 | 0 | 0 |
 | [ ] | `PanelContainer` | `Container` | 0 | 1 | 0 |
 | [ ] | `PanoramaSkyMaterial` | `Material` | 0 | 3 | 0 |
@@ -787,7 +787,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `RigidBody3D` | `PhysicsBody3D` | 16 | 23 | 5 |
 | [ ] | `RootMotionView` | `VisualInstance3D` | 0 | 5 | 0 |
 | [ ] | `SceneState` | `RefCounted` | 23 | 0 | 0 |
-| [ ] | `SceneTree` | `MainLoop` | 26 | 11 | 9 |
+| [~] | `SceneTree` | `MainLoop` | 26 | 11 | 9 |
 | [ ] | `SceneTreeTimer` | `RefCounted` | 0 | 1 | 1 |
 | [ ] | `ScrollBar` | `Range` | 0 | 3 | 1 |
 | [ ] | `ScrollContainer` | `Container` | 3 | 14 | 2 |
@@ -837,7 +837,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `SpringBoneCollisionPlane3D` | `SpringBoneCollision3D` | 0 | 0 | 0 |
 | [ ] | `SpringBoneCollisionSphere3D` | `SpringBoneCollision3D` | 0 | 2 | 0 |
 | [ ] | `SpringBoneSimulator3D` | `SkeletonModifier3D` | 77 | 3 | 0 |
-| [ ] | `Sprite2D` | `Node2D` | 2 | 12 | 2 |
+| [~] | `Sprite2D` | `Node2D` | 2 | 12 | 2 |
 | [ ] | `Sprite3D` | `SpriteBase3D` | 0 | 7 | 2 |
 | [ ] | `SpriteBase3D` | `GeometryInstance3D` | 4 | 20 | 0 |
 | [ ] | `SpriteFrames` | `Resource` | 20 | 0 | 0 |
@@ -864,7 +864,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `TextMesh` | `PrimitiveMesh` | 0 | 18 | 0 |
 | [ ] | `TextParagraph` | `RefCounted` | 36 | 13 | 0 |
 | [ ] | `Texture` | `Resource` | 0 | 0 | 0 |
-| [ ] | `Texture2D` | `Texture` | 23 | 0 | 0 |
+| [~] | `Texture2D` | `Texture` | 23 | 0 | 0 |
 | [ ] | `Texture2DArray` | `ImageTextureLayered` | 1 | 0 | 0 |
 | [ ] | `Texture2DArrayRD` | `TextureLayeredRD` | 0 | 0 | 0 |
 | [ ] | `Texture2DRD` | `Texture2D` | 0 | 2 | 0 |
@@ -900,7 +900,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `VideoStream` | `Resource` | 1 | 1 | 0 |
 | [ ] | `VideoStreamPlayback` | `Resource` | 14 | 0 | 0 |
 | [ ] | `VideoStreamPlayer` | `Control` | 6 | 12 | 1 |
-| [ ] | `Viewport` | `Node` | 38 | 51 | 2 |
+| [~] | `Viewport` | `Node` | 38 | 51 | 2 |
 | [ ] | `ViewportTexture` | `Texture2D` | 0 | 1 | 0 |
 | [ ] | `VirtualJoystick` | `Control` | 0 | 11 | 5 |
 | [ ] | `VisibleOnScreenEnabler2D` | `VisibleOnScreenNotifier2D` | 0 | 2 | 0 |
@@ -910,7 +910,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `VisualInstance3D` | `Node3D` | 7 | 3 | 0 |
 | [ ] | `VoxelGI` | `VisualInstance3D` | 2 | 4 | 0 |
 | [ ] | `VoxelGIData` | `Resource` | 7 | 7 | 0 |
-| [ ] | `Window` | `Viewport` | 84 | 42 | 16 |
+| [~] | `Window` | `Viewport` | 84 | 42 | 16 |
 | [ ] | `World2D` | `Resource` | 0 | 4 | 0 |
 | [ ] | `World3D` | `Resource` | 0 | 7 | 0 |
 | [ ] | `WorldBoundaryShape2D` | `Shape2D` | 0 | 2 | 0 |
@@ -1286,41 +1286,75 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `ScriptEditorBase` | `VBoxContainer` | 2 | 0 | 10 |
 
 
-## Implementation status (hand-maintained, updated with each commit)
+## Implementation status
 
-Status is per class, not per method: `[x]` means the class's public surface in 4.8 is
-implemented and covered by tests, `[~]` means the class exists with a documented subset,
-`[ ]` means not started. Method-level gaps are listed in the note column and in
-`ROADMAP.md`; deviations are in `PARITY_LOG.md`.
+Status is derived from the code, not edited by hand:
 
-| Class | Status | Notes |
-| --- | --- | --- |
-| `Vector2`, `Vector2i`, `Vector3`, `Vector3i`, `Vector4`, `Vector4i` | `[x]` | Full operator set, geometry helpers, string conversion |
-| `Rect2`, `Rect2i` | `[x]` | intersect/merge/grow/support/encloses |
-| `Transform2D`, `Transform3D` | `[x]` | composition, inverse, interpolation, looking_at |
-| `Basis`, `Quaternion` | `[x]` | euler orders, slerp, orthonormalize, scale/skew |
-| `Plane`, `AABB`, `Projection`, `Color` | `[x]` | ray/segment tests, clip planes, HTML colors |
-| `String` | `[~]` | ~90 of the upstream methods; missing: `%` formatting, `uri_encode` variants for bytes, locale-aware compare |
-| `StringName`, `NodePath` | `[x]` | interning, slice, property path |
-| `RID` / `RID_Owner` | `[x]` | generation-checked, thread-safe |
-| `Variant` | `[~]` | 38-type enum, operator table, stringify/hash; missing: named get/set, `Variant::construct`, binary encoding |
-| `Array`, `Dictionary`, `Callable`, `Signal` | `[~]` | reference semantics, ordered dict; missing: typed arrays, deep duplicate, object-bound callables |
-| `Packed*Array` (10) | `[x]` | value semantics, append/resize/remove |
-| `FileAccess`, `DirAccess` | `[~]` | filesystem source; missing compressed/encrypted access, varints, CSV |
-| `ConfigFile`, `ProjectSettings` | `[x]` | sections, multiline values, project.godot/project.bodot |
-| `PCKPacker` / pack reader | `[~]` | format v2; v1/v3/v4 extras and encryption pending |
-| `ResourceUID` | `[x]` | base-35 codec, cache |
-| `.tscn`/`.tres` (`ResourceFormatLoaderText`) | `[~]` | full document model and round trip; missing binary sub-resource variants and typed-array attributes |
-| `Object`, `RefCounted`, `ClassDB` | `[ ]` | next core milestone (M4) |
+```bash
+python3 tools/sync_manifest_status.py          # update parity_manifest.json + this file
+python3 tools/sync_manifest_status.py --check  # CI: exit 1 on drift
+```
 
-The GDScript 2.0 tokenizer, parser, analyzer, bytecode compiler and stack VM are
-implemented in `bodot-modules/src/gdscript` (100 token types, 134 tests, `--parse-script`,
-`--check-script` and `--run-script`, a project `class_name` cache and generated
-`@GlobalScope` tables; the VM supports `match`, lambdas/`Callable`, signals, script
-inheritance with `super`, scripts attached to real nodes with lifecycle dispatch and
-native property/method access, `await` coroutines resumed by signals, and `Script`/
-`GDScript` resources loaded from `.tscn` files and driven by the scene loop); the
-remaining analyzer polish and the language server remain `[ ]`.
+The tool reads every `ClassInfo::new("Name")` registration in `crates/`, counts the
+methods and properties on the same builder chain, and assigns:
 
-Everything else in `core/` and all of `drivers/`, `servers/`, `scene/` (except the terrain
-streamer), `modules/` (except the GDScript front end), `platform/`, `editor/`, `main/` is `[ ]`.
+- `[ ]` not started: no registration,
+- `[~]` in progress: registered, public surface still incomplete (the missing
+  names are recorded per class as `implemented.missing_methods` /
+  `implemented.missing_properties` in `parity_manifest.json`),
+- `[x]` parity verified: every upstream method and property is registered and
+  the class is exercised from a `#[cfg(test)] mod tests` block.
+
+Coverage is counted from registration, so a class whose Rust API exists but is not
+bound into `ClassDB` counts as uncovered. `Object` and `Node` currently show 0 and
+29 registered methods respectively for exactly that reason: most of their Rust
+methods are not yet declared in the class metadata, which GDScript and the
+Inspector both read. Binding them is tracked in `ROADMAP.md` (M4, M7).
+
+| Class | Subsystem | Status | Methods | Properties |
+| --- | --- | --- | ---: | ---: |
+| `Expression` | `core` | [x] | 4/4 | 0/0 |
+| `Image` | `core` | [~] | 21/76 | 1/1 |
+| `MainLoop` | `core` | [~] | 0/4 | 0/0 |
+| `Object` | `core` | [~] | 0/62 | 0/0 |
+| `RandomNumberGenerator` | `core` | [x] | 7/7 | 2/2 |
+| `RefCounted` | `core` | [~] | 0/4 | 0/0 |
+| `RegEx` | `core` | [~] | 9/10 | 0/0 |
+| `RegExMatch` | `core` | [~] | 4/4 | 0/3 |
+| `Resource` | `core` | [~] | 0/18 | 4/4 |
+| `Script` | `core` | [~] | 4/17 | 0/1 |
+| `XMLParser` | `core` | [~] | 17/17 | 0/0 |
+| `GDScript` | `modules` | [~] | 0/1 | 0/0 |
+| `BoxContainer` | `scene` | [~] | 0/1 | 2/3 |
+| `Camera2D` | `scene` | [~] | 9/12 | 23/28 |
+| `CanvasItem` | `scene` | [~] | 16/62 | 14/16 |
+| `CanvasLayer` | `scene` | [~] | 3/4 | 8/9 |
+| `CenterContainer` | `scene` | [x] | 0/0 | 1/1 |
+| `Container` | `scene` | [~] | 2/4 | 0/3 |
+| `Control` | `scene` | [~] | 6/106 | 0/62 |
+| `ImageTexture` | `scene` | [~] | 3/4 | 0/1 |
+| `MarginContainer` | `scene` | [x] | 0/0 | 0/0 |
+| `Node` | `scene` | [~] | 29/106 | 4/14 |
+| `Node2D` | `scene` | [~] | 10/11 | 11/12 |
+| `Node3D` | `scene` | [~] | 2/37 | 13/17 |
+| `PackedScene` | `scene` | [~] | 2/4 | 0/0 |
+| `SceneTree` | `scene` | [~] | 4/26 | 0/11 |
+| `Sprite2D` | `scene` | [~] | 2/2 | 10/12 |
+| `Texture2D` | `scene` | [~] | 5/23 | 0/0 |
+| `Viewport` | `scene` | [~] | 0/38 | 0/51 |
+| `Window` | `scene` | [~] | 0/84 | 1/42 |
+
+The GDScript 2.0 front end (tokenizer, parser, analyzer passes 1-2d, bytecode
+compiler and stack VM) lives in `bodot-modules/src/gdscript` and is not a single
+`ClassDB` class, so it does not appear above. It covers all 100 token types,
+`match`, lambdas/`Callable`, signals, script inheritance with `super`, `await`
+coroutines resumed by signals, `Script`/`GDScript` resources attached to real
+nodes with lifecycle dispatch, process-mode/pause gating and a scripted
+`SceneTree` main loop; `bodot --parse-script`, `--check-script` and
+`--run-script` drive it. The remaining analyzer polish (pass 2e) and the
+language server are `[ ]`.
+
+Everything else in `core/`, and all of `drivers/`, `servers/`, `scene/`
+(except the terrain streamer and the node types above), `modules/` (except the
+GDScript front end), `platform/`, `editor/` and `main/` is `[ ]`. The phase order
+is in `ROADMAP.md`.

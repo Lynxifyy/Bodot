@@ -433,18 +433,16 @@ packed_array!(PackedVector3Array, Vector3);
 packed_array!(PackedColorArray, Color);
 packed_array!(PackedVector4Array, Vector4);
 
-/// A callable reference: either a native closure or an `Object` method.
-#[derive(Clone)]
-pub enum Callable {
-    Custom(Arc<dyn Fn(&[Variant]) -> Variant + Send + Sync>),
-    Object { object: u64, method: StringName },
-    Invalid,
-}
+/// A native closure usable as a `Callable`.
+pub type NativeCallable = Arc<dyn Fn(&[Variant]) -> Variant + Send + Sync>;
 
-impl Default for Callable {
-    fn default() -> Self {
-        Callable::Invalid
-    }
+/// A callable reference: either a native closure or an `Object` method.
+#[derive(Clone, Default)]
+pub enum Callable {
+    Custom(NativeCallable),
+    Object { object: u64, method: StringName },
+    #[default]
+    Invalid,
 }
 
 impl Callable {
@@ -598,8 +596,9 @@ fn same_callable(a: &Callable, b: &Callable) -> bool {
 }
 
 /// The dynamic value type (`Variant`).
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub enum Variant {
+    #[default]
     Nil,
     Bool(bool),
     Int(i64),
@@ -639,12 +638,6 @@ pub enum Variant {
     PackedVector3Array(PackedVector3Array),
     PackedColorArray(PackedColorArray),
     PackedVector4Array(PackedVector4Array),
-}
-
-impl Default for Variant {
-    fn default() -> Self {
-        Variant::Nil
-    }
 }
 
 impl Variant {
@@ -1282,14 +1275,11 @@ pub fn evaluate(op: VariantOperator, a: &Variant, b: &Variant) -> Result<Variant
 
     // Arithmetic.
     if let (V::String(x), _) = (a, b) {
-        match op {
-            VariantOperator::Add => {
-                let mut s = x.clone();
-                let rhs = b.as_string();
-                s += rhs.as_str();
-                return Ok(V::String(s));
-            }
-            _ => {}
+        if op == VariantOperator::Add {
+            let mut s = x.clone();
+            let rhs = b.as_string();
+            s += rhs.as_str();
+            return Ok(V::String(s));
         }
     }
     if let (V::Array(x), V::Array(y)) = (a, b) {
@@ -1463,7 +1453,7 @@ mod tests {
             Variant::String(GString::from_utf8("x")),
         ]));
         assert_eq!(arr.stringify(false), "[1, \"x\"]");
-        let mut dict = Dictionary::new();
+        let dict = Dictionary::new();
         dict.insert(Variant::String(GString::from_utf8("a")), Variant::Int(1));
         assert_eq!(Variant::Dictionary(dict).stringify(false), "{\"a\": 1}");
     }

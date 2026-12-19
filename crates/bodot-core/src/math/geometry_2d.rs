@@ -42,7 +42,7 @@ pub fn segment_intersects_segment(
     }
 
     let ab_pos = d.x + (c.x - d.x) * d.y / (d.y - c.y);
-    if ab_pos < 0.0 || ab_pos > 1.0 {
+    if !(0.0..=1.0).contains(&ab_pos) {
         return None;
     }
     Some(from_a + b * ab_pos)
@@ -141,7 +141,7 @@ pub fn convex_hull(points: &[Vector2]) -> Vec<Vector2> {
     }
     let lower = k;
     for point in sorted.iter().rev().skip(1) {
-        while k >= lower + 1 && k >= 2 && vec2_cross(hull[k - 2], hull[k - 1], *point) <= 0.0 {
+        while k > lower && k >= 2 && vec2_cross(hull[k - 2], hull[k - 1], *point) <= 0.0 {
             k -= 1;
             hull.truncate(k);
         }

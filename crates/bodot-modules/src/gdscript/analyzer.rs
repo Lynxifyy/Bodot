@@ -35,8 +35,10 @@ const ASSERT_FALSE_WARNING: &str =
 
 /// A GDScript static type.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Default)]
 pub enum GDScriptType {
     /// `Variant`: no static type.
+    #[default]
     Variant,
     Nil,
     Void,
@@ -84,11 +86,6 @@ pub enum GDScriptType {
     Unknown,
 }
 
-impl Default for GDScriptType {
-    fn default() -> Self {
-        GDScriptType::Variant
-    }
-}
 
 impl GDScriptType {
     pub fn array_of(element: GDScriptType) -> Self {

@@ -973,7 +973,7 @@ impl Vm {
                         }));
                     }
                     if let Some(handle) = native {
-                        let mut native = handle.lock().unwrap_or_else(|e| e.into_inner());
+                        let native = handle.lock().unwrap_or_else(|e| e.into_inner());
                         if native.has_property(name) {
                             return Ok(native.get(name));
                         }
@@ -992,7 +992,7 @@ impl Vm {
                 let Some(handle) = native_handle(*id) else {
                     return Err("Invalid instance.".to_string());
                 };
-                let mut native = handle.lock().unwrap_or_else(|e| e.into_inner());
+                let native = handle.lock().unwrap_or_else(|e| e.into_inner());
                 if native.has_property(name) {
                     return Ok(native.get(name));
                 }
@@ -1396,7 +1396,7 @@ impl Vm {
                 let r = to_float(argument(0)?)? as f32;
                 let g = to_float(argument(1)?)? as f32;
                 let b = to_float(argument(2)?)? as f32;
-                let a = args.get(3).map(|value| to_float(value)).transpose()?;
+                let a = args.get(3).map(to_float).transpose()?;
                 Ok(Variant::Color(Color {
                     r,
                     g,
@@ -1458,7 +1458,7 @@ impl Vm {
                     let needle = to_string(argument(0)?)?;
                     let from = args
                         .get(1)
-                        .map(|value| to_int(value))
+                        .map(to_int)
                         .transpose()?
                         .unwrap_or(0);
                     Ok(Variant::Int(text.find(&needle, from)))
@@ -1474,7 +1474,7 @@ impl Vm {
                     let from = to_int(argument(0)?)?;
                     let length = args
                         .get(1)
-                        .map(|value| to_int(value))
+                        .map(to_int)
                         .transpose()?
                         .unwrap_or(-1);
                     Ok(Variant::String(text.substr(from, length)))
@@ -1527,13 +1527,14 @@ impl Vm {
                     }
                     Ok(Variant::PackedByteArray(PackedByteArray(bytes)))
                 }
-                "hex_encode" => Ok(Variant::String(GString::from_utf8(
-                    &text
-                        .as_str()
-                        .bytes()
-                        .map(|byte| format!("{byte:02x}"))
-                        .collect::<String>(),
-                ))),
+                "hex_encode" => {
+                    use std::fmt::Write;
+                    let mut hex = String::with_capacity(text.as_str().len() * 2);
+                    for byte in text.as_str().bytes() {
+                        let _ = write!(hex, "{byte:02x}");
+                    }
+                    Ok(Variant::String(GString::from_utf8(&hex)))
+                }
                 _ => Err(format!("String has no method '{name}()' in the VM yet.")),
             },
             Variant::Array(array) => match name {
@@ -1570,7 +1571,7 @@ impl Vm {
                 "find" => {
                     let from = args
                         .get(1)
-                        .map(|value| to_int(value))
+                        .map(to_int)
                         .transpose()?
                         .unwrap_or(0);
                     Ok(Variant::Int(array.find(argument(0)?, from.max(0) as usize)))
@@ -1580,7 +1581,7 @@ impl Vm {
                     let begin = to_int(argument(0)?)?.max(0) as usize;
                     let end = args
                         .get(1)
-                        .map(|value| to_int(value))
+                        .map(to_int)
                         .transpose()?
                         .map(|value| value.max(0) as usize)
                         .unwrap_or_else(|| array.size());
@@ -1666,27 +1667,6 @@ impl Vm {
                 "duplicate" => Ok(Variant::Dictionary(dictionary.duplicate())),
                 _ => Err(format!(
                     "Dictionary has no method '{name}()' in the VM yet."
-                )),
-            },
-            Variant::PackedStringArray(array) => match name {
-                "size" => Ok(Variant::Int(array.size() as i64)),
-                "is_empty" => Ok(Variant::Bool(array.is_empty())),
-                "has" => Ok(Variant::Bool(
-                    array
-                        .0
-                        .contains(&GString::from_utf8(&to_string(argument(0)?)?)),
-                )),
-                "join" => {
-                    let separator = to_string(argument(0)?)?;
-                    let parts: Vec<String> = array
-                        .0
-                        .iter()
-                        .map(|part| part.as_str().to_string())
-                        .collect();
-                    Ok(Variant::String(GString::from_utf8(&parts.join(&separator))))
-                }
-                _ => Err(format!(
-                    "PackedStringArray has no method '{name}()' in the VM yet."
                 )),
             },
             Variant::Signal(signal) => match name {

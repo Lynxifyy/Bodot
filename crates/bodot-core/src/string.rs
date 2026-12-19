@@ -326,7 +326,7 @@ impl GString {
 
     fn words(&self) -> Vec<String> {
         self.0
-            .split(|c: char| c == '_' || c == ' ' || c == '-')
+            .split(['_', ' ', '-'])
             .filter(|s| !s.is_empty())
             .map(|s| s.to_lowercase())
             .collect()
@@ -1369,6 +1369,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::approx_constant)]
     fn number_formatting() {
         assert_eq!(GString::num(3.141593, -1), s("3.14159"));
         assert_eq!(GString::num(3.141593, 3), s("3.142"));

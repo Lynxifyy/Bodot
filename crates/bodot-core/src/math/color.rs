@@ -356,6 +356,7 @@ pub struct NamedColor {
 }
 
 /// Iterates the full upstream named color table.
+#[allow(dead_code)]
 pub fn named_colors() -> impl Iterator<Item = NamedColor> {
     NAMED_COLORS.iter().map(|(name, value)| NamedColor {
         name,

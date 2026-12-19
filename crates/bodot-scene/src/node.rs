@@ -580,8 +580,6 @@ passthrough_method!(m_get_groups => get_groups);
 passthrough_method!(m_is_in_group => is_in_group);
 getter_method!(m_get_owner => get_owner);
 getter_method!(m_get_name => get_name);
-getter_method!(m_get_scene_file_path => get_scene_file_path);
-getter_method!(m_get_process_mode => get_process_mode);
 passthrough_method!(m_find_child => find_child);
 
 fn is_inside_tree(object: &Object) -> Variant {
@@ -953,7 +951,7 @@ fn exit_tree_locked(object: &mut Object) {
     }
     object.emit_signal("tree_exited", &[]).ok();
     if let Some(parent) = parent_id.and_then(handle_of) {
-        if let Ok(mut parent_obj) = parent.try_lock() {
+        if let Ok(parent_obj) = parent.try_lock() {
             parent_obj
                 .emit_signal(
                     "child_exiting_tree",
@@ -1769,7 +1767,7 @@ fn parent_global_transform(object: &Object) -> Transform2D {
     }
     let mut result = Transform2D::IDENTITY;
     for transform in chain.into_iter().rev() {
-        result = result * transform;
+        result *= transform;
     }
     result
 }
@@ -2077,7 +2075,7 @@ fn m_look_at(object: &mut Object, args: &[Variant]) -> std::result::Result<Varia
         _ => return Err("look_at: expected Vector2".to_string()),
     };
     let angle = m_get_angle_to(object, args)?;
-    rotate(object, &[Variant::Float(angle.as_float())]);
+    let _ = rotate(object, &[Variant::Float(angle.as_float())]);
     let _ = point;
     Ok(Variant::Nil)
 }
@@ -2209,7 +2207,7 @@ fn exit_tree_recursive(handle: &ObjectHandle) {
         .ok();
     if let Some(parent) = parent_id.and_then(handle_of) {
         // The caller usually holds the parent's lock during removal.
-        if let Ok(mut parent_obj) = parent.try_lock() {
+        if let Ok(parent_obj) = parent.try_lock() {
             parent_obj
                 .emit_signal("child_exiting_tree", &[Variant::Object(id_of(handle))])
                 .ok();
@@ -2294,8 +2292,8 @@ mod tests {
     }
 
     fn probe(name: &str) -> ObjectHandle {
-        let node = make_node("LifecycleProbe", name).unwrap();
-        node
+        
+        make_node("LifecycleProbe", name).unwrap()
     }
 
     #[test]
@@ -2344,7 +2342,7 @@ mod tests {
 
         let node = probe("A");
         {
-            let mut obj = node.lock().unwrap();
+            let obj = node.lock().unwrap();
             obj.connect(
                 "tree_entered",
                 Callable::custom(|_| {

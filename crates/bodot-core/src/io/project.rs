@@ -111,7 +111,7 @@ impl ProjectSettings {
         }
         // The `input` and `autoload` sections are dictionaries keyed by name.
         if config.has_section("input") {
-            let mut dict = Dictionary::new();
+            let dict = Dictionary::new();
             for key in config.get_section_keys("input") {
                 if let Some(v) = config.get_value(Some("input"), &key) {
                     dict.insert(Variant::String(GString::from_utf8(&key)), v);
@@ -120,7 +120,7 @@ impl ProjectSettings {
             self.set("input", Variant::Dictionary(dict));
         }
         if config.has_section("autoload") {
-            let mut dict = Dictionary::new();
+            let dict = Dictionary::new();
             for key in config.get_section_keys("autoload") {
                 if let Some(v) = config.get_value(Some("autoload"), &key) {
                     dict.insert(Variant::String(GString::from_utf8(&key)), v);
@@ -318,7 +318,7 @@ jump={
         let mut settings = ProjectSettings::new();
         settings.set("application/config/name", Variant::String(GString::from_utf8("Saved")));
         settings.set("display/window/size/viewport_width", Variant::Int(800));
-        let mut autoloads = Dictionary::new();
+        let autoloads = Dictionary::new();
         autoloads.insert(
             Variant::String(GString::from_utf8("Game")),
             Variant::String(GString::from_utf8("*res://game.gd")),

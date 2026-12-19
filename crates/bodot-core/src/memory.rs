@@ -108,9 +108,9 @@ impl EngineMemoryBudget {
         } else if ram_bytes <= 6 * GIB {
             Self::new(4 * GIB, 768 * MIB)
         } else if ram_bytes <= 8 * GIB {
-            Self::new(6 * GIB, 1 * GIB)
+            Self::new(6 * GIB, GIB)
         } else {
-            Self::new(ram_bytes.saturating_sub(2 * GIB), 1 * GIB)
+            Self::new(ram_bytes.saturating_sub(2 * GIB), GIB)
         }
     }
 
@@ -278,13 +278,13 @@ mod tests {
     #[test]
     fn reservations_respect_the_cap() {
         let budget = EngineMemoryBudget::low_memory_3gb();
-        assert!(budget.reserve(MemorySubsystem::TerrainChunks, 1 * GIB));
-        assert!(budget.reserve(MemorySubsystem::Textures, 1 * GIB));
+        assert!(budget.reserve(MemorySubsystem::TerrainChunks, GIB));
+        assert!(budget.reserve(MemorySubsystem::Textures, GIB));
         // The remaining capacity is 3 GiB - 512 MiB - 2 GiB = 512 MiB.
-        assert!(!budget.reserve(MemorySubsystem::Meshes, 1 * GIB));
+        assert!(!budget.reserve(MemorySubsystem::Meshes, GIB));
         assert_eq!(budget.used(), 2 * GIB);
-        budget.release(MemorySubsystem::Textures, 1 * GIB);
-        assert!(budget.reserve(MemorySubsystem::Meshes, 1 * GIB));
+        budget.release(MemorySubsystem::Textures, GIB);
+        assert!(budget.reserve(MemorySubsystem::Meshes, GIB));
         assert_eq!(budget.used(), 2 * GIB);
     }
 

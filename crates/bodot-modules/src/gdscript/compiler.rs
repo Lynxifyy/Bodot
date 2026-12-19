@@ -241,7 +241,6 @@ impl Context {
 struct Loop {
     breaks: Vec<usize>,
     continues: Vec<usize>,
-    continue_target: usize,
 }
 
 struct FnCompiler<'a> {
@@ -449,7 +448,6 @@ impl<'a> FnCompiler<'a> {
                 self.loops.push(Loop {
                     breaks: Vec::new(),
                     continues: Vec::new(),
-                    continue_target: start,
                 });
                 self.compile_suite(body);
                 let loop_ = self.loops.pop().expect("pushed above");
@@ -489,7 +487,6 @@ impl<'a> FnCompiler<'a> {
                 self.loops.push(Loop {
                     breaks: Vec::new(),
                     continues: Vec::new(),
-                    continue_target: start,
                 });
                 self.compile_suite(body);
                 let loop_ = self.loops.pop().expect("pushed above");
@@ -876,21 +873,7 @@ impl<'a> FnCompiler<'a> {
                 {
                     self.error(format!("Cannot assign a new value to constant \"{name}\"."));
                     self.emit(Op::Nil);
-                } else if self.context.member_set.contains(name) {
-                    self.emit(Op::LoadSelf);
-                    match compound {
-                        Some(operator) => {
-                            self.emit(Op::LoadSelf);
-                            let index = self.const_name(name);
-                            self.emit(Op::LoadMember(index));
-                            self.compile_expr(value);
-                            self.emit(operator);
-                        }
-                        None => self.compile_expr(value),
-                    }
-                    let index = self.const_name(name);
-                    self.emit(Op::StoreMemberKeep(index));
-                } else if self.context.has_parent {
+                } else if self.context.member_set.contains(name) || self.context.has_parent {
                     self.emit(Op::LoadSelf);
                     match compound {
                         Some(operator) => {

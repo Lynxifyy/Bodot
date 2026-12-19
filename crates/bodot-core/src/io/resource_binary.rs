@@ -11,7 +11,7 @@ use crate::math::{
     Vector2, Vector2i, Vector3, Vector3i, Vector4, Vector4i,
 };
 use crate::node_path::NodePath;
-use crate::object::{class_db, Object, ObjectHandle};
+use crate::object::{class_db, ObjectHandle};
 use crate::rid::Rid;
 use crate::string::GString;
 use crate::string_name::StringName;

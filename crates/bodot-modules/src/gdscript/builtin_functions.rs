@@ -273,15 +273,6 @@ fn ternary(args: &[Variant], f: fn(f64, f64, f64) -> f64) -> Result<Variant, Str
     )))
 }
 
-fn quaternary(args: &[Variant], f: fn(f64, f64, f64, f64) -> f64) -> Result<Variant, String> {
-    Ok(Variant::Float(f(
-        num(args, 0)?,
-        num(args, 1)?,
-        num(args, 2)?,
-        num(args, 3)?,
-    )))
-}
-
 fn posmod(a: i64, b: i64) -> i64 {
     if b == 0 {
         return 0;

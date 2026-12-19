@@ -747,7 +747,7 @@ mod tests {
 
     #[test]
     fn rejects_newer_versions_and_missing_keys() {
-        let mut bundle = sample_state().to_bundle();
+        let bundle = sample_state().to_bundle();
         bundle.insert(
             Variant::String(GString::from("version")),
             Variant::Int(PACKED_SCENE_VERSION + 1),

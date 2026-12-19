@@ -244,7 +244,7 @@ fn align(value: u64, alignment: u64) -> u64 {
     if alignment <= 1 {
         value
     } else {
-        (value + alignment - 1) / alignment * alignment
+        value.div_ceil(alignment) * alignment
     }
 }
 

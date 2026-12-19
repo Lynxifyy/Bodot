@@ -3,7 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::object::{
-    class_db, method, method_with_defaults, register_class, ClassInfo, Object, PropertyDef,
+    method, method_with_defaults, register_class, ClassInfo, Object, PropertyDef,
     PropertyInfo,
 };
 use crate::variant::{Variant, VariantType};
@@ -324,6 +324,7 @@ fn m_rand_weighted(object: &mut Object, args: &[Variant]) -> std::result::Result
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::object::class_db;
 
     #[test]
     fn pcg_sequence_matches_reference() {

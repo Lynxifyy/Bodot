@@ -192,6 +192,7 @@ impl Basis {
     }
 
     /// General inverse, as `Basis::affine_inverse`.
+    #[allow(clippy::needless_range_loop)]
     pub fn affine_inverse(&self) -> Self {
         let mut a = [[0.0f64; 6]; 3];
         for r in 0..3 {

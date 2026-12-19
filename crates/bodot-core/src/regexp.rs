@@ -187,7 +187,7 @@ impl RegEx {
         let values = regex
             .capture_names()
             .flatten()
-            .map(|name| GString::from(name))
+            .map(GString::from)
             .collect();
         PackedStringArray(values)
     }
@@ -243,10 +243,9 @@ impl RegEx {
             return Vec::new();
         }
         let mut results = Vec::new();
-        let mut last_end = 0i64;
         let mut next = self.search(subject, offset, end);
         while let Some(found) = next {
-            last_end = found.get_end(&Variant::Int(0));
+            let mut last_end = found.get_end(&Variant::Int(0));
             if found.get_start(&Variant::Int(0)) == last_end {
                 last_end += 1;
             }
@@ -396,13 +395,13 @@ pub fn init_regex_classes() {
     });
 }
 
-fn regex<'a>(object: &'a mut Object) -> Result<&'a mut RegEx, String> {
+fn regex(object: &mut Object) -> Result<&mut RegEx, String> {
     object
         .state_mut::<RegEx>()
         .ok_or_else(|| "RegEx state missing".to_string())
 }
 
-fn regex_match<'a>(object: &'a mut Object) -> Result<&'a mut RegExMatch, String> {
+fn regex_match(object: &mut Object) -> Result<&mut RegExMatch, String> {
     object
         .state_mut::<RegExMatch>()
         .ok_or_else(|| "RegExMatch state missing".to_string())

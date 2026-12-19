@@ -6,16 +6,15 @@
 //! `ERR_UNAVAILABLE` for them instead of pretending to load a scene.
 
 use crate::error::{Error, Result};
-use crate::io::resource_binary::{BinaryResource, ExternalResource, InternalResource, RawValue};
+use crate::io::resource_binary::{BinaryResource, ExternalResource};
 use crate::io::fs::FileAccess;
 use crate::io::text_resource::{ExtResource, Header, SubResource, TextDocument};
 use crate::io::variant_text::TextValue;
 use crate::object::{class_db, ClassInfo, Object, ObjectHandle, PropertyDef};
 use crate::string::GString;
-use crate::string_name::StringName;
-use crate::variant::{Array, Dictionary, Variant, VariantType};
+use crate::variant::{Variant, VariantType};
 use std::collections::HashMap;
-use std::sync::{Mutex, OnceLock, RwLock};
+use std::sync::{OnceLock, RwLock};
 
 fn init_flag() -> &'static OnceLock<()> {
     static INIT: OnceLock<()> = OnceLock::new();
@@ -562,6 +561,7 @@ fn variant_to_text(value: &Variant, ids: &HashMap<u64, String>) -> Result<TextVa
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::io::resource_binary::{InternalResource, RawValue};
     use crate::object::{method, property, register_class, PropertyDef, PropertyInfo};
 
     #[derive(Default)]

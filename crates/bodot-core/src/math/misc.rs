@@ -74,6 +74,8 @@ impl Aabb {
         ret
     }
 
+    // Upstream `AABB::get_longest_axis` assigns the same axis in both branches.
+    #[allow(clippy::if_same_then_else)]
     pub fn get_longest_axis(self) -> Vector3 {
         let mut axis = Vector3::new(1.0, 0.0, 0.0);
         if self.size.x < self.size.y {
@@ -95,6 +97,7 @@ impl Aabb {
         self.size[self.get_longest_axis_index()]
     }
 
+    #[allow(clippy::if_same_then_else)]
     pub fn get_shortest_axis(self) -> Vector3 {
         let mut axis = Vector3::new(1.0, 0.0, 0.0);
         if self.size.x > self.size.y {
@@ -439,7 +442,7 @@ impl Plane {
             return None;
         }
         let dist = (self.normal.dot(begin) - self.d) / den;
-        if dist < -CMP_EPSILON || dist > (1.0 + CMP_EPSILON) {
+        if !(-CMP_EPSILON..=(1.0 + CMP_EPSILON)).contains(&dist) {
             return None;
         }
         Some(begin + segment * dist)
@@ -731,6 +734,7 @@ impl Projection {
     }
 
     /// General inverse via Gauss-Jordan elimination.
+    #[allow(clippy::needless_range_loop)]
     pub fn inverse(&self) -> Self {
         let mut a = [[0.0f64; 8]; 4];
         for r in 0..4 {

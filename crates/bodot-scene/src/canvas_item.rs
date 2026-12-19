@@ -388,13 +388,13 @@ pub fn init_canvas_item_class() {
     });
 }
 
-fn state<'a>(object: &'a Object) -> Result<&'a CanvasItemState, String> {
+fn state(object: &Object) -> Result<&CanvasItemState, String> {
     object
         .state::<CanvasItemState>()
         .ok_or_else(|| "not a CanvasItem".to_string())
 }
 
-fn state_mut<'a>(object: &'a mut Object) -> Result<&'a mut CanvasItemState, String> {
+fn state_mut(object: &mut Object) -> Result<&mut CanvasItemState, String> {
     object
         .state_mut::<CanvasItemState>()
         .ok_or_else(|| "not a CanvasItem".to_string())
@@ -456,9 +456,9 @@ fn set_visible(object: &mut Object, value: Variant) {
     if let Some(state) = object.state_mut::<CanvasItemState>() {
         if state.visible != visible {
             state.visible = visible;
-            object.emit_signal("visibility_changed", &[]);
+            let _ = object.emit_signal("visibility_changed", &[]);
             if !visible {
-                object.emit_signal("hidden", &[]);
+                let _ = object.emit_signal("hidden", &[]);
             }
         }
     }

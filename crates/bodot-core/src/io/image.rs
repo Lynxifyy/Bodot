@@ -109,7 +109,6 @@ impl ImageFormat {
 
     /// Bytes per pixel for uncompressed formats (`Image::get_format_pixel_size`).
     pub fn pixel_size(self) -> usize {
-        use ImageFormat::*;
         if self.is_compressed() {
             return 0;
         }
@@ -334,8 +333,8 @@ impl ImageState {
         let channels = format.channels();
         let stride = format.channel_bytes();
         let mut values = [0.0f32; 4];
-        for channel in 0..channels {
-            values[channel] = read_channel(&self.data, offset + channel * stride, format);
+        for (channel, value) in values.iter_mut().enumerate().take(channels) {
+            *value = read_channel(&self.data, offset + channel * stride, format);
         }
         Ok(match format {
             ImageFormat::L8 | ImageFormat::R8 | ImageFormat::Rf | ImageFormat::Rh
@@ -374,8 +373,8 @@ impl ImageState {
             | ImageFormat::Rg16i => [color.r, color.g, 0.0, 0.0],
             _ => [color.r, color.g, color.b, color.a],
         };
-        for channel in 0..channels {
-            write_channel(&mut self.data, offset + channel * stride, format, values[channel]);
+        for (channel, value) in values.iter().enumerate().take(channels) {
+            write_channel(&mut self.data, offset + channel * stride, format, *value);
         }
         Ok(())
     }
@@ -787,7 +786,7 @@ fn m_flip_y(object: &mut Object, _args: &[Variant]) -> std::result::Result<Varia
     Ok(Variant::Nil)
 }
 
-fn m_get_pixel_size(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+fn m_get_pixel_size(_object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
     let format = args.first().map(|v| v.as_int()).unwrap_or(0);
     let Some(format) = ImageFormat::from_int(format) else {
         return Err("Invalid image format".to_string());
@@ -896,7 +895,7 @@ mod tests {
             assert_eq!(object.call("get_width", &[]).unwrap(), Variant::Int(4));
             assert_eq!(
                 object.call("get_data", &[]).unwrap(),
-                Variant::PackedByteArray(PackedByteArray(vec![0, 255, 0, 255].repeat(16)))
+                Variant::PackedByteArray(PackedByteArray([0, 255, 0, 255].repeat(16)))
             );
         }
     }

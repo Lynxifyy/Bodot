@@ -24,7 +24,6 @@ enum TokKind {
     BuiltinFunc,
     SelfTok,
     Constant,
-    BasicType,
     Colon,
     Comma,
     Period,
@@ -64,6 +63,7 @@ struct Token {
 }
 
 #[derive(Clone, Debug)]
+#[allow(clippy::enum_variant_names)]
 enum Node {
     Constant(Variant),
     Input(usize),
@@ -894,14 +894,14 @@ fn eval(node: &Node, inputs: &[Variant], base: &Variant) -> Result<Variant, Stri
             }
         }
         Node::ArrayNode(items) => {
-            let mut array = Array::new();
+            let array = Array::new();
             for item in items {
                 array.push_back(eval(item, inputs, base)?);
             }
             Ok(Variant::Array(array))
         }
         Node::DictionaryNode(pairs) => {
-            let mut dict = Dictionary::new();
+            let dict = Dictionary::new();
             for pair in pairs.chunks(2) {
                 if pair.len() != 2 {
                     return Err("Malformed dictionary literal.".to_string());
@@ -1161,7 +1161,7 @@ fn call_utility(name: &str, args: &[Variant]) -> Result<Variant, String> {
         ))),
         "print" | "push_error" | "push_warning" => Ok(Variant::Nil),
         "range" => {
-            let mut values = Array::new();
+            let values = Array::new();
             let count = i64_arg(args, 0);
             for value in 0..count.max(0) {
                 values.push_back(Variant::Int(value));
@@ -1229,7 +1229,7 @@ pub fn init_expression_class() {
     });
 }
 
-fn expression<'a>(object: &'a mut Object) -> Result<&'a mut Expression, String> {
+fn expression(object: &mut Object) -> Result<&mut Expression, String> {
     object
         .state_mut::<Expression>()
         .ok_or_else(|| "Expression state missing".to_string())

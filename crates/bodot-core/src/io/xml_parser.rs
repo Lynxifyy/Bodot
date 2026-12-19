@@ -451,7 +451,7 @@ pub fn init_xml_parser_class() {
     });
 }
 
-fn parser<'a>(object: &'a mut Object) -> Result<&'a mut XmlParser, String> {
+fn parser(object: &mut Object) -> Result<&mut XmlParser, String> {
     object
         .state_mut::<XmlParser>()
         .ok_or_else(|| "XMLParser state missing".to_string())

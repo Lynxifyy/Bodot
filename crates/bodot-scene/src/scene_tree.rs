@@ -28,6 +28,7 @@ pub struct ViewportState {
 }
 
 #[derive(Clone, Debug)]
+#[derive(Default)]
 pub struct SceneTreeState {
     pub root: u64,
     pub current_scene: u64,
@@ -37,18 +38,6 @@ pub struct SceneTreeState {
     pub exit_code: i64,
 }
 
-impl Default for SceneTreeState {
-    fn default() -> Self {
-        Self {
-            root: 0,
-            current_scene: 0,
-            frame: 0,
-            paused: false,
-            quit: false,
-            exit_code: 0,
-        }
-    }
-}
 
 fn handle_of(id: u64) -> Option<ObjectHandle> {
     bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(id))

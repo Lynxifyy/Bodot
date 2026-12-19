@@ -8,7 +8,7 @@
 use crate::node::{attach_child, init_node_classes, is_node_meta_property, set_scene_owner};
 use bodot_core::error::{Error, Result};
 use bodot_core::io::resource_loader::{
-    init_resource_classes, register_loader, register_saver, ResourceLoader, ResourceSaver,
+    init_resource_classes, register_loader, register_saver, ResourceLoader,
 };
 use bodot_core::io::resource_binary::BinaryResource;
 use bodot_core::io::text_resource::{Connection, ExtResource, Header, NodeDef, SubResource, TextDocument};

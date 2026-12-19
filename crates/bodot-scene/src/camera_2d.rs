@@ -10,7 +10,7 @@ use crate::canvas_item::init_canvas_item_class;
 use crate::node::global_transform_of;
 use bodot_core::math::{Rect2, Transform2D, Vector2};
 use bodot_core::object::{
-    class_db, method, property, register_class, ClassInfo, Object, ObjectHandle, PropertyDef,
+    class_db, method, register_class, ClassInfo, Object, ObjectHandle, PropertyDef,
     PropertyInfo, PropertyUsage,
 };
 use bodot_core::variant::{Variant, VariantType};
@@ -319,7 +319,7 @@ impl CanvasLayerState {
     /// `CanvasLayer::get_final_transform`: rotation/scale about the origin, then offset.
     pub fn final_transform(&self) -> Transform2D {
         let mut xform = Transform2D::new(self.rotation, self.offset).scaled_local(self.scale);
-        xform = xform * self.transform;
+        xform *= self.transform;
         xform
     }
 }
@@ -327,6 +327,11 @@ impl CanvasLayerState {
 pub fn init_camera_classes() {
     init_canvas_item_class();
     crate::node::init_node_classes();
+    init_camera_2d_class();
+    init_canvas_layer_class();
+}
+
+fn init_camera_2d_class() {
     if class_db().class_exists("Camera2D") {
         return;
     }
@@ -509,7 +514,12 @@ pub fn init_camera_classes() {
             .signal(bodot_core::object::signal("became_current", &[])),
     )
     .unwrap();
+}
 
+fn init_canvas_layer_class() {
+    if class_db().class_exists("CanvasLayer") {
+        return;
+    }
     register_class(
         ClassInfo::new("CanvasLayer", Some("Node"))
             .constructor(|| Box::new(CanvasLayerState::default()))
@@ -885,7 +895,7 @@ fn m_make_current(object: &mut Object, _args: &[Variant]) -> std::result::Result
     }
     if !state.current {
         state.current = true;
-        object.emit_signal("became_current", &[]);
+        let _ = object.emit_signal("became_current", &[]);
     }
     Ok(Variant::Nil)
 }
@@ -1018,12 +1028,6 @@ fn layer(object: &Object) -> std::result::Result<&CanvasLayerState, String> {
         .ok_or_else(|| "not a CanvasLayer".to_string())
 }
 
-fn layer_mut(object: &mut Object) -> std::result::Result<&mut CanvasLayerState, String> {
-    object
-        .state_mut::<CanvasLayerState>()
-        .ok_or_else(|| "not a CanvasLayer".to_string())
-}
-
 fn layer_get_layer(object: &Object) -> Variant {
     Variant::Int(object.state::<CanvasLayerState>().map(|s| s.layer).unwrap_or(1))
 }
@@ -1043,7 +1047,7 @@ fn layer_set_visible(object: &mut Object, value: Variant) {
         let visible = value.as_bool();
         if state.visible != visible {
             state.visible = visible;
-            object.emit_signal("visibility_changed", &[]);
+            let _ = object.emit_signal("visibility_changed", &[]);
         }
     }
 }

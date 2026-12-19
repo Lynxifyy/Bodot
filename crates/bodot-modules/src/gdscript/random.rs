@@ -116,6 +116,14 @@ pub fn rand_from_seed(seed: i64) -> (i64, i64) {
 mod tests {
     use super::*;
 
+    /// The `@GlobalScope` generators are process-wide, so tests that assert on the
+    /// sequence must not interleave with tests that consume it.
+    static GLOBAL_RNG_TEST_LOCK: Mutex<()> = Mutex::new(());
+
+    fn global_lock() -> std::sync::MutexGuard<'static, ()> {
+        GLOBAL_RNG_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     #[test]
     fn same_seed_repeats_the_sequence() {
         let mut a = Pcg32::new(42);
@@ -136,6 +144,7 @@ mod tests {
 
     #[test]
     fn global_seed_is_reproducible() {
+        let _guard = global_lock();
         seed(7);
         let first: Vec<i64> = (0..4).map(|_| randi()).collect();
         seed(7);
@@ -145,6 +154,7 @@ mod tests {
 
     #[test]
     fn ranges_stay_in_bounds() {
+        let _guard = global_lock();
         seed(11);
         for _ in 0..200 {
             let value = randi_range(-3, 4);
@@ -156,6 +166,7 @@ mod tests {
 
     #[test]
     fn randf_is_unit_interval() {
+        let _guard = global_lock();
         seed(3);
         for _ in 0..200 {
             let value = randf();
@@ -165,6 +176,7 @@ mod tests {
 
     #[test]
     fn randfn_is_centered() {
+        let _guard = global_lock();
         seed(5);
         let samples: Vec<f64> = (0..2000).map(|_| randfn(10.0, 2.0)).collect();
         let mean = samples.iter().sum::<f64>() / samples.len() as f64;

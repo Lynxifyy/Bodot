@@ -29,6 +29,7 @@ pub use transform::{Transform2D, Transform3D};
 pub use vectors::{Vector2, Vector2i, Vector3, Vector3i, Vector4, Vector4i};
 
 /// Godot's `real_t` in a single-precision build.
+#[allow(non_camel_case_types)]
 pub type real = f32;
 
 pub const CMP_EPSILON: real = 0.00001;

@@ -11,14 +11,6 @@ use crate::math::{Color, Plane, Vector2, Vector3, Vector3i};
 const CMP_EPSILON: f32 = 0.00001;
 const CMP_POINT_IN_PLANE_EPSILON: f32 = 0.00001;
 
-fn axis_get(v: Vector3, axis: usize) -> f32 {
-    match axis {
-        0 => v.x,
-        1 => v.y,
-        _ => v.z,
-    }
-}
-
 fn axis_set(v: &mut Vector3, axis: usize, value: f32) {
     match axis {
         0 => v.x = value,
@@ -34,6 +26,7 @@ fn axis_unit(axis: usize) -> Vector3 {
 }
 
 /// `Geometry3D::get_closest_points_between_segments`, following Eberly's algorithm.
+#[allow(unused_assignments)] // s/t are assigned in every branch below, as upstream does.
 pub fn get_closest_points_between_segments(
     p0: Vector3,
     p1: Vector3,
@@ -193,7 +186,7 @@ pub fn ray_intersects_triangle(
     let f = 1.0 / a;
     let s = from - v0;
     let u = f * s.dot(h);
-    if u < 0.0 || u > 1.0 {
+    if !(0.0..=1.0).contains(&u) {
         return None;
     }
     let q = s.cross(e1);
@@ -228,7 +221,7 @@ pub fn segment_intersects_triangle(
     let f = 1.0 / a;
     let s = from - v0;
     let u = f * s.dot(h);
-    if u < 0.0 || u > 1.0 {
+    if !(0.0..=1.0).contains(&u) {
         return None;
     }
     let q = s.cross(e1);
@@ -532,12 +525,12 @@ fn edt(data: &mut [f32], start: usize, stride: usize, n: usize) {
 
     let mut k = 0usize;
     let mut distances = vec![0f32; n];
-    for q in 0..n {
+    for (q, distance) in distances.iter_mut().enumerate() {
         while z[k + 1] < q as f32 {
             k += 1;
         }
         let diff = q as f32 - v[k] as f32;
-        distances[q] = diff * diff + data[start + v[k] * stride];
+        *distance = diff * diff + data[start + v[k] * stride];
     }
     for i in 0..n {
         data[start + i * stride] = distances[i];

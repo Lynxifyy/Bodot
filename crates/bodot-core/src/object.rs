@@ -563,8 +563,10 @@ fn object_registry() -> &'static RwLock<HashMap<u64, ObjectHandle>> {
     REGISTRY.get_or_init(|| RwLock::new(HashMap::new()))
 }
 
-fn deferred_queue() -> &'static Mutex<Vec<(ObjectId, StringName, Vec<Variant>)>> {
-    static QUEUE: OnceLock<Mutex<Vec<(ObjectId, StringName, Vec<Variant>)>>> = OnceLock::new();
+type DeferredCall = (ObjectId, StringName, Vec<Variant>);
+
+fn deferred_queue() -> &'static Mutex<Vec<DeferredCall>> {
+    static QUEUE: OnceLock<Mutex<Vec<DeferredCall>>> = OnceLock::new();
     QUEUE.get_or_init(|| Mutex::new(Vec::new()))
 }
 
@@ -1262,7 +1264,6 @@ mod tests {
     struct CounterState {
         value: i64,
         notifications: Vec<i32>,
-        destroyed: bool,
     }
 
     fn counter_get_value(object: &Object) -> Variant {
@@ -1496,7 +1497,7 @@ mod tests {
         let handle = Object::new("Counter").unwrap();
         let id = lock(&handle).get_instance_id();
         {
-            let mut object = lock(&handle);
+            let object = lock(&handle);
             object.call_deferred("add", vec![Variant::Int(9)]);
         }
         assert_eq!(ObjectDb::flush_deferred_calls(), 1);

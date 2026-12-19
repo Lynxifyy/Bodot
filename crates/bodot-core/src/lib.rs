@@ -3,6 +3,8 @@
 //! Each module names the upstream Godot 4.8 path it mirrors so parity can be
 //! audited without guessing.
 
+#![allow(clippy::too_many_arguments)]
+
 pub mod crypto;
 pub mod engine;
 pub mod json;

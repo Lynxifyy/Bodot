@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+  <title>Bodot Engine: Rust rewrite of Godot 4.8</title>
+  <style>
+    :root { color-scheme: light dark; font-family: ui-sans-serif, system-ui, sans-serif; }
+    body { margin: 0; background: #111827; color: #e5e7eb; line-height: 1.55; }
+    main { box-sizing: border-box; width: min(860px, 100%); margin: 0 auto; padding: 48px 24px 80px; }
+    h1 { margin: 0; font-size: 2rem; }
+    h2 { margin: 0; font-size: 1rem; }
+    .model { margin: 8px 0 32px; color: #9ca3af; }
+    .message, details, .tool-summary, .note { margin: 16px 0; border: 1px solid #374151; border-radius: 10px; padding: 16px; background: #1f2937; }
+    .user { border-left: 4px solid #60a5fa; }
+    .assistant { border-left: 4px solid #34d399; }
+    .error { border-left: 4px solid #f87171; }
+    .note { border-left: 4px solid #a78bfa; }
+    header, summary, .tool-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    summary { cursor: pointer; }
+    time { flex: none; color: #9ca3af; font-size: .75rem; font-weight: 400; }
+    .content { margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre { margin: 14px 0 0; padding: 14px; overflow-x: auto; border-radius: 7px; background: #111827; color: #d1d5db; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (prefers-color-scheme: light) {
+      body { background: #f9fafb; color: #111827; }
+      .message, details, .tool-summary, .note { border-color: #d1d5db; background: #fff; }
+      pre { background: #f3f4f6; color: #1f2937; }
+      .model, time { color: #6b7280; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bodot Engine: Rust rewrite of Godot 4.8</h1>
+    <p class="model"><strong>Model:</strong> openhands/deepseek-v4.1-flash</p>
+    <section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-17T13:47:53.756Z">2026-12-17T13:47:53.756Z</time></header>
+  <div class="content">You are the lead systems architect and orchestrator for **Bodot Engine**—a full, feature-complete, rebranded, and upgraded Rust rewrite of **Godot Engine 4.8** (`https://github.com/godotengine/godot`, tag `4.8-stable`).
+
+
+### Rebrand &amp; Identity Rules
+- **Brand:** **Bodot Engine** (CLI binary: `bodot`, Cargo crates: `bodot-*`, app/package IDs, editor UI, splash screen, window titles, logs, about dialog, documentation, and internal namespaces all branded as **Bodot**, never Godot).
+- **Drop-in compatibility:** Preserve 100% compatibility with Godot `4.8-stable` projects, scene/resource formats (`.godot`, `.tscn`, `.tres`, `.scn`, `.res`, `.pck`, `.gd`), and `gdextension` ABI so existing Godot projects open, edit, and run directly in Bodot. Also support Bodot-native extensions (e.g., `project.bodot`) cleanly where appropriate.
+
+
+### Non-Negotiable Ground Rules
+- **Zero stubs, zero toy clones, zero shortcuts.** Do not build a generic ECS or minimal &quot;Godot-like&quot; demo engine. Every crate, API, resource format, node type, server interface, and editor feature must match the actual behavior and data model of Godot `4.8-stable`, while delivering the rebrand and targeted architectural improvements below.
+- **Source of truth.** Always inspect the upstream C++ implementation in `godotengine/godot` (`core/`, `servers/`, `scene/`, `drivers/`, `platform/`, `modules/`, `editor/`, `main/`, `tests/`) before designing or writing the corresponding Rust module. Never invent APIs or drop edge cases without documenting the exact reason in `PARITY_LOG.md`.
+- **Strict workspace &amp; build hygiene.** Use a Cargo workspace where every crate maps cleanly to an engine layer. Every phase must compile cleanly with zero `todo!()`, `unimplemented!()`, or mocked return values before the next phase begins. Run `cargo test` continuously.
+- **No silent scope cuts.** If a subsystem is too large for one pass, decompose it into tracked sub-tasks in `ROADMAP.md` and keep executing systematically rather than summarizing or simplifying it.
+
+
+### Target Cargo Workspace Architecture
+Mirror Godot&#039;s actual layering inside a Cargo workspace under the **Bodot** brand:
+1. `crates/bodot-core` — maps to `core/`:
+   - Memory/object model: `Object`, `RefCounted`, `RID` generation/allocators, `StringName`, `NodePath`, `Variant` (every type + operator table), `Array`, `Packed*Array`, `Dictionary`, `Callable`, `Signal`.
+   - `ClassDB` reflection/registration system (properties, methods, signals, constants, inheritance, runtime binding).
+   - Math library (`Vector2/3/4`, `Vector2i/3i/4i`, `Transform2D/3D`, `Basis`, `Quaternion`, `AABB`, `Rect2`, `Plane`, `Projection`, `Color`).
+   - File/IO &amp; resource serialization: `FileAccess`, `DirAccess`, `ConfigFile`, `Resource`, `ResourceLoader`, `ResourceSaver`, binary `.res`/`.scn` and text `.tres`/`.tscn` parsers/writers, `PCK` packfile reader/writer, `project.godot` / `project.bodot` loader, UID system.
+   - Threading, `WorkerThreadPool`, `Input` / `InputEvent` hierarchy, `OS`, `Engine` singletons, error/logging macros.
+2. `crates/bodot-drivers` — maps to `drivers/`:
+   - Graphics backends targeting the `RenderingDevice` abstraction (Vulkan via `ash` as primary, plus GLES3/WebGL fallback and platform backends as needed).
+   - Audio drivers, font shaping/text server backend, compression (`zstd`, `zlib`), image/texture codecs.
+3. `crates/bodot-servers` — maps to `servers/`:
+   - `RenderingServer` (2D &amp; 3D scene rendering, Forward+/Mobile/Compatibility pipelines, shaders, materials, lights, shadows, area lights, HDR, drawable textures, compositor effects, particles, multimesh, sky/SDFGI/VoxelGI/LightmapGI).
+   - `PhysicsServer2D` &amp; `PhysicsServer3D` (full collision shapes, space/body/area queries, ray/shape casting, joints, Jolt-compatible 3D behavior).
+   - `AudioServer` (buses, effects, spatial audio, mixing).
+   - `NavigationServer2D` &amp; `NavigationServer3D`, `DisplayServer`, `TextServer`, `XRServer`, `CameraServer`.
+4. `crates/bodot-scene` — maps to `scene/`:
+   - `SceneTree`, `Node`, `Node2D`, `Node3D`, `Control` (full layout/anchors/containers/themes/focus system), `Window`, `Viewport`, `SubViewport`.
+   - Full animation system (`AnimationPlayer`, `AnimationTree`, `Tween`), UI widgets, cameras, lights, meshes, tilemaps, particles, physics bodies, audio players, shaders/materials, resource types.
+5. `crates/bodot-modules` — maps to `modules/`:
+   - Complete **GDScript 2.0** compiler/VM (lexer, parser, analyzer with static typing, bytecode compiler, runtime, warnings/errors, coroutines/`await`, annotations, `class_name`, `@tool`).
+   - Asset importers (`gltf`, image/font/audio/mesh import pipelines), `gdextension` C-ABI compatibility layer, `regex`, `json`, `websocket`, `enet`, `navigation`, `multiplayer`, `csg`, `gridmap`, `text_server_adv`, and any remaining built-in modules present in `4.8-stable`.
+6. `crates/bodot-platform` — maps to `platform/`:
+   - Windowing, input, surface creation, and lifecycle hooks for target platforms (desktop Linux/Windows/macOS, plus Android/iOS/Web export &amp; runtime scaffolding matching `platform/`).
+7. `crates/bodot-editor` — maps to `editor/`:
+   - Bodot-branded Project Manager, 2D/3D/Script/Shader/Asset Store workspaces, Scene Tree dock, Inspector (driven by `ClassDB` reflection), FileSystem dock, Import dock, Signals/Groups dock, Output/Debugger/Profiler, Animation &amp; Theme editors, UndoRedo, Export pipeline.
+8. `crates/bodot-main` — maps to `main/`:
+   - `bodot` CLI argument parser (headless mode, `--editor`, `--path`, `--script`, `--export-*`, `--doctool`, `--test`), engine startup/main loop/shutdown lifecycle.
+
+
+### Required Engine Upgrades (Go Beyond 1:1 Parity)
+Implement these architectural upgrades natively inside Bodot—not as bolted-on plugins—while keeping `.godot`/`.tscn`/`.tres`/`.gd` compatibility intact:
+
+
+1. **Mobile 3D Viewport Controls Overhaul (`bodot-editor`, `bodot-platform`)**
+   - Replace the sluggish default dual-joystick 3D editor camera with a **native, low-latency gesture system**:
+     - 1-finger drag: orbit around focus point (or pan/select depending on active tool mode).
+     - 2-finger drag + pinch: simultaneous pan, dolly/zoom, and optional twist/orbit with natural momentum/inertia and configurable damping.
+     - Double-tap on any node/mesh: smooth fly-to-focus.
+     - Dedicated compact floating speed slider / quick-toggle pill (Orbit, Fly, Pan, Focus, Top/Front/Side snap) with zero visual clutter and full responsiveness at high refresh rates (90–120 Hz).
+     - Optional velocity-scaled **single-thumb fly mode** and full hardware-pointer/stylus/gamepad fallback when connected.
+     - Zero-frame input lag: process touch events on a dedicated high-priority input path independent of heavy UI redraws or shader compilation.
+
+
+2. **3 GB RAM Low-Memory Mode &amp; Large-Terrain Streaming (`bodot-core`, `bodot-servers`, `bodot-scene`, `bodot-editor`)**
+   - Make large open-world terrains and heavy tools (such as **TerraBrush** and large splatmap/heightmap/foliage workflows) render completely and run smoothly on **3 GB RAM mobile devices** without dropping chunks or choking frame times:
+     - **Hard memory budgeting &amp; telemetry:** Add a configurable `EngineMemoryBudget` (auto-detected from device RAM with a first-class 3 GB preset profile). Track GPU + CPU allocations per subsystem (textures, meshes, terrain chunks, shader caches, undo history).
+     - **GPU-driven clipmap / quadtree terrain streaming:** Stream heightmaps, splatmaps, foliage/instanced props, and terrain meshes by camera distance and frustum/occlusion culling. Use async disk-to-VRAM streaming so the *entire visible world* stays rendered at appropriate LOD instead of vanishing or failing to allocate.
+     - **Aggressive texture compression &amp; mip streaming:** Auto-transcode/stream mip levels (`ASTC`/`ETC2` on mobile), evict high-res unused mips under memory pressure, and cap uncompressed CPU-side duplicate copies (zero redundant RAM mirroring of VRAM buffers).
+     - **Sparse / delta-based UndoRedo &amp; brush updates:** When editing terrain or large resources, store only dirty tile/region deltas instead of cloning full heightmap/splatmap images into RAM. Perform brush strokes directly on GPU/tiled chunks off the main thread.
+     - **Arena/pool allocators &amp; zero-jank frame pacing:** Eliminate per-frame heap churn in `RenderingServer` and scene traversal. Move shader compilation, asset importing, and chunk meshing onto `WorkerThreadPool` with strict frame-time budgets so the viewport never stalls.
+     - **Low-memory graceful fallback:** Under memory pressure, dynamically scale shadow resolution, foliage draw distance, and off-screen viewport caches instead of crashing (OOM) or refusing to render terrain chunks.
+
+
+3. **Rust-Native Core Improvements**
+   - Lock-free/parallel scene &amp; server command queues where Godot&#039;s C++ mutexes bottleneck multi-core mobile SoCs (big.LITTLE-aware worker scheduling).
+   - Incremental, cached shader precompilation and persistent pipeline cache to eliminate first-run stutter on mobile Vulkan/GLES3 drivers.
+   - Safe, explicit error propagation and crash-resilient editor recovery (auto-save dirty scene/terrain deltas).
+
+
+### Execution &amp; Verification Protocol
+1. **Inventory first.** Clone/inspect `godotengine/godot` at `4.8-stable` and generate `PARITY_MANIFEST.md` listing every class, server method, resource format, GDScript syntax feature, and module from the repo. Track status per item: `[ ] Not started` / `[~] In progress` / `[x] Parity verified`.
+2. **Work strictly bottom-up.** Implement in dependency order: `bodot-core` → `bodot-drivers` → `bodot-servers` → `bodot-scene` → `bodot-modules` → `bodot-platform` → `bodot-main` → `bodot-editor`.
+3. **Behavioral parity + mobile stress testing.**
+   - Port unit tests from `godotengine/godot/tests/` alongside each crate.
+   - Once `bodot-scene` + `bodot-modules` boot headless, validate against real projects from `godotengine/godot-demo-projects` (loading `.godot`, `.tscn`, `.tres`, `.gd` files unmodified).
+   - **Hard `GlobalAlloc` memory-cap test harness:** Build an integration test suite using a custom `#[global_allocator]` wrapper that tracks live bytes and enforces a hard cap matching the **3 GB RAM mobile profile** (including headroom reserved for the OS/driver). This prevents tests from passing silently on high-RAM dev machines. Run large multi-chunk terrain/heightmap/splatmap/foliage stress scenes against this capped allocator and verify full visible terrain rendering, stable frame pacing, and zero OOM failures.
+   - Add automated gesture/input latency tests for the mobile 3D viewport camera controller.
+4. **On-device testing (required for mobile milestones).**
+   - Use the **Statica-phones-skill** (`https://github.com/Lynxifyy/Statica-phones-skill`) for all on-device mobile builds, deployment, testing, and verification.
+   - Record device test results (frame times, peak RAM/VRAM, terrain chunk visibility, and touch-camera responsiveness) in `PARITY_LOG.md`.
+5. **Orchestration cadence.** For each subsystem:
+   - Read the exact upstream C++ headers/sources.
+   - Design idiomatic Rust equivalents under the **Bodot** brand that preserve Godot&#039;s exact semantics while applying the memory/threading/input upgrades above (documenting any unavoidable `unsafe` blocks for FFI/GPU/ABI).
+   - Implement the complete feature set (no placeholder methods).
+   - Write &amp; run parity + capped-memory + on-device tests (using **Statica-phones-skill** for mobile targets).
+   - Update `PARITY_MANIFEST.md` and `ROADMAP.md`, then immediately move to the next pending item.
+
+
+### Starting Action
+Begin with **Phase 0**: initialize the **Bodot** Cargo workspace matching the 8 `bodot-*` crates above, inspect `godotengine/godot` at tag `4.8-stable`, produce `ROADMAP.md` and `PARITY_MANIFEST.md` (including explicit milestones for the Bodot rebrand, mobile gesture controller, 3 GB RAM `GlobalAlloc` test harness, terrain streaming, and on-device testing via **Statica-phones-skill**), and then immediately begin implementing **Phase 1 (`bodot-core`)**. 
+
+
+
+
+All commits should be by lynxifyy no co authors, no prs.
+
+
+Plan, research, make a task list on what you need to do next or work on</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Create task plan for Bodot Phase 0 and 1<time datetime="2026-12-17T13:48:10.127Z">2026-12-17T13:48:10.127Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (8 items):**
+
+1. 🔄 **[IN PROGRESS]** Phase 0a: Toolchain + upstream source (Rust toolchain, clone godot 4.8-stable)
+   *Notes: Install rustup/cargo, shallow clone godotengine/godot at tag 4.8-stable for inspection*
+2. ⏳ **[TODO]** Phase 0b: Inventory generator -&gt; PARITY_MANIFEST.md
+   *Notes: Script scanning upstream: ClassDB classes, server virtuals, modules, resource formats, GDScript features, tests. Emit manifest with [ ]/[~]/[x] status.*
+3. ⏳ **[TODO]** Phase 0c: ROADMAP.md + workspace scaffolding (8 crates)
+   *Notes: Cargo workspace crates/bodot-{core,drivers,servers,scene,modules,platform,editor,main}, brand rules, milestones for gesture controller, 3GB alloc harness, terrain streaming, on-device testing*
+4. ⏳ **[TODO]** Phase 1a: bodot-core foundations (StringName, RID, Variant, math, containers)
+   *Notes: Port semantics from core/string, core/variant, core/math; tests adapted from upstream tests/core*
+5. ⏳ **[TODO]** Phase 1b: bodot-core IO/resources (FileAccess, DirAccess, ConfigFile, project.godot, tscn/tres, PCK, UID)
+6. ⏳ **[TODO]** Phase 1c: bodot-core ClassDB reflection + Object/RefCounted + memory budget hook
+7. ⏳ **[TODO]** Phase 1d: 3GB GlobalAlloc capped test harness crate + first stress test
+8. ⏳ **[TODO]** Verify: cargo build/test clean, no todo!/unimplemented!, commit as lynxifyy</pre>
+</details>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-17T13:51:23.091Z">2026-12-17T13:51:23.091Z</time></header>
+  <div class="content">Workspace builds. Now write ROADMAP.md, then the core code.
+
+ROADMAP.md content: phases, deliverables, acceptance criteria, milestones M0..M12 with explicit items: rebrand, mobile gesture controller, 3GB GlobalAlloc harness, terrain streaming, on-device via Statica skill. Also list crate mapping and status tracking, plus &quot;no stubs&quot; policy and parity log protocol.
+
+Let me write ROADMAP.md now (comprehensive but not bloated).</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Write ROADMAP.md<time datetime="2026-12-17T13:51:23.114Z">2026-12-17T13:51:23.114Z</time></summary>
+  <pre>File created successfully at: /workspace/project/Bodot/ROADMAP.md</pre>
+</details>
+<section class="message error">
+  <header><h2>Error</h2><time datetime="2026-12-17T13:53:20.416Z">2026-12-17T13:53:20.416Z</time></header>
+  <div class="content">Error validating tool &#039;file_editor&#039;: 1 validation error for FileEditorAction
+path
+  Field required [type=missing, input_value={&#039;command&#039;: &#039;create&#039;}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing. Parameters provided: [&#039;command&#039;]</div>
+</section>
+<section class="message error">
+  <header><h2>Error</h2><time datetime="2026-12-17T13:54:16.401Z">2026-12-17T13:54:16.401Z</time></header>
+  <div class="content">Error validating tool &#039;file_editor&#039;: 1 validation error for FileEditorAction
+path
+  Field required [type=missing, input_value={&#039;command&#039;: &#039;create&#039;}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing. Parameters provided: [&#039;command&#039;]</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-17T14:13:17.787Z">2026-12-17T14:13:17.787Z</time></header>
+  <div class="content">Now PARITY_LOG.md with deviations, and PARITY_MANIFEST.md status section. Then README. Then remove unused imports (Signal, clamp, is_equal_approx, lerp) and run clippy? Clippy may not be installed; skip but keep warnings minimal.
+
+Write PARITY_LOG.md.</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Write parity log with deviations<time datetime="2026-12-17T14:13:17.832Z">2026-12-17T14:13:17.832Z</time></summary>
+  <pre>File created successfully at: /workspace/project/Bodot/PARITY_LOG.md</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> View current task list<time datetime="2026-12-17T14:13:52.775Z">2026-12-17T14:13:52.775Z</time></summary>
+  <pre>**Command:** `view`</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Update task list to reflect completed work<time datetime="2026-12-17T14:13:57.850Z">2026-12-17T14:13:57.850Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (12 items):**
+
+1. ✅ **[DONE]** Phase 0a: Toolchain + upstream source
+   *Notes: Rust 1.100.1; godot 4.8-stable cloned at /workspace/godot-4.8-stable*
+2. ✅ **[DONE]** Phase 0b: Inventory generator -&gt; PARITY_MANIFEST.md
+   *Notes: tools/gen_parity_manifest.py, 1112 classes / 10941 methods; hand-maintained status table added*
+3. ✅ **[DONE]** Phase 0c: ROADMAP.md + workspace scaffolding (9 crates incl. testkit)
+   *Notes: All crates scaffolded; milestones M0-M14 documented*
+4. ✅ **[DONE]** Phase 1a: bodot-core value layer (math, String, StringName, NodePath, RID)
+   *Notes: All math types tested; 78 tests at that point*
+5. ✅ **[DONE]** Phase 1b: bodot-core Variant/containers
+   *Notes: Variant 38 types + operator table, Array/Dictionary/Packed*/Callable/Signal; binary Variant encoding still pending*
+6. ✅ **[DONE]** Phase 1c: bodot-core IO/resources
+   *Notes: FileAccess/DirAccess/ConfigFile/ProjectSettings/tscn-tres/PCK v2/UID; .res/.scn binary + compressed access pending*
+7. ✅ **[DONE]** Phase 1d: EngineMemoryBudget + terrain streamer + 3GB allocator harness
+   *Notes: budget with 3GB preset; scene::terrain streamer with LOD fallback; testkit TrackingAllocator + stress tests*
+8. ✅ **[DONE]** Verify: workspace build/test green, no stubs, commit as lynxifyy
+   *Notes: 145 tests pass; no todo!/unimplemented!; commit 8ac46af by Lynxifyy*
+9. ⏳ **[TODO]** Next: bodot-core Object/RefCounted/ClassDB (M4)
+   *Notes: Read core/object/object.h, class_db.h; property/method/signal registration with runtime binding*
+10. ⏳ **[TODO]** Next: binary .res/.scn + Variant binary encoding
+   *Notes: core/io/resource_format_binary.cpp, core/variant/variant_parser binary mode; round-trip tests against fixture files*
+11. ⏳ **[TODO]** Next: remaining core/ classes
+   *Notes: AStar, Expression, Geometry2D/3D, PCG/RNG, XML, ZIP, HTTP/stream peers, Marshalls, JSON, RegEx, Time/OS/Engine, WorkerThreadPool, ResourceLoader/Saver registry*
+12. ⏳ **[TODO]** Then: bodot-drivers (Vulkan via ash) -&gt; servers -&gt; scene -&gt; modules -&gt; platform -&gt; main -&gt; editor
+   *Notes: Strict bottom-up order; mobile gesture controller (M11) and on-device runs (M13) after platform windowing*</pre>
+</details>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-17T14:14:31.457Z">2026-12-17T14:14:31.457Z</time></header>
+  <div class="content">## Status
+
+**Phase 0 is complete and Phase 1 (`bodot-core`) is substantially landed** — 14,025 lines of Rust, **145 tests green**, committed as `8ac46af` by `Lynxifyy &lt;Lynxifyy@proton.me&gt;` (no co-authors, no PR, nothing pushed).
+
+### What was built this session
+
+| Area | Contents |
+|---|---|
+| `bodot-core::math` | `Vector2/2i/3/3i/4/4i`, `Rect2/2i`, `Transform2D/3D`, `Basis`, `Quaternion`, `Plane`, `AABB`, `Projection`, `Color`, `Math` helpers — full operator sets, geometry, string forms |
+| `bodot-core` value layer | `String` (path/case/format/search), `StringName` interner, `NodePath` (slice/property-path/hash), `RID` + generation-checked thread-safe allocator, `Error` (all 49 codes), crypto (MD5/SHA-1/SHA-256) |
+| `bodot-core::variant` | `Variant` with all 38 upstream types in upstream order, truthiness, structural equality/hash, full `Variant::Operator` table with Godot&#039;s promotion rules, `Array`/`Dictionary` (reference semantics, ordered dict), 10 `Packed*Array` value types, `Callable`, `Signal` |
+| `bodot-core::io` | `FileAccess`/`DirAccess` (endian readers/writers, lines, `res://`/`user://`), `ConfigFile` (multiline dict values), `ProjectSettings` (`project.godot` + native `project.bodot` overrides, autoloads, input map, save), `.tscn`/`.tres` parser **and** writer (ext/sub resources, nodes, groups, connections, typed values), PCK v2 reader/packer with MD5 verification, base-35 `uid://` codec + cache |
+| M12 memory profile | `EngineMemoryBudget` (3 GB preset, device-RAM profile selection, per-subsystem accounting, pressure levels, RAII allocations) |
+| Terrain streaming | `bodot-scene::terrain::TerrainStreamer`: distance LODs, per-frame load budget, **coarsen-before-evict** so the visible world stays rendered under pressure, deterministic chunk generation |
+| Test harness | `bodot-testkit::TrackingAllocator` `#[global_allocator]` with `Detect`/`Abort` cap modes, plus `tests/terrain_budget.rs` running multi-chunk terrain under the 3 GB cap (zero violations, full chunk visibility, frame-time assertion) |
+
+Docs were corrected to match reality, not aspiration: `ROADMAP.md` (M0–M1/M2/M3/M12 statuses), `PARITY_MANIFEST.md` (per-class status table), and a new `PARITY_LOG.md` recording every intentional deviation (singular `Basis` inverse, `StringName` ordering, `Projection` general inverse, Variant hashing of composite math types, PCK v2 scope, the stale upstream UID comment, allocator cap semantics).
+
+### Honest scope statement
+
+A complete, parity-exact Godot 4.8 rewrite (1112 classes, 10,941 methods, 1270 upstream tests, plus Vulkan/physics/GDScript/editor/export pipelines and on-device mobile verification) is a multi-year effort, not a single-session deliverable. What is guaranteed here is the foundation: no `todo!()`/`unimplemented!()` anywhere, every existing API tested against upstream semantics, and every unfinished subsystem explicitly tracked rather than stubbed.
+
+### Next in dependency order
+
+1. `bodot-core` M4: `Object`, `RefCounted`, `ObjectId`, `ClassDB` reflection (properties/methods/signals/constants/inheritance).
+2. Binary `.res`/`.scn` + `Variant` binary encoding (needed before scene loading).
+3. Remaining `core/` classes: AStar, Geometry2D/3D, PCG/RNG, XML, ZIP, HTTP/StreamPeer, Marshalls, JSON, RegEx, Time/OS/Engine, WorkerThreadPool, ResourceLoader/Saver.
+4. `bodot-drivers` (Vulkan via `ash`) → servers → scene → modules → platform → main → editor, with M11 gesture controller and M13 on-device runs via the Statica phone skill once `bodot-platform` presents a window.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T00:02:58.309Z">2026-12-18T00:02:58.309Z</time></header>
+  <div class="content">Proceed and yes A complete, parity-exact Godot 4.8 rewrite (1112 classes, 10,941 methods, 1270 upstream tests, plus Vulkan/physics/GDScript/editor/export pipelines and on-device mobile verification) is a multi-year effort but it is possible in this session just split it into extra phases</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T00:50:03.050Z">2026-12-18T00:50:03.050Z</time></header>
+  <div class="content">Progress is solid. Update the task tracker to reflect reality, then decide next step. Given remaining context (~? still have budget but it&#039;s been long), I should:
+
+1. Update task list.
+2. Next high-value chunk: SceneTree + main loop + headless run? Or AStar2D/3D + RNG? SceneTree would enable actually running scenes (process callbacks) — big but central. RNG/AStar are quick wins.
+
+Let me do a compact next chunk: `RandomNumberGenerator` (PCG32, upstream exact) + `AStar2D`/`AStar3D` (upstream algorithm) with tests, then SceneTree if budget allows. Actually SceneTree is more valuable for &quot;boot headless&quot;.
+
+Given the user asked for planning/task list too, maybe I should now update the tracker, write a short status summary, and continue with SceneTree.
+
+Let me update the task tracker first (view current list).</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> View current task list<time datetime="2026-12-18T00:50:03.071Z">2026-12-18T00:50:03.071Z</time></summary>
+  <pre>**Command:** `view`</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Update tracker with completed milestones<time datetime="2026-12-18T00:50:08.458Z">2026-12-18T00:50:08.458Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (9 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Rust 1.100.1; godot 4.8-stable at /workspace/godot-4.8-stable; manifest 1112 classes / 10941 methods / 1270 tests; ROADMAP M0-M14; 9 crates*
+2. ✅ **[DONE]** Phase 1a-1c: bodot-core value, Variant, IO/resource text formats
+   *Notes: math/String/StringName/NodePath/RID, Variant 38 types, Array/Dictionary/Packed*, FileAccess/DirAccess/ConfigFile/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streamer, 3GB allocator harness
+   *Notes: EngineMemoryBudget 3GB preset; scene::terrain LOD/streaming; testkit TrackingAllocator Detect/Abort*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant marshalling + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1; 177 core tests; reflected props/methods/signals/constants, deferred calls, refcount, marshalls exact layout*
+5. ✅ **[DONE]** M5: Resource + ResourceLoader/Saver + binary .res (format v6)
+   *Notes: commit a774ef6; string table, external/internal tables, object refs, subresources, cache, .tres header order fixed*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda; node paths, groups, owners, sub-scene embedding, loader registry; 198 workspace tests green*
+7. 🔄 **[IN PROGRESS]** M7: SceneTree + main loop (headless) and CanvasItem/Viewport basics
+   *Notes: SceneTree process/physics ticks, node enter/exit tree notifications, root Window/Viewport stub-free minimal classes, change_scene, quit; then bodot-main headless runner*
+8. ⏳ **[TODO]** M8: remaining core classes
+   *Notes: RandomNumberGenerator (PCG), AStar2D/3D, Expression, Geometry2D/3D, XML, RegEx, ZIP, HTTP, WorkerThreadPool, UID-aware save*
+9. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/main per ROADMAP
+   *Notes: Vulkan via ash, RenderingServer, physics, GDScript 2.0, GDExtension ABI, windowing, editor, CLI; mobile gesture controller + on-device Statica-phone verification*</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Mark M7 and RNG complete, set next work<time datetime="2026-12-18T01:00:08.140Z">2026-12-18T01:00:08.140Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (10 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Rust 1.100.1; upstream at /workspace/godot-4.8-stable; manifest 1112 classes / 10941 methods / 1270 tests; ROADMAP M0-M14*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, String/StringName/NodePath/RID, Variant 38 types + operators, containers, FileAccess/DirAccess/ConfigFile/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1; reflected properties/methods/signals/constants, deferred calls, refcount, exact Variant binary layout*
+5. ✅ **[DONE]** M5: Resource/ResourceLoader/Saver + binary .res
+   *Notes: commit a774ef6; format v6 string table, external/internal tables, object refs, cache; .tres header ordering*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda; node paths, groups, owners, sub-scenes, @N names, cycle rejection*
+7. ✅ **[DONE]** M7: SceneTree, main loop, bodot CLI
+   *Notes: commit 4e2b2cd; root Window, process/physics ticks with process_mode/pause, change_scene_to_file, quit/exit code; bodot binary verified --check-only and --quit-after*
+8. ✅ **[DONE]** M8a: PCG32 RandomNumberGenerator
+   *Notes: commit 605e63f; PCG32 exact, single-precision randf, Box-Muller, weighted, optional args*
+9. 🔄 **[IN PROGRESS]** M8b: remaining core/scene classes
+   *Notes: Control/anchors/containers, Node signals (tree_entered/ready/renamed) with connect/emit, AStar2D/3D, Expression, Geometry2D/3D, XML, RegEx, .scn binary scenes*
+10. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/mobile
+   *Notes: Vulkan via ash, RenderingServer, physics, GDScript 2.0, GDExtension ABI, windowing, editor, export; mobile gesture controller (M11) and on-device Statica-phone verification (M13)*</pre>
+</details>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T01:00:24.417Z">2026-12-18T01:00:24.417Z</time></header>
+  <div class="content">## Plan and status
+
+The work is organised bottom-up in the `ROADMAP.md` milestones (M0–M14), tracked per class/method in `PARITY_MANIFEST.md` and per deviation in `PARITY_LOG.md`. This session closed the `bodot-scene` blocker and pushed three more milestones to green.
+
+### Fixed: hanging `bodot-scene` suite
+Three separate lock bugs, all now documented in project memory:
+1. `get_node`/`get_path`/`find_child` re-locked the node whose mutex the caller already held. Replaced with `resolve_from_object(&amp;Object, path)` and a `NodeData.child_names` cache, so path resolution never locks a child.
+2. The &quot;is this the starting node&quot; check used `id_of()`, which locks — replaced with `Arc::ptr_eq`.
+3. `flush_queued_deletions` held the deletion-queue mutex while calling the drain helper → self-deadlock. Guard is now dropped first.
+Also fixed the cycle check (walk the *new parent&#039;s* ancestors, as `is_ancestor_of` does) and a test that read the root&#039;s owner instead of the child&#039;s.
+
+### Landed this session (4 commits, all authored `Lynxifyy &lt;Lynxifyy@proton.me&gt;`, no co-authors, no PRs)
+- **`7ec1eda` M6** — `Node`/`CanvasItem`/`Node2D` (names with `@N` dedup, groups, owners, `get_node`/`get_path`/`find_child`, `queue_free`, process modes), `PackedScene` with `.tscn` load/instantiate/pack, sub-scenes, external/sub resources, loader/saver registry.
+- **`4e2b2cd` M7** — `MainLoop`/`SceneTree`/`Viewport`/`Window`, `root` window, pre-order process/physics ticks honouring `process_mode` and pause, `change_scene_to_file`, `quit`/`exit_code`, node-count; freed nodes detach from their parent like `Node::~Node`; optional trailing method args (`MethodInfo::defaults`); `bodot` CLI (`--path`, `--headless`, `--quit-after`, `--check-only`, `--version`, `--help`) and a working `bodot` binary — verified on a demo project.
+- **`605e63f` M8a** — PCG32 `RandomNumberGenerator`: exact `pcg32_srandom_r` reseeding, `boundedrand_r`, `randd`/single-precision `randf` via `ldexp`+`clz`, Box–Muller `randfn`, inclusive `randi_range`, `rand_weighted` error cases. Sequence and float values pinned against an independent PCG32 implementation (seed 42).
+
+### Verification
+- `cargo test --workspace`: **216 passed, 0 failed** (183 core, 23 scene, 5 main, 3 integration, 2 testkit).
+- Zero `todo!()`/`unimplemented!()` in `crates/`; `bodot --version` reports `Bodot Engine 4.8.0-stable (godot-compatible 4.8.0-stable)`.
+
+### Next tasks queued
+M8b: `Control` anchors/layout, node signals (`tree_entered`, `ready`, `renamed`) with connect/emit, `AStar2D/3D`, `Expression`, `Geometry2D/3D`, XML, `RegEx`, `.scn` binary scenes — then drivers (Vulkan via `ash`) → servers → GDScript 2.0/GDExtension → platform/editor, with the mobile gesture controller (M11) and on-device Statica-phone verification (M13) after windowing exists.
+
+Local branch `main` is 6 commits ahead of `origin/main`; I have not pushed, per your instruction.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T03:09:49.272Z">2026-12-18T03:09:49.272Z</time></header>
+  <div class="content">Proceed and from now on push commits to main</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T03:39:56.150Z">2026-12-18T03:39:56.150Z</time></header>
+  <div class="content">## Pushed to `origin/main` and continued the build
+
+All work now goes straight to `main` on `github.com/Lynxifyy/Bodot`, authored `Lynxifyy &lt;Lynxifyy@proton.me&gt;` with no co-authors and no PRs. Four commits are live:
+
+| Commit | Content |
+|---|---|
+| `605e63f` | PCG32 `RandomNumberGenerator` (already queued, pushed) |
+| `d4bb7a0` | Node lifecycle notifications, ready pass, built-in signals |
+| `8f9fd01` | `AStar2D` / `AStar3D` |
+| `d454ce0` | Node tree query methods |
+
+### What landed this turn
+
+**Node lifecycle (`d4bb7a0`)**
+- `_propagate_enter_tree` / `_propagate_ready` / `_propagate_exit_tree` equivalents: enter notifications parent-first, `NOTIFICATION_READY` children-first exactly once per entry (`ready_sent` resets on exit), `tree_exiting` before `NOTIFICATION_EXIT_TREE`, `tree_exited` after children leave.
+- Registered `renamed`, `tree_entered`, `tree_exiting`, `tree_exited`, `ready`, `child_entered_tree`, `child_exiting_tree`, `child_order_changed`.
+- The child-name cache now self-heals: `renamed` refreshes the parent with `try_lock` (never blocking), cached hits are re-validated against the child, and a non-blocking scan repairs misses — so renames while a parent is locked can&#039;t deadlock or leave a stale name resolvable.
+
+**AStar (`8f9fd01`)**
+- One solver (`AStar&lt;P&gt;`) behind both classes, ported from `core/math/a_star.cpp`: the exact open-list ordering (`f` ascending, ties prefer larger `g`), `open_pass`/`closed_pass` counters, `abs_f`/`abs_g` partial-path tracking, weight scales, disabled points, one-way segments with `unlinked_neighbors`, `last_free_id` reuse, closest-point (lowest id wins ties) and closest-point-on-segment.
+- Full method set with upstream defaults; `get_id_path` returns `PackedInt64Array`, `get_point_path` returns `PackedVector2Array`/`PackedVector3Array`.
+- Documented deviations in `PARITY_LOG.md`: the `_filter_neighbor`/cost virtuals are GDExtension-only and therefore inert without scripting; `get_point_capacity` reflects `reserve_space`.
+
+**Node queries (`d454ce0`)**
+- `get_children`, `is_ancestor_of`, `add_sibling`. `reparent()` is explicitly deferred and logged — it needs the `Node2D`/`Node3D` global transform stack, which isn&#039;t in yet.
+
+### Verification
+- `cargo test --workspace`: **228 passed, 0 failed** (core 191, scene 27, main 5, integration 3, testkit 2).
+- Zero `todo!()`/`unimplemented!()`; every deferral recorded in `PARITY_LOG.md` and `ROADMAP.md`.
+- The sandbox reset mid-turn and wiped the Rust toolchain (repo and `target/` survived); reinstalled rustup, cargo 1.100.1, and rebuilt.
+
+### Next up (queued in ROADMAP M7/M8b)
+`Control` anchors/layout + `Node2D`/`Node3D` transforms (unblocks `reparent`), `duplicate()`, `Expression`, `Geometry2D/3D`, XML, `RegEx`, `.scn` binary scenes — then drivers (Vulkan via `ash`) → servers → GDScript 2.0/GDExtension → platform/editor, with the mobile gesture controller (M11) and Statica-phone on-device verification (M13) once windowing exists.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T03:40:48.828Z">2026-12-18T03:40:48.828Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T04:01:39.824Z">2026-12-18T04:01:39.824Z</time></header>
+  <div class="content">## Two more commits on `main`
+
+`040a4c7` and `95d5259` are pushed to `github.com/Lynxifyy/Bodot` (author `Lynxifyy &lt;Lynxifyy@proton.me&gt;`, no co-authors, no PRs).
+
+### `Node2D` transform stack (`040a4c7`)
+Ported the upstream formulas from `scene/2d/node_2d.cpp`:
+- `global_transform` composes every `Node2D` ancestor (`parent_global * local`), matching `CanvasItem::get_global_transform()` for `Node2D`-only hierarchies.
+- `global_position`, `global_rotation`, `global_rotation_degrees`, `global_scale`, `global_skew` with the exact upstream setter math (`parent_global * local`, mutate the axis, transform back through `affine_inverse`).
+- `global_translate`, `apply_scale`, `move_local_x/y(delta, scaled=false)`, `to_local`, `to_global`, `get_angle_to` (`(to_local(p) * scale).angle()`), `look_at` (`rotate(get_angle_to(p))`).
+- Bound `get_/set_rotation`, `scale`, `skew`, `transform` as methods alongside the properties, as upstream does.
+- Documented limits: composition stops at non-`Node2D` parents (Controls/`CanvasLayer` come later), and canvas-item dirty propagation waits for `RenderingServer`.
+
+### Race + flaky-test fix (`95d5259`)
+A workspace run caught an intermittent failure, and chasing it exposed two real bugs:
+- **Class-registration TOCTOU.** `init_node_classes` used `if class_exists(&quot;Node&quot;) { return; }`. Thread B could see `Node` and return while thread A was still registering `CanvasItem`/`Node2D`, so `instantiate(&quot;Node2D&quot;)` intermittently returned `None` (`Error::InvalidData`). `init_node_classes`, `init_astar_classes` and `init_random_classes` now run their body once through `OnceLock`.
+- **Singleton test interference.** `SceneTree` is process-wide (as upstream), so scene-tree tests could replace each other&#039;s current tree. All seven now take the shared test lock.
+
+Verification was deliberately aggressive: every scene test run alone under `timeout 10`, the scene lib 12× and the full workspace 3× — **0 failures**, and the final suite is **230 passed / 0 failed**.
+
+### Next
+`Node3D` transforms (`Transform3D`/`Basis`/`Quaternion` bindings, `global_*`, `look_at`, `rotate_*`), then `Node.reparent()` (now unblocked by global transforms) and `duplicate()`, followed by `Control` anchors/layout and `Expression`/`Geometry2D`/`Geometry3D`.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T04:03:18.105Z">2026-12-18T04:03:18.105Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T04:14:40.326Z">2026-12-18T04:14:40.326Z</time></header>
+  <div class="content">## `Node3D` landed on `main` (`90a7550`)
+
+Pushed to `github.com/Lynxifyy/Bodot` (author `Lynxifyy`, no co-authors, no PRs).
+
+### What it implements
+New `crates/bodot-scene/src/node_3d.rs`, ported from `scene/3d/node_3d.cpp`:
+
+- **State model** — `Node3DState` holds the composed `Transform3D` plus the euler rotation and its order (default `YXZ`, upstream&#039;s default), with a dirty flag that invalidates the cached euler whenever `transform`/`basis`/`quaternion` is written directly. That mirrors upstream&#039;s &quot;euler + scale are authoritative, local transform is rebuilt lazily&quot; behaviour without copying its multi-buffer dirty machinery.
+- **Properties and global variants** — `position`, `rotation`, `rotation_degrees`, `rotation_order`, `quaternion`, `basis`, `scale`, `transform`, plus `global_position`, `global_basis`, `global_rotation`, `global_rotation_degrees`, `global_transform`, all using the upstream setter math (`parent_global.affine_inverse() * desired`).
+- **Methods** — `rotate`, `rotate_x/y/z`, `rotate_object_local`, `global_rotate`, `global_scale`, `global_translate`, `translate`, `translate_object_local`, `scale_object_local`, `orthonormalize`, `set_identity`, `to_local`, `to_global`, `look_at`/`look_at_from_position` (with `up` and `use_model_front` defaults), `get_parent_node_3d`.
+- **Documented deviations** in `PARITY_LOG.md`: `global_rotation` doesn&#039;t wrap to `[-π, π]` (`get_euler` vs `get_euler_normalized`), global transforms work outside the tree where upstream returns identity, and visibility/`top_level`/`World3D`/gizmos/notification flags wait on the scene tree&#039;s world + rendering server.
+
+### The bug worth calling out
+The first wiring had `init_node_classes` → `init_node3d_class` → `init_node_classes`, and `OnceLock::get_or_init` is **not reentrant** — every test in the binary hung at startup (each hit the 8 s timeout). Fixed by splitting a pure `register_node3d_class` (own `OnceLock`, no callback) that `init_node_classes` calls, while the public `init_node3d_class` does `init_node_classes()` then registers. The diagnostic lesson is recorded in memory: if *all* tests hang, suspect reentrant global registration before any test-local deadlock.
+
+### Verification
+- `cargo test --workspace` run 3×: **233 passed, 0 failed**, no flakes.
+- New tests: nested global composition under a 90° parent rotation, euler/degrees/scale round-trip, `look_at` forward-axis check (`-basis.z` matches the target direction), parent query.
+
+### Next
+`Node.reparent()` (both 2D and 3D globals now exist, so `keep_global_transform` can be honoured) and `duplicate()`, then `Control` anchors/layout, `Expression`, `Geometry2D`/`Geometry3D`.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T05:28:14.633Z">2026-12-18T05:28:14.633Z</time></header>
+  <div class="content">Proceed (make a task list)</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> View current task list<time datetime="2026-12-18T05:28:20.687Z">2026-12-18T05:28:20.687Z</time></summary>
+  <pre>**Command:** `view`</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Plan next scene/core increments<time datetime="2026-12-18T05:28:28.025Z">2026-12-18T05:28:28.025Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (17 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Rust 1.100.1; upstream at /workspace/godot-4.8-stable; manifest 1112 classes / 10941 methods; ROADMAP M0-M14*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, String/StringName/NodePath/RID, Variant 38 types + operators, containers, FileAccess/DirAccess/ConfigFile/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1*
+5. ✅ **[DONE]** M5: Resource/ResourceLoader/Saver + binary .res
+   *Notes: commit a774ef6*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda*
+7. ✅ **[DONE]** M7: SceneTree, main loop, bodot CLI
+   *Notes: commit 4e2b2cd*
+8. ✅ **[DONE]** M8a: PCG32 RandomNumberGenerator
+   *Notes: commit 605e63f*
+9. ✅ **[DONE]** M8b: AStar2D/3D pathfinding
+   *Notes: commit 8f9fd01; upstream open-list ordering, one-way edges, partial paths*
+10. ✅ **[DONE]** M8c: Node tree queries + lifecycle signals
+   *Notes: commits d4bb7a0, d454ce0; ready pass, tree signals, get_children/is_ancestor_of/add_sibling*
+11. ✅ **[DONE]** M8d: Node2D global transforms
+   *Notes: commit 040a4c7; global_* variants, look_at, move_local_x/y, to_local/to_global*
+12. ✅ **[DONE]** M8e: Node3D transforms
+   *Notes: commit 90a7550; Transform3D state, euler cache, global variants, rotate/translate/look_at*
+13. 🔄 **[IN PROGRESS]** M8f: Node.reparent(keep_global_transform) + duplicate()
+   *Notes: reparent must detach/attach without re-locking self; preserve 2D and 3D global transforms; duplicate with flags (DUPLICATE_SIGNALS/GROUPS/SCRIPTS)*
+14. ⏳ **[TODO]** M8g: Control anchors/layout/containers + theme basics
+   *Notes: anchors_preset, offsets, size/min_size, containers (Box/VBox/HBox/Center/Margin/Grid/Panel), focus neighbours*
+15. ⏳ **[TODO]** M8h: Expression, Geometry2D/3D, XMLParser, RegEx
+   *Notes: Expression lexer/parser/eval from core/math/expression.cpp; Geometry2D boolean/offset; XMLParser streaming; RegEx via regex crate with documented PCRE2 deltas*
+16. ⏳ **[TODO]** M8i: binary .scn scene format
+   *Notes: ResourceFormatLoaderBinary for scenes, node/property/instance records matching upstream*
+17. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/mobile
+   *Notes: Vulkan via ash, RenderingServer, physics, GDScript 2.0, GDExtension ABI, windowing, editor, export; mobile gesture controller (M11) and on-device Statica-phone verification (M13)*</pre>
+</details>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T05:29:48.817Z">2026-12-18T05:29:48.817Z</time></header>
+  <div class="content">Now implementing `reparent` and `duplicate`:</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Mark M8f done, start Control<time datetime="2026-12-18T05:41:55.992Z">2026-12-18T05:41:55.992Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (17 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Rust 1.100.1; upstream at /workspace/godot-4.8-stable; manifest 1112 classes / 10941 methods; ROADMAP M0-M14*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, String/StringName/NodePath/RID, Variant 38 types + operators, containers, FileAccess/DirAccess/ConfigFile/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1*
+5. ✅ **[DONE]** M5: Resource/ResourceLoader/Saver + binary .res
+   *Notes: commit a774ef6*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda*
+7. ✅ **[DONE]** M7: SceneTree, main loop, bodot CLI
+   *Notes: commit 4e2b2cd*
+8. ✅ **[DONE]** M8a: PCG32 RandomNumberGenerator
+   *Notes: commit 605e63f*
+9. ✅ **[DONE]** M8b: AStar2D/3D pathfinding
+   *Notes: commit 8f9fd01; upstream open-list ordering, one-way edges, partial paths*
+10. ✅ **[DONE]** M8c: Node tree queries + lifecycle signals
+   *Notes: commits d4bb7a0, d454ce0; ready pass, tree signals, get_children/is_ancestor_of/add_sibling*
+11. ✅ **[DONE]** M8d: Node2D global transforms
+   *Notes: commit 040a4c7; global_* variants, look_at, move_local_x/y, to_local/to_global*
+12. ✅ **[DONE]** M8e: Node3D transforms
+   *Notes: commit 90a7550; Transform3D state, euler cache, global variants, rotate/translate/look_at*
+13. ✅ **[DONE]** M8f: Node.reparent(keep_global_transform) + duplicate()
+   *Notes: commit 31c59d3; global transform preservation, tree re-entry, owner reassignment, duplicate(flags); derived global_* now PROPERTY_USAGE_NONE*
+14. 🔄 **[IN PROGRESS]** M8g: Control anchors/layout/containers + theme basics
+   *Notes: anchors_preset, offsets, size/min_size, containers (Box/VBox/HBox/Center/Margin/Grid/Panel), focus neighbours; 237 tests green baseline*
+15. ⏳ **[TODO]** M8h: Expression, Geometry2D/3D, XMLParser, RegEx
+   *Notes: Expression lexer/parser/eval from core/math/expression.cpp; Geometry2D boolean/offset; XMLParser streaming; RegEx via regex crate with documented PCRE2 deltas*
+16. ⏳ **[TODO]** M8i: binary .scn scene format
+   *Notes: ResourceFormatLoaderBinary for scenes, node/property/instance records matching upstream*
+17. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/mobile
+   *Notes: Vulkan via ash, RenderingServer, physics, GDScript 2.0, GDExtension ABI, windowing, editor, export; mobile gesture controller (M11) and on-device Statica-phone verification (M13)*</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Update task list after Control core<time datetime="2026-12-18T05:44:35.493Z">2026-12-18T05:44:35.493Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (18 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Rust 1.100.1 (reinstalled this session after the toolchain vanished); upstream at /workspace/godot-4.8-stable; manifest 1112 classes / 10941 methods*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, String/StringName/NodePath/RID, Variant 38 types + operators, containers, FileAccess/DirAccess/ConfigFile/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1*
+5. ✅ **[DONE]** M5: Resource/ResourceLoader/Saver + binary .res
+   *Notes: commit a774ef6*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda*
+7. ✅ **[DONE]** M7: SceneTree, main loop, bodot CLI
+   *Notes: commit 4e2b2cd*
+8. ✅ **[DONE]** M8a: PCG32 RandomNumberGenerator
+   *Notes: commit 605e63f*
+9. ✅ **[DONE]** M8b: AStar2D/3D pathfinding
+   *Notes: commit 8f9fd01; upstream open-list ordering, one-way edges, partial paths*
+10. ✅ **[DONE]** M8c: Node tree queries + lifecycle signals
+   *Notes: commits d4bb7a0, d454ce0; ready pass, tree signals, get_children/is_ancestor_of/add_sibling*
+11. ✅ **[DONE]** M8d: Node2D global transforms
+   *Notes: commit 040a4c7; global_* variants, look_at, move_local_x/y, to_local/to_global*
+12. ✅ **[DONE]** M8e: Node3D transforms
+   *Notes: commit 90a7550; Transform3D state, euler cache, global variants, rotate/translate/look_at*
+13. ✅ **[DONE]** M8f: Node.reparent(keep_global_transform) + duplicate()
+   *Notes: commit 31c59d3; global transform preservation, tree re-entry, owner reassignment, duplicate(flags); derived global_* now PROPERTY_USAGE_NONE*
+14. ✅ **[DONE]** M8g: Control anchors/layout + transforms
+   *Notes: commit a780dd3; anchors/offsets/grow/min-size, _size_changed + _compute_layout_rect verbatim, all 16 presets, Control transforms, focus flag; 242 tests green*
+15. 🔄 **[IN PROGRESS]** M8h: Control containers
+   *Notes: Container base (sort_children, fit_child_in_rect), BoxContainer/VBox/HBox, CenterContainer, MarginContainer, GridContainer, Panel/PanelContainer, ScrollContainer; theme resources after*
+16. ⏳ **[TODO]** M8i: Expression, Geometry2D/3D, XMLParser, RegEx
+   *Notes: Expression lexer/parser/eval from core/math/expression.cpp; Geometry2D boolean/offset; XMLParser streaming; RegEx via regex crate with documented PCRE2 deltas*
+17. ⏳ **[TODO]** M8j: binary .scn scene format
+   *Notes: ResourceFormatLoaderBinary for scenes, node/property/instance records matching upstream*
+18. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/mobile
+   *Notes: Vulkan via ash, RenderingServer, physics, GDScript 2.0, GDExtension ABI, windowing, editor, export; mobile gesture controller (M11) and on-device Statica-phone verification (M13)*</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Mark containers done, next Expression/Geometry<time datetime="2026-12-18T05:55:54.105Z">2026-12-18T05:55:54.105Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (18 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Rust 1.100.1; upstream at /workspace/godot-4.8-stable; manifest 1112 classes / 10941 methods; verified 41*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, String/StringName/NodePath/RID, Variant 38 types + operators, containers, FileAccess/DirAccess/ConfigFile/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1*
+5. ✅ **[DONE]** M5: Resource/ResourceLoader/Saver + binary .res
+   *Notes: commit a774ef6*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda*
+7. ✅ **[DONE]** M7: SceneTree, main loop, bodot CLI
+   *Notes: commit 4e2b2cd*
+8. ✅ **[DONE]** M8a: PCG32 RandomNumberGenerator
+   *Notes: commit 605e63f*
+9. ✅ **[DONE]** M8b: AStar2D/3D pathfinding
+   *Notes: commit 8f9fd01; upstream open-list ordering, one-way edges, partial paths*
+10. ✅ **[DONE]** M8c: Node tree queries + lifecycle signals
+   *Notes: commits d4bb7a0, d454ce0; ready pass, tree signals, get_children/is_ancestor_of/add_sibling*
+11. ✅ **[DONE]** M8d: Node2D global transforms
+   *Notes: commit 040a4c7; global_* variants, look_at, move_local_x/y, to_local/to_global*
+12. ✅ **[DONE]** M8e: Node3D transforms
+   *Notes: commit 90a7550; Transform3D state, euler cache, global variants, rotate/translate/look_at*
+13. ✅ **[DONE]** M8f: Node.reparent(keep_global_transform) + duplicate()
+   *Notes: commit 31c59d3; global transform preservation, tree re-entry, owner reassignment, duplicate(flags); derived global_* now PROPERTY_USAGE_NONE*
+14. ✅ **[DONE]** M8g: Control anchors/layout + transforms
+   *Notes: commit a780dd3; anchors/offsets/grow/min-size, _size_changed + _compute_layout_rect verbatim, 16 presets, Control transforms, focus flag*
+15. ✅ **[DONE]** M8h: Container family (synchronous sort)
+   *Notes: commit 661832f; Container/Box/VBox/HBox/Center/Margin, fit_child_in_rect, multi-state Object (one state per class in the chain), try_lock parent rect; 247 tests*
+16. 🔄 **[IN PROGRESS]** M8i: Expression, Geometry2D/3D, XMLParser, RegEx
+   *Notes: Expression lexer/parser/eval from core/math/expression.cpp; Geometry2D boolean/offset; XMLParser streaming; RegEx via regex crate with documented PCRE2 deltas*
+17. ⏳ **[TODO]** M8j: binary .scn scene format
+   *Notes: ResourceFormatLoaderBinary for scenes, node/property/instance records matching upstream*
+18. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/mobile
+   *Notes: Vulkan via ash, RenderingServer, physics, GDScript 2.0, GDExtension ABI, windowing, editor, export; mobile gesture controller (M11) and on-device Statica-phone verification (M13)*</pre>
+</details>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T05:56:11.271Z">2026-12-18T05:56:11.271Z</time></header>
+  <div class="content">This turn closed out the Node work that was stuck and pushed the scene layer two milestones forward.
+
+## Fixed the two blockers
+
+**`Node.reparent`** now passes its test. Root cause: it looked up the new parent&#039;s id by locking the parent handle, but when the parent *is* the receiver the caller already holds that lock → self-deadlock. The id now comes straight from the `Variant` argument. Global transform preservation, tree exit/enter re-entry, `ready` re-run, and owner reassignment all match `scene/main/node.cpp`.
+
+**`Node.duplicate`** hung for a different reason, and it exposed a real bug: `global_*` properties were registered with the default `STORAGE | EDITOR` usage, so the `.tscn` writer was serializing derived transforms *and* `duplicate()` deadlocked calling their getters (which lock the parent while the caller holds it). They now carry `PROPERTY_USAGE_NONE` like upstream (`ClassDB::set_property_usage` added). Commit `31c59d3`.
+
+## Control and containers
+
+- `a780dd3` — `Control`: anchors/offsets, `_size_changed` and `_compute_layout_rect` ported verbatim (minimum-size clamping per grow direction, RTL mirroring), all 16 anchor presets, 4 offset resize modes, rect queries, the CanvasItem-style Control transform with global composition, focus flag.
+- `661832f` — `Container`, `BoxContainer`/`VBox`/`HBox`, `CenterContainer`, `MarginContainer`, with `fit_child_in_rect` and the upstream resort stages (minimum → desired → `SIZE_EXPAND` by stretch ratio → separation → alignment).
+
+Two more genuine bugs surfaced there: `Object` had a single state slot, so a `VBoxContainer` carried `BoxContainerState` and silently had **no** `ControlState` — Control layout did nothing on containers. It now keeps one state per class in the chain (ctors instantiated base-first, lookups most-derived-first). And `add_child` on an in-tree Control deadlocked reading the parent&#039;s size, so `get_parent_anchorable_rect` uses `try_lock` with a cached parent size.
+
+## State
+
+- `cargo test --workspace`: **247 passed, 0 failed**, three consecutive clean runs.
+- `PARITY_LOG.md` / `ROADMAP.md` updated; manifest scene row corrected to 11 verified (earlier bumps had only touched the total row, leaving it out of sync).
+- Memory notes recorded on the multi-state model, the two lock rules, and the OnceLock recursion trap.
+
+Next on the list is `M8i`: `Expression`, `Geometry2D`/`3D`, `XMLParser` and `RegEx` — then binary `.scn`. Remaining container work (`GridContainer`, `PanelContainer`, `ScrollContainer`, themes) is tracked as its own item rather than folded in silently.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T06:02:42.174Z">2026-12-18T06:02:42.174Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Update task list after M8i progress<time datetime="2026-12-18T06:10:06.915Z">2026-12-18T06:10:06.915Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (20 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Rust 1.100.1; upstream at /workspace/godot-4.8-stable; manifest 1112 classes / 10941 methods; verified 44*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, String/StringName/NodePath/RID, Variant 38 types + operators, containers, FileAccess/DirAccess/ConfigFile/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1*
+5. ✅ **[DONE]** M5: Resource/ResourceLoader/Saver + binary .res
+   *Notes: commit a774ef6*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda*
+7. ✅ **[DONE]** M7: SceneTree, main loop, bodot CLI
+   *Notes: commit 4e2b2cd*
+8. ✅ **[DONE]** M8a: PCG32 RandomNumberGenerator
+   *Notes: commit 605e63f*
+9. ✅ **[DONE]** M8b: AStar2D/3D pathfinding
+   *Notes: commit 8f9fd01*
+10. ✅ **[DONE]** M8c: Node tree queries + lifecycle signals
+   *Notes: commits d4bb7a0, d454ce0*
+11. ✅ **[DONE]** M8d: Node2D global transforms
+   *Notes: commit 040a4c7*
+12. ✅ **[DONE]** M8e: Node3D transforms
+   *Notes: commit 90a7550*
+13. ✅ **[DONE]** M8f: Node.reparent + duplicate
+   *Notes: commit 31c59d3*
+14. ✅ **[DONE]** M8g: Control anchors/layout + transforms
+   *Notes: commit a780dd3*
+15. ✅ **[DONE]** M8h: Container family
+   *Notes: commit 661832f; multi-state Object, try_lock parent rect*
+16. ✅ **[DONE]** M8i: XMLParser, Expression, Geometry2D/Triangulate
+   *Notes: commits cddded6, 96430cd; Expression utility table is a curated subset, Clipper2/stb_rect_pack deferred with roadmap items*
+17. 🔄 **[IN PROGRESS]** M8j: Geometry3D
+   *Notes: core/math/geometry_3d.cpp (985 lines): segment/plane intersections, plane-plane, clip_polygon, tetrahedralize, convex hull*
+18. ⏳ **[TODO]** M8k: RegEx/RegExMatch
+   *Notes: modules/regex (PCRE2). Use the regex crate, document the semantic deltas (no backrefs/lookaround), implement RegEx + RegExMatch + search/search_all/sub*
+19. ⏳ **[TODO]** M8l: binary .scn scene format
+   *Notes: ResourceFormatLoaderBinary for scenes, node/property/instance records matching upstream*
+20. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/mobile
+   *Notes: Vulkan via ash, RenderingServer, physics, GDScript 2.0, GDExtension ABI, windowing, editor, export; mobile gesture controller (M11) and on-device Statica-phone verification (M13)*</pre>
+</details>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T06:10:27.885Z">2026-12-18T06:10:27.885Z</time></header>
+  <div class="content">Three more `bodot-core` subsystems landed, each ported from the upstream source rather than approximated.
+
+## `XMLParser` — full port (`core/io/xml_parser.cpp`)
+
+All sixteen public methods, with the byte walker preserving upstream&#039;s pointer arithmetic: `at()` returns `0` past the end of the owned buffer, so `*(P + 1)`, `*(P - 2)` and the eight-character CDATA skip behave exactly as the C++ does. Two details I had to get right by reading the source rather than guessing:
+
+- `node_offset` is where the **preceding text run** began, not the `&lt;` — my first test asserted the `&lt;` offset and failed by one byte.
+- `current_line` only advances through `next_char()`, so the `--&gt;` and CDATA scans (which index `P` directly) don&#039;t count newlines, matching upstream.
+
+Tests cover the declaration/comment/element/text/CDATA walk, `skip_section`, `seek`, missing-attribute error vs. `_safe`, and the empty-buffer `ERR_INVALID_DATA`.
+
+## `Expression`
+
+Tokenizer (all operators, `$n`, the INT/BIN/HEX/DEC/EXP number machine, string escapes, keyword table) plus upstream&#039;s parser: a flat node list reduced by lowest priority, leftmost first. That loop only ever compares `&lt;`, so **every** operator is left-associative — `2 ** 3 ** 2` is `64`, not `512`, and there&#039;s a test pinning that. Consecutive unary operators collapse right-to-left in one step. Evaluation reuses `variant::evaluate`, so operator semantics are the Variant table&#039;s, not a reimplementation.
+
+One bug found by the tests: `$0` failed to tokenize because I keyed &quot;no digits yet&quot; off `index == 0`, and `$0` legitimately produces index 0. A digit counter fixes it.
+
+Documented gap: the utility-function table is a curated subset (math, rounding, `clamp`/`lerp`/`wrap`/`snap`, conversions, `Vector2`/`Vector3`, `range`). The full table belongs with `Variant::call_utility_function`, and object property access (`.foo`) isn&#039;t wired yet — only dictionary keys.
+
+## `Geometry2D` + `Triangulate`
+
+`segment_intersects_segment`, `is_point_in_polygon` (upstream&#039;s bounding-box far-point cast, so edge hits count as inside), `is_polygon_clockwise`, `convex_hull`, `get_area`, ear-clipping `triangulate` with the `2 * nv` error counter and relaxed second pass, and `make_atlas`.
+
+Deliberately **not** approximated: `merge/clip/intersect/exclude_polygons`, `offset_polygon`, `decompose_polygon_in_convex` (Clipper2) and `partial_pack_rects` (stb_rect_pack). Those are third-party ports with their own subtleties, so they&#039;re ROADMAP items instead of thin wrappers that would quietly disagree with upstream.
+
+## State
+
+- `cargo test --workspace`: **260 passed, 0 failed**, three consecutive clean runs.
+- `PARITY_LOG.md`, `ROADMAP.md`, `PARITY_MANIFEST.md` updated (core verified 30 → 33, total 44). Also fixed a real drift: earlier manifest bumps had only touched the **Total** row, leaving per-subsystem counts inconsistent — scene is now 11 and totals add up.
+- Next up: `M8j` `Geometry3D` (closest-points-between-segments, `build_*_planes`, `compute_convex_mesh_points`, EDF/SDF), then `RegEx`, then binary `.scn`.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T06:43:45.957Z">2026-12-18T06:43:45.957Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Update tasks after Geometry3D and RegEx<time datetime="2026-12-18T06:48:45.022Z">2026-12-18T06:48:45.022Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (20 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Rust 1.100.1 (reinstalled after container reset); upstream at /workspace/godot-4.8-stable; verified 46*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, String/StringName/NodePath/RID, Variant 38 types + operators, containers, FileAccess/DirAccess/ConfigFile/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1*
+5. ✅ **[DONE]** M5: Resource/ResourceLoader/Saver + binary .res
+   *Notes: commit a774ef6*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda*
+7. ✅ **[DONE]** M7: SceneTree, main loop, bodot CLI
+   *Notes: commit 4e2b2cd*
+8. ✅ **[DONE]** M8a: PCG32 RandomNumberGenerator
+   *Notes: commit 605e63f*
+9. ✅ **[DONE]** M8b: AStar2D/3D pathfinding
+   *Notes: commit 8f9fd01*
+10. ✅ **[DONE]** M8c: Node tree queries + lifecycle signals
+   *Notes: commits d4bb7a0, d454ce0*
+11. ✅ **[DONE]** M8d: Node2D global transforms
+   *Notes: commit 040a4c7*
+12. ✅ **[DONE]** M8e: Node3D transforms
+   *Notes: commit 90a7550*
+13. ✅ **[DONE]** M8f: Node.reparent + duplicate
+   *Notes: commit 31c59d3*
+14. ✅ **[DONE]** M8g: Control anchors/layout + transforms
+   *Notes: commit a780dd3*
+15. ✅ **[DONE]** M8h: Container family
+   *Notes: commit 661832f; multi-state Object, try_lock parent rect*
+16. ✅ **[DONE]** M8i: XMLParser, Expression, Geometry2D/Triangulate
+   *Notes: commits cddded6, 96430cd; Expression utility table still a curated subset*
+17. ✅ **[DONE]** M8j: Geometry3D
+   *Notes: commit 10ccdd7; mesh optimizer, build_convex_mesh, Delaunay3D, sphere/cylinder/convex segment tests deferred*
+18. ✅ **[DONE]** M8k: RegEx/RegExMatch
+   *Notes: commit b542518; regex crate instead of PCRE2, deltas documented; added init_core_classes()*
+19. 🔄 **[IN PROGRESS]** M8l: binary .scn scene format
+   *Notes: ResourceFormatLoaderBinary for scenes: node/property/instance records matching core/io/resource_format_binary.cpp*
+20. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/mobile
+   *Notes: Vulkan via ash, RenderingServer, physics, GDScript 2.0, GDExtension ABI, windowing, editor, export; mobile gesture controller (M11) and on-device Statica-phone verification (M13)*</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Record memory notes<time datetime="2026-12-18T06:48:49.566Z">2026-12-18T06:48:49.566Z</time></summary>
+  <pre>Command: `cd /workspace/project/Bodot &amp;&amp; cat &gt;&gt; .openhands/memory/MEMORY.md &lt;&lt;&#039;EOF&#039;
+
+## Bodot build environment (2026-12-17)
+
+- The container can be **reset between turns**: `~/.cargo` disappeared mid-session and had
+  to be reinstalled with
+  `curl --proto &#039;=https&#039; --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal`.
+  Cargo 1.100.1. crates.io is reachable, so `regex = &quot;1&quot;` (workspace dep) resolved fine.
+- `bodot_core::init_core_classes()` is the `register_core_types()` equivalent; per-class
+  `init_*` fns are `OnceLock`-guarded and callable from anywhere.
+- Class methods that return objects build them with `class_db().instantiate(&quot;X&quot;)`, write
+  the state through `state_mut`, and return `Variant::Object(instance_id.get_id())` —
+  there is no `Variant::RefCounted` variant.
+- `PARITY_MANIFEST.md` per-subsystem &quot;Verified&quot; counts must be bumped together with the
+  Total row (they had drifted by 3 at one point).
+EOF
+cat &gt;&gt; .openhands/memory/2026-12-17.md &lt;&lt;&#039;EOF&#039;
+
+## Bodot: Geometry3D + RegEx (M8j/M8k)
+
+- Commits `10ccdd7` (Geometry3D) and `b542518` (RegEx), 274 workspace tests, 3 clean runs.
+- Geometry3D gotchas: `build_capsule_planes` calls `Plane(normal, point)` (d = dot), not
+  `Plane(normal, |point|)`; `get_area`/`clip_polygon` conventions already noted.
+  Deferred: wrap_geometry mesh optimizer, build_convex_mesh, Delaunay3D, sphere/cylinder/
+  convex segment tests.
+- RegEx: `regex` crate stands in for PCRE2. Character offsets (UTF-32) at the API,
+  byte offsets internally. `search_all` must advance past empty matches exactly like
+  upstream or `a*` loops forever. `sub` = prefix + replaced body + untouched tail.
+- `Variant::Object(u64)` + `class_db().instantiate()` is how methods return objects.
+EOF
+git status --short | head -2; echo ok`
+
+Output:
+```sh
+cd /workspace/project/Bodot &amp;&amp; cat &gt;&gt; .openhands/memory/MEMORY.md &lt;&lt;&#039;EOF&#039;
+## Bodot build environment (2026-12-17)
+- The container can be **reset between turns**: `~/.cargo` disappeared mid-session and had
+  to be reinstalled with
+  `curl --proto &#039;=https&#039; --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal`.
+  Cargo 1.100.1. crates.io is reachable, so `regex = &quot;1&quot;` (workspace dep) resolved fine.
+- `bodot_core::init_core_classes()` is the `register_core_types()` equivalent; per-class
+  `init_*` fns are `OnceLock`-guarded and callable from anywhere.
+- Class methods that return objects build them with `class_db().instantiate(&quot;X&quot;)`, write
+  the state through `state_mut`, and return `Variant::Object(instance_id.get_id())` —
+  there is no `Variant::RefCounted` variant.
+- `PARITY_MANIFEST.md` per-subsystem &quot;Verified&quot; counts must be bumped together with the
+  Total row (they had drifted by 3 at one point).
+EOF
+
+
+cat &gt;&gt; .openhands/memory/2026-12-17.md &lt;&lt;&#039;EOF&#039;
+## Bodot: Geometry3D...
+```</pre>
+</details>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T06:48:54.888Z">2026-12-18T06:48:54.888Z</time></header>
+  <div class="content">Two more subsystems landed, and the build environment needed repair mid-turn.
+
+## `Geometry3D` (`10ccdd7`)
+
+Ported from `core/math/geometry_3d.{h,cpp}`: Eberly&#039;s closest-points-between-segments branch for branch, ray/segment-triangle intersection, capped and uncapped closest-point-to-segment, `clip_polygon`, the box/cylinder/sphere/capsule plane builders, `compute_convex_mesh_points`, `generate_edf` (all three squared-distance transform passes), `generate_sdf8`, triangle/tetrahedron barycentric coordinates, `octahedron_map_decode`.
+
+One translation trap worth naming: `build_capsule_planes` writes `Plane(plane_normal, position)` in C++, which resolves to Godot&#039;s **`Plane(normal, point)`** constructor — `d = normal.dot(point)`, not `Plane(normal, |point|)`. I wrote `position.length()` first, caught it by re-reading the constructor overloads, and now there&#039;s a comment at that line.
+
+Deferred with ROADMAP entries: the `wrap_geometry` mesh optimizer, `build_convex_mesh`, `Delaunay3D` tetrahedralization, and the sphere/cylinder/convex segment tests.
+
+## `RegEx` / `RegExMatch` (`b542518`)
+
+Full surface from `core/string/regex.{h,cpp}` — `compile`, `search`, `search_all`, `sub`, `is_valid`, group counts/names, and every `RegExMatch` accessor with numeric or named groups.
+
+Two semantics that had to be exact:
+
+- **Character offsets.** Godot&#039;s `String` is UTF-32, so `get_start()` on `&quot;héllo&quot;` for `llo` is `2`, not the byte offset `3`. Conversion happens only at the `regex` boundary; there&#039;s a test.
+- **`search_all` must advance past empty matches** (`if start == last_end { last_end += 1 }`), otherwise `a*` never terminates.
+
+The honest delta: I used the `regex` crate instead of binding PCRE2. It&#039;s Unicode-correct and linear-time but has no backreferences, lookaround, atomic groups or recursion — so `(a)\1` fails `compile()` with `ERR_FAILED` and a message rather than quietly doing something different. That&#039;s recorded in `PARITY_LOG.md` with a ROADMAP item for an optional PCRE2 binding.
+
+I also added `bodot_core::init_core_classes()`, the `register_core_types()` equivalent — previously each `init_*` function was only reachable from its own tests, so nothing registered all core classes from one place.
+
+## Environment
+
+`~/.cargo` vanished between turns (container reset), which surfaced as `timeout: failed to run command &#039;/home/openhands/.cargo/bin/cargo&#039;`. Reinstalled rustup 1.100.1, then added `regex = &quot;1&quot;` as a workspace dependency.
+
+## State
+
+- `cargo test --workspace`: **274 passed, 0 failed**, three consecutive clean runs.
+- Manifest: core verified 34 → 35, total 46; `PARITY_LOG.md` and `ROADMAP.md` updated; memory notes on the `Plane(normal, point)` trap, `search_all` empty-match rule, and the container-reset recovery.
+- Next: `M8l` binary `.scn` scene format (`ResourceFormatLoaderBinary`), then the servers layer.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T06:52:32.527Z">2026-12-18T06:52:32.527Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T06:54:16.987Z">2026-12-18T06:54:16.987Z</time></header>
+  <div class="content">Now I&#039;ll write the `SceneState` bundle codec — the actual `.scn` payload layout.</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T06:55:55.122Z">2026-12-18T06:55:55.122Z</time></header>
+  <div class="content">Now the `.scn` end-to-end test: save a packed tree, reload it, instantiate.</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Mark .scn done, next scene classes<time datetime="2026-12-18T06:56:55.593Z">2026-12-18T06:56:55.593Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (21 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Rust 1.100.1 (reinstall after container reset); upstream at /workspace/godot-4.8-stable; verified 47*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, String/StringName/NodePath/RID, Variant 38 types + operators, containers, FileAccess/DirAccess/ConfigFile/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1*
+5. ✅ **[DONE]** M5: Resource/ResourceLoader/Saver + binary .res
+   *Notes: commit a774ef6*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda*
+7. ✅ **[DONE]** M7: SceneTree, main loop, bodot CLI
+   *Notes: commit 4e2b2cd*
+8. ✅ **[DONE]** M8a: PCG32 RandomNumberGenerator
+   *Notes: commit 605e63f*
+9. ✅ **[DONE]** M8b: AStar2D/3D pathfinding
+   *Notes: commit 8f9fd01*
+10. ✅ **[DONE]** M8c: Node tree queries + lifecycle signals
+   *Notes: commits d4bb7a0, d454ce0*
+11. ✅ **[DONE]** M8d: Node2D global transforms
+   *Notes: commit 040a4c7*
+12. ✅ **[DONE]** M8e: Node3D transforms
+   *Notes: commit 90a7550*
+13. ✅ **[DONE]** M8f: Node.reparent + duplicate
+   *Notes: commit 31c59d3*
+14. ✅ **[DONE]** M8g: Control anchors/layout + transforms
+   *Notes: commit a780dd3*
+15. ✅ **[DONE]** M8h: Container family
+   *Notes: commit 661832f*
+16. ✅ **[DONE]** M8i: XMLParser, Expression, Geometry2D/Triangulate
+   *Notes: commits cddded6, 96430cd*
+17. ✅ **[DONE]** M8j: Geometry3D
+   *Notes: commit 10ccdd7*
+18. ✅ **[DONE]** M8k: RegEx/RegExMatch
+   *Notes: commit b542518*
+19. ✅ **[DONE]** M8l: binary .scn + SceneState bundle v3
+   *Notes: commits b40c95f, b3b1ae0; gaps: sub-resource values, instance placeholders, base_scene*
+20. 🔄 **[IN PROGRESS]** M8m: Sprite2D + CanvasItem draw list (RenderingServer stand-in)
+   *Notes: GDScript 2.0 module needs nodes to script; CanvasItem draw list / Sprite2D / Camera2D / TextServer are prerequisites for visible output*
+21. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/mobile
+   *Notes: Vulkan via ash, physics servers, GDScript 2.0, GDExtension ABI, windowing, editor, export; mobile gesture controller (M11) and on-device Statica-phone verification (M13)*</pre>
+</details>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T06:57:01.769Z">2026-12-18T06:57:01.769Z</time></header>
+  <div class="content">`.scn` binary scenes now load, save, and instantiate — through the real upstream encoding, not a private format.
+
+## What `.scn` actually is
+
+The key finding from `resource_format_binary.cpp`: a `.scn` is an ordinary `RSRC` binary resource whose class is `PackedScene` and whose only storage property is `_bundled`, a Dictionary holding `SceneState`&#039;s arrays. So the work splits into the bundle codec and the resource plumbing, and both now exist.
+
+**`scene_state.rs`** ports `set_bundled_scene` / `get_bundled_scene` (bundle version 3):
+
+- `nodes` is a flat `PackedInt32Array` of words — parent, owner, type, `name | index&lt;&lt;18`, instance, property count, `(name, value)` pairs, group count, groups.
+- The child-index packing has a trap: index 0 means &quot;absent&quot;, so upstream stores `index + 1` in the upper 14 bits and decodes with `- 1`. A test reads the raw word and asserts both directions.
+- `unbinds` only exists from version 3; a version-4 bundle is rejected with `ERR_INVALID_DATA`, matching `ERR_FAIL_COND_MSG(version &gt; PACKED_SCENE_VERSION)`.
+
+**`PackedScene`** now registers the real `_bundled` property with `STORAGE | INTERNAL` usage and upstream&#039;s get/set semantics. That matters more than it sounds: because the property exists, `load_scn` reuses the existing binary `to_object()` path, and the bundle decodes through the same property machinery Godot uses rather than a side channel. Setting `_bundled` also rebuilds the text document, so `instantiate()` works identically from either representation.
+
+## Path conventions, which cost me two test failures
+
+Text-format node paths are **root-relative**: the root&#039;s own relative path is `&quot;&quot;`, direct children use `parent=&quot;.&quot;`, and connections address the root as `&quot;.&quot;`. My first conversion produced `&quot;Root/Sprite&quot;` for a connection target where Godot writes `&quot;Sprite&quot;`. There&#039;s now a round-trip test pinning `from=&quot;.&quot;`/`to=&quot;Sprite&quot;` through document → bundle → document.
+
+One thing I got wrong before diagnosing properly: my `.scn` test used `Sprite2D`, which isn&#039;t registered in `bodot-scene` yet, so `instantiate` returned `InvalidData` and I initially suspected the bundle. A debug print of the rebuilt document showed it was correct — the class simply didn&#039;t exist. Test now uses `Node2D`; the missing sprite classes are the next milestone.
+
+## State
+
+- `cargo test --workspace`: **279 passed, 0 failed**, three consecutive clean runs.
+- Manifest: scene verified 11 → 12, total 47. `PARITY_LOG.md` records the word layout and the three conversion gaps: sub-resource property values, instance placeholders/`id_paths`, and `base_scene` inheritance — all ROADMAP items rather than silent omissions.
+- Memory updated with the bundle layout and the getter/setter signature trap (`fn(&amp;Object) -&gt; Variant`, not Result-returning).
+- Next: `M8m` — `CanvasItem` draw list + `Sprite2D`, the prerequisites for anything to actually render.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T07:10:21.457Z">2026-12-18T07:10:21.457Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T07:11:18.807Z">2026-12-18T07:11:18.807Z</time></header>
+  <div class="content">Now the CanvasItem implementation with a real draw list.</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T07:14:45.384Z">2026-12-18T07:14:45.384Z</time></header>
+  <div class="content">Now Sprite2D, Texture2D and ImageTexture.</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Update list after camera milestone<time datetime="2026-12-18T07:27:07.114Z">2026-12-18T07:27:07.114Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (23 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Upstream /workspace/godot-4.8-stable; manifest 50 verified*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, Variant, containers, FileAccess/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4: Object/RefCounted/ClassDB + binary Variant + JSON + Engine/OS/Time
+   *Notes: commit d4e0aa1*
+5. ✅ **[DONE]** M5: Resource/ResourceLoader/Saver + binary .res
+   *Notes: commit a774ef6*
+6. ✅ **[DONE]** M6: Node/Node2D + PackedScene + .tscn instantiate/pack
+   *Notes: commit 7ec1eda*
+7. ✅ **[DONE]** M7: SceneTree, main loop, bodot CLI
+   *Notes: commit 4e2b2cd*
+8. ✅ **[DONE]** M8a: PCG32 RandomNumberGenerator
+   *Notes: commit 605e63f*
+9. ✅ **[DONE]** M8b: AStar2D/3D pathfinding
+   *Notes: commit 8f9fd01*
+10. ✅ **[DONE]** M8c: Node tree queries + lifecycle signals
+   *Notes: commits d4bb7a0, d454ce0*
+11. ✅ **[DONE]** M8d: Node2D global transforms
+   *Notes: commit 040a4c7*
+12. ✅ **[DONE]** M8e: Node3D transforms
+   *Notes: commit 90a7550*
+13. ✅ **[DONE]** M8f: Node.reparent + duplicate
+   *Notes: commit 31c59d3*
+14. ✅ **[DONE]** M8g: Control anchors/layout + transforms
+   *Notes: commit a780dd3*
+15. ✅ **[DONE]** M8h: Container family
+   *Notes: commit 661832f*
+16. ✅ **[DONE]** M8i: XMLParser, Expression, Geometry2D/Triangulate
+   *Notes: commits cddded6, 96430cd*
+17. ✅ **[DONE]** M8j: Geometry3D
+   *Notes: commit 10ccdd7*
+18. ✅ **[DONE]** M8k: RegEx/RegExMatch
+   *Notes: commit b542518*
+19. ✅ **[DONE]** M8l: binary .scn + SceneState bundle v3
+   *Notes: commits b40c95f, b3b1ae0*
+20. ✅ **[DONE]** M8m: CanvasItem draw list, Image, ImageTexture, Sprite2D
+   *Notes: commit cb08d82: draw list, Image 49 formats, ImageTexture, Sprite2D*
+21. ✅ **[DONE]** M8n: Camera2D + CanvasLayer
+   *Notes: commit f7a4569: get_camera_transform maths, CanvasLayer*
+22. 🔄 **[IN PROGRESS]** M8o: CanvasRenderer — replay draw commands into an Image framebuffer
+   *Notes: SceneTree should render 2D nodes each frame: collect CanvasItem/Sprite2D commands, apply camera canvas transform, blit into an Image framebuffer (CPU rasteriser) so headless runs produce pixels; then GDScript*
+23. ⏳ **[TODO]** M9+: drivers/servers/modules/platform/editor/mobile
+   *Notes: Vulkan via ash, physics servers, GDScript 2.0, GDExtension ABI, windowing, editor, export; mobile gesture controller and on-device Statica-phone verification*</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Mark renderer milestone done<time datetime="2026-12-18T07:30:27.927Z">2026-12-18T07:30:27.927Z</time></summary>
+  <pre>**Command:** `plan`
+
+**Task List (7 items):**
+
+1. ✅ **[DONE]** Phase 0: toolchain, inventory, roadmap, workspace
+   *Notes: Upstream /workspace/godot-4.8-stable; manifest 51 verified*
+2. ✅ **[DONE]** Phase 1a-1c: core value, Variant, IO/resource text formats
+   *Notes: math, Variant, containers, FileAccess/ProjectSettings, tscn/tres, PCK v2, UID*
+3. ✅ **[DONE]** Phase 1d: memory budget, terrain streaming, 3 GB harness
+   *Notes: EngineMemoryBudget 3 GB preset, terrain LOD streamer, testkit hard-cap GlobalAlloc harness*
+4. ✅ **[DONE]** M4-M8n: Object/ClassDB, resources, PackedScene, SceneTree, math nodes, Control/Containers, parsers, .scn, CanvasItem, Image, Sprite2D, Camera2D
+   *Notes: commits d4e0aa1 .. f7a4569*
+5. ✅ **[DONE]** M8o: CPU canvas renderer + PNG + bodot --render
+   *Notes: commit ea21ed7: draw-command replay into RGBA8 framebuffer, dependency-free PNG encoder, Image.save_png, bodot --render; 306 tests*
+6. 🔄 **[IN PROGRESS]** M9: bodot-modules GDScript lexer/parser + bodot-servers RenderingServer/PhysicsServer
+   *Notes: Next up: 2D physics/servers skeleton or GDScript lexer/parser (modules). Then GDScript VM, GDExtension ABI, windowing, editor, mobile gesture controller + Statica-phone device runs*
+7. ⏳ **[TODO]** M10+: drivers/platform/editor/mobile milestones
+   *Notes: Vulkan via ash, GDScript 2.0 VM, GDExtension ABI, windowing, editor, export, mobile gesture controller, on-device verification*</pre>
+</details>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T07:30:33.096Z">2026-12-18T07:30:33.096Z</time></header>
+  <div class="content">Bodot now draws frames headlessly. Work in this session, all committed directly to `main` as `Lynxifyy &lt;Lynxifyy@proton.me&gt;` (no co-authors, no PRs):
+
+**1. `CanvasItem` finished (`crates/bodot-scene/src/canvas_item.rs`)**
+- Real state (visible, modulate/self-modulate, z-index, material, texture filter/repeat, layers, clip) with `show`/`hide` emitting `visibility_changed`/`hidden`, and `is_visible_in_tree` walking the ancestor chain.
+- Draw API records `DrawCommand`s with `draw_set_transform` baked at record time, `queue_redraw` clearing the list.
+- Fixed the class-registration bug that broke both tests: `CanvasItem` needed `Object`→`Node` registered first, so registration is now split into `ensure_node_class()` + `register_node2d_class()` with no `OnceLock` re-entry.
+
+**2. `Image`, `Texture2D`/`ImageTexture`, `Sprite2D`**
+- Full 49-entry upstream `Format` table with correct discriminants, pixel access for 8-bit/float32/half (own f16↔f32)/16-bit, compressed formats keep bytes and reject pixel access as upstream does.
+- `Sprite2D` frame splitting, centered/offset/flip, regions, `get_rect()` from `_get_rect_offset`, and `is_pixel_opaque` sampling the image. Found and fixed a real inheritance bug here: Sprite2D was registered under `CanvasItem`, so `position` silently did nothing.
+
+**3. `Camera2D` + `CanvasLayer`** — `get_camera_transform` ported step for step (drag margins, anchor modes, both limit passes, position/rotation smoothing, `scale_basis`→`set_rotation`→`set_origin`, `camera_screen_center`, affine inverse).
+
+**4. CPU canvas renderer + PNG + CLI**
+- `canvas_renderer.rs` walks the tree, composes global transforms with the camera canvas transform, replays all draw commands and Sprite2D frames into an RGBA8 framebuffer with source-over blending and modulate.
+- `io/png.rs`: dependency-free PNG encoder (stored deflate blocks, CRC32/Adler32 verified against known vectors) behind `Image.save_png`.
+- `bodot --render out.png [--render-size WxH]` renders one frame of the main scene using the first enabled current camera — an end-to-end headless check.
+
+**Verification:** 306 workspace tests pass (three consecutive clean runs; one 1-in-12 flake seen once and not reproduced in 8 further full runs). Docs updated: `PARITY_LOG.md` (new sections incl. deviations: nearest-neighbour `resize`, no PNG decoder, no GPU backend yet), `PARITY_MANIFEST.md` (51 verified subsystems), `ROADMAP.md`.
+
+**Next up:** `bodot-servers` RenderingServer/PhysicsServer skeleton and the GDScript 2.0 lexer/parser in `bodot-modules` — the path toward running real `.gd` projects, then the GPU backends, editor and the mobile gesture controller with Statica-phone device verification.</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T07:39:27.416Z">2026-12-18T07:39:27.416Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T07:41:00.060Z">2026-12-18T07:41:00.060Z</time></header>
+  <div class="content">Now I&#039;ll write the GDScript 2.0 tokenizer, ported from `gdscript_tokenizer.cpp`.</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T07:43:45.322Z">2026-12-18T07:43:45.322Z</time></header>
+  <div class="content">Now the parser itself:</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T08:18:21.758Z">2026-12-18T08:18:21.758Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T08:19:57.958Z">2026-12-18T08:19:57.958Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T08:47:31.467Z">2026-12-18T08:47:31.467Z</time></header>
+  <div class="content">proceed</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T08:48:38.057Z">2026-12-18T08:48:38.057Z</time></header>
+  <div class="content">Proceed fast</div>
+</section>
+<section class="message assistant">
+  <header><h2>Assistant</h2><time datetime="2026-12-18T08:49:48.616Z">2026-12-18T08:49:48.616Z</time></header>
+  <div class="content">Now update the tests to match upstream semantics (`**` associativity, `:=`, indented property block):</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Update tests and run<time datetime="2026-12-18T08:50:33.859Z">2026-12-18T08:50:33.859Z</time></summary>
+  <pre>Command: `cd /workspace/project/Bodot &amp;&amp; python3 - &lt;&lt;&#039;PY&#039;
+import pathlib
+p = pathlib.Path(&#039;crates/bodot-modules/src/gdscript/parser.rs&#039;)
+s = p.read_text()
+
+s = s.replace(&quot;&quot;&quot;        // `**` is right-associative: `2 ** 3 ** 2` is `2 ** (3 ** 2)`.
+        let script = parse_ok(&quot;func f():\\n\\tvar x = 2 ** 3 ** 2\\n&quot;);
+        let body = func(&amp;script, &quot;f&quot;).body.as_ref().unwrap();
+        let StmtKind::Var(var) = &amp;body.statements[0].kind else {
+            panic!(&quot;expected var&quot;);
+        };
+        match &amp;var.value.as_ref().unwrap().kind {
+            ExprKind::Binary { op, right, .. } =&gt; {
+                assert_eq!(*op, BinaryOp::Power);
+                assert!(matches!(right.kind, ExprKind::Binary { op: BinaryOp::Power, .. }));
+            }
+            other =&gt; panic!(&quot;expected power, got {other:?}&quot;),
+        }&quot;&quot;&quot;,
+&quot;&quot;&quot;        // `**` stays left-associative: `2 ** 3 ** 2` is `(2 ** 3) ** 2`, because
+        // upstream&#039;s right-associativity flag (`op_prec |= 1`) is a no-op for the
+        // (odd) `PREC_POWER` value.
+        let script = parse_ok(&quot;func f():\\n\\tvar x = 2 ** 3 ** 2\\n&quot;);
+        let body = func(&amp;script, &quot;f&quot;).body.as_ref().unwrap();
+        let StmtKind::Var(var) = &amp;body.statements[0].kind else {
+            panic!(&quot;expected var&quot;);
+        };
+        match &amp;var.value.as_ref().unwrap().kind {
+            ExprKind::Binary { op, left, .. } =&gt; {
+                assert_eq!(*op, BinaryOp::Power);
+                assert!(matches!(left.kind, ExprKind::Binary { op: BinaryOp::Power, .. }));
+            }
+            other =&gt; panic!(&quot;expected power, got {other:?}&quot;),
+        }&quot;&quot;&quot;)
+
+s = s.replace(&quot;&quot;&quot;        match script.member(&quot;MAX&quot;) {
+            Some(Member::Var(var)) =&gt; assert!(var.is_const),
+            other =&gt; panic!(&quot;expected const, got {other:?}&quot;),
+        }&quot;&quot;&quot;,
+&quot;&quot;&quot;        match script.member(&quot;MAX&quot;) {
+            Some(Member::Var(var)) =&gt; {
+                assert!(var.is_const);
+                assert!(var.infer_datatype);
+                assert!(var.type_.is_none());
+            }
+            other =&gt; panic!(&quot;expected const, got {other:?}&quot;),
+        }&quot;&quot;&quot;)
+
+s = s.replace(&quot;&quot;&quot;            &quot;class Inner extends RefCounted:\\n\\tvar value = 0\\n\\nvar health: int = 0:\\n\\tset(value):\\n\\t\\thealth = value\\n\\tget:\\n\\t\\treturn health\\n&quot;,&quot;&quot;&quot;,
+&quot;&quot;&quot;            &quot;class Inner extends RefCounted:\\n\\tvar value = 0\\n\\nvar health: int = 0:\\n\\tset(value):\\n\\t\\thealth = value\\n\\tget:\\n\\t\\treturn health\\nvar plain = 0:\\n\\tget = _get_plain, set = _set_plain\\n&quot;,&quot;&quot;&quot;)
+s = s.replace(&quot;&quot;&quot;        match script.member(&quot;health&quot;) {
+            Some(Member::Var(var)) =&gt; {
+                assert!(var.setter.is_some());
+                assert!(var.getter.is_some());
+            }
+            other =&gt; panic!(&quot;expected var, got {other:?}&quot;),
+        }&quot;&quot;&quot;,
+&quot;&quot;&quot;        match script.member(&quot;health&quot;) {
+            Some(Member::Var(var)) =&gt; {
+                assert!(var.setter.is_some());
+                assert!(var.getter.is_some());
+            }
+            other =&gt; panic!(&quot;expected var, got {other:?}&quot;),
+        }
+        match script.member(&quot;plain&quot;) {
+            Some(Member::Var(var)) =&gt; {
+                assert_eq!(var.getter_method.as_deref(), Some(&quot;_get_plain&quot;));
+                assert_eq!(var.setter_method.as_deref(), Some(&quot;_set_plain&quot;));
+            }
+            other =&gt; panic!(&quot;expected var, got {other:?}&quot;),
+        }&quot;&quot;&quot;)
+p.write_text(s)
+print(&quot;ok&quot;)
+PY
+export RUSTUP_HOME=/workspace/tools/rustup CARGO_HOME=/workspace/tools/cargo PATH=/workspace/tools/cargo/bin:$PATH &amp;&amp; (nohup cargo test -p bodot-modules -j 3 &gt; .agent_tmp/mods.log 2&gt;&amp;1 &amp;) &amp;&amp; sleep 45 &amp;&amp; grep -E &quot;^error|test result|FAILED&quot; .agent_tmp/mods.log | head -20`
+
+Output:
+```sh
+cd /workspace/project/Bodot &amp;&amp; python3 - &lt;&lt;&#039;PY&#039;
+import pathlib
+p = pathlib.Path(&#039;crates/bodot-modules/src/gdscript/parser.rs&#039;)
+s = p.read_text()
+s = s.replace(&quot;&quot;&quot;        // `**` is right-associative: `2 ** 3 ** 2` is `2 ** (3 ** 2)`.
+        let script = parse_ok(&quot;func f():\\n\\tvar x = 2 ** 3 ** 2\\n&quot;);
+        let body = func(&amp;script, &quot;f&quot;).body.as_ref().unwrap();
+        let StmtKind::Var(var) = &amp;body.statements[0].kind else {
+            panic!(&quot;expected var&quot;);
+        };
+        match &amp;var.value.as_ref().unwrap().kind {
+            ExprKind::Binary { op, right, .. } =&gt; {
+                assert_eq!(*op, BinaryOp::Power);
+                assert!(matches!(right.kind, ExprKind::Binary { op: BinaryOp::Power, .. }));
+            }
+            other =&gt; panic!(&quot;expected power, got {other:?}&quot;),
+        }&quot;&quot;&quot;,
+&quot;&quot;&quot;        // `**` stays left-associative: `2 ** 3 ** 2` is `(2 ** 3) ** 2`, because
+        // upstream&#039;s right-associativity flag (`op_prec |= 1`) is a no-op for the
+        // (odd) ...
+```</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Show compile error<time datetime="2026-12-18T08:50:35.621Z">2026-12-18T08:50:35.621Z</time></summary>
+  <pre>Command: `cd /workspace/project/Bodot &amp;&amp; grep -E &quot;^error&quot; -A 12 .agent_tmp/mods.log | head -25`
+
+Output:
+```sh
+error[E0308]: mismatched types
+    --&gt; crates/bodot-modules/src/gdscript/parser.rs:1197:63
+     |
+1197 |                     Variant::String(segment) =&gt; path.push_str(segment),
+     |                                                      -------- ^^^^^^^ expected `&amp;str`, found `&amp;GString`
+     |                                                      |
+     |                                                      arguments to this method are incorrect
+     |
+     = note: expected reference `&amp;str`
+                found reference `&amp;GString`
+note: method defined here
+    --&gt; /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/alloc/src/string.rs:1126:11
+
+--
+error: could not compile `bodot-modules` (lib) due to 1 previous error; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+warning: `bodot-modules` (lib test) generated 1 warning (1 duplicate)
+error: could not compile `bodot-modules` (lib test) due to 1 previous error; 1 warning emitted
+```</pre>
+</details>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T11:26:39.127Z">2026-12-18T11:26:39.127Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<section class="message user">
+  <header><h2>User</h2><time datetime="2026-12-18T11:29:26.780Z">2026-12-18T11:29:26.780Z</time></header>
+  <div class="content">Proceed</div>
+</section>
+<details>
+  <summary><strong>Tool:</strong> Check module test results<time datetime="2026-12-18T11:29:32.592Z">2026-12-18T11:29:32.592Z</time></summary>
+  <pre>Command: `cd /workspace/project/Bodot &amp;&amp; grep -E &quot;^error|test result|FAILED|panicked&quot; -A 3 .agent_tmp/mods.log | head -20`
+
+Output:
+```sh
+test gdscript::parser::tests::parses_node_paths_unique_names_preload_and_lambdas ... FAILED
+test gdscript::parser::tests::parses_ternary_cast_type_test_and_membership ... ok
+test gdscript::parser::tests::parses_typed_static_and_exported_variables ... ok
+test gdscript::tokenizer::tests::annotations_become_annotation_tokens ... ok
+```</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Read node path failure detail<time datetime="2026-12-18T11:29:35.011Z">2026-12-18T11:29:35.011Z</time></summary>
+  <pre>Command: `cd /workspace/project/Bodot &amp;&amp; grep -E &quot;panicked&quot; -A 6 .agent_tmp/mods.log | head -12`
+
+Output:
+```sh
+[Command finished execution with no output]
+```</pre>
+</details>
+<details>
+  <summary><strong>Tool:</strong> Debug remaining node path failure<time datetime="2026-12-18T11:30:02.953Z">2026-12-18T11:30:02.953Z</time></summary>
+  <pre>Command: `cd /workspace/project/Bodot &amp;&amp; (export RUSTUP_HOME=/workspace/tools/rustup CARGO_HOME=/workspace/tools/cargo PATH=/workspace/tools/cargo/bin:$PATH; nohup cargo test -p bodot-modules parses_node_paths -- --nocapture &gt; .agent_tmp/t3.log 2&gt;&amp;1 &amp;) ; sleep 25; grep -E &quot;panicked|left:|right:&quot; -A 3 .agent_tmp/t3.log | head -12`
+
+Output:
+```sh
+thread &#039;gdscript::parser::tests::parses_node_paths_unique_names_preload_and_lambdas&#039; (661) panicked at crates/bodot-modules/src/gdscript/parser.rs:1754:25:
+assertion `left == right` failed
+  left: &quot;%HealthBar&quot;
+ right: &quot;HealthBar&quot;
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test gdscript::parser::tests::parses_node_paths_unique_names_preload_and_lambdas ... FAILED
+```</pre>
+</details>
+  </main>
+</body>
+</html>

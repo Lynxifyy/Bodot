@@ -3,7 +3,7 @@
 
 use crate::canvas_item::{init_canvas_item_class, CanvasItemState};
 use bodot_core::error::{Error, Result};
-use bodot_core::io::image::{image_state, ImageFormat, ImageState};
+use bodot_core::io::image::{ImageFormat, ImageState};
 use bodot_core::math::{Rect2, Vector2, Vector2i};
 use bodot_core::object::{
     class_db, method, property, register_class, ClassInfo, Object, ObjectHandle, PropertyDef,
@@ -403,7 +403,7 @@ fn set_texture(object: &mut Object, value: Variant) {
         let texture = object_id(Some(&value));
         if state.texture != texture {
             state.texture = texture;
-            object.emit_signal("texture_changed", &[]);
+            let _ = object.emit_signal("texture_changed", &[]);
         }
     }
 }
@@ -481,7 +481,7 @@ fn set_frame(object: &mut Object, value: Variant) {
         let frame = value.as_int().clamp(0, (state.hframes * state.vframes - 1) as i64) as i32;
         if state.frame != frame {
             state.frame = frame;
-            object.emit_signal("frame_changed", &[]);
+            let _ = object.emit_signal("frame_changed", &[]);
         }
     }
 }
@@ -612,7 +612,7 @@ fn m_set_frame_coords(object: &mut Object, args: &[Variant]) -> std::result::Res
     let frame = frame.clamp(0, state.hframes * state.vframes - 1);
     if state.frame != frame {
         state.frame = frame;
-        object.emit_signal("frame_changed", &[]);
+        let _ = object.emit_signal("frame_changed", &[]);
     }
     Ok(Variant::Nil)
 }
@@ -752,8 +752,8 @@ mod tests {
     use bodot_core::math::Color;
 
     fn image(width: i32, height: i32) -> ObjectHandle {
-        let image = make_image(width, height, ImageFormat::Rgba8);
-        image
+        
+        make_image(width, height, ImageFormat::Rgba8)
     }
 
     #[test]

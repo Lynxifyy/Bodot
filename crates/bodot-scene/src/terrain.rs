@@ -283,7 +283,6 @@ impl TerrainStreamer {
         self.stats.lod_changes = update.lod_changes;
         self.stats.reserved_bytes = self.chunks.values().map(|c| c.bytes).sum();
         self.stats.last_update_ms = start.elapsed().as_secs_f64() * 1000.0;
-        update.deferred = update.deferred;
         update
     }
 
@@ -494,7 +493,7 @@ mod tests {
             max_loads_per_update: 4,
             ..TerrainConfig::default()
         };
-        let mut s = streamer(config.clone(), EngineMemoryBudget::new(4 * 1024 * 1024 * 1024, 0));
+        let mut s = streamer(config, EngineMemoryBudget::new(4 * 1024 * 1024 * 1024, 0));
         let camera = Vector3::ZERO;
         let visible = s.visible_coords(camera).len();
         let mut updates = 0;
