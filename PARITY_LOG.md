@@ -1395,3 +1395,29 @@ Deviations:
   registers with the server; `stop()` unregisters. `get_stream_playback()` returns
   the last playback object even after `stop()` (matching upstream), so use
   `has_stream_playback()` to test whether sound is running.
+
+## 2026-12-19 — NavigationServer3D and path queries
+
+- `NavigationServer3D` is implemented (`crates/bodot-scene/src/navigation_server.rs`)
+  with all 154 methods: map/region/agent/link/obstacle lifecycle and get/set
+  pairs, `map_get_path`, closest-point queries, `simplify_path`, `query_path`,
+  `get_maps`, `set_active`, process info, bake/parse/parser entry points.
+- `map_get_path` runs A* over the polygons of every enabled region of the map
+  whose `navigation_layers` intersect the query mask. Regions are stitched by
+  matching quantized vertex positions (a pair of polygons must share at least
+  two vertices), costs use centroid distances scaled by `travel_cost` plus
+  `enter_cost`, and the returned path is `origin + polygon centroids +
+  destination`. It is therefore mesh-accurate but not portal-exact, and
+  off-mesh links never appear in paths.
+- `NavigationPathQueryParameters3D` (15 properties) and
+  `NavigationPathQueryResult3D` (`path`, `path_length`, `reset`) work;
+  `path_owner_ids`/`path_rids`/`path_types` stay empty.
+- Avoidance is configuration only: agents store avoidance settings, velocities
+  and priorities, `agent_has_avoidance_callback` is always false, and no
+  avoidance simulation runs. Baking (`parse_source_geometry_data`,
+  `bake_from_source_geometry_data[_async]`, `region_bake_navigation_mesh`) is a
+  no-op because there is no geometry parser.
+- `NavigationRegion3D.bake_navigation_mesh()` now publishes the region's
+  `NavigationMesh` (vertices + polygons), global transform, enabled flag, layers
+  and costs to the server; `NavigationAgent3D` queries the server for its path
+  when it has a `navigation_map`, and falls back to a straight line otherwise.

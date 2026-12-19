@@ -215,9 +215,73 @@ where
 }
 
 fn m_region_bake(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    // No NavigationServer3D to hand the mesh to; baking is a no-op.
-    let _ = object;
+    sync_region(object);
     Ok(Variant::Nil)
+}
+
+/// Publishes the region's mesh, transform and costs to the navigation server.
+/// Called when the region is baked or queried, since the property setters are
+/// generic and cannot observe `navigation_mesh` assignments.
+pub fn sync_region(object: &mut Object) {
+    let mesh_id = match get_value::<NavigationRegion3DState>(object, "navigation_mesh") {
+        Variant::Object(id) => id,
+        _ => 0,
+    };
+    let (vertices, polygons) = if mesh_id == 0 {
+        (Vec::new(), Vec::new())
+    } else {
+        bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(mesh_id))
+            .and_then(|handle| {
+                let mesh = handle.lock().unwrap_or_else(|error| error.into_inner());
+                let state = mesh.state::<NavigationMeshState>()?;
+                let vertices = match state.values.get("vertices") {
+                    Some(Variant::PackedVector3Array(array)) => array.as_slice().to_vec(),
+                    _ => Vec::new(),
+                };
+                let polygons = match state.values.get("polygons") {
+                    Some(Variant::Array(array)) => (0..array.size())
+                        .filter_map(|index| array.get(index))
+                        .filter_map(|value| match value {
+                            Variant::PackedInt32Array(indices) => Some(indices.as_slice().to_vec()),
+                            _ => None,
+                        })
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                Some((vertices, polygons))
+            })
+            .unwrap_or_default()
+    };
+    let map = match get_value::<NavigationRegion3DState>(object, "navigation_map") {
+        Variant::Rid(rid) if rid.is_valid() => rid,
+        _ => {
+            let rid = crate::navigation_server::create_map();
+            set_value::<NavigationRegion3DState>(object, "navigation_map", Variant::Rid(rid));
+            rid
+        }
+    };
+    let region = match get_value::<NavigationRegion3DState>(object, "region_rid") {
+        Variant::Rid(rid) if rid.is_valid() => rid,
+        _ => {
+            let rid = crate::navigation_server::add_region(
+                map,
+                vertices.clone(),
+                polygons.clone(),
+            );
+            set_value::<NavigationRegion3DState>(object, "region_rid", Variant::Rid(rid));
+            rid
+        }
+    };
+    crate::navigation_server::set_region_mesh(region, vertices, polygons);
+    let transform = crate::node_3d::global_transform_of(object);
+    crate::navigation_server::set_region_geometry(
+        region,
+        transform,
+        get_value::<NavigationRegion3DState>(object, "enabled").as_bool(),
+        get_value::<NavigationRegion3DState>(object, "navigation_layers").as_int(),
+        get_value::<NavigationRegion3DState>(object, "travel_cost").as_float() as f32,
+        get_value::<NavigationRegion3DState>(object, "enter_cost").as_float() as f32,
+    );
 }
 
 fn m_region_bounds(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
@@ -469,10 +533,22 @@ fn m_agent_distance_to_target(object: &mut Object, _args: &[Variant]) -> Result<
     ))
 }
 
+fn agent_server_path(object: &Object) -> Vec<Vector3> {
+    let from = agent_position(object);
+    let to = agent_target(object);
+    let map = match get_value::<NavigationAgent3DState>(object, "navigation_map") {
+        Variant::Rid(rid) if rid.is_valid() => rid,
+        _ => return vec![from, to],
+    };
+    let layers = get_value::<NavigationAgent3DState>(object, "navigation_layers").as_int();
+    crate::navigation_server::query_path(map, from, to, layers)
+}
+
 fn m_agent_path(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     let mut path = PackedVector3Array::new();
-    path.push_back(agent_position(object));
-    path.push_back(agent_target(object));
+    for point in agent_server_path(object) {
+        path.push_back(point);
+    }
     Ok(Variant::PackedVector3Array(path))
 }
 
@@ -483,14 +559,16 @@ fn m_agent_path_index(object: &mut Object, _args: &[Variant]) -> Result<Variant,
 }
 
 fn m_agent_next_path_position(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let path = agent_server_path(object);
+    let index = usize::try_from(get_value::<NavigationAgent3DState>(object, "path_index").as_int())
+        .unwrap_or(0)
+        .min(path.len().saturating_sub(1));
+    let desired = get_value::<NavigationAgent3DState>(object, "path_desired_distance").as_float() as f32;
     let position = agent_position(object);
-    let target = agent_target(object);
-    let desired = get_value::<NavigationAgent3DState>(object, "path_desired_distance").as_float();
-    if position.distance_to(target) <= desired as f32 {
-        set_value::<NavigationAgent3DState>(object, "path_index", Variant::Int(1));
-        return Ok(Variant::Vector3(target));
+    if position.distance_to(path[index]) <= desired && index + 1 < path.len() {
+        set_value::<NavigationAgent3DState>(object, "path_index", Variant::Int((index + 1) as i64));
     }
-    Ok(Variant::Vector3(target))
+    Ok(Variant::Vector3(path[index]))
 }
 
 fn m_agent_final_position(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {

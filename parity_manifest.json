@@ -19904,7 +19904,7 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 15
    },
    "inherits": "RefCounted",
    "methods": [],
@@ -19927,7 +19927,7 @@
     "target_position"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "NavigationPathQueryResult2D": {
@@ -19963,8 +19963,8 @@
     "PATH_SEGMENT_TYPE_REGION"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 1,
+    "implemented_properties": 5
    },
    "inherits": "RefCounted",
    "methods": [
@@ -19979,7 +19979,7 @@
     "path_types"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "NavigationPolygon": {
@@ -20310,7 +20310,7 @@
     "INFO_REGION_COUNT"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 154,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -20477,7 +20477,7 @@
     "map_changed",
     "navigation_debug_changed"
    ],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "NavigationServer3DManager": {
