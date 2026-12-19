@@ -15509,8 +15509,8 @@
     "INVALID_CELL_ITEM"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 30,
+    "implemented_properties": 15
    },
    "inherits": "Node3D",
    "methods": [
@@ -15567,7 +15567,7 @@
     "cell_size_changed",
     "changed"
    ],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "modules"
   },
   "GridMapEditorPlugin": {

@@ -62,6 +62,7 @@ pub fn init_scene_classes() {
     crate::camera_3d::init_camera_3d_classes();
     crate::light_3d::init_light_3d_classes();
     crate::curve_3d::init_curve_classes();
+    crate::grid_map::init_grid_map_class();
     crate::mesh_library::init_mesh_library_class();
     crate::ray_cast_3d::init_ray_cast_classes();
     crate::shape_cast_3d::init_shape_cast_class();

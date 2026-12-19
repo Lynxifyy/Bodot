@@ -13,11 +13,11 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 40 |
-| `bodot-modules` | 275 | 1103 | 557 | 59 | 0 |
+| `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **44** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **45** |
 
 ## Upstream unit tests
 
@@ -982,7 +982,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `GLTFState` | `Resource` | 41 | 15 | 0 |
 | [ ] | `GLTFTexture` | `Resource` | 0 | 2 | 0 |
 | [ ] | `GLTFTextureSampler` | `Resource` | 0 | 4 | 0 |
-| [ ] | `GridMap` | `Node3D` | 30 | 15 | 2 |
+| [x] | `GridMap` | `Node3D` | 30 | 15 | 2 |
 | [ ] | `GridMapEditorPlugin` | `EditorPlugin` | 8 | 0 | 0 |
 | [ ] | `JSONRPC` | `Object` | 7 | 0 | 0 |
 | [ ] | `LightmapperRD` | `Lightmapper` | 0 | 0 | 0 |
