@@ -1309,3 +1309,17 @@ Deviations:
 - `get_draw_flag`/`set_draw_flag` map flag ids to the documented property names
   (SpriteBase3D: transparent, shaded, double_sided, no_depth_test, fixed_size;
   Label3D: shaded, double_sided, no_depth_test, fixed_size).
+
+## 2026-12-19 — ShapeCast3D and MeshLibrary
+
+- `ShapeCast3D` sweeps with 16 `intersect_shape` samples because the server has
+  no `cast_motion`. `get_closest_collision_safe_fraction` is the last sample
+  without overlap and `get_closest_collision_unsafe_fraction` the first with it,
+  so both are quantised to 1/16. Collision normals are the negated sweep
+  direction (the overlap query reports no normal), and `margin` is stored but not
+  applied to the samples.
+- `MeshLibrary` stores items in a `BTreeMap<i64, LibraryItem>`. `set_item_shapes`
+  keeps the dictionary array verbatim (no shape RID validation), and the
+  `item/{index}/...` properties are registered as literal template names; indexed
+  access goes through the `get_item_*`/`set_item_*` methods because `Object` has
+  no dynamic property hook yet.

@@ -167,9 +167,11 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       `Sprite3D` (frames, h/v frames, region), `AnimatedSprite3D` (playback state),
       `Label3D` (all 35 text/render settings, inherited `cast_shadow`/`gi_mode`),
       `FogVolume`; `generate_triangle_mesh` builds a real `ArrayMesh` quad.
+- [x] `ShapeCast3D` (sweep by sampled `intersect_shape`, safe/unsafe fractions,
+      exceptions, mask bits) and `MeshLibrary` (item meshes, shapes, navigation
+      meshes, previews, categories, indexed item properties).
 - [ ] 3D render nodes remaining: `Decal`, `GPUParticles3D`/`CPUParticles3D`,
-      `ReflectionProbe`, `VoxelGI`/`LightmapGI`, `ShapeCast3D`, `GridMap`/
-      `MeshLibrary`, `NavigationRegion3D`.
+      `ReflectionProbe`, `VoxelGI`/`LightmapGI`, `GridMap`, `NavigationRegion3D`.
 - [ ] `RenderingServer` camera/viewport notifications: `Camera3D` pushes its transform when
       its projection changes or it enters the tree; movement updates arrive with the
       transform-changed notification plumbing the Vulkan pass needs.

@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 38 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 39 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 0 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **42** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **43** |
 
 ## Upstream unit tests
 
@@ -689,7 +689,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `MeshDataTool` | `RefCounted` | 38 | 0 | 0 |
 | [ ] | `MeshInstance2D` | `Node2D` | 0 | 2 | 1 |
 | [x] | `MeshInstance3D` | `GeometryInstance3D` | 15 | 3 | 0 |
-| [ ] | `MeshLibrary` | `Resource` | 27 | 10 | 0 |
+| [~] | `MeshLibrary` | `Resource` | 27 | 10 | 0 |
 | [ ] | `MeshTexture` | `Texture2D` | 0 | 4 | 0 |
 | [ ] | `MethodTweener` | `Tweener` | 3 | 0 | 0 |
 | [ ] | `MissingNode` | `Node` | 0 | 4 | 0 |
@@ -802,7 +802,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `Shape2D` | `Resource` | 6 | 1 | 0 |
 | [~] | `Shape3D` | `Resource` | 1 | 2 | 0 |
 | [ ] | `ShapeCast2D` | `Node2D` | 17 | 10 | 0 |
-| [ ] | `ShapeCast3D` | `Node3D` | 18 | 11 | 0 |
+| [x] | `ShapeCast3D` | `Node3D` | 18 | 11 | 0 |
 | [ ] | `Skeleton2D` | `Node2D` | 8 | 0 | 1 |
 | [ ] | `Skeleton3D` | `Node3D` | 50 | 4 | 6 |
 | [ ] | `SkeletonIK3D` | `SkeletonModifier3D` | 4 | 10 | 0 |

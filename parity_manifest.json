@@ -18776,8 +18776,20 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 27,
+    "implemented_properties": 0,
+    "missing_properties": [
+     "item/{index}/category",
+     "item/{index}/mesh",
+     "item/{index}/mesh_cast_shadow",
+     "item/{index}/mesh_transform",
+     "item/{index}/name",
+     "item/{index}/navigation_layers",
+     "item/{index}/navigation_mesh",
+     "item/{index}/navigation_mesh_transform",
+     "item/{index}/preview",
+     "item/{index}/shapes"
+    ]
    },
    "inherits": "Resource",
    "methods": [
@@ -18823,7 +18835,7 @@
     "item/{index}/shapes"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "MeshTexture": {
@@ -33569,8 +33581,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 18,
+    "implemented_properties": 11
    },
    "inherits": "Node3D",
    "methods": [
@@ -33608,7 +33620,7 @@
     "target_position"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Shortcut": {
