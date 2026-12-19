@@ -156,6 +156,40 @@ macro_rules! player_methods {
                     VariantType::Nil,
                     |object, args| {
                         let from = args.first().map(|value| value.as_float()).unwrap_or(0.0);
+                        let bus = bag_get::<$state>(object, "bus").to_string();
+                        if crate::audio_server::bus_count() > 0
+                            && !crate::audio_server::bus_names().contains(&bus)
+                        {
+                            return Err(format!("Bus '{bus}' doesn't exist."));
+                        }
+                        let stream = match bag_get::<$state>(object, "stream") {
+                            Variant::Object(id) => id,
+                            _ => 0,
+                        };
+                        let volume = bag_get::<$state>(object, "volume_db").as_float() as f32;
+                        let pitch = bag_get::<$state>(object, "pitch_scale").as_float() as f32;
+                        if let Variant::Int(previous) =
+                            bag_get::<$state>(object, "playback_server_id")
+                        {
+                            crate::audio_server::unregister_playback(previous as u64);
+                        }
+                        let playback_id = crate::audio_server::register_playback(&bus, volume, pitch, stream);
+                        let playback = Object::new("AudioStreamPlayback").map(|playback| {
+                            let mut handle = playback.lock().unwrap_or_else(|error| error.into_inner());
+                            let _ = handle.call("start", &[]);
+                            let _ = handle.call("seek", &[Variant::Float(from)]);
+                            handle.get_instance_id().get_id()
+                        });
+                        bag_set::<$state>(
+                            object,
+                            "playback",
+                            playback.map(Variant::Object).unwrap_or(Variant::Nil),
+                        );
+                        bag_set::<$state>(
+                            object,
+                            "playback_server_id",
+                            Variant::Int(playback_id as i64),
+                        );
                         bag_set::<$state>(object, "playing", Variant::Bool(true));
                         bag_set::<$state>(object, "stream_paused", Variant::Bool(false));
                         bag_set::<$state>(object, "playback_position", Variant::Float(from));
@@ -163,6 +197,17 @@ macro_rules! player_methods {
                     },
                 ))
                 .method(method("stop", &[], VariantType::Nil, |object, _args| {
+                    if let Variant::Int(server_id) = bag_get::<$state>(object, "playback_server_id") {
+                        crate::audio_server::unregister_playback(server_id as u64);
+                    }
+                    if let Variant::Object(playback_id) = bag_get::<$state>(object, "playback") {
+                        if let Some(handle) =
+                            bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(playback_id))
+                        {
+                            let mut playback = handle.lock().unwrap_or_else(|error| error.into_inner());
+                            let _ = playback.call("stop", &[]);
+                        }
+                    }
                     bag_set::<$state>(object, "playing", Variant::Bool(false));
                     bag_set::<$state>(object, "playback_position", Variant::Float(0.0));
                     Ok(Variant::Nil)
@@ -173,6 +218,15 @@ macro_rules! player_methods {
                     VariantType::Nil,
                     |object, args| {
                         let to = args.first().map(|value| value.as_float()).unwrap_or(0.0);
+                        if let Variant::Object(playback_id) = bag_get::<$state>(object, "playback") {
+                            if let Some(handle) = bodot_core::object::ObjectDb::get(
+                                bodot_core::object::ObjectId::from_raw(playback_id),
+                            ) {
+                                let mut playback =
+                                    handle.lock().unwrap_or_else(|error| error.into_inner());
+                                let _ = playback.call("seek", &[Variant::Float(to)]);
+                            }
+                        }
                         bag_set::<$state>(object, "playback_position", Variant::Float(to));
                         Ok(Variant::Nil)
                     },
@@ -200,10 +254,7 @@ macro_rules! player_methods {
                     "get_stream_playback",
                     &[],
                     VariantType::Object,
-                    |object, _args| {
-                        let _ = bag_get::<$state>(object, "playing");
-                        Ok(Variant::Nil)
-                    },
+                    |object, _args| Ok(bag_get::<$state>(object, "playback")),
                 ))
         }
     };
@@ -792,6 +843,7 @@ mod tests {
         let guard = crate::test_serial();
         crate::node::init_node_classes();
         init_audio_classes();
+        crate::audio_server::init_audio_server_classes();
         guard
     }
 
@@ -828,6 +880,31 @@ mod tests {
             object.call("get_playback_position", &[]).unwrap(),
             Variant::Float(0.0)
         );
+    }
+
+    #[test]
+    fn player_registers_with_the_server() {
+        let _guard = setup();
+        let node = Object::new("AudioStreamPlayer").unwrap();
+        let mut object = node.lock().unwrap();
+        assert_eq!(crate::audio_server::playback_count(), 0);
+        object.call("play", &[Variant::Float(0.0)]).unwrap();
+        assert_eq!(crate::audio_server::playback_count(), 1);
+        match object.call("get_stream_playback", &[]).unwrap() {
+            Variant::Object(_) => {}
+            other => panic!("expected a playback object, got {other:?}"),
+        }
+        object.call("stop", &[]).unwrap();
+        assert_eq!(crate::audio_server::playback_count(), 0);
+        assert_eq!(
+            object.call("has_stream_playback", &[]).unwrap(),
+            Variant::Bool(false)
+        );
+        object.set(
+            "bus",
+            Variant::String(bodot_core::string::GString::from_utf8("Missing")),
+        );
+        assert!(object.call("play", &[Variant::Float(0.0)]).is_err());
     }
 
     #[test]

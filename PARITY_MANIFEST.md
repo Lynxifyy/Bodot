@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 4 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 59 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 60 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **66** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **67** |
 
 ## Upstream unit tests
 
@@ -346,7 +346,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `AudioEffectStereoEnhance` | `AudioEffect` | 0 | 3 | 0 |
 | [ ] | `AudioSample` | `RefCounted` | 0 | 0 | 0 |
 | [ ] | `AudioSamplePlayback` | `RefCounted` | 0 | 0 | 0 |
-| [ ] | `AudioServer` | `Object` | 49 | 4 | 2 |
+| [~] | `AudioServer` | `Object` | 49 | 4 | 2 |
 | [ ] | `CameraFeed` | `RefCounted` | 16 | 3 | 2 |
 | [ ] | `CameraServer` | `Object` | 5 | 1 | 3 |
 | [ ] | `DisplayServer` | `Object` | 290 | 0 | 1 |
@@ -502,9 +502,9 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `AudioStreamGenerator` | `AudioStream` | 0 | 3 | 0 |
 | [ ] | `AudioStreamGeneratorPlayback` | `AudioStreamPlaybackResampled` | 6 | 0 | 0 |
 | [ ] | `AudioStreamMicrophone` | `AudioStream` | 0 | 0 | 0 |
-| [ ] | `AudioStreamPlayback` | `RefCounted` | 19 | 0 | 0 |
-| [ ] | `AudioStreamPlaybackPolyphonic` | `AudioStreamPlayback` | 5 | 0 | 0 |
-| [ ] | `AudioStreamPlaybackResampled` | `AudioStreamPlayback` | 3 | 0 | 0 |
+| [x] | `AudioStreamPlayback` | `RefCounted` | 19 | 0 | 0 |
+| [~] | `AudioStreamPlaybackPolyphonic` | `AudioStreamPlayback` | 5 | 0 | 0 |
+| [~] | `AudioStreamPlaybackResampled` | `AudioStreamPlayback` | 3 | 0 | 0 |
 | [~] | `AudioStreamPlayer` | `Node` | 6 | 11 | 1 |
 | [~] | `AudioStreamPlayer2D` | `Node2D` | 6 | 14 | 1 |
 | [~] | `AudioStreamPlayer3D` | `Node3D` | 6 | 22 | 1 |

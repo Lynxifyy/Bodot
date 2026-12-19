@@ -1378,3 +1378,20 @@ Deviations:
   audio/render/gizmo base types, ...). `Texture` is registered as a `Resource`
   subclass, but our `Texture2D` still inherits `Resource` directly, so
   `is_class("Texture")` is false for textures.
+
+## 2026-12-19 — AudioServer and playbacks
+
+- `AudioServer` is implemented in `crates/bodot-scene/src/audio_server.rs` with the
+  bus graph (add/remove/move, names, dB/linear volume, mute, solo, bypass, send,
+  effect slots with enable/swap), the playback registry and all 49 methods.
+  `get_singleton()` returns a lazily created, stable instance.
+- **Still no audio driver**: `get_driver_name()` is `Dummy`, `mix_audio` returns
+  the requested number of zeroed frames, peak volumes stay at -60 dB, and device
+  lists are empty. Nothing is audible.
+- `AudioStreamPlayback`, `AudioStreamPlaybackResampled` and
+  `AudioStreamPlaybackPolyphonic` exist; the polyphonic one tracks stream ids and
+  per-stream volume/pitch without mixing.
+- `AudioStreamPlayer.play()` validates the bus name, creates a playback object and
+  registers with the server; `stop()` unregisters. `get_stream_playback()` returns
+  the last playback object even after `stop()` (matching upstream), so use
+  `has_stream_playback()` to test whether sound is running.

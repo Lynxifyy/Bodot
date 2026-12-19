@@ -1,6 +1,7 @@
 //! Bodot `scene` layer: nodes, packed scenes, the scene tree and terrain streaming.
 
 pub mod audio;
+pub mod audio_server;
 pub mod camera_2d;
 pub mod canvas_item;
 pub mod canvas_renderer;
@@ -76,6 +77,7 @@ pub use camera_3d::init_camera_3d_classes;
 pub use light_3d::init_light_3d_classes;
 pub use curve_3d::init_curve_classes;
 pub use audio::init_audio_classes;
+pub use audio_server::init_audio_server_classes;
 pub use gi_probes::init_gi_classes;
 pub use grid_map::init_grid_map_class;
 pub use misc_classes::init_misc_classes;
