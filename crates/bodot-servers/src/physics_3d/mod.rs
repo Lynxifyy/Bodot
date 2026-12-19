@@ -1594,6 +1594,80 @@ fn m_intersect_shape(_object: &mut Object, args: &[Variant]) -> Result<Variant, 
     Ok(Variant::Array(result))
 }
 
+fn aabb_overlaps(a: (Vector3, Vector3), b: (Vector3, Vector3)) -> bool {
+    let (a_min, a_max) = a;
+    let (b_min, b_max) = b;
+    a_min.x <= b_max.x
+        && b_min.x <= a_max.x
+        && a_min.y <= b_max.y
+        && b_min.y <= a_max.y
+        && a_min.z <= b_max.z
+        && b_min.z <= a_max.z
+}
+
+fn motion_overlaps(
+    space: &Space3D,
+    query: &ShapeData3D,
+    transform: Transform3D,
+    exclude: &[Rid],
+    mask: u32,
+) -> bool {
+    let query_box = collide::shape_aabb(query, transform);
+    for (rid, body) in space_body_list(space) {
+        if exclude.contains(&rid) || body.layer & mask == 0 {
+            continue;
+        }
+        let Some(body_box) = collide::body_aabb(&body) else {
+            continue;
+        };
+        if aabb_overlaps(query_box, body_box) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Sampled sweep. The server has no exact shape-cast solver yet, so the motion
+/// is tested at `CAST_MOTION_STEPS` positions and the last free sample is
+/// reported as the safe fraction. See `PARITY_LOG.md`.
+fn m_cast_motion(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    const CAST_MOTION_STEPS: usize = 32;
+    let space_rid = arg_rid(args, 0);
+    let shape_rid = arg_rid(args, 1);
+    let transform = arg_transform(args, 2);
+    let motion = match args.get(3) {
+        Some(Variant::Vector3(motion)) => *motion,
+        _ => Vector3::ZERO,
+    };
+    let exclude = arg_rid_list(args, 5);
+    let mask = arg_int(args, 6) as u32;
+    let mut fractions = bodot_core::variant::PackedFloat32Array::new();
+    let Some(space) = space_snapshot(space_rid) else {
+        fractions.push_back(1.0);
+        fractions.push_back(1.0);
+        return Ok(Variant::PackedFloat32Array(fractions));
+    };
+    let Some(query) = shape_data(shape_rid) else {
+        fractions.push_back(1.0);
+        fractions.push_back(1.0);
+        return Ok(Variant::PackedFloat32Array(fractions));
+    };
+    let mut safe = 1.0f32;
+    let mut unsafe_fraction = 1.0f32;
+    for step in 0..=CAST_MOTION_STEPS {
+        let t = step as f32 / CAST_MOTION_STEPS as f32;
+        let sample = Transform3D::new(transform.basis, transform.origin + motion * t);
+        if motion_overlaps(&space, &query, sample, &exclude, mask) {
+            unsafe_fraction = t;
+            break;
+        }
+        safe = t;
+    }
+    fractions.push_back(safe);
+    fractions.push_back(unsafe_fraction);
+    Ok(Variant::PackedFloat32Array(fractions))
+}
+
 fn object_id(handle: &bodot_core::object::ObjectHandle) -> u64 {
     handle.lock().unwrap_or_else(|e| e.into_inner()).get_instance_id().get_id()
 }
@@ -1871,6 +1945,7 @@ fn method_table() -> Vec<MethodEntry> {
         ("intersect_ray", vec![("space", rid), ("from", VariantType::Vector3), ("to", VariantType::Vector3), ("exclude", VariantType::Array), ("collision_mask", VariantType::Int), ("collide_with_bodies", VariantType::Bool), ("collide_with_areas", VariantType::Bool), ("collide_with_faces", VariantType::Bool)], nil, m_intersect_ray),
         ("intersect_point", vec![("space", rid), ("position", VariantType::Vector3), ("max_results", VariantType::Int), ("exclude", VariantType::Array), ("collision_mask", VariantType::Int), ("collide_with_bodies", VariantType::Bool), ("collide_with_areas", VariantType::Bool)], VariantType::Array, m_intersect_point),
         ("intersect_shape", vec![("space", rid), ("shape", rid), ("transform", VariantType::Transform3D), ("motion", VariantType::Vector3), ("max_results", VariantType::Int), ("exclude", VariantType::Array), ("collision_mask", VariantType::Int), ("collide_with_bodies", VariantType::Bool), ("collide_with_areas", VariantType::Bool)], VariantType::Array, m_intersect_shape),
+        ("cast_motion", vec![("space", rid), ("shape", rid), ("transform", VariantType::Transform3D), ("motion", VariantType::Vector3), ("margin", VariantType::Float), ("exclude", VariantType::Array), ("collision_mask", VariantType::Int), ("collide_with_bodies", VariantType::Bool), ("collide_with_areas", VariantType::Bool)], VariantType::PackedFloat32Array, m_cast_motion),
         ("space_get_direct_state", vec![("space", rid)], VariantType::Object, m_space_get_direct_state),
         ("body_get_direct_state", vec![("body", rid)], VariantType::Object, m_body_get_direct_state),
         ("area_set_monitorable", vec![("area", rid), ("monitorable", VariantType::Bool)], nil, m_area_set_monitorable),

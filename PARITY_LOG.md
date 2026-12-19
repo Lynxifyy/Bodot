@@ -1323,3 +1323,25 @@ Deviations:
   `item/{index}/...` properties are registered as literal template names; indexed
   access goes through the `get_item_*`/`set_item_*` methods because `Object` has
   no dynamic property hook yet.
+
+## 2026-12-19 — GridMap, indexed properties, PhysicsServer3D.cast_motion
+
+- `GridMap` builds its 24-orientation table by enumerating right-handed axis
+  triples (`+X/-X/+Y/-Y/+Z/-Z` for the first two axes). The set matches upstream
+  but the index order does not, so a `.tscn` written by upstream can name a
+  different, equally valid rotation for a cell.
+- `GridMap.get_meshes`/`make_baked_meshes` read the `MeshLibrary` through
+  `get_item_mesh`/`get_item_mesh_transform`; `get_bake_mesh_instance` returns a
+  null RID because no GPU mesh instances exist yet.
+- `Object::get`/`set`/`has_property` resolve `{index}` property patterns by
+  matching the concrete name, and the concrete name is published to getters and
+  setters through `current_indexed_property()`/`current_indexed_index()`.
+  `Curve3D` (`point_3/position`) and `MeshLibrary` (`item/7/mesh`) use it.
+- `PhysicsServer3D.cast_motion` now exists as a sampled sweep (32 samples of the
+  AABB overlap test) returning `PackedFloat32Array[safe, unsafe]`; it takes the
+  space as its first argument like every other method on this server. The exact
+  conservative-advancement solver upstream uses is still missing, so fractions
+  are quantised to 1/32 and `margin` is ignored.
+- `ShapeCast3D` uses `cast_motion` for the fractions and `intersect_shape` at the
+  first overlapping sample for the hit list; `SpringArm3D` sweeps its `shape` with
+  `cast_motion` when one is set and falls back to a ray otherwise.

@@ -1,9 +1,8 @@
 //! `ShapeCast3D` (`scene/3d/shape_cast_3d.cpp`).
 //!
-//! The physics server has no `cast_motion`, so the cast samples the sweep with
-//! `intersect_shape` and reports the first overlapping sample. The step count is
-//! fixed (`SWEEP_STEPS`), which bounds the resolution of the reported fractions;
-//! `PARITY_LOG.md` records the deviation.
+//! The sweep runs on `PhysicsServer3D.cast_motion`, which samples the motion
+//! (see the server's note); the hit list is then taken from `intersect_shape` at
+//! the first overlapping sample.
 
 use crate::node::{NOTIFICATION_ENTER_TREE, NOTIFICATION_EXIT_TREE};
 use crate::node_3d::{global_transform_of, init_node3d_class};
@@ -11,8 +10,6 @@ use bodot_core::math::{Color, Transform3D, Vector3};
 use bodot_core::object::{class_db, method, method_with_defaults, property, register_class, ClassInfo, Object, ObjectDb, ObjectId};
 use bodot_core::rid::Rid;
 use bodot_core::variant::{Array, Variant, VariantType};
-
-const SWEEP_STEPS: usize = 16;
 
 #[derive(Clone, Debug)]
 pub struct ShapeHit {
@@ -151,6 +148,37 @@ fn overlap(rid: Rid, transform: Transform3D, mask: u32, exclude: &Array) -> Vec<
     found
 }
 
+/// Server-side sweep: returns `(safe, unsafe)` fractions along the motion.
+fn cast_motion_fractions(
+    transform: Transform3D,
+    motion: Vector3,
+    rid: Rid,
+    excluded: &Array,
+    mask: u32,
+) -> (f32, f32) {
+    let result = bodot_servers::physics_3d::call_method(
+        "cast_motion",
+        &[
+            Variant::Rid(crate::scene_tree::default_3d_space()),
+            Variant::Rid(rid),
+            Variant::Transform3D(transform),
+            Variant::Vector3(motion),
+            Variant::Float(0.0),
+            Variant::Array(excluded.clone()),
+            Variant::Int(mask as i64),
+            Variant::Bool(true),
+            Variant::Bool(false),
+        ],
+    );
+    match result {
+        Ok(Variant::PackedFloat32Array(fractions)) if fractions.size() >= 2 => {
+            let values = fractions.as_slice();
+            (values[0], values[1])
+        }
+        _ => (1.0, 1.0),
+    }
+}
+
 fn update_shapecast(object: &mut Object) {
     let Some(state) = cast(object) else {
         return;
@@ -182,40 +210,26 @@ fn update_shapecast(object: &mut Object) {
     }
     exclude.extend(state.exceptions.iter().copied());
     let excluded = excluded_rids(&exclude);
+    let (safe, unsafe_fraction) = cast_motion_fractions(transform, motion, rid, &excluded, state.collision_mask);
     let mut hits = Vec::new();
-    let mut safe = 1.0f32;
-    let mut unsafe_fraction = 1.0f32;
-    let mut collided = false;
-    for step in 0..=SWEEP_STEPS {
-        let t = step as f32 / SWEEP_STEPS as f32;
-        let offset = motion * t;
+    if unsafe_fraction < 1.0 {
+        let offset = motion * unsafe_fraction;
         let sample = Transform3D::new(transform.basis, transform.origin + offset);
         let found = overlap(rid, sample, state.collision_mask, &excluded);
-        if found.is_empty() {
-            safe = t;
-            continue;
-        }
-        unsafe_fraction = t;
-        collided = true;
         let direction = if motion.length_squared() > 1e-8 {
             motion.normalized()
         } else {
             Vector3::DOWN
         };
-        for (collider_id, rid, shape) in found {
+        for (collider_id, hit_rid, shape) in found {
             hits.push(ShapeHit {
                 position: transform.origin + offset,
                 normal: -direction,
                 collider_id,
-                rid: Some(rid),
+                rid: Some(hit_rid),
                 shape,
             });
         }
-        break;
-    }
-    if !collided {
-        safe = 1.0;
-        unsafe_fraction = 1.0;
     }
     if let Some(state) = cast_mut(object) {
         if state.max_results > 0 {

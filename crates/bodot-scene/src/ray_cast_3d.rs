@@ -8,7 +8,7 @@
 
 use crate::node::{NOTIFICATION_ENTER_TREE, NOTIFICATION_EXIT_TREE};
 use crate::node_3d::{global_transform_of, init_node3d_class, set_global_transform_of};
-use bodot_core::math::{Color, Transform3D, Vector3};
+use bodot_core::math::{Basis, Color, Transform3D, Vector3};
 use bodot_core::object::{class_db, method_with_defaults, property, register_class, ClassInfo, Object, ObjectDb, ObjectId};
 use bodot_core::rid::Rid;
 use bodot_core::variant::{Array, Variant, VariantType};
@@ -557,9 +557,59 @@ fn cast_spring_length(object: &Object) -> f32 {
         .as_ref()
         .map(|space| exclude_rids(space, &state.excluded_objects))
         .unwrap_or_default();
+    if let Some(shape_id) = state.shape {
+        if let Some(hit) = shape_sweep(from, direction, state.spring_length, shape_id, state.collision_mask, &excluded) {
+            return (hit - state.margin).clamp(0.0, state.spring_length);
+        }
+        return state.spring_length;
+    }
     match ray_hit(from, to, state.collision_mask, &excluded) {
         Some(hit) => (hit.position.distance_to(from) - state.margin).clamp(0.0, state.spring_length),
         None => state.spring_length,
+    }
+}
+
+/// Sweeps the arm shape with `cast_motion` and returns the free distance.
+fn shape_sweep(
+    from: Vector3,
+    direction: Vector3,
+    length: f32,
+    shape_id: u64,
+    mask: u32,
+    excluded: &Array,
+) -> Option<f32> {
+    let handle = ObjectDb::get(ObjectId::from_raw(shape_id))?;
+    let rid = {
+        let mut shape_object = handle.lock().unwrap_or_else(|error| error.into_inner());
+        crate::shape_3d::rid_of(&mut shape_object)
+    };
+    if !rid.is_valid() {
+        return None;
+    }
+    let result = bodot_servers::physics_3d::call_method(
+        "cast_motion",
+        &[
+            Variant::Rid(crate::scene_tree::default_3d_space()),
+            Variant::Rid(rid),
+            Variant::Transform3D(Transform3D::new(Basis::IDENTITY, from)),
+            Variant::Vector3(direction * length),
+            Variant::Float(0.0),
+            Variant::Array(excluded.clone()),
+            Variant::Int(mask as i64),
+            Variant::Bool(true),
+            Variant::Bool(false),
+        ],
+    );
+    match result {
+        Ok(Variant::PackedFloat32Array(fractions)) if fractions.size() >= 2 => {
+            let unsafe_fraction = fractions.as_slice()[1];
+            if unsafe_fraction >= 1.0 {
+                None
+            } else {
+                Some(unsafe_fraction * length)
+            }
+        }
+        _ => None,
     }
 }
 
