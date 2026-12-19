@@ -163,9 +163,13 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       point/offset) and `Path3D`.
 - [x] `RayCast3D` (cached ray queries against the default 3D space, exceptions, mask
       bits) and `SpringArm3D` (ray cast down +Z, children placed at the hit length).
-- [ ] 3D render nodes remaining: `Sprite3D`, `Label3D`, `Decal`, `GPUParticles3D`/
-      `CPUParticles3D`, `ReflectionProbe`, `VoxelGI`/`LightmapGI`, `ShapeCast3D`,
-      `GridMap`/`MeshLibrary`, `FogVolume`, `NavigationRegion3D`.
+- [x] `SpriteBase3D` (draw flags, pixel size, billboard/axis, alpha cut modes),
+      `Sprite3D` (frames, h/v frames, region), `AnimatedSprite3D` (playback state),
+      `Label3D` (all 35 text/render settings, inherited `cast_shadow`/`gi_mode`),
+      `FogVolume`; `generate_triangle_mesh` builds a real `ArrayMesh` quad.
+- [ ] 3D render nodes remaining: `Decal`, `GPUParticles3D`/`CPUParticles3D`,
+      `ReflectionProbe`, `VoxelGI`/`LightmapGI`, `ShapeCast3D`, `GridMap`/
+      `MeshLibrary`, `NavigationRegion3D`.
 - [ ] `RenderingServer` camera/viewport notifications: `Camera3D` pushes its transform when
       its projection changes or it enters the tree; movement updates arrive with the
       transform-changed notification plumbing the Vulkan pass needs.

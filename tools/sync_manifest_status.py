@@ -29,6 +29,7 @@ from pathlib import Path
 CLASS_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"|register_joint_class\(\s*"([^"]+)"')
 METHOD_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults)\(\s*"([^"]+)"')
 PROPERTY_TABLE_RE = re.compile(r"\w+_properties!\s*\{([^}]*)\}", re.S)
+PROP_CLASS_TABLE_RE = re.compile(r"prop_class!\s*\{\s*(\w+)\s*,([^}]*)\}", re.S)
 PROPERTY_ROW_RE = re.compile(r'^\s*"([^"]+)"\s*,', re.M)
 
 PROPERTY_RE = re.compile(
@@ -63,6 +64,12 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
         table_props = set()
         for table in PROPERTY_TABLE_RE.findall(text):
             table_props.update(PROPERTY_ROW_RE.findall(table))
+        per_class_tables = {}
+        for state, table in PROP_CLASS_TABLE_RE.findall(text):
+            class_name = state.removesuffix("State")
+            per_class_tables.setdefault(class_name, set()).update(
+                PROPERTY_ROW_RE.findall(table)
+            )
         starts = [
             (m.start(), next(g for g in m.groups() if g))
             for m in CLASS_RE.finditer(text)
@@ -75,7 +82,9 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             )
             entry["methods"].update(METHOD_RE.findall(region))
             entry["properties"].update(PROPERTY_RE.findall(region))
-            entry["properties"].update(table_props)
+            if "register_properties(" in region:
+                entry["properties"].update(table_props)
+            entry["properties"].update(per_class_tables.get(name, set()))
             entry["files"].add(path.name)
         for match in TEST_MOD_RE.finditer(text):
             tail = text[match.end():]

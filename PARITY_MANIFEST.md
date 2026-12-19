@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 33 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 38 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 0 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **37** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **42** |
 
 ## Upstream unit tests
 
@@ -457,7 +457,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `AnimatableBody2D` | `StaticBody2D` | 0 | 1 | 0 |
 | [ ] | `AnimatableBody3D` | `StaticBody3D` | 0 | 1 | 0 |
 | [ ] | `AnimatedSprite2D` | `Node2D` | 7 | 10 | 5 |
-| [ ] | `AnimatedSprite3D` | `SpriteBase3D` | 7 | 6 | 5 |
+| [x] | `AnimatedSprite3D` | `SpriteBase3D` | 7 | 6 | 5 |
 | [ ] | `AnimatedTexture` | `Texture2D` | 4 | 6 | 0 |
 | [ ] | `Animation` | `Resource` | 78 | 4 | 0 |
 | [ ] | `AnimationLibrary` | `Resource` | 7 | 0 | 4 |
@@ -607,7 +607,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `FileDialog` | `ConfirmationDialog` | 24 | 30 | 4 |
 | [ ] | `FlowContainer` | `Container` | 1 | 4 | 0 |
 | [ ] | `FogMaterial` | `Material` | 0 | 6 | 0 |
-| [ ] | `FogVolume` | `VisualInstance3D` | 0 | 3 | 0 |
+| [x] | `FogVolume` | `VisualInstance3D` | 0 | 3 | 0 |
 | [ ] | `FoldableContainer` | `Container` | 6 | 10 | 1 |
 | [ ] | `FoldableGroup` | `Resource` | 2 | 2 | 1 |
 | [ ] | `Font` | `Resource` | 35 | 1 | 0 |
@@ -663,7 +663,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `KinematicCollision2D` | `RefCounted` | 13 | 0 | 0 |
 | [ ] | `KinematicCollision3D` | `RefCounted` | 14 | 0 | 0 |
 | [ ] | `Label` | `Control` | 6 | 27 | 0 |
-| [ ] | `Label3D` | `GeometryInstance3D` | 3 | 35 | 0 |
+| [x] | `Label3D` | `GeometryInstance3D` | 3 | 35 | 0 |
 | [ ] | `LabelSettings` | `Resource` | 16 | 17 | 0 |
 | [ ] | `Light2D` | `Node2D` | 2 | 15 | 0 |
 | [x] | `Light3D` | `VisualInstance3D` | 3 | 29 | 0 |
@@ -838,8 +838,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `SpringBoneCollisionSphere3D` | `SpringBoneCollision3D` | 0 | 2 | 0 |
 | [ ] | `SpringBoneSimulator3D` | `SkeletonModifier3D` | 77 | 3 | 0 |
 | [~] | `Sprite2D` | `Node2D` | 2 | 12 | 2 |
-| [ ] | `Sprite3D` | `SpriteBase3D` | 0 | 7 | 2 |
-| [ ] | `SpriteBase3D` | `GeometryInstance3D` | 4 | 20 | 0 |
+| [x] | `Sprite3D` | `SpriteBase3D` | 0 | 7 | 2 |
+| [x] | `SpriteBase3D` | `GeometryInstance3D` | 4 | 20 | 0 |
 | [ ] | `SpriteFrames` | `Resource` | 20 | 0 | 0 |
 | [ ] | `StandardMaterial3D` | `BaseMaterial3D` | 0 | 0 | 0 |
 | [~] | `StaticBody2D` | `PhysicsBody2D` | 0 | 3 | 0 |

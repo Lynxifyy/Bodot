@@ -1290,8 +1290,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 7,
+    "implemented_properties": 6
    },
    "inherits": "SpriteBase3D",
    "methods": [
@@ -1319,7 +1319,7 @@
     "frame_changed",
     "sprite_frames_changed"
    ],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "AnimatedTexture": {
@@ -13310,7 +13310,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 3
    },
    "inherits": "VisualInstance3D",
    "methods": [],
@@ -13321,7 +13321,7 @@
     "size"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "FoldableContainer": {
@@ -17580,8 +17580,8 @@
     "FLAG_SHADED"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 3,
+    "implemented_properties": 35
    },
    "inherits": "GeometryInstance3D",
    "methods": [
@@ -17628,7 +17628,7 @@
     "width"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "LabelSettings": {
@@ -34871,7 +34871,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 7
    },
    "inherits": "SpriteBase3D",
    "methods": [],
@@ -34889,7 +34889,7 @@
     "frame_changed",
     "texture_changed"
    ],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "SpriteBase3D": {
@@ -34907,8 +34907,8 @@
     "FLAG_TRANSPARENT"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 4,
+    "implemented_properties": 20
    },
    "inherits": "GeometryInstance3D",
    "methods": [
@@ -34941,7 +34941,7 @@
     "transparent"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "SpriteFrames": {
