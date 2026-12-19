@@ -4,8 +4,10 @@
 //! shapes and is stepped by the scene tree (or directly by tests).
 
 pub mod physics_2d;
+pub mod physics_3d;
 
 /// Registers every server class with `ClassDB`. Idempotent.
 pub fn init_server_classes() {
     physics_2d::init_physics_2d_classes();
+    physics_3d::init_physics_3d_classes();
 }

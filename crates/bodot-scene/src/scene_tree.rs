@@ -36,6 +36,51 @@ pub struct SceneTreeState {
     pub paused: bool,
     pub quit: bool,
     pub exit_code: i64,
+    /// Default 2D physics space, created on first use.
+    pub space_2d: Option<bodot_core::rid::Rid>,
+}
+
+/// The process-wide default 2D space, created on first use. Nodes reach it
+/// without walking to their tree, so entering the tree never locks an ancestor
+/// that is already locked.
+pub fn default_2d_space() -> bodot_core::rid::Rid {
+    static SPACE: std::sync::Mutex<Option<bodot_core::rid::Rid>> = std::sync::Mutex::new(None);
+    let mut slot = SPACE.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(rid) = *slot {
+        if bodot_servers::physics_2d::space_snapshot(rid).is_some() {
+            return rid;
+        }
+    }
+    let rid = bodot_servers::physics_2d::physics_server()
+        .spaces
+        .allocate(bodot_servers::physics_2d::Space::default());
+    *slot = Some(rid);
+    rid
+}
+
+/// The process-wide default 3D space, created on first use.
+pub fn default_3d_space() -> bodot_core::rid::Rid {
+    static SPACE: std::sync::Mutex<Option<bodot_core::rid::Rid>> = std::sync::Mutex::new(None);
+    let mut slot = SPACE.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(rid) = *slot {
+        if bodot_servers::physics_3d::space_snapshot(rid).is_some() {
+            return rid;
+        }
+    }
+    let rid = bodot_servers::physics_3d::physics_server_3d()
+        .spaces
+        .allocate(bodot_servers::physics_3d::Space3D::default());
+    *slot = Some(rid);
+    rid
+}
+
+/// Returns the tree's default 2D space, creating it on first use.
+pub fn world_2d_space(tree: &mut Object) -> bodot_core::rid::Rid {
+    let rid = default_2d_space();
+    if let Some(state) = tree.state_mut::<SceneTreeState>() {
+        state.space_2d = Some(rid);
+    }
+    rid
 }
 
 
@@ -432,7 +477,16 @@ pub fn can_process_id(id: u64) -> bool {
 }
 
 /// One main-loop iteration: notifications, deferred calls, deletions.
-pub fn tick(tree: &mut Object, _delta: f64, physics: bool) -> Result<()> {
+pub fn tick(tree: &mut Object, delta: f64, physics: bool) -> Result<()> {
+    if physics {
+        world_2d_space(tree);
+        crate::physics_2d_nodes::flush_dirty_shapes();
+        bodot_servers::physics_2d::space::step(delta as f32);
+        default_3d_space();
+        crate::physics_3d_nodes::flush_dirty_shapes_3d();
+        crate::joints_3d::flush_joints();
+        bodot_servers::physics_3d::step(delta as f32);
+    }
     let root = state_of(tree)?.root;
     let paused = state_of(tree)?.paused;
     let Some(root) = handle_of(root) else {

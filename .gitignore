@@ -1,3 +1,4 @@
 target/
 *.tmp
 .openhands/
+__pycache__/

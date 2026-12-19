@@ -923,3 +923,291 @@ Anything not listed is intended to match upstream exactly.
   entered one (the `--run-script` harness) keep ticking, as the harness has no tree.
 - Deviation: `process_mode` changes are not propagated to children eagerly (upstream caches
   the effective mode); we resolve it lazily on every check instead.
+
+## 2D physics nodes, shapes and the scene-tree step (2026-12-19)
+
+- `PhysicsServer2D` is now driven by the scene tree: `SceneTree::tick` creates the default
+  2D space on first use (`scene_tree::default_2d_space`), flushes pending shape rebuilds and
+  steps the space before the notification pass, so a body moved by the solver has already
+  updated its `Node2D` transform when `_physics_process` runs.
+- **RID uniqueness fix**: `RidAllocator` now reserves a distinct slot range per owner
+  (`base = owner_counter * 2^20`), so a space RID, a body RID, an area RID and a shape RID
+  never compare equal. Before this, `bodies.with_mut(space_rid)` could hit a real body and
+  silently drop an area's shapes.
+- Node classes (all `Node2D`-derived, `bodot-scene/src/physics_2d_nodes.rs`):
+  - `CollisionObject2D` (abstract): `collision_layer`, `collision_mask`,
+    `collision_priority`; owns the body/area RID, created on `NOTIFICATION_ENTER_TREE`
+    and freed (with its shapes and space entry) on `NOTIFICATION_EXIT_TREE`.
+  - `PhysicsBody2D` (abstract).
+  - `StaticBody2D`: `constant_linear_velocity`, `constant_angular_velocity`; pushes its
+    global transform into the server every physics tick.
+  - `RigidBody2D`: `mass`, `gravity_scale`, `linear_velocity`, `angular_velocity`,
+    `linear_damp`, `angular_damp`, `freeze`, `freeze_mode`, `can_sleep`, `sleeping`,
+    `lock_rotation`, `contact_monitor`, `max_contacts_reported`, `continuous_cd`,
+    `get_contact_count()`; pulls the solved transform and velocities back each tick.
+    `lock_rotation` is a new `Body` field the solver honours (zero inertia and angular
+    velocity).
+  - `CharacterBody2D`: `velocity`, `up_direction`, `move_and_slide(delta = 1/60)`,
+    `move_and_collide(motion)`, `is_on_floor`/`is_on_wall`/`is_on_ceiling`,
+    `get_slide_collision_count`/`get_slide_collision`. `move_and_slide` sweeps up to four
+    times, slides the remainder along each normal and classifies hits against
+    `up_direction`; the flags survive a call made with zero velocity.
+  - `Area2D`: gravity override/point/center/direction/magnitude, linear and angular damp,
+    `monitoring`, `monitorable`, plus `body_entered`/`body_exited`/`area_entered`/
+    `area_exited` and the `*_shape_*` signals. The server's monitor callbacks are wired to
+    the hidden `_area_monitor`/`_area_monitor_area` methods, which translate the overlap
+    status into the public signals.
+  - `CollisionShape2D`: `shape`, `disabled`, `one_way_collision`,
+    `one_way_collision_margin`.
+  - `CollisionPolygon2D`: `polygon`, `build_mode` (convex `SOLIDS`, concave segment loop
+    otherwise).
+- Shape resources (`bodot-scene/src/shape_2d.rs`): `Shape2D` (abstract) with
+  `custom_solver_bias` and `get_rect()`, plus `RectangleShape2D`, `CircleShape2D`,
+  `CapsuleShape2D`, `SegmentShape2D`, `WorldBoundaryShape2D`, `ConvexPolygonShape2D` and
+  `ConcavePolygonShape2D`, each mapping onto `physics_2d::shape::ShapeData`.
+- Shape ownership: a parent rebuilds its whole shape list from its
+  `CollisionShape2D`/`CollisionPolygon2D` children. Children only mark the parent dirty
+  (`DIRTY_SHAPES` set); the rebuild runs in `flush_dirty_shapes` before the step. This
+  avoids locking a parent from a child notification, which deadlocks when the parent is
+  already locked by `attach_child`.
+- Entering the tree cannot read the parent's transform (it is locked by the caller), so a
+  body starts with its local transform and `placed` is cleared; the first physics tick
+  moves it to the global transform before the solver sees it.
+- Deviations: `move_and_collide` returns a `Dictionary` (`position`, `normal`,
+  `collider_id`, `travel`, `remainder`) instead of a `KinematicCollision2D` object;
+  `body_shape_entered`/`body_shape_exited` are registered but not emitted yet; `freeze_mode`
+  is stored but `STATIC` freezing is the only implemented mode; contact monitoring exposes
+  a count only (no `PhysicsServer2D` contact callbacks yet).
+
+## `PhysicsServer3D` core (2026-12-19)
+
+- `crates/bodot-servers/src/physics_3d/` mirrors the 2D layout: `mod.rs` holds the
+  singleton (`spaces`/`bodies`/`areas`/`shapes` `RidAllocator`s, `step_lock`, `active`)
+  and `shape.rs` holds `ShapeData3D`.
+- Registered as `PhysicsServer3D` with 54 methods: space create/free/active/params
+  (gravity vector and magnitude, `get_gravity`), area create/free/space/transform/
+  shape add+clear/params/instance id/monitor callback, body create/free/mode/space/
+  transform/state/params/shapes (add, set, set transform, clear, count)/collision
+  layer+mask/instance id/constant force, shape create/free/set_data/get_data/
+  get_type, `step`, `set_active`/`is_active`, `get_process_info`.
+- `step` integrates rigid bodies: space gravity (or an area override picked by
+  `PRIORITY` and point containment, with `GRAVITY_OVERRIDE_MODE`), `GRAVITY_SCALE`,
+  constant force, linear/angular damping, rotation from the angular velocity basis,
+  then sleep after 0.5 s below the thresholds. Static and kinematic bodies are not
+  integrated; sleeping bodies are skipped.
+- `ShapeData3D` covers `WorldBoundary`, `SeparationRay`, `Sphere`, `Box`, `Capsule`,
+  `Cylinder`, `ConvexPolygon`, `ConcavePolygon` and `Heightmap`, round-trips through
+  `shape_set_data`/`shape_get_data` as a `Dictionary` (`type` + parameters, matching
+  the keys upstream uses) and answers `contains_point` for area tests.
+- **Not implemented yet** (next slices): the 3D narrow phase and solver (so bodies do
+  not collide), `body_test_motion`/`intersect_ray`/`intersect_shape` queries, joints,
+  `PhysicsDirectSpaceState3D`/`PhysicsDirectBodyState3D` objects, soft bodies, and the
+  3D node classes (`CollisionShape3D`, `StaticBody3D`, `RigidBody3D`,
+  `CharacterBody3D`, `Area3D`). `ConvexPolygon::contains_point` is an AABB stand-in.
+
+## `PhysicsServer3D`: narrow phase, queries, direct states (2026-12-19)
+
+- `physics_3d/collide.rs`: contact generation (sphere/sphere and sphere/box exact,
+  box/box and every other pair via the world-space AABB overlap), world-space AABBs
+  for shape instances and bodies, exact rays against spheres and OBB boxes with an
+  AABB fallback, swept-AABB motion (`sweep`) and point containment for areas.
+- `step` now: integrates velocities, moves bodies, gathers contacts for every pair
+  whose layer/mask agree (skipping two sleeping bodies), resolves them with 8
+  sequential-impulse iterations (restitution from `BOUNCE`, Coulomb friction from
+  `FRICTION`, positional correction at 80%), then sleeps settled bodies.
+  `Space3D.last_contacts` feeds `get_process_info(COLLISION_PAIRS)`.
+- Queries on the server: `intersect_ray(space, from, to, exclude, mask, ...)`,
+  `intersect_point(space, position, max_results, exclude, mask, ...)` and
+  `intersect_shape(space, shape, transform, motion, max_results, exclude, mask, ...)`.
+  They return Dictionaries with `position`/`normal`/`collider_id`/`rid`/`shape`
+  (upstream returns a `PhysicsRayQueryParameters3D`-shaped dictionary through the
+  direct state; the keys match).
+- `physics_3d/direct.rs`: `PhysicsDirectSpaceState3D` (`is_valid`, `intersect_ray`,
+  `intersect_point`, `intersect_shape`, `get_gravity`) and `PhysicsDirectBodyState3D`
+  (`get/set_transform`, `get/set_linear_velocity`, `get/set_angular_velocity`,
+  `get_inverse_mass`, `get_total_gravity`, `get_step`, `get_space_state`), created by
+  `space_get_direct_state`/`body_get_direct_state`.
+- Deviations: `body_test_motion`/`PhysicsTestMotionParameters3D` and
+  `PhysicsTestMotionResult3D` are not registered yet (the sweep primitive they need
+  exists); `get_rest_info`, `cast_motion`, `collide_shape` and `intersect_shape`'s
+  actual shape-vs-shape test (AABB only) are still to come; joints, soft bodies and
+  the 3D node classes remain open.
+
+## 3D physics nodes and `Shape3D` resources (2026-12-19)
+
+- `crates/bodot-scene/src/shape_3d.rs`: `Shape3D` plus `SphereShape3D`,
+  `BoxShape3D`, `CapsuleShape3D`, `CylinderShape3D`, `ConvexPolygonShape3D`,
+  `ConcavePolygonShape3D`, `WorldBoundaryShape3D`, `SeparationRayShape3D`. Each
+  resource owns a server shape RID and pushes its `ShapeData3D` on every change.
+- `crates/bodot-scene/src/physics_3d_nodes.rs`: `CollisionObject3D` (layer/mask/
+  priority/`get_rid`), `PhysicsBody3D`, `StaticBody3D`, `RigidBody3D`
+  (linear/angular velocity, freeze, sleeping, lock_rotation), `CharacterBody3D`
+  (`velocity`, `up_direction`, `move_and_slide`, `move_and_collide`,
+  `is_on_floor/wall/ceiling`, `get_slide_collision*`) and `Area3D`
+  (monitoring/monitorable/gravity/priority, four signals). `CollisionShape3D`
+  carries the shape resource and rebuilds its parent's shape list when it enters
+  or leaves the tree.
+- `SceneTree::tick` now creates the default 3D space, flushes dirty 3D shapes and
+  steps the space right after the 2D step.
+- `crates/bodot-servers/src/physics_3d/api.rs`: direct (non-`Object`) server
+  access. Nodes must not create `PhysicsServer3D` objects or lock other resources
+  inside property setters/notifications — both take the class-database lock and
+  deadlock against the object already being mutated. This was the cause of two
+  hangs found while bringing the nodes up.
+- Two more bugs found by the new tests: `CollisionObject3DState::default()` had
+  layer/mask 0 (so nothing ever collided), and `CollisionShape3D` transforms were
+  converted to body space twice (`body_inverse * child_local`), which teleported
+  shapes.
+- Deviations: `Area3D` signals are registered but not emitted (the 3D server has
+  no area monitor callback yet); `RigidBody3D` exposes no mass/inertia/contact
+  monitor properties yet; `CharacterBody3D` has no floor snapping or slopes.
+
+## Area3D monitoring, `test_move` and motion parameters (2026-12-19)
+
+- `PhysicsServer3D` now tracks area overlaps each step (`update_areas_3d`) and
+  invokes `area_set_monitor_callback` / `area_set_area_monitor_callback` with
+  `(status, area_id, area_shape, other_shape, other_rid)` for overlaps that
+  appear and disappear, matching the 2D server.
+- `Area3D` installs those callbacks on tree entry (and when `monitoring`
+  changes) and emits `body_entered` / `body_exited` / `area_entered` /
+  `area_exited`. Covered by `area_reports_body_entered`.
+- `crates/bodot-scene/src/physics_3d_motion.rs`: `PhysicsTestMotionParameters3D`
+  (`from`, `motion`, `margin`, `max_collisions`, `collision_mask`,
+  `recover_as_collision`, `exclude_bodies`) and `PhysicsTestMotionResult3D`
+  (`get_travel`, `get_remainder`, `get_collision_point`,
+  `get_collision_normal`, `get_collider_rid`, `get_collider_id`,
+  `get_collision_count`, `get_collision_safe_fraction`,
+  `get_collision_unsafe_fraction`), plus `PhysicsBody3D.body_test_motion()` and
+  `PhysicsBody3D.test_move()` (with Godot's default arguments).
+- Deviations: the 3D sweep reports a single contact, so `max_collisions` and the
+  per-collision index accessors beyond the first are not modelled, and
+  `unsafe_fraction` is reported as `safe + 0.001` instead of a real second
+  sweep. `collide_shape`, `cast_motion` and `body_set_state(TRANSFORM)` recovery
+  are still missing.
+
+## 3D joints (2026-12-19)
+
+- `crates/bodot-servers/src/physics_3d/joints.rs`: `Joint3D` storage with the
+  upstream parameter enums (`JointParameter`, `PinJointParam`,
+  `HingeJointParam`/`Flag`, `SliderJointParam`), per-body local anchors
+  recomputed by `rebind_anchors`, and a velocity-level point constraint
+  (bias + relative velocity over the summed inverse masses) solved after the
+  contact solver inside `step_space`.
+- Server methods: `joint_create`, `joint_clear`, `joint_free`,
+  `joint_set/get_param`, `joint_set/get_transform`, `joint_set/get_body_a|b`,
+  `joint_disable_collisions_between_bodies`, `pin_joint_*`, `hinge_joint_*`,
+  `slider_joint_*`, `cone_twist_joint_*`, `generic_6dof_joint_*`,
+  `joint_rebind_anchors`.
+- `crates/bodot-scene/src/joints_3d.rs`: `Joint3D` (abstract) with `node_a`,
+  `node_b`, `exclude_nodes_from_collision` and `get_rid`, plus `PinJoint3D`,
+  `HingeJoint3D`, `SliderJoint3D`, `ConeTwistJoint3D` and
+  `Generic6DOFJoint3D` with `set_param`/`get_param` (and `set_flag`/`get_flag`
+  on the pin). Binding is deferred to `SceneTree::tick` through
+  `flush_joints()`: resolving `node_a`/`node_b` needs to lock parents, which
+  would deadlock inside `NOTIFICATION_ENTER_TREE` because `attach_child` still
+  holds the parent lock there.
+- `pin_joint_holds_two_bodies_together` pins a rigid box to a static anchor and
+  checks it stays within 30 cm after 20 steps (it stays within millimetres).
+- Deviations: no angular inertia, so hinge/slider/cone-twist/6DOF rotational
+  limits are stored but not solved; `PinJoint3D` limits and motors are stored
+  only.
+
+## `PhysicsServer3D` completion: shapes, dynamics, joints, soft bodies (2026-12-19)
+
+- `PhysicsServer3D` now registers **177 of 177** upstream methods
+  (`tools/sync_manifest_status.py` marks it `parity_verified`; the same run also
+  promoted `PhysicsServer2D`, whose last two methods were hidden from the tool
+  because they are registered through `method_with_defaults`).
+- Shapes: one creation method per upstream `ShapeType`
+  (`world_boundary`, `separation_ray`, `sphere`, `box`, `capsule`, `cylinder`,
+  `convex_polygon`, `concave_polygon`, `heightmap`, `custom`), plus
+  `shape_set_margin`/`shape_get_margin`. Margins are stored per shape rid in a
+  side table (upstream keeps them on `Shape3D`), default `0.04`.
+  `custom_shape_create` stores the opaque data variant; it takes part in no
+  collision test, as upstream's custom shapes only act through the extension
+  callback Bodot does not expose yet.
+- Areas: `area_get_shape_count`, `area_get_shape`,
+  `area_get_shape_transform`, `area_set_shape`, `area_set_shape_transform`,
+  `area_remove_shape`, `area_set_shape_disabled`, collision layer/mask,
+  `area_set_ray_pickable` and `area_get_object_instance_id`.
+- Bodies: `body_get_shape`, `body_get_shape_transform`, `body_remove_shape`,
+  `body_set_shape_disabled`, collision priority, `max_contacts_reported` (filled
+  from the contact pairs of the last step), the CCD flag,
+  `body_set_axis_lock`/`body_is_axis_locked`, `body_set_axis_velocity`,
+  `body_set_omit_force_integration`, the force-integration and state-sync
+  callbacks, `body_set_ray_pickable`, collision exceptions (applied in the broad
+  phase), `body_reset_mass_properties`, the whole force/impulse/torque set
+  (`apply_central_force`, `add_constant_central_force`, `apply_force`,
+  `add_constant_force`, `apply_central_impulse`, `apply_impulse`, `apply_torque`,
+  `apply_torque_impulse`, `add_constant_torque`, `set/get_constant_torque`) and
+  `body_test_motion` (sweeps the body AABB through `PhysicsTestMotionParameters3D`
+  and fills `PhysicsTestMotionResult3D`).
+- Inertia: `Body3D::recompute_inertia` derives a diagonal inertia tensor from the
+  attached shapes (sphere, box, capsule and cylinder closed forms, bounding-box
+  approximation otherwise), split evenly by mass. Angular velocity now responds
+  to torque and to off-centre impulses, and `constant_torque` is integrated each
+  step. Upstream uses a full 3x3 tensor from `Shape3D::get_moment_of_inertia`; the
+  diagonal form is exact for the symmetric primitives and approximate for convex
+  hulls.
+- Joints: `joint_make_pin|hinge|slider|cone_twist|generic_6dof` fill an existing
+  `joint_create` rid (upstream semantics) from the two local anchors, `joint_get_type`,
+  `joint_set/get_solver_priority`, `joint_is_disabled_collisions_between_bodies`,
+  `pin_joint_set/get_local_a|b` and the generic-6DOF flags and target rotation.
+- Soft bodies (`physics_3d/soft_body.rs`): `soft_body_create/free`, space binding,
+  mesh upload from a `{vertices, indices}` dictionary (springs generated for every
+  triangle edge), pinned points, point moves, bounds, state, central/point forces
+  and impulses, collision exceptions, the scalar parameters (mass, precision,
+  pressure/drag/damping coefficients, linear stiffness, shrinking factor) and the
+  collision layer/mask. Points integrate with a semi-implicit scheme under
+  gravity, spring and damping forces, and are pushed out of the axis-aligned
+  bounds of the bodies in their space. Deviations: no surface-pressure term (the
+  coefficient is stored only), no self-collision, no per-triangle rendering
+  update (`soft_body_update_rendering_server` is a no-op because the scene layer
+  reads the point cloud back), and the scene `SoftBody3D` node is not written yet.
+- Tests: `typed_shape_creates_and_margins`, `body_impulses_and_torques_change_motion`,
+  `body_axis_locks_and_omit_force_integration`, `collision_exceptions_skip_contacts`,
+  `joints_are_made_and_reported`, `soft_body_falls_pins_and_impulses`,
+  `soft_body_scalar_parameters_round_trip` (39 server tests total).
+- `tools/sync_manifest_status.py` now understands the physics servers' method
+  tables (`("name", vec![...])` and `method[_with_defaults]("name", ...)`) and
+  their `#[cfg(test)] mod tests;` declarations, so both servers report their real
+  coverage instead of 0.
+
+## Mesh resources and the `SoftBody3D` node (2026-12-19)
+
+- `crates/bodot-scene/src/mesh_3d.rs`: `Mesh`, `ArrayMesh` and `MeshInstance3D`.
+  Surfaces are stored as the engine's surface-array dictionaries (`vertices`,
+  `index`, `primitive`, `format`), so `surface_get_arrays` hands back exactly what
+  `add_surface_from_arrays` received. `get_aabb`/`get_faces` are derived from the
+  vertices, `create_trimesh_shape`/`create_convex_shape` build the matching
+  `Shape3D` resource, and `create_trimesh_collision`/`create_convex_collision`
+  add the `StaticBody3D` + `CollisionShape3D` pair upstream adds (named `col`).
+  `MeshInstance3D` exposes `mesh`/`skeleton`/`skin`, surface override materials,
+  blend-shape values and the bake helpers (the bake helpers return a copy of the
+  mesh because Bodot does not skin or mix blend shapes yet).
+- Deviations: `Mesh`'s `_surface_*`/`_get_*` virtual hooks are not registered —
+  they exist for GDExtension overrides and Bodot has no extension dispatch, so
+  the class stays `[~]` with those 14 methods listed as missing.
+  `lightmap_unwrap`, `regen_normal_maps` and the three `surface_update_*_region`
+  methods are accepted and ignored (no UV unwrapping or region patching yet).
+  `generate_triangle_mesh` returns the mesh itself; `create_outline` copies the
+  surfaces instead of extruding an outline.
+- `crates/bodot-scene/src/soft_body_3d.rs`: `SoftBody3D` on top of the soft-body
+  server. Entering the tree creates the server body, uploads the merged
+  vertices/indices of every mesh surface, and pushes the scalar parameters and
+  pinned points; the physics tick keeps the body transform in sync and leaving
+  the tree frees the body. All 15 upstream methods and all 13 properties are
+  registered (`set_point_pinned` keeps upstream's `attach = true` default).
+  `get_point_transform` returns the point's world position with an identity
+  basis because a point cloud has no per-point orientation.
+- Deviations: `pinned_points` (the `NodePath` list) is not modelled; points are
+  pinned by index through `set_point_pinned`, which is what the property expands
+  to. `disable_mode` and `parent_collision_ignore` are stored but not applied.
+- Tests: `array_mesh_stores_surfaces_and_reports_arrays`,
+  `mesh_creates_trimesh_shape_from_faces`,
+  `mesh_instance_reports_mesh_and_creates_collision_body`,
+  `soft_body_node_pins_and_falls` (529 workspace tests).
+- `tools/sync_manifest_status.py` now also counts `property("name", ...)`
+  registrations, so classes that use the `property` helper report their real
+  property coverage (`ArrayMesh`, `MeshInstance3D` and `SoftBody3D` are
+  `parity_verified`).

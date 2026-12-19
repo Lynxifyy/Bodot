@@ -146,6 +146,7 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
                 body.params[body_param::ANGULAR_DAMP] + area.params[area_param::ANGULAR_DAMP]
             };
         }
+        let inverse_inertia = if body.lock_rotation { 0.0 } else { inverse_inertia };
         bodies.push(DynamicBody {
             rid: *rid,
             body,
@@ -298,7 +299,10 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
             entry.body.contacts.truncate(cap);
         }
         if entry.body.mode == body_mode::KINEMATIC {
-            let origin = entry.body.transform.get_origin() + entry.body.linear_velocity * delta;
+            if entry.body.lock_rotation {
+            entry.body.angular_velocity = 0.0;
+        }
+        let origin = entry.body.transform.get_origin() + entry.body.linear_velocity * delta;
             let rotation =
                 entry.body.transform.get_rotation() + entry.body.angular_velocity * delta;
             entry.body.transform = Transform2D::new(rotation, origin);
@@ -329,6 +333,9 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
                     }
                 }
             }
+        }
+        if entry.body.lock_rotation {
+            entry.body.angular_velocity = 0.0;
         }
         let origin = entry.body.transform.get_origin() + entry.body.linear_velocity * delta;
         let rotation =

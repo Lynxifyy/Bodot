@@ -64,6 +64,7 @@ name = "bodot-scene"
 version = "0.1.0"
 dependencies = [
  "bodot-core",
+ "bodot-servers",
 ]
 
 [[package]]

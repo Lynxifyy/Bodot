@@ -185,6 +185,8 @@ pub struct Body {
     pub exceptions: Vec<u64>,
     pub omit_force_integration: bool,
     pub ccd: i64,
+    /// `RigidBody2D.lock_rotation`: the solver ignores the body's inertia.
+    pub lock_rotation: bool,
     pub sleeping: bool,
     pub can_sleep: bool,
     pub sleep_timer: real,
@@ -220,6 +222,7 @@ impl Default for Body {
             exceptions: Vec::new(),
             omit_force_integration: false,
             ccd: ccd_mode::DISABLED,
+            lock_rotation: false,
             sleeping: false,
             can_sleep: true,
             sleep_timer: 0.0,

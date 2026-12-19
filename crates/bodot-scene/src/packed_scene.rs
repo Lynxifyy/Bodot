@@ -50,6 +50,12 @@ pub fn init_scene_classes() {
     init_node_classes();
     crate::sprite_2d::init_texture_classes();
     crate::camera_2d::init_camera_classes();
+    crate::shape_2d::init_shape_2d_classes();
+    crate::shape_3d::init_shape_3d_classes();
+    crate::physics_2d_nodes::init_physics_2d_node_classes();
+    crate::physics_3d_nodes::init_physics_3d_node_classes();
+    crate::physics_3d_motion::init_physics_3d_motion_classes();
+    crate::joints_3d::init_joint_3d_classes();
     if class_db().class_exists("PackedScene") {
         return;
     }

@@ -1,7 +1,12 @@
 //! `RID` and the generation-checked `RidAllocator`, mirroring
 //! `core/templates/rid.h` and `core/templates/rid_owner.h`.
 
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::RwLock;
+
+/// Slot ranges reserved per owner so RIDs from different owners never collide
+/// (upstream relies on pointers being unique).
+const SLOTS_PER_OWNER: u32 = 1 << 20;
 
 /// A resource ID. Layout matches upstream: 32-bit validator in the high half,
 /// 32-bit slot index in the low half.
@@ -47,6 +52,7 @@ struct Slot<T> {
 pub struct RidAllocator<T> {
     slots: RwLock<Vec<Slot<T>>>,
     free: RwLock<Vec<u32>>,
+    base: u32,
 }
 
 impl<T> Default for RidAllocator<T> {
@@ -57,10 +63,22 @@ impl<T> Default for RidAllocator<T> {
 
 impl<T> RidAllocator<T> {
     pub fn new() -> Self {
+        static OWNERS: AtomicU32 = AtomicU32::new(0);
+        let base = OWNERS.fetch_add(1, Ordering::Relaxed).wrapping_mul(SLOTS_PER_OWNER);
         Self {
             slots: RwLock::new(Vec::new()),
             free: RwLock::new(Vec::new()),
+            base,
         }
+    }
+
+    fn local_index(&self, rid: Rid) -> Option<usize> {
+        let local = rid.get_local_index().checked_sub(self.base)?;
+        (local < SLOTS_PER_OWNER).then_some(local as usize)
+    }
+
+    fn rid_for(&self, index: u32, validator: u32) -> Rid {
+        Rid(((validator as u64) << 32) | (self.base as u64 + index as u64))
     }
 
     pub fn allocate(&self, value: T) -> Rid {
@@ -73,7 +91,8 @@ impl<T> RidAllocator<T> {
             Some(idx) => {
                 let slot = &mut slots[idx as usize];
                 slot.value = Some(value);
-                Rid(((slot.validator as u64) << 32) | idx as u64)
+                let validator = slot.validator;
+                self.rid_for(idx, validator)
             }
             None => {
                 let idx = slots.len() as u32;
@@ -81,7 +100,7 @@ impl<T> RidAllocator<T> {
                     value: Some(value),
                     validator: 1,
                 });
-                Rid((1u64 << 32) | idx as u64)
+                self.rid_for(idx, 1)
             }
         }
     }
@@ -90,7 +109,7 @@ impl<T> RidAllocator<T> {
         if !rid.is_valid() {
             return None;
         }
-        let idx = rid.get_local_index() as usize;
+        let idx = self.local_index(rid)?;
         let mut slots = self.slots.write().unwrap_or_else(|e| e.into_inner());
         let slot = slots.get_mut(idx)?;
         if slot.validator != rid.get_validator() {
@@ -119,7 +138,7 @@ impl<T> RidAllocator<T> {
             return None;
         }
         let slots = self.slots.read().unwrap_or_else(|e| e.into_inner());
-        let slot = slots.get(rid.get_local_index() as usize)?;
+        let slot = slots.get(self.local_index(rid)?)?;
         if slot.validator != rid.get_validator() {
             return None;
         }
@@ -130,8 +149,9 @@ impl<T> RidAllocator<T> {
         if !rid.is_valid() {
             return None;
         }
+        let idx = self.local_index(rid)?;
         let mut slots = self.slots.write().unwrap_or_else(|e| e.into_inner());
-        let slot = slots.get_mut(rid.get_local_index() as usize)?;
+        let slot = slots.get_mut(idx)?;
         if slot.validator != rid.get_validator() {
             return None;
         }
@@ -157,7 +177,7 @@ impl<T> RidAllocator<T> {
             .iter()
             .enumerate()
             .filter(|(_, s)| s.value.is_some())
-            .map(|(i, s)| Rid(((s.validator as u64) << 32) | i as u64))
+            .map(|(i, s)| self.rid_for(i as u32, s.validator))
             .collect()
     }
 }

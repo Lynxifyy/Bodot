@@ -26,10 +26,19 @@ import re
 import sys
 from pathlib import Path
 
-CLASS_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"')
+CLASS_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"|register_joint_class\(\s*"([^"]+)"')
 METHOD_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults)\(\s*"([^"]+)"')
-PROPERTY_RE = re.compile(r'(?:PropertyInfo::new\(|prop\()\s*"([^"]+)"')
+PROPERTY_RE = re.compile(r'(?:PropertyInfo::new\(|prop\(|property\()\s*"([^"]+)"')
 TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
+TABLE_METHOD_RE = re.compile(
+    r'(?:"([a-z0-9_]+)", vec!\[|method(?:_with_defaults)?\(\s*"([a-z0-9_]+)")'
+)
+# The physics servers register their surface in a method table instead of a
+# `ClassInfo` builder chain.
+SERVER_TABLES = {
+    "PhysicsServer2D": "physics_2d",
+    "PhysicsServer3D": "physics_3d",
+}
 TABLE_ROW_RE = re.compile(r"^\| (\[[ x~]\]) \| `([^`]+)` \|(.*)$", re.MULTILINE)
 
 STATUS_MARK = {
@@ -45,7 +54,10 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
     tested: set[str] = set()
     for path in sorted(crates.rglob("*.rs")):
         text = path.read_text(encoding="utf-8", errors="replace")
-        starts = [(m.start(), m.group(1)) for m in CLASS_RE.finditer(text)]
+        starts = [
+            (m.start(), next(g for g in m.groups() if g))
+            for m in CLASS_RE.finditer(text)
+        ]
         for index, (start, name) in enumerate(starts):
             end = starts[index + 1][0] if index + 1 < len(starts) else len(text)
             region = text[start:end]
@@ -62,9 +74,22 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
                     tested.add(name)
             # Classes registered only in this file are still discovered above;
             # rescan the tail for names that appear before any registration.
-            for name in set(CLASS_RE.findall(text)):
+            for match in CLASS_RE.finditer(text):
+                name = next(g for g in match.groups() if g)
                 if name in tail:
                     tested.add(name)
+    for class_name, directory in SERVER_TABLES.items():
+        entry = registered.setdefault(
+            class_name, {"methods": set(), "properties": set(), "files": set()}
+        )
+        for path in sorted((crates / "bodot-servers" / "src" / directory).glob("*.rs")):
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for groups in TABLE_METHOD_RE.findall(text):
+                name = next(group for group in groups if group)
+                entry["methods"].add(name)
+            entry["files"].add(path.name)
+            if TEST_MOD_RE.search(text) or "#[cfg(test)]\nmod tests;" in text:
+                tested.add(class_name)
     return registered, tested
 
 

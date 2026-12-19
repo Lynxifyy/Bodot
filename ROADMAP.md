@@ -109,9 +109,17 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       methods registered.
 - [ ] Joint limits/motors/softness and `body_set_shape_as_one_way_collision` margins are
       stored but not applied (see `PARITY_LOG.md`).
-- [ ] `PhysicsServer3D` (Jolt-compatible behavior), `RenderingServer` (Forward+/Mobile/
-      Compatibility, shadows, GI, particles, multimesh, compositor effects),
-      `AudioServer`, `NavigationServer2D/3D`, `DisplayServer`, `TextServer`, `XRServer`.
+- [x] `PhysicsServer3D`: spaces, static/kinematic/rigid bodies, areas with gravity and
+      damp overrides, all ten shape types with margins, the contact solver, direct space and
+      body state, body/area shape bookkeeping, forces/impulses/torques with a diagonal
+      inertia tensor, axis locks, CCD flag, collision exceptions, `body_test_motion`, the
+      joint surface (pin/hinge/slider/cone-twist/generic-6DOF) and soft bodies. 177/177
+      methods registered.
+- [ ] `PhysicsServer3D` physics quality: rotational joint limits/motors, soft-body pressure
+      and self-collision, `collide_shape`/`cast_motion` for 3D, one-way collision.
+- [ ] `RenderingServer` (Forward+/Mobile/Compatibility, shadows, GI, particles, multimesh,
+      compositor effects), `AudioServer`, `NavigationServer2D/3D`, `DisplayServer`,
+      `TextServer`, `XRServer`.
 
 ### M7 — Scene (in progress)
 - [x] `Node`/`CanvasItem`/`Node2D` lifecycle, names (`@N` dedup), groups, ownership,
@@ -132,8 +140,15 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       resumes `await`), `Node` signals (`tree_entered`/`tree_exited`/`ready`).
 - [ ] `Control` themes/focus/theme overrides and the full `Range`/`Button`/`Label` widget set;
       `Window`/`Viewport`/`SubViewport` drawing and viewport textures.
-- [ ] `RigidBody2D`/`StaticBody2D`/`CharacterBody2D`/`Area2D`/`CollisionShape2D` nodes on top
+- [x] `RigidBody2D`/`StaticBody2D`/`CharacterBody2D`/`Area2D`/`CollisionShape2D` nodes on top
       of `PhysicsServer2D` (shapes, collision layers, `move_and_slide`, `body_entered`).
+- [x] 3D physics nodes: `CollisionObject3D`, `StaticBody3D`, `RigidBody3D`,
+      `CharacterBody3D`, `Area3D` (monitoring callbacks), `CollisionShape3D`, the four joint
+      nodes, `PhysicsTestMotionParameters3D`/`Result3D` and `body_test_motion`.
+- [x] `Mesh`/`ArrayMesh`/`MeshInstance3D` resources and nodes, plus `SoftBody3D` on top of
+      the soft-body server (mesh upload, pinned points, body lifetime, forces/impulses).
+- [ ] `SoftBody3D.pinned_points` node paths, `PrimitiveMesh` (plane/box/sphere/cylinder/
+      capsule/torus) and `ImmediateMesh`/`SurfaceTool`.
 - [ ] AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.
 
 ### M8 — Modules
@@ -270,10 +285,12 @@ Landed: the `bodot-core` value/variant/container/IO layers, `Object`/`ClassDB`, 
 `.res`/`.scn`, the GDScript 2.0 front end and VM, the node/2D/GUI scene subset above, the
 M12 budget + terrain streamer, and the CLI.
 
-44 of 1112 classes are registered in `ClassDB` (4 verified, 40 in progress), including
-`PhysicsServer2D` at 99/119 methods and its direct-state and query-parameter classes. The
-next phases are ordered as: the 2D body nodes on top of the physics server (M7), the
-remaining `PhysicsServer2D` surface (joints, motion tests, CCD), `PhysicsServer3D`, then
-the rendering/driver layer (M5/M6), `DisplayServer` (M9), the editor/export pipeline (M10),
+85 of 1112 classes are registered in `ClassDB` (9 verified, 76 in progress).
+`PhysicsServer2D` (119/119) and `PhysicsServer3D` (177/177) are method-complete and verified
+by their own test modules; the 2D and 3D scene physics nodes sit on top of them.
+
+The next phases are ordered as: the rest of the 3D/2D node set
+(`MeshInstance3D`, `Camera3D`, `Sprite3D`, `TileMap`, `AnimationPlayer`, GUI widgets), the
+rendering/driver layer (M5/M6), `DisplayServer` (M9), the editor/export pipeline (M10),
 GDScript completion (M8), and finally the mobile controller (M11) with on-device
 verification (M13) and demo-project validation (M14).

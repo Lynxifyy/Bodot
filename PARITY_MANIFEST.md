@@ -11,13 +11,13 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
-| `bodot-servers` | 135 | 3088 | 458 | 33 | 0 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 2 |
+| `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 5 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 0 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **4** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **9** |
 
 ## Upstream unit tests
 
@@ -367,11 +367,11 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PhysicsCollideShapeResult3D` | `RefCounted` | 3 | 1 | 0 |
 | [~] | `PhysicsDirectBodyState2D` | `Object` | 28 | 14 | 0 |
 | [ ] | `PhysicsDirectBodyState2DExtension` | `PhysicsDirectBodyState2D` | 48 | 0 | 0 |
-| [ ] | `PhysicsDirectBodyState3D` | `Object` | 28 | 16 | 0 |
+| [~] | `PhysicsDirectBodyState3D` | `Object` | 28 | 16 | 0 |
 | [ ] | `PhysicsDirectBodyState3DExtension` | `PhysicsDirectBodyState3D` | 50 | 0 | 0 |
 | [~] | `PhysicsDirectSpaceState2D` | `Object` | 12 | 0 | 0 |
 | [ ] | `PhysicsDirectSpaceState2DExtension` | `PhysicsDirectSpaceState2D` | 7 | 0 | 0 |
-| [ ] | `PhysicsDirectSpaceState3D` | `Object` | 12 | 0 | 0 |
+| [~] | `PhysicsDirectSpaceState3D` | `Object` | 12 | 0 | 0 |
 | [ ] | `PhysicsDirectSpaceState3DExtension` | `PhysicsDirectSpaceState3D` | 8 | 0 | 0 |
 | [ ] | `PhysicsGetRestInfoResult2D` | `RefCounted` | 0 | 6 | 0 |
 | [ ] | `PhysicsGetRestInfoResult3D` | `RefCounted` | 0 | 6 | 0 |
@@ -385,19 +385,19 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PhysicsPointQueryParameters3D` | `RefCounted` | 0 | 5 | 0 |
 | [~] | `PhysicsRayQueryParameters2D` | `RefCounted` | 1 | 7 | 0 |
 | [ ] | `PhysicsRayQueryParameters3D` | `RefCounted` | 1 | 8 | 0 |
-| [~] | `PhysicsServer2D` | `Object` | 119 | 0 | 0 |
+| [x] | `PhysicsServer2D` | `Object` | 119 | 0 | 0 |
 | [ ] | `PhysicsServer2DExtension` | `PhysicsServer2D` | 140 | 0 | 0 |
 | [ ] | `PhysicsServer2DManager` | `Object` | 2 | 0 | 0 |
-| [ ] | `PhysicsServer3D` | `Object` | 177 | 0 | 0 |
+| [x] | `PhysicsServer3D` | `Object` | 177 | 0 | 0 |
 | [ ] | `PhysicsServer3DExtension` | `PhysicsServer3D` | 198 | 0 | 0 |
 | [ ] | `PhysicsServer3DManager` | `Object` | 2 | 0 | 0 |
 | [ ] | `PhysicsServer3DRenderingServerHandler` | `Object` | 6 | 0 | 0 |
 | [~] | `PhysicsShapeQueryParameters2D` | `RefCounted` | 0 | 9 | 0 |
 | [ ] | `PhysicsShapeQueryParameters3D` | `RefCounted` | 0 | 9 | 0 |
 | [~] | `PhysicsTestMotionParameters2D` | `RefCounted` | 0 | 7 | 0 |
-| [ ] | `PhysicsTestMotionParameters3D` | `RefCounted` | 0 | 8 | 0 |
+| [~] | `PhysicsTestMotionParameters3D` | `RefCounted` | 0 | 8 | 0 |
 | [~] | `PhysicsTestMotionResult2D` | `RefCounted` | 13 | 0 | 0 |
-| [ ] | `PhysicsTestMotionResult3D` | `RefCounted` | 14 | 0 | 0 |
+| [~] | `PhysicsTestMotionResult3D` | `RefCounted` | 14 | 0 | 0 |
 | [ ] | `RDAccelerationStructureGeometry` | `RefCounted` | 0 | 9 | 0 |
 | [ ] | `RDAccelerationStructureInstance` | `RefCounted` | 0 | 6 | 0 |
 | [ ] | `RDAttachmentFormat` | `RefCounted` | 0 | 3 | 0 |
@@ -489,10 +489,10 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `AnimationPlayer` | `AnimationMixer` | 32 | 13 | 2 |
 | [ ] | `AnimationRootNode` | `AnimationNode` | 0 | 0 | 0 |
 | [ ] | `AnimationTree` | `AnimationMixer` | 2 | 5 | 1 |
-| [ ] | `Area2D` | `CollisionObject2D` | 6 | 15 | 8 |
-| [ ] | `Area3D` | `CollisionObject3D` | 6 | 22 | 8 |
+| [~] | `Area2D` | `CollisionObject2D` | 6 | 15 | 8 |
+| [~] | `Area3D` | `CollisionObject3D` | 6 | 22 | 8 |
 | [ ] | `AreaLight3D` | `Light3D` | 0 | 7 | 0 |
-| [ ] | `ArrayMesh` | `Mesh` | 20 | 3 | 0 |
+| [x] | `ArrayMesh` | `Mesh` | 20 | 3 | 0 |
 | [ ] | `ArrayOccluder3D` | `Occluder3D` | 1 | 2 | 0 |
 | [ ] | `AspectRatioContainer` | `Container` | 0 | 4 | 0 |
 | [ ] | `AtlasTexture` | `Texture2D` | 0 | 5 | 0 |
@@ -546,24 +546,24 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CanvasModulate` | `Node2D` | 0 | 1 | 0 |
 | [ ] | `CanvasTexture` | `Texture2D` | 0 | 8 | 0 |
 | [ ] | `CapsuleMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
-| [ ] | `CapsuleShape2D` | `Shape2D` | 0 | 3 | 0 |
+| [~] | `CapsuleShape2D` | `Shape2D` | 0 | 3 | 0 |
 | [ ] | `CapsuleShape3D` | `Shape3D` | 0 | 3 | 0 |
 | [x] | `CenterContainer` | `Container` | 0 | 1 | 0 |
 | [ ] | `ChainIK3D` | `IKModifier3D` | 17 | 0 | 0 |
 | [ ] | `CharFXTransform` | `RefCounted` | 0 | 13 | 0 |
-| [ ] | `CharacterBody2D` | `PhysicsBody2D` | 18 | 15 | 0 |
-| [ ] | `CharacterBody3D` | `PhysicsBody3D` | 19 | 15 | 0 |
+| [~] | `CharacterBody2D` | `PhysicsBody2D` | 18 | 15 | 0 |
+| [~] | `CharacterBody3D` | `PhysicsBody3D` | 19 | 15 | 0 |
 | [ ] | `CheckBox` | `Button` | 0 | 2 | 0 |
 | [ ] | `CheckButton` | `Button` | 0 | 2 | 0 |
-| [ ] | `CircleShape2D` | `Shape2D` | 0 | 1 | 0 |
+| [~] | `CircleShape2D` | `Shape2D` | 0 | 1 | 0 |
 | [ ] | `CodeEdit` | `TextEdit` | 73 | 24 | 5 |
 | [ ] | `CodeHighlighter` | `SyntaxHighlighter` | 14 | 7 | 0 |
-| [ ] | `CollisionObject2D` | `Node2D` | 31 | 5 | 5 |
-| [ ] | `CollisionObject3D` | `Node3D` | 23 | 6 | 3 |
-| [ ] | `CollisionPolygon2D` | `Node2D` | 0 | 6 | 0 |
+| [~] | `CollisionObject2D` | `Node2D` | 31 | 5 | 5 |
+| [~] | `CollisionObject3D` | `Node3D` | 23 | 6 | 3 |
+| [~] | `CollisionPolygon2D` | `Node2D` | 0 | 6 | 0 |
 | [ ] | `CollisionPolygon3D` | `Node3D` | 0 | 6 | 0 |
-| [ ] | `CollisionShape2D` | `Node2D` | 0 | 6 | 0 |
-| [ ] | `CollisionShape3D` | `Node3D` | 2 | 4 | 0 |
+| [~] | `CollisionShape2D` | `Node2D` | 0 | 6 | 0 |
+| [~] | `CollisionShape3D` | `Node3D` | 2 | 4 | 0 |
 | [ ] | `ColorPalette` | `Resource` | 0 | 1 | 0 |
 | [ ] | `ColorPicker` | `VBoxContainer` | 6 | 12 | 3 |
 | [ ] | `ColorPickerButton` | `Button` | 2 | 4 | 3 |
@@ -576,14 +576,14 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CompressedTexture2DArray` | `CompressedTextureLayered` | 0 | 0 | 0 |
 | [ ] | `CompressedTexture3D` | `Texture3D` | 1 | 1 | 0 |
 | [ ] | `CompressedTextureLayered` | `TextureLayered` | 1 | 1 | 0 |
-| [ ] | `ConcavePolygonShape2D` | `Shape2D` | 0 | 1 | 0 |
+| [~] | `ConcavePolygonShape2D` | `Shape2D` | 0 | 1 | 0 |
 | [ ] | `ConcavePolygonShape3D` | `Shape3D` | 2 | 1 | 0 |
-| [ ] | `ConeTwistJoint3D` | `Joint3D` | 2 | 5 | 0 |
+| [~] | `ConeTwistJoint3D` | `Joint3D` | 2 | 5 | 0 |
 | [ ] | `ConfirmationDialog` | `AcceptDialog` | 1 | 3 | 0 |
 | [~] | `Container` | `Control` | 4 | 3 | 2 |
 | [~] | `Control` | `CanvasItem` | 106 | 62 | 10 |
 | [ ] | `ConvertTransformModifier3D` | `BoneConstraint3D` | 22 | 1 | 0 |
-| [ ] | `ConvexPolygonShape2D` | `Shape2D` | 1 | 1 | 0 |
+| [~] | `ConvexPolygonShape2D` | `Shape2D` | 1 | 1 | 0 |
 | [ ] | `ConvexPolygonShape3D` | `Shape3D` | 0 | 1 | 0 |
 | [ ] | `CopyTransformModifier3D` | `BoneConstraint3D` | 30 | 1 | 0 |
 | [ ] | `Cubemap` | `ImageTextureLayered` | 1 | 0 | 0 |
@@ -624,7 +624,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `GPUParticlesCollisionHeightField3D` | `GPUParticlesCollision3D` | 2 | 5 | 0 |
 | [ ] | `GPUParticlesCollisionSDF3D` | `GPUParticlesCollision3D` | 2 | 5 | 0 |
 | [ ] | `GPUParticlesCollisionSphere3D` | `GPUParticlesCollision3D` | 0 | 1 | 0 |
-| [ ] | `Generic6DOFJoint3D` | `Joint3D` | 16 | 90 | 0 |
+| [~] | `Generic6DOFJoint3D` | `Joint3D` | 16 | 90 | 0 |
 | [ ] | `GeometryInstance3D` | `VisualInstance3D` | 2 | 16 | 0 |
 | [ ] | `Gradient` | `Resource` | 9 | 4 | 0 |
 | [ ] | `GradientTexture1D` | `Texture2D` | 0 | 4 | 0 |
@@ -643,7 +643,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `HSplitContainer` | `SplitContainer` | 0 | 0 | 0 |
 | [ ] | `HTTPRequest` | `Node` | 9 | 9 | 1 |
 | [ ] | `HeightMapShape3D` | `Shape3D` | 3 | 3 | 0 |
-| [ ] | `HingeJoint3D` | `Joint3D` | 4 | 10 | 0 |
+| [~] | `HingeJoint3D` | `Joint3D` | 4 | 10 | 0 |
 | [ ] | `IKModifier3D` | `SkeletonModifier3D` | 4 | 1 | 0 |
 | [~] | `ImageTexture` | `Texture2D` | 4 | 1 | 0 |
 | [ ] | `ImageTexture3D` | `Texture3D` | 2 | 0 | 0 |
@@ -657,7 +657,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `IterateIK3D` | `ChainIK3D` | 16 | 5 | 0 |
 | [ ] | `JacobianIK3D` | `IterateIK3D` | 0 | 0 | 0 |
 | [ ] | `Joint2D` | `Node2D` | 1 | 4 | 0 |
-| [ ] | `Joint3D` | `Node3D` | 1 | 4 | 0 |
+| [~] | `Joint3D` | `Node3D` | 1 | 4 | 0 |
 | [ ] | `JointLimitation3D` | `Resource` | 0 | 0 | 0 |
 | [ ] | `JointLimitationCone3D` | `JointLimitation3D` | 0 | 1 | 0 |
 | [ ] | `KinematicCollision2D` | `RefCounted` | 13 | 0 | 0 |
@@ -684,11 +684,11 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Material` | `Resource` | 6 | 2 | 0 |
 | [ ] | `MenuBar` | `Control` | 12 | 7 | 0 |
 | [ ] | `MenuButton` | `Button` | 3 | 14 | 1 |
-| [ ] | `Mesh` | `Resource` | 26 | 1 | 0 |
+| [~] | `Mesh` | `Resource` | 26 | 1 | 0 |
 | [ ] | `MeshConvexDecompositionSettings` | `RefCounted` | 0 | 13 | 0 |
 | [ ] | `MeshDataTool` | `RefCounted` | 38 | 0 | 0 |
 | [ ] | `MeshInstance2D` | `Node2D` | 0 | 2 | 1 |
-| [ ] | `MeshInstance3D` | `GeometryInstance3D` | 15 | 3 | 0 |
+| [x] | `MeshInstance3D` | `GeometryInstance3D` | 15 | 3 | 0 |
 | [ ] | `MeshLibrary` | `Resource` | 27 | 10 | 0 |
 | [ ] | `MeshTexture` | `Texture2D` | 0 | 4 | 0 |
 | [ ] | `MethodTweener` | `Tweener` | 3 | 0 | 0 |
@@ -740,11 +740,11 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PhysicalBone3D` | `PhysicsBody3D` | 7 | 16 | 0 |
 | [ ] | `PhysicalBoneSimulator3D` | `SkeletonModifier3D` | 5 | 0 | 0 |
 | [ ] | `PhysicalSkyMaterial` | `Material` | 0 | 11 | 0 |
-| [ ] | `PhysicsBody2D` | `CollisionObject2D` | 6 | 1 | 0 |
-| [ ] | `PhysicsBody3D` | `CollisionObject3D` | 8 | 6 | 0 |
+| [~] | `PhysicsBody2D` | `CollisionObject2D` | 6 | 1 | 0 |
+| [~] | `PhysicsBody3D` | `CollisionObject3D` | 8 | 6 | 0 |
 | [ ] | `PhysicsMaterial` | `Resource` | 0 | 4 | 0 |
 | [ ] | `PinJoint2D` | `Joint2D` | 0 | 6 | 0 |
-| [ ] | `PinJoint3D` | `Joint3D` | 2 | 3 | 0 |
+| [~] | `PinJoint3D` | `Joint3D` | 2 | 3 | 0 |
 | [ ] | `PlaceholderCubemap` | `PlaceholderTextureLayered` | 0 | 0 | 0 |
 | [ ] | `PlaceholderCubemapArray` | `PlaceholderTextureLayered` | 0 | 0 | 0 |
 | [ ] | `PlaceholderMaterial` | `Material` | 0 | 0 | 0 |
@@ -773,7 +773,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Range` | `Control` | 4 | 11 | 2 |
 | [ ] | `RayCast2D` | `Node2D` | 14 | 7 | 0 |
 | [ ] | `RayCast3D` | `Node3D` | 15 | 10 | 0 |
-| [ ] | `RectangleShape2D` | `Shape2D` | 0 | 1 | 0 |
+| [~] | `RectangleShape2D` | `Shape2D` | 0 | 1 | 0 |
 | [ ] | `ReferenceRect` | `Control` | 0 | 3 | 0 |
 | [ ] | `ReflectionProbe` | `VisualInstance3D` | 0 | 15 | 0 |
 | [ ] | `RemoteTransform2D` | `Node2D` | 1 | 5 | 0 |
@@ -783,15 +783,15 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `RibbonTrailMesh` | `PrimitiveMesh` | 0 | 6 | 0 |
 | [ ] | `RichTextEffect` | `Resource` | 1 | 0 | 0 |
 | [ ] | `RichTextLabel` | `Control` | 79 | 36 | 4 |
-| [ ] | `RigidBody2D` | `PhysicsBody2D` | 15 | 23 | 5 |
-| [ ] | `RigidBody3D` | `PhysicsBody3D` | 16 | 23 | 5 |
+| [~] | `RigidBody2D` | `PhysicsBody2D` | 15 | 23 | 5 |
+| [~] | `RigidBody3D` | `PhysicsBody3D` | 16 | 23 | 5 |
 | [ ] | `RootMotionView` | `VisualInstance3D` | 0 | 5 | 0 |
 | [ ] | `SceneState` | `RefCounted` | 23 | 0 | 0 |
 | [~] | `SceneTree` | `MainLoop` | 26 | 11 | 9 |
 | [ ] | `SceneTreeTimer` | `RefCounted` | 0 | 1 | 1 |
 | [ ] | `ScrollBar` | `Range` | 0 | 3 | 1 |
 | [ ] | `ScrollContainer` | `Container` | 3 | 14 | 2 |
-| [ ] | `SegmentShape2D` | `Shape2D` | 0 | 2 | 0 |
+| [~] | `SegmentShape2D` | `Shape2D` | 0 | 2 | 0 |
 | [ ] | `SeparationRayShape2D` | `Shape2D` | 0 | 2 | 0 |
 | [ ] | `SeparationRayShape3D` | `Shape3D` | 0 | 2 | 0 |
 | [ ] | `Separator` | `Control` | 0 | 0 | 0 |
@@ -799,8 +799,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `ShaderGlobalsOverride` | `Node` | 0 | 0 | 0 |
 | [ ] | `ShaderInclude` | `Resource` | 0 | 1 | 0 |
 | [ ] | `ShaderMaterial` | `Material` | 2 | 1 | 0 |
-| [ ] | `Shape2D` | `Resource` | 6 | 1 | 0 |
-| [ ] | `Shape3D` | `Resource` | 1 | 2 | 0 |
+| [~] | `Shape2D` | `Resource` | 6 | 1 | 0 |
+| [~] | `Shape3D` | `Resource` | 1 | 2 | 0 |
 | [ ] | `ShapeCast2D` | `Node2D` | 17 | 10 | 0 |
 | [ ] | `ShapeCast3D` | `Node3D` | 18 | 11 | 0 |
 | [ ] | `Skeleton2D` | `Node2D` | 8 | 0 | 1 |
@@ -822,8 +822,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `SkinReference` | `RefCounted` | 2 | 0 | 0 |
 | [ ] | `Sky` | `Resource` | 0 | 3 | 0 |
 | [ ] | `Slider` | `Range` | 0 | 7 | 2 |
-| [ ] | `SliderJoint3D` | `Joint3D` | 2 | 22 | 0 |
-| [ ] | `SoftBody3D` | `MeshInstance3D` | 15 | 13 | 0 |
+| [~] | `SliderJoint3D` | `Joint3D` | 2 | 22 | 0 |
+| [x] | `SoftBody3D` | `MeshInstance3D` | 15 | 13 | 0 |
 | [ ] | `SphereMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
 | [ ] | `SphereOccluder3D` | `Occluder3D` | 0 | 1 | 0 |
 | [ ] | `SphereShape3D` | `Shape3D` | 0 | 1 | 0 |
@@ -842,8 +842,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `SpriteBase3D` | `GeometryInstance3D` | 4 | 20 | 0 |
 | [ ] | `SpriteFrames` | `Resource` | 20 | 0 | 0 |
 | [ ] | `StandardMaterial3D` | `BaseMaterial3D` | 0 | 0 | 0 |
-| [ ] | `StaticBody2D` | `PhysicsBody2D` | 0 | 3 | 0 |
-| [ ] | `StaticBody3D` | `PhysicsBody3D` | 0 | 3 | 0 |
+| [~] | `StaticBody2D` | `PhysicsBody2D` | 0 | 3 | 0 |
+| [~] | `StaticBody3D` | `PhysicsBody3D` | 0 | 3 | 0 |
 | [ ] | `StatusIndicator` | `Node` | 1 | 4 | 1 |
 | [ ] | `StreamedTexture2D` | `Texture2D` | 1 | 4 | 0 |
 | [ ] | `StyleBox` | `Resource` | 13 | 4 | 0 |
@@ -913,7 +913,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `Window` | `Viewport` | 84 | 42 | 16 |
 | [ ] | `World2D` | `Resource` | 0 | 4 | 0 |
 | [ ] | `World3D` | `Resource` | 0 | 7 | 0 |
-| [ ] | `WorldBoundaryShape2D` | `Shape2D` | 0 | 2 | 0 |
+| [~] | `WorldBoundaryShape2D` | `Shape2D` | 0 | 2 | 0 |
 | [ ] | `WorldBoundaryShape3D` | `Shape3D` | 0 | 1 | 0 |
 | [ ] | `WorldEnvironment` | `Node` | 0 | 3 | 0 |
 | [ ] | `XRAnchor3D` | `XRNode3D` | 2 | 0 | 0 |

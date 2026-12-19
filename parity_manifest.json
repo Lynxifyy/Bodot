@@ -2313,7 +2313,23 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 9,
+    "missing_methods": [
+     "get_overlapping_areas",
+     "get_overlapping_bodies",
+     "has_overlapping_areas",
+     "has_overlapping_bodies",
+     "overlaps_area",
+     "overlaps_body"
+    ],
+    "missing_properties": [
+     "angular_damp_space_override",
+     "audio_bus_name",
+     "audio_bus_override",
+     "gravity_point_unit_distance",
+     "linear_damp_space_override",
+     "priority"
+    ]
    },
    "inherits": "CollisionObject2D",
    "methods": [
@@ -2352,7 +2368,7 @@
     "body_shape_entered",
     "body_shape_exited"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "Area3D": {
@@ -2366,7 +2382,35 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 4,
+    "missing_methods": [
+     "get_overlapping_areas",
+     "get_overlapping_bodies",
+     "has_overlapping_areas",
+     "has_overlapping_bodies",
+     "overlaps_area",
+     "overlaps_body"
+    ],
+    "missing_properties": [
+     "angular_damp",
+     "angular_damp_space_override",
+     "audio_bus_name",
+     "audio_bus_override",
+     "gravity_direction",
+     "gravity_point",
+     "gravity_point_center",
+     "gravity_point_unit_distance",
+     "gravity_space_override",
+     "linear_damp",
+     "linear_damp_space_override",
+     "reverb_bus_amount",
+     "reverb_bus_enabled",
+     "reverb_bus_name",
+     "reverb_bus_uniformity",
+     "wind_attenuation_factor",
+     "wind_force_magnitude",
+     "wind_source_path"
+    ]
    },
    "inherits": "CollisionObject3D",
    "methods": [
@@ -2412,7 +2456,7 @@
     "body_shape_entered",
     "body_shape_exited"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "AreaLight3D": {
@@ -2509,8 +2553,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 20,
+    "implemented_properties": 3
    },
    "inherits": "Mesh",
    "methods": [
@@ -2542,7 +2586,7 @@
     "shadow_mesh"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "ArrayOccluder3D": {
@@ -5746,7 +5790,7 @@
    ],
    "implemented": {
     "implemented_methods": 16,
-    "implemented_properties": 14,
+    "implemented_properties": 15,
     "missing_methods": [
      "_draw",
      "draw_animation_slice",
@@ -5796,7 +5840,6 @@
      "set_visibility_layer_bit"
     ],
     "missing_properties": [
-     "material",
      "oversampling_with_scale"
     ]
    },
@@ -6028,7 +6071,10 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2,
+    "missing_properties": [
+     "mid_height"
+    ]
    },
    "inherits": "Shape2D",
    "methods": [],
@@ -6039,7 +6085,7 @@
     "radius"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "CapsuleShape3D": {
@@ -6150,8 +6196,37 @@
     "PLATFORM_ON_LEAVE_DO_NOTHING"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 6,
+    "implemented_properties": 2,
+    "missing_methods": [
+     "apply_floor_snap",
+     "get_floor_angle",
+     "get_floor_normal",
+     "get_last_motion",
+     "get_last_slide_collision",
+     "get_platform_velocity",
+     "get_position_delta",
+     "get_real_velocity",
+     "get_wall_normal",
+     "is_on_ceiling_only",
+     "is_on_floor_only",
+     "is_on_wall_only"
+    ],
+    "missing_properties": [
+     "floor_block_on_wall",
+     "floor_constant_speed",
+     "floor_max_angle",
+     "floor_snap_length",
+     "floor_stop_on_slope",
+     "max_slides",
+     "motion_mode",
+     "platform_floor_layers",
+     "platform_on_leave",
+     "platform_wall_layers",
+     "safe_margin",
+     "slide_on_ceiling",
+     "wall_min_slide_angle"
+    ]
    },
    "inherits": "PhysicsBody2D",
    "methods": [
@@ -6193,7 +6268,7 @@
     "wall_min_slide_angle"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "CharacterBody3D": {
@@ -6206,8 +6281,38 @@
     "PLATFORM_ON_LEAVE_DO_NOTHING"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 6,
+    "implemented_properties": 2,
+    "missing_methods": [
+     "apply_floor_snap",
+     "get_floor_angle",
+     "get_floor_normal",
+     "get_last_motion",
+     "get_last_slide_collision",
+     "get_platform_angular_velocity",
+     "get_platform_velocity",
+     "get_position_delta",
+     "get_real_velocity",
+     "get_wall_normal",
+     "is_on_ceiling_only",
+     "is_on_floor_only",
+     "is_on_wall_only"
+    ],
+    "missing_properties": [
+     "floor_block_on_wall",
+     "floor_constant_speed",
+     "floor_max_angle",
+     "floor_snap_length",
+     "floor_stop_on_slope",
+     "max_slides",
+     "motion_mode",
+     "platform_floor_layers",
+     "platform_on_leave",
+     "platform_wall_layers",
+     "safe_margin",
+     "slide_on_ceiling",
+     "wall_min_slide_angle"
+    ]
    },
    "inherits": "PhysicsBody3D",
    "methods": [
@@ -6250,7 +6355,7 @@
     "wall_min_slide_angle"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "CheckBox": {
@@ -6294,7 +6399,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Shape2D",
    "methods": [],
@@ -6303,7 +6408,7 @@
     "radius"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "ClassDB": {
@@ -6542,7 +6647,44 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 3,
+    "missing_methods": [
+     "_input_event",
+     "_mouse_enter",
+     "_mouse_exit",
+     "_mouse_shape_enter",
+     "_mouse_shape_exit",
+     "create_shape_owner",
+     "get_collision_layer_value",
+     "get_collision_mask_value",
+     "get_rid",
+     "get_shape_owner_one_way_collision_direction",
+     "get_shape_owner_one_way_collision_margin",
+     "get_shape_owners",
+     "is_shape_owner_disabled",
+     "is_shape_owner_one_way_collision_enabled",
+     "remove_shape_owner",
+     "set_collision_layer_value",
+     "set_collision_mask_value",
+     "shape_find_owner",
+     "shape_owner_add_shape",
+     "shape_owner_clear_shapes",
+     "shape_owner_get_owner",
+     "shape_owner_get_shape",
+     "shape_owner_get_shape_count",
+     "shape_owner_get_shape_index",
+     "shape_owner_get_transform",
+     "shape_owner_remove_shape",
+     "shape_owner_set_disabled",
+     "shape_owner_set_one_way_collision",
+     "shape_owner_set_one_way_collision_direction",
+     "shape_owner_set_one_way_collision_margin",
+     "shape_owner_set_transform"
+    ],
+    "missing_properties": [
+     "disable_mode",
+     "input_pickable"
+    ]
    },
    "inherits": "Node2D",
    "methods": [
@@ -6593,7 +6735,7 @@
     "mouse_shape_entered",
     "mouse_shape_exited"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "CollisionObject3D": {
@@ -6604,8 +6746,37 @@
     "DISABLE_MODE_REMOVE"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 1,
+    "implemented_properties": 3,
+    "missing_methods": [
+     "_input_event",
+     "_mouse_enter",
+     "_mouse_exit",
+     "create_shape_owner",
+     "get_collision_layer_value",
+     "get_collision_mask_value",
+     "get_shape_owners",
+     "is_shape_owner_disabled",
+     "remove_shape_owner",
+     "set_collision_layer_value",
+     "set_collision_mask_value",
+     "shape_find_owner",
+     "shape_owner_add_shape",
+     "shape_owner_clear_shapes",
+     "shape_owner_get_owner",
+     "shape_owner_get_shape",
+     "shape_owner_get_shape_count",
+     "shape_owner_get_shape_index",
+     "shape_owner_get_transform",
+     "shape_owner_remove_shape",
+     "shape_owner_set_disabled",
+     "shape_owner_set_transform"
+    ],
+    "missing_properties": [
+     "disable_mode",
+     "input_capture_on_drag",
+     "input_ray_pickable"
+    ]
    },
    "inherits": "Node3D",
    "methods": [
@@ -6647,7 +6818,7 @@
     "mouse_entered",
     "mouse_exited"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "CollisionPolygon2D": {
@@ -6658,7 +6829,13 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2,
+    "missing_properties": [
+     "disabled",
+     "one_way_collision",
+     "one_way_collision_direction",
+     "one_way_collision_margin"
+    ]
    },
    "inherits": "Node2D",
    "methods": [],
@@ -6672,7 +6849,7 @@
     "polygon"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "CollisionPolygon3D": {
@@ -6702,7 +6879,11 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 4,
+    "missing_properties": [
+     "debug_color",
+     "one_way_collision_direction"
+    ]
    },
    "inherits": "Node2D",
    "methods": [],
@@ -6716,7 +6897,7 @@
     "shape"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "CollisionShape3D": {
@@ -6724,7 +6905,15 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2,
+    "missing_methods": [
+     "make_convex_from_siblings",
+     "resource_changed"
+    ],
+    "missing_properties": [
+     "debug_color",
+     "debug_fill"
+    ]
    },
    "inherits": "Node3D",
    "methods": [
@@ -6739,7 +6928,7 @@
     "shape"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "Color": {
@@ -7216,7 +7405,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Shape2D",
    "methods": [],
@@ -7225,7 +7414,7 @@
     "segments"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "ConcavePolygonShape3D": {
@@ -7260,7 +7449,18 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "get_param",
+     "set_param"
+    ],
+    "missing_properties": [
+     "bias",
+     "relaxation",
+     "softness",
+     "swing_span",
+     "twist_span"
+    ]
    },
    "inherits": "Joint3D",
    "methods": [
@@ -7276,7 +7476,7 @@
     "twist_span"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "ConfigFile": {
@@ -7868,7 +8068,10 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1,
+    "missing_methods": [
+     "set_point_cloud"
+    ]
    },
    "inherits": "Shape2D",
    "methods": [
@@ -7879,7 +8082,7 @@
     "points"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "ConvexPolygonShape3D": {
@@ -14586,7 +14789,117 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "clear_angular_target_rotation",
+     "get_angular_target_rotation",
+     "get_flag_x",
+     "get_flag_y",
+     "get_flag_z",
+     "get_param_x",
+     "get_param_y",
+     "get_param_z",
+     "has_target_rotation",
+     "set_angular_target_rotation",
+     "set_flag_x",
+     "set_flag_y",
+     "set_flag_z",
+     "set_param_x",
+     "set_param_y",
+     "set_param_z"
+    ],
+    "missing_properties": [
+     "angular_drive_x/torque_limit",
+     "angular_drive_y/torque_limit",
+     "angular_drive_z/torque_limit",
+     "angular_limit_x/damping",
+     "angular_limit_x/enabled",
+     "angular_limit_x/erp",
+     "angular_limit_x/force_limit",
+     "angular_limit_x/lower_angle",
+     "angular_limit_x/restitution",
+     "angular_limit_x/softness",
+     "angular_limit_x/upper_angle",
+     "angular_limit_y/damping",
+     "angular_limit_y/enabled",
+     "angular_limit_y/erp",
+     "angular_limit_y/force_limit",
+     "angular_limit_y/lower_angle",
+     "angular_limit_y/restitution",
+     "angular_limit_y/softness",
+     "angular_limit_y/upper_angle",
+     "angular_limit_z/damping",
+     "angular_limit_z/enabled",
+     "angular_limit_z/erp",
+     "angular_limit_z/force_limit",
+     "angular_limit_z/lower_angle",
+     "angular_limit_z/restitution",
+     "angular_limit_z/softness",
+     "angular_limit_z/upper_angle",
+     "angular_motor_x/enabled",
+     "angular_motor_x/force_limit",
+     "angular_motor_x/target_velocity",
+     "angular_motor_y/enabled",
+     "angular_motor_y/force_limit",
+     "angular_motor_y/target_velocity",
+     "angular_motor_z/enabled",
+     "angular_motor_z/force_limit",
+     "angular_motor_z/target_velocity",
+     "angular_spring_x/damping",
+     "angular_spring_x/enabled",
+     "angular_spring_x/equilibrium_point",
+     "angular_spring_x/stiffness",
+     "angular_spring_y/damping",
+     "angular_spring_y/enabled",
+     "angular_spring_y/equilibrium_point",
+     "angular_spring_y/stiffness",
+     "angular_spring_z/damping",
+     "angular_spring_z/enabled",
+     "angular_spring_z/equilibrium_point",
+     "angular_spring_z/stiffness",
+     "linear_drive_x/force_limit",
+     "linear_drive_y/force_limit",
+     "linear_drive_z/force_limit",
+     "linear_limit_x/damping",
+     "linear_limit_x/enabled",
+     "linear_limit_x/lower_distance",
+     "linear_limit_x/restitution",
+     "linear_limit_x/softness",
+     "linear_limit_x/upper_distance",
+     "linear_limit_y/damping",
+     "linear_limit_y/enabled",
+     "linear_limit_y/lower_distance",
+     "linear_limit_y/restitution",
+     "linear_limit_y/softness",
+     "linear_limit_y/upper_distance",
+     "linear_limit_z/damping",
+     "linear_limit_z/enabled",
+     "linear_limit_z/lower_distance",
+     "linear_limit_z/restitution",
+     "linear_limit_z/softness",
+     "linear_limit_z/upper_distance",
+     "linear_motor_x/enabled",
+     "linear_motor_x/force_limit",
+     "linear_motor_x/target_velocity",
+     "linear_motor_y/enabled",
+     "linear_motor_y/force_limit",
+     "linear_motor_y/target_velocity",
+     "linear_motor_z/enabled",
+     "linear_motor_z/force_limit",
+     "linear_motor_z/target_velocity",
+     "linear_spring_x/damping",
+     "linear_spring_x/enabled",
+     "linear_spring_x/equilibrium_point",
+     "linear_spring_x/stiffness",
+     "linear_spring_y/damping",
+     "linear_spring_y/enabled",
+     "linear_spring_y/equilibrium_point",
+     "linear_spring_y/stiffness",
+     "linear_spring_z/damping",
+     "linear_spring_z/enabled",
+     "linear_spring_z/equilibrium_point",
+     "linear_spring_z/stiffness"
+    ]
    },
    "inherits": "Joint3D",
    "methods": [
@@ -14701,7 +15014,7 @@
     "linear_spring_z/stiffness"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "Geometry2D": {
@@ -15642,7 +15955,25 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "get_flag",
+     "get_param",
+     "set_flag",
+     "set_param"
+    ],
+    "missing_properties": [
+     "angular_limit/bias",
+     "angular_limit/enable",
+     "angular_limit/lower",
+     "angular_limit/relaxation",
+     "angular_limit/softness",
+     "angular_limit/upper",
+     "motor/enable",
+     "motor/max_impulse",
+     "motor/target_velocity",
+     "params/bias"
+    ]
    },
    "inherits": "Joint3D",
    "methods": [
@@ -15665,7 +15996,7 @@
     "params/bias"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "IKModifier3D": {
@@ -17073,8 +17404,11 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 1,
+    "implemented_properties": 3,
+    "missing_properties": [
+     "solver_priority"
+    ]
    },
    "inherits": "Node3D",
    "methods": [
@@ -17088,7 +17422,7 @@
     "solver_priority"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "JointLimitation3D": {
@@ -18241,8 +18575,24 @@
     "PRIMITIVE_TRIANGLE_STRIP"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 12,
+    "implemented_properties": 1,
+    "missing_methods": [
+     "_get_aabb",
+     "_get_blend_shape_count",
+     "_get_blend_shape_name",
+     "_get_surface_count",
+     "_set_blend_shape_name",
+     "_surface_get_array_index_len",
+     "_surface_get_array_len",
+     "_surface_get_arrays",
+     "_surface_get_blend_shape_arrays",
+     "_surface_get_format",
+     "_surface_get_lods",
+     "_surface_get_material",
+     "_surface_get_primitive_type",
+     "_surface_set_material"
+    ]
    },
    "inherits": "Resource",
    "methods": [
@@ -18278,7 +18628,7 @@
     "lightmap_size_hint"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "MeshConvexDecompositionSettings": {
@@ -18391,8 +18741,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 15,
+    "implemented_properties": 3
    },
    "inherits": "GeometryInstance3D",
    "methods": [
@@ -18419,7 +18769,7 @@
     "skin"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "MeshLibrary": {
@@ -24249,7 +24599,18 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "add_collision_exception_with",
+     "get_collision_exceptions",
+     "get_gravity",
+     "move_and_collide",
+     "remove_collision_exception_with",
+     "test_move"
+    ],
+    "missing_properties": [
+     "input_pickable"
+    ]
    },
    "inherits": "CollisionObject2D",
    "methods": [
@@ -24265,7 +24626,7 @@
     "input_pickable"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "PhysicsBody3D": {
@@ -24273,7 +24634,25 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "add_collision_exception_with",
+     "get_axis_lock",
+     "get_collision_exceptions",
+     "get_gravity",
+     "move_and_collide",
+     "remove_collision_exception_with",
+     "set_axis_lock",
+     "test_move"
+    ],
+    "missing_properties": [
+     "axis_lock_angular_x",
+     "axis_lock_angular_y",
+     "axis_lock_angular_z",
+     "axis_lock_linear_x",
+     "axis_lock_linear_y",
+     "axis_lock_linear_z"
+    ]
    },
    "inherits": "CollisionObject3D",
    "methods": [
@@ -24296,7 +24675,7 @@
     "axis_lock_linear_z"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "PhysicsCastMotionResult2D": {
@@ -24504,8 +24883,54 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 2,
+    "implemented_properties": 0,
+    "missing_methods": [
+     "add_constant_central_force",
+     "add_constant_force",
+     "add_constant_torque",
+     "apply_central_force",
+     "apply_central_impulse",
+     "apply_force",
+     "apply_impulse",
+     "apply_torque",
+     "apply_torque_impulse",
+     "get_constant_force",
+     "get_constant_torque",
+     "get_contact_collider",
+     "get_contact_collider_id",
+     "get_contact_collider_object",
+     "get_contact_collider_position",
+     "get_contact_collider_shape",
+     "get_contact_collider_velocity_at_position",
+     "get_contact_count",
+     "get_contact_impulse",
+     "get_contact_local_normal",
+     "get_contact_local_position",
+     "get_contact_local_shape",
+     "get_contact_local_velocity_at_position",
+     "get_velocity_at_local_position",
+     "set_constant_force",
+     "set_constant_torque"
+    ],
+    "missing_properties": [
+     "angular_velocity",
+     "center_of_mass",
+     "center_of_mass_local",
+     "collision_layer",
+     "collision_mask",
+     "inverse_inertia",
+     "inverse_inertia_tensor",
+     "inverse_mass",
+     "linear_velocity",
+     "principal_inertia_axes",
+     "sleeping",
+     "step",
+     "total_angular_damp",
+     "total_gravity",
+     "total_linear_damp",
+     "transform"
+    ]
    },
    "inherits": "Object",
    "methods": [
@@ -24558,7 +24983,7 @@
     "transform"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "PhysicsDirectBodyState3DExtension": {
@@ -24682,8 +25107,19 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 3,
+    "implemented_properties": 0,
+    "missing_methods": [
+     "cast_motion",
+     "cast_motion_into",
+     "collide_shape",
+     "collide_shape_into",
+     "get_rest_info",
+     "get_rest_info_into",
+     "intersect_point_into",
+     "intersect_ray_into",
+     "intersect_shape_into"
+    ]
    },
    "inherits": "Object",
    "methods": [
@@ -24703,7 +25139,7 @@
    "name": "PhysicsDirectSpaceState3D",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "PhysicsDirectSpaceState3DExtension": {
@@ -25237,7 +25673,7 @@
    "name": "PhysicsServer2D",
    "properties": [],
    "signals": [],
-   "status": "in_progress",
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "PhysicsServer2DExtension": {
@@ -25570,7 +26006,7 @@
     "SPACE_PARAM_SOLVER_ITERATIONS"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 177,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -25756,7 +26192,7 @@
    "name": "PhysicsServer3D",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "PhysicsServer3DExtension": {
@@ -26094,7 +26530,17 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_properties": [
+     "collide_separation_ray",
+     "exclude_bodies",
+     "exclude_objects",
+     "from",
+     "margin",
+     "max_collisions",
+     "motion",
+     "recovery_as_collision"
+    ]
    },
    "inherits": "RefCounted",
    "methods": [],
@@ -26110,7 +26556,7 @@
     "recovery_as_collision"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "PhysicsTestMotionResult2D": {
@@ -26147,7 +26593,23 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "get_collider",
+     "get_collider_id",
+     "get_collider_rid",
+     "get_collider_shape",
+     "get_collider_velocity",
+     "get_collision_count",
+     "get_collision_depth",
+     "get_collision_local_shape",
+     "get_collision_normal",
+     "get_collision_point",
+     "get_collision_safe_fraction",
+     "get_collision_unsafe_fraction",
+     "get_remainder",
+     "get_travel"
+    ]
    },
    "inherits": "RefCounted",
    "methods": [
@@ -26169,7 +26631,7 @@
    "name": "PhysicsTestMotionResult3D",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "PinJoint2D": {
@@ -26203,7 +26665,16 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "get_param",
+     "set_param"
+    ],
+    "missing_properties": [
+     "params/bias",
+     "params/damping",
+     "params/impulse_clamp"
+    ]
    },
    "inherits": "Joint3D",
    "methods": [
@@ -26217,7 +26688,7 @@
     "params/impulse_clamp"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "PlaceholderCubemap": {
@@ -28732,7 +29203,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 1
    },
    "inherits": "Shape2D",
    "methods": [],
@@ -28741,7 +29212,7 @@
     "size"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "RefCounted": {
@@ -31901,8 +32372,35 @@
     "FREEZE_MODE_STATIC"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 1,
+    "implemented_properties": 14,
+    "missing_methods": [
+     "_integrate_forces",
+     "add_constant_central_force",
+     "add_constant_force",
+     "add_constant_torque",
+     "apply_central_force",
+     "apply_central_impulse",
+     "apply_force",
+     "apply_impulse",
+     "apply_torque",
+     "apply_torque_impulse",
+     "get_colliding_bodies",
+     "get_velocity_at_local_position",
+     "get_velocity_at_position",
+     "set_axis_velocity"
+    ],
+    "missing_properties": [
+     "angular_damp_mode",
+     "center_of_mass",
+     "center_of_mass_mode",
+     "constant_force",
+     "constant_torque",
+     "custom_integrator",
+     "inertia",
+     "linear_damp_mode",
+     "physics_material_override"
+    ]
    },
    "inherits": "PhysicsBody2D",
    "methods": [
@@ -31955,7 +32453,7 @@
     "body_shape_exited",
     "sleeping_state_changed"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "RigidBody3D": {
@@ -31970,7 +32468,45 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 5,
+    "missing_methods": [
+     "_integrate_forces",
+     "add_constant_central_force",
+     "add_constant_force",
+     "add_constant_torque",
+     "apply_central_force",
+     "apply_central_impulse",
+     "apply_force",
+     "apply_impulse",
+     "apply_torque",
+     "apply_torque_impulse",
+     "get_colliding_bodies",
+     "get_contact_count",
+     "get_inverse_inertia_tensor",
+     "get_velocity_at_local_position",
+     "get_velocity_at_position",
+     "set_axis_velocity"
+    ],
+    "missing_properties": [
+     "angular_damp",
+     "angular_damp_mode",
+     "can_sleep",
+     "center_of_mass",
+     "center_of_mass_mode",
+     "constant_force",
+     "constant_torque",
+     "contact_monitor",
+     "continuous_cd",
+     "custom_integrator",
+     "freeze_mode",
+     "gravity_scale",
+     "inertia",
+     "linear_damp",
+     "linear_damp_mode",
+     "mass",
+     "max_contacts_reported",
+     "physics_material_override"
+    ]
    },
    "inherits": "PhysicsBody3D",
    "methods": [
@@ -32024,7 +32560,7 @@
     "body_shape_exited",
     "sleeping_state_changed"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "RootMotionView": {
@@ -32738,7 +33274,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2
    },
    "inherits": "Shape2D",
    "methods": [],
@@ -32748,7 +33284,7 @@
     "b"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "Semaphore": {
@@ -32928,7 +33464,18 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "collide",
+     "collide_and_get_contacts",
+     "collide_with_motion",
+     "collide_with_motion_and_get_contacts",
+     "draw",
+     "get_rect"
+    ],
+    "missing_properties": [
+     "custom_solver_bias"
+    ]
    },
    "inherits": "Resource",
    "methods": [
@@ -32944,7 +33491,7 @@
     "custom_solver_bias"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "Shape3D": {
@@ -32952,7 +33499,14 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "get_debug_mesh"
+    ],
+    "missing_properties": [
+     "custom_solver_bias",
+     "margin"
+    ]
    },
    "inherits": "Resource",
    "methods": [
@@ -32964,7 +33518,7 @@
     "margin"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "ShapeCast2D": {
@@ -33765,7 +34319,35 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "get_param",
+     "set_param"
+    ],
+    "missing_properties": [
+     "angular_limit/damping",
+     "angular_limit/lower_angle",
+     "angular_limit/restitution",
+     "angular_limit/softness",
+     "angular_limit/upper_angle",
+     "angular_motion/damping",
+     "angular_motion/restitution",
+     "angular_motion/softness",
+     "angular_ortho/damping",
+     "angular_ortho/restitution",
+     "angular_ortho/softness",
+     "linear_limit/damping",
+     "linear_limit/lower_distance",
+     "linear_limit/restitution",
+     "linear_limit/softness",
+     "linear_limit/upper_distance",
+     "linear_motion/damping",
+     "linear_motion/restitution",
+     "linear_motion/softness",
+     "linear_ortho/damping",
+     "linear_ortho/restitution",
+     "linear_ortho/softness"
+    ]
    },
    "inherits": "Joint3D",
    "methods": [
@@ -33798,7 +34380,7 @@
     "linear_ortho/softness"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "SocketServer": {
@@ -33828,8 +34410,8 @@
     "DISABLE_MODE_REMOVE"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 15,
+    "implemented_properties": 13
    },
    "inherits": "MeshInstance3D",
    "methods": [
@@ -33866,7 +34448,7 @@
     "total_mass"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "SphereMesh": {
@@ -34252,10 +34834,9 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 2,
-    "implemented_properties": 10,
+    "implemented_properties": 11,
     "missing_properties": [
-     "frame_coords",
-     "texture"
+     "frame_coords"
     ]
    },
    "inherits": "Node2D",
@@ -34423,7 +35004,10 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2,
+    "missing_properties": [
+     "physics_material_override"
+    ]
    },
    "inherits": "PhysicsBody2D",
    "methods": [],
@@ -34434,7 +35018,7 @@
     "physics_material_override"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "StaticBody3D": {
@@ -34442,7 +35026,12 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_properties": [
+     "constant_angular_velocity",
+     "constant_linear_velocity",
+     "physics_material_override"
+    ]
    },
    "inherits": "PhysicsBody3D",
    "methods": [],
@@ -34453,7 +35042,7 @@
     "physics_material_override"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "StatusIndicator": {
@@ -43078,7 +43667,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2
    },
    "inherits": "Shape2D",
    "methods": [],
@@ -43088,7 +43677,7 @@
     "normal"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "WorldBoundaryShape3D": {

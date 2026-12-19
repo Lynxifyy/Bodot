@@ -1269,7 +1269,7 @@ fn child_named(parent: &Object, name: &str) -> Option<ObjectHandle> {
 
 /// Resolves a path starting at `object` without locking it again (the caller
 /// usually holds its mutex).
-fn resolve_from_object(object: &Object, path: &str) -> Option<ObjectHandle> {
+pub(crate) fn resolve_from_object(object: &Object, path: &str) -> Option<ObjectHandle> {
     let object_handle = bodot_core::object::ObjectDb::get(object.get_instance_id())?;
     let absolute = path.starts_with('/');
     let mut current: ObjectHandle;

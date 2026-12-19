@@ -5,9 +5,17 @@ pub mod canvas_item;
 pub mod canvas_renderer;
 pub mod containers;
 pub mod control;
+pub mod mesh_3d;
+pub mod soft_body_3d;
 pub mod node;
 pub mod node_3d;
 pub mod packed_scene;
+pub mod physics_2d_nodes;
+pub mod joints_3d;
+pub mod physics_3d_motion;
+pub mod physics_3d_nodes;
+pub mod shape_2d;
+pub mod shape_3d;
 pub mod scene_state;
 pub mod scene_tree;
 pub mod sprite_2d;
@@ -35,4 +43,12 @@ pub(crate) fn test_serial() -> std::sync::MutexGuard<'static, ()> {
     LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+pub use physics_2d_nodes::init_physics_2d_node_classes;
+pub use joints_3d::init_joint_3d_classes;
+pub use physics_3d_motion::init_physics_3d_motion_classes;
+pub use physics_3d_nodes::init_physics_3d_node_classes;
+pub use shape_2d::init_shape_2d_classes;
+pub use shape_3d::init_shape_3d_classes;
+pub use mesh_3d::init_mesh_3d_classes;
+pub use soft_body_3d::init_soft_body_3d_classes;
 pub use terrain::{ChunkCoord, ChunkState, TerrainChunk, TerrainConfig, TerrainStats, TerrainStreamer};
