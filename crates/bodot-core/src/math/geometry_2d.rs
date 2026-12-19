@@ -327,7 +327,7 @@ pub fn make_atlas(sizes: &[Vector2i]) -> Option<(Vec<Vector2i>, Vector2i)> {
         })
         .collect();
     // Upstream sorts by width descending (`operator<` compares `s.width > p_r.s.width`).
-    rects.sort_by(|a, b| b.size.x.cmp(&a.size.x));
+    rects.sort_by_key(|rect| std::cmp::Reverse(rect.size.x));
     let widest = rects[0].size.x;
 
     let mut results: Vec<(Vec<AtlasRect>, i32, i32)> = Vec::new();

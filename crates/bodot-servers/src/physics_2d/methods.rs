@@ -288,6 +288,7 @@ pub fn m_body_add_shape(_object: &mut Object, args: &[Variant]) -> Result<Varian
         shape: rid_arg(args, 1),
         transform: transform_arg(args, 2),
         disabled: bool_arg(args, 3),
+        ..ShapeInstance::default()
     };
     body_with(rid_arg(args, 0), |body| body.shapes.push(instance));
     ok()
@@ -731,6 +732,7 @@ pub fn m_area_add_shape(_object: &mut Object, args: &[Variant]) -> Result<Varian
         shape: rid_arg(args, 1),
         transform: transform_arg(args, 2),
         disabled: bool_arg(args, 3),
+        ..ShapeInstance::default()
     };
     area_with(rid_arg(args, 0), |area| area.shapes.push(instance));
     ok()
@@ -969,5 +971,245 @@ pub fn m_area_set_area_monitor_callback(
             None
         };
     });
+    ok()
+}
+
+pub fn m_joint_create(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Rid(
+        physics_server().joints.allocate(joints::Joint::default()),
+    ))
+}
+
+pub fn m_joint_clear(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let rid = rid_arg(args, 0);
+    physics_server().joints.with_mut(rid, |joint| joint.clear());
+    ok()
+}
+
+pub fn m_joint_set_param(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = int_arg(args, 1).max(0) as usize;
+    if index >= joints::joint_param::COUNT {
+        return Err("joint_set_param: invalid parameter".to_string());
+    }
+    let value = real_arg(args, 2);
+    physics_server()
+        .joints
+        .with_mut(rid_arg(args, 0), |joint| joint.params[index] = value);
+    ok()
+}
+
+pub fn m_joint_get_param(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = int_arg(args, 1).max(0) as usize;
+    if index >= joints::joint_param::COUNT {
+        return Err("joint_get_param: invalid parameter".to_string());
+    }
+    Ok(Variant::Float(
+        physics_server()
+            .joints
+            .with(rid_arg(args, 0), |joint| joint.params[index])
+            .unwrap_or(0.0) as f64,
+    ))
+}
+
+pub fn m_joint_get_type(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(
+        physics_server()
+            .joints
+            .with(rid_arg(args, 0), |joint| joint.kind)
+            .unwrap_or(-1),
+    ))
+}
+
+pub fn m_joint_disable_collisions(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let disabled = bool_arg(args, 1);
+    physics_server()
+        .joints
+        .with_mut(rid_arg(args, 0), |joint| joint.disabled_collisions = disabled);
+    ok()
+}
+
+pub fn m_joint_is_disabled_collisions(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    Ok(Variant::Bool(
+        physics_server()
+            .joints
+            .with(rid_arg(args, 0), |joint| joint.disabled_collisions)
+            .unwrap_or(false),
+    ))
+}
+
+fn local_anchor(body: Rid, world: Vector2) -> Vector2 {
+    body_snapshot(body)
+        .map(|body| body.transform.affine_inverse() * world)
+        .unwrap_or(world)
+}
+
+pub fn m_joint_make_pin(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let joint = rid_arg(args, 0);
+    let anchor = vec2_arg(args, 1);
+    let body_a = rid_arg(args, 2);
+    let body_b = rid_arg(args, 3);
+    physics_server().joints.with_mut(joint, |joint| {
+        joint.kind = joints::joint_type::PIN;
+        joint.body_a = body_a;
+        joint.body_b = body_b;
+        joint.anchor_a = local_anchor(body_a, anchor);
+        joint.anchor_b = local_anchor(body_b, anchor);
+    });
+    ok()
+}
+
+pub fn m_joint_make_groove(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let joint = rid_arg(args, 0);
+    let groove1 = vec2_arg(args, 1);
+    let groove2 = vec2_arg(args, 2);
+    let anchor = vec2_arg(args, 3);
+    let body_a = rid_arg(args, 4);
+    let body_b = rid_arg(args, 5);
+    physics_server().joints.with_mut(joint, |joint| {
+        joint.kind = joints::joint_type::GROOVE;
+        joint.body_a = body_a;
+        joint.body_b = body_b;
+        joint.groove_a = local_anchor(body_a, groove1);
+        joint.groove_b = local_anchor(body_a, groove2);
+        joint.anchor_a = Vector2::ZERO;
+        joint.anchor_b = local_anchor(body_b, anchor);
+    });
+    ok()
+}
+
+pub fn m_joint_make_damped_spring(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let joint = rid_arg(args, 0);
+    let anchor_a = vec2_arg(args, 1);
+    let anchor_b = vec2_arg(args, 2);
+    let body_a = rid_arg(args, 3);
+    let body_b = rid_arg(args, 4);
+    physics_server().joints.with_mut(joint, |joint| {
+        joint.kind = joints::joint_type::DAMPED_SPRING;
+        joint.body_a = body_a;
+        joint.body_b = body_b;
+        joint.anchor_a = local_anchor(body_a, anchor_a);
+        joint.anchor_b = local_anchor(body_b, anchor_b);
+        let rest = anchor_a.distance_to(anchor_b);
+        joint.spring_params[joints::damped_spring_joint_param::REST_LENGTH] = rest;
+    });
+    ok()
+}
+
+pub fn m_pin_joint_set_param(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = int_arg(args, 1).max(0) as usize;
+    if index >= joints::pin_joint_param::COUNT {
+        return Err("pin_joint_set_param: invalid parameter".to_string());
+    }
+    let value = real_arg(args, 2);
+    physics_server()
+        .joints
+        .with_mut(rid_arg(args, 0), |joint| joint.pin_params[index] = value);
+    ok()
+}
+
+pub fn m_pin_joint_get_param(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = int_arg(args, 1).max(0) as usize;
+    if index >= joints::pin_joint_param::COUNT {
+        return Err("pin_joint_get_param: invalid parameter".to_string());
+    }
+    Ok(Variant::Float(
+        physics_server()
+            .joints
+            .with(rid_arg(args, 0), |joint| joint.pin_params[index])
+            .unwrap_or(0.0) as f64,
+    ))
+}
+
+pub fn m_pin_joint_set_flag(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = int_arg(args, 1).max(0) as usize;
+    if index >= joints::pin_joint_flag::COUNT {
+        return Err("pin_joint_set_flag: invalid flag".to_string());
+    }
+    let enabled = bool_arg(args, 2);
+    physics_server()
+        .joints
+        .with_mut(rid_arg(args, 0), |joint| joint.pin_flags[index] = enabled);
+    ok()
+}
+
+pub fn m_pin_joint_get_flag(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = int_arg(args, 1).max(0) as usize;
+    if index >= joints::pin_joint_flag::COUNT {
+        return Err("pin_joint_get_flag: invalid flag".to_string());
+    }
+    Ok(Variant::Bool(
+        physics_server()
+            .joints
+            .with(rid_arg(args, 0), |joint| joint.pin_flags[index])
+            .unwrap_or(false),
+    ))
+}
+
+pub fn m_spring_joint_set_param(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = int_arg(args, 1).max(0) as usize;
+    if index >= joints::damped_spring_joint_param::COUNT {
+        return Err("damped_spring_joint_set_param: invalid parameter".to_string());
+    }
+    let value = real_arg(args, 2);
+    physics_server()
+        .joints
+        .with_mut(rid_arg(args, 0), |joint| joint.spring_params[index] = value);
+    ok()
+}
+
+pub fn m_spring_joint_get_param(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = int_arg(args, 1).max(0) as usize;
+    if index >= joints::damped_spring_joint_param::COUNT {
+        return Err("damped_spring_joint_get_param: invalid parameter".to_string());
+    }
+    Ok(Variant::Float(
+        physics_server()
+            .joints
+            .with(rid_arg(args, 0), |joint| joint.spring_params[index])
+            .unwrap_or(0.0) as f64,
+    ))
+}
+
+pub fn m_body_set_one_way(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = int_arg(args, 1).max(0) as usize;
+    let one_way = bool_arg(args, 2);
+    let margin = real_arg(args, 3);
+    body_with(rid_arg(args, 0), |body| {
+        if let Some(instance) = body.shapes.get_mut(index) {
+            instance.one_way = one_way;
+            instance.one_way_margin = margin;
+        }
+    });
+    ok()
+}
+
+fn callback_arg(args: &[Variant], index: usize) -> Option<Callable> {
+    match args.get(index) {
+        Some(Variant::Callable(callable)) if callable.is_valid() => Some(callable.clone()),
+        _ => None,
+    }
+}
+
+pub fn m_body_set_force_integration_callback(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let callback = callback_arg(args, 1);
+    body_with(rid_arg(args, 0), |body| body.force_integration_callback = callback);
+    ok()
+}
+
+pub fn m_body_set_state_sync_callback(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let callback = callback_arg(args, 1);
+    body_with(rid_arg(args, 0), |body| body.state_sync_callback = callback);
     ok()
 }

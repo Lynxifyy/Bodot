@@ -621,3 +621,296 @@ fn classdb_surface_accepts_calls_with_defaults() {
 }
 
 
+
+#[test]
+fn pin_joint_keeps_the_anchor_together() {
+    let (_guard, space) = setup();
+    let anchor_body = add_body(
+        space,
+        body_mode::STATIC,
+        Vector2::new(0.0, 0.0),
+        rectangle(10.0, 10.0),
+    );
+    let hanging = add_body(
+        space,
+        body_mode::RIGID,
+        Vector2::new(0.0, 100.0),
+        circle(5.0),
+    );
+    let joint = physics_server().joints.allocate(joints::Joint::default());
+    let server_handle = Object::new("PhysicsServer2D").unwrap();
+    let mut server = server_handle.lock().unwrap();
+    server
+        .call(
+            "joint_make_pin",
+            &[
+                Variant::Rid(joint),
+                Variant::Vector2(Vector2::new(0.0, 0.0)),
+                Variant::Rid(anchor_body),
+                Variant::Rid(hanging),
+            ],
+        )
+        .unwrap();
+    assert_eq!(
+        server
+            .call("joint_get_type", &[Variant::Rid(joint)])
+            .unwrap(),
+        Variant::Int(joints::joint_type::PIN)
+    );
+    drop(server);
+    run(1.0);
+    let origin = position(hanging);
+    assert!(
+        (origin.y - 100.0).abs() < 3.0,
+        "pin let the body fall to {origin:?}"
+    );
+    assert!(origin.x.abs() < 3.0);
+}
+
+#[test]
+fn damped_spring_pulls_a_body_back_to_rest_length() {
+    let (_guard, space) = setup();
+    let anchor_body = add_body(
+        space,
+        body_mode::STATIC,
+        Vector2::new(0.0, 0.0),
+        circle(5.0),
+    );
+    let pulled = add_body(
+        space,
+        body_mode::RIGID,
+        Vector2::new(100.0, 0.0),
+        circle(5.0),
+    );
+    physics_server()
+        .bodies
+        .with_mut(pulled, |body| body.params[body_param::GRAVITY_SCALE] = 0.0);
+    let joint = physics_server().joints.allocate(joints::Joint::default());
+    let server_handle = Object::new("PhysicsServer2D").unwrap();
+    let mut server = server_handle.lock().unwrap();
+    server
+        .call(
+            "joint_make_damped_spring",
+            &[
+                Variant::Rid(joint),
+                Variant::Vector2(Vector2::new(0.0, 0.0)),
+                Variant::Vector2(Vector2::new(100.0, 0.0)),
+                Variant::Rid(anchor_body),
+                Variant::Rid(pulled),
+            ],
+        )
+        .unwrap();
+    server
+        .call(
+            "damped_spring_joint_set_param",
+            &[
+                Variant::Rid(joint),
+                Variant::Int(joints::damped_spring_joint_param::REST_LENGTH as i64),
+                Variant::Float(20.0),
+            ],
+        )
+        .unwrap();
+    drop(server);
+    run(1.5);
+    let distance = position(pulled).distance_to(position(anchor_body));
+    assert!(distance < 40.0, "spring left the body at {distance}");
+}
+
+#[test]
+fn groove_keeps_a_body_on_its_axis() {
+    let (_guard, space) = setup();
+    let rail = add_body(
+        space,
+        body_mode::STATIC,
+        Vector2::new(0.0, 0.0),
+        rectangle(200.0, 10.0),
+    );
+    let slider = add_body(
+        space,
+        body_mode::RIGID,
+        Vector2::new(0.0, 0.0),
+        circle(5.0),
+    );
+    physics_server()
+        .bodies
+        .with_mut(slider, |body| body.linear_velocity = Vector2::new(50.0, 0.0));
+    let joint = physics_server().joints.allocate(joints::Joint::default());
+    let server_handle = Object::new("PhysicsServer2D").unwrap();
+    let mut server = server_handle.lock().unwrap();
+    server
+        .call(
+            "joint_make_groove",
+            &[
+                Variant::Rid(joint),
+                Variant::Vector2(Vector2::new(-100.0, 0.0)),
+                Variant::Vector2(Vector2::new(100.0, 0.0)),
+                Variant::Vector2(Vector2::new(0.0, 0.0)),
+                Variant::Rid(rail),
+                Variant::Rid(slider),
+            ],
+        )
+        .unwrap();
+    drop(server);
+    physics_server()
+        .bodies
+        .with_mut(slider, |body| body.params[body_param::GRAVITY_SCALE] = 1.0);
+    run(0.5);
+    let origin = position(slider);
+    assert!(origin.x > 10.0, "slider did not move along the groove");
+    assert!(origin.y.abs() < 2.0, "slider left the groove at {origin:?}");
+}
+
+#[test]
+fn body_test_motion_stops_at_a_wall() {
+    let (_guard, space) = setup();
+    add_body(
+        space,
+        body_mode::STATIC,
+        Vector2::new(0.0, 100.0),
+        rectangle(200.0, 20.0),
+    );
+    let ball = add_body(
+        space,
+        body_mode::RIGID,
+        Vector2::new(0.0, 0.0),
+        circle(10.0),
+    );
+    let parameters = Object::new("PhysicsTestMotionParameters2D").unwrap();
+    let result = Object::new("PhysicsTestMotionResult2D").unwrap();
+    {
+        let mut parameters = parameters.lock().unwrap();
+        let params = parameters.state_mut::<motion::MotionParameters>().unwrap();
+        params.from = Transform2D::new(0.0, Vector2::new(0.0, 0.0));
+        params.motion = Vector2::new(0.0, 200.0);
+    }
+    let server_handle = Object::new("PhysicsServer2D").unwrap();
+    let mut server = server_handle.lock().unwrap();
+    let parameters_id = parameters.lock().unwrap().get_instance_id().get_id();
+    let result_id = result.lock().unwrap().get_instance_id().get_id();
+    let hit = server
+        .call(
+            "body_test_motion",
+            &[
+                Variant::Rid(ball),
+                Variant::Object(parameters_id),
+                Variant::Object(result_id),
+            ],
+        )
+        .unwrap();
+    assert_eq!(hit, Variant::Bool(true));
+    let result = result.lock().unwrap();
+    let outcome = result.state::<motion::MotionResult>().unwrap();
+    assert!(outcome.collided);
+    assert!((outcome.collision_point.y - 90.0).abs() < 2.0, "point {:?}", outcome.collision_point);
+    assert!(outcome.safe_fraction < 1.0);
+    assert!(outcome.remainder.y > 0.0);
+}
+
+#[test]
+fn cast_motion_reports_safe_and_unsafe_fractions() {
+    let (_guard, space) = setup();
+    add_body(
+        space,
+        body_mode::STATIC,
+        Vector2::new(0.0, 50.0),
+        rectangle(200.0, 10.0),
+    );
+    let server_handle = Object::new("PhysicsServer2D").unwrap();
+    let mut server = server_handle.lock().unwrap();
+    let state = space::m_space_get_direct_state(&mut server, &[Variant::Rid(space)]).unwrap();
+    let Variant::Object(state_id) = state else {
+        panic!("no direct state");
+    };
+    let direct_handle = ObjectDb::get(bodot_core::object::ObjectId::from_raw(state_id)).unwrap();
+    let mut direct = direct_handle.lock().unwrap();
+    let parameters = Dictionary::new();
+    parameters.insert(key("shape"), Variant::Rid(circle(5.0)));
+    parameters.insert(
+        key("transform"),
+        Variant::Transform2D(Transform2D::new(0.0, Vector2::new(0.0, 0.0))),
+    );
+    parameters.insert(key("motion"), Variant::Vector2(Vector2::new(0.0, 100.0)));
+    let fractions = space::m_cast_motion(&mut direct, &[Variant::Dictionary(parameters)]).unwrap();
+    let Variant::Array(fractions) = fractions else {
+        panic!("not an array");
+    };
+    let Some(Variant::Float(safe)) = fractions.get(0) else {
+        panic!("no safe fraction");
+    };
+    let Some(Variant::Float(unsafe_fraction)) = fractions.get(1) else {
+        panic!("no unsafe fraction");
+    };
+    assert!((safe - 0.4).abs() < 0.05, "safe = {safe}");
+    assert!(unsafe_fraction >= safe);
+}
+
+#[test]
+fn contacts_are_reported_on_the_direct_body_state() {
+    let (_guard, space) = setup();
+    let floor = add_body(
+        space,
+        body_mode::STATIC,
+        Vector2::new(0.0, 200.0),
+        rectangle(400.0, 20.0),
+    );
+    physics_server()
+        .bodies
+        .with_mut(floor, |body| body.object_id = 99);
+    let ball = add_body(
+        space,
+        body_mode::RIGID,
+        Vector2::new(0.0, 170.0),
+        circle(10.0),
+    );
+    physics_server()
+        .bodies
+        .with_mut(ball, |body| body.max_contacts = 4);
+    run(0.5);
+    let server_handle = Object::new("PhysicsServer2D").unwrap();
+    let mut server = server_handle.lock().unwrap();
+    let state = space::m_body_get_direct_state(&mut server, &[Variant::Rid(ball)]).unwrap();
+    let Variant::Object(state_id) = state else {
+        panic!("no direct state");
+    };
+    let direct_handle = ObjectDb::get(bodot_core::object::ObjectId::from_raw(state_id)).unwrap();
+    let mut direct = direct_handle.lock().unwrap();
+    let count = space::m_state_contact_count(&mut direct, &[]).unwrap();
+    let Variant::Int(count) = count else {
+        panic!("no count");
+    };
+    assert!(count > 0, "no contacts recorded");
+    assert_eq!(
+        space::m_state_contact_collider_id(&mut direct, &[Variant::Int(0)]).unwrap(),
+        Variant::Int(99)
+    );
+    let local = space::m_state_contact_local_position(&mut direct, &[Variant::Int(0)]).unwrap();
+    let Variant::Vector2(local) = local else {
+        panic!("no local position");
+    };
+    assert!((local.y - 10.0).abs() < 2.0, "local contact {local:?}");
+}
+
+#[test]
+fn ccd_stops_a_fast_body_at_a_thin_floor() {
+    let (_guard, space) = setup();
+    add_body(
+        space,
+        body_mode::STATIC,
+        Vector2::new(0.0, 200.0),
+        rectangle(400.0, 4.0),
+    );
+    let ball = add_body(
+        space,
+        body_mode::RIGID,
+        Vector2::new(0.0, 0.0),
+        circle(5.0),
+    );
+    physics_server().bodies.with_mut(ball, |body| {
+        body.linear_velocity = Vector2::new(0.0, 5000.0);
+        body.ccd = ccd_mode::CAST_SHAPE;
+        body.params[body_param::GRAVITY_SCALE] = 0.0;
+    });
+    run(0.5);
+    let y = position(ball).y;
+    assert!(y < 200.0, "ccd body tunnelled to {y}");
+}

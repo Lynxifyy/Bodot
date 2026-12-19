@@ -722,14 +722,28 @@ Anything not listed is intended to match upstream exactly.
   `(status, area_rid, area_object_id, area_shape_index, local_shape_index)`. The body RID is
   more useful in Bodot because `Area2D` signals are not wired yet.
 
-### `PhysicsServer2D` surface
-- Not registered yet, therefore `not_started`/`in_progress` in the manifest rather than
-  stubbed: all joint methods (`joint_*`, `pin_joint_*`, `damped_spring_joint_*`),
-  `body_test_motion`, `body_set_force_integration_callback`,
-  `body_set_state_sync_callback`, `body_set_shape_as_one_way_collision`, the
-  `PhysicsDirectSpaceState2D.*_into` variants, `cast_motion`, `collide_shape`, and the
-  direct-body contact accessors (`get_contact_*`, `get_velocity_at_local_position`).
-- CCD mode is stored and returned but not applied.
+### `PhysicsServer2D` joints
+- Upstream solves pin/groove joints as 2D constraints with softness, limits and motors.
+- Bodot solves pin (two-axis point constraint) and groove (one-axis line constraint) as
+  velocity constraints with Baumgarte bias and `JOINT_PARAM_MAX_FORCE` clamping, and
+  damped springs as explicit spring forces at the anchors. Pin limits, motors, softness
+  and angular limits are stored (`pin_joint_*`) but not applied.
+- Joints are solved after contacts in the same step; `joint_disable_collisions_between_bodies`
+  filters the pair in the broad phase.
+
+### `PhysicsServer2D` motion tests and CCD
+- `body_test_motion` and `cast_motion` sweep by sampling 24 positions along the motion and
+  bisecting to the first overlap, rather than upstream's conservative advancement. The
+  reported safe/unsafe fractions are therefore accurate to 1/24 of the motion and refined
+  by 16 bisection steps.
+- CCD (`BODY_CCD_MODE_CAST_RAY`/`CAST_SHAPE`) is applied by sweeping the body's shapes
+  over the step's motion and clamping the transform to the contact fraction, cancelling
+  the normal velocity. `CAST_RAY` and `CAST_SHAPE` behave the same.
+- `body_set_force_integration_callback` replaces the default force integration for that
+  body and is called with a `PhysicsDirectBodyState2D`; `body_set_state_sync_callback` is
+  called after the body is written back.
+- `body_set_shape_as_one_way_collision` only generates contacts on the shape's local up
+  side, approximated from the manifold normal.
 - `SegmentShape2D` collides one-sided (like a concave segment); upstream collides both
   sides.
 

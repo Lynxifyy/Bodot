@@ -347,14 +347,10 @@ impl Rect2i {
     }
 
     pub fn intersects(self, b: Rect2i) -> bool {
-        if self.position.x >= (b.position.x + b.size.x)
+        !(self.position.x >= (b.position.x + b.size.x)
             || (self.position.x + self.size.x) <= b.position.x
             || self.position.y >= (b.position.y + b.size.y)
-            || (self.position.y + self.size.y) <= b.position.y
-        {
-            return false;
-        }
-        true
+            || (self.position.y + self.size.y) <= b.position.y)
     }
 
     pub fn merge(self, b: Rect2i) -> Self {

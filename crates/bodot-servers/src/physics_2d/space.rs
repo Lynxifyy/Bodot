@@ -17,6 +17,7 @@ pub struct SpaceState {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct BodyState {
     pub body: Rid,
+    pub step: real,
 }
 
 pub fn step(delta: real) {
@@ -39,14 +40,14 @@ pub fn step(delta: real) {
     }
 }
 
-struct DynamicBody {
-    rid: Rid,
-    body: Body,
-    inverse_mass: real,
-    inverse_inertia: real,
-    gravity: Vector2,
-    linear_damp: real,
-    angular_damp: real,
+pub(crate) struct DynamicBody {
+    pub(crate) rid: Rid,
+    pub(crate) body: Body,
+    pub(crate) inverse_mass: real,
+    pub(crate) inverse_inertia: real,
+    pub(crate) gravity: Vector2,
+    pub(crate) linear_damp: real,
+    pub(crate) angular_damp: real,
 }
 
 fn gravity_of(space: &Space, area: &Area) -> Vector2 {
@@ -123,10 +124,10 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
                     gravity = area_gravity;
                 }
                 area_space_override::COMBINE => gravity += area_gravity,
-                area_space_override::COMBINE_REPLACE => {
-                    if area_gravity.length_squared() > 0.0 {
-                        gravity = area_gravity;
-                    }
+                area_space_override::COMBINE_REPLACE
+                    if area_gravity.length_squared() > 0.0 =>
+                {
+                    gravity = area_gravity;
                 }
                 _ => {}
             }
@@ -157,6 +158,14 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
     }
 
     for entry in &mut bodies {
+        if let Some(callback) = entry.body.force_integration_callback.clone() {
+            if let Some(id) = state_object(entry.rid) {
+                invoke(&callback, &[Variant::Object(id)]);
+            }
+            entry.body.applied_force = Vector2::ZERO;
+            entry.body.applied_torque = 0.0;
+            continue;
+        }
         if entry.body.mode != body_mode::RIGID
             || entry.body.sleeping
             || entry.body.omit_force_integration
@@ -175,6 +184,17 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
         entry.body.applied_force = Vector2::ZERO;
         entry.body.applied_torque = 0.0;
     }
+
+    let joint_list: Vec<joints::Joint> = physics_server()
+        .joints
+        .iter_live()
+        .into_iter()
+        .filter_map(|rid| physics_server().joints.with(rid, |joint| joint.clone()))
+        .filter(|joint| {
+            bodies.iter().any(|entry| entry.rid == joint.body_a)
+                && bodies.iter().any(|entry| entry.rid == joint.body_b)
+        })
+        .collect();
 
     let aabbs: Vec<Rect2> = bodies.iter().map(|entry| body_aabb(&entry.body)).collect();
     let mut order: Vec<usize> = (0..bodies.len()).collect();
@@ -209,13 +229,74 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
             ) {
                 continue;
             }
+            if joint_list.iter().any(|joint| {
+                joint.disabled_collisions
+                    && ((joint.body_a == first.rid && joint.body_b == second.rid)
+                        || (joint.body_a == second.rid && joint.body_b == first.rid))
+            }) {
+                continue;
+            }
             collect_pair_contacts(&mut contacts, a, b, first, second, space, delta);
         }
     }
 
     solve(&mut bodies, &mut contacts, space);
+    joints::solve(&mut bodies, &joint_list, delta);
 
     for entry in &mut bodies {
+        entry.body.contacts.clear();
+    }
+    let mut recorded: Vec<(usize, BodyContact)> = Vec::new();
+    for contact in &contacts {
+        let a = &bodies[contact.a];
+        let b = &bodies[contact.b];
+        if a.body.max_contacts <= 0 && b.body.max_contacts <= 0 {
+            continue;
+        }
+        let impulse = contact.normal * contact.normal_impulse
+            + contact.normal.orthogonal() * contact.tangent_impulse;
+        if a.body.max_contacts > 0 {
+            recorded.push((
+                contact.a,
+                BodyContact {
+                    collider_id: b.body.object_id,
+                    collider_rid: b.rid,
+                    position: contact.point,
+                    collider_position: contact.point,
+                    normal: -contact.normal,
+                    impulse: -impulse,
+                    local_shape: contact.a_shape as i64,
+                    collider_shape: contact.b_shape as i64,
+                    collider_velocity: b.body.linear_velocity,
+                },
+            ));
+        }
+        if b.body.max_contacts > 0 {
+            recorded.push((
+                contact.b,
+                BodyContact {
+                    collider_id: a.body.object_id,
+                    collider_rid: a.rid,
+                    position: contact.point,
+                    collider_position: contact.point,
+                    normal: contact.normal,
+                    impulse,
+                    local_shape: contact.b_shape as i64,
+                    collider_shape: contact.a_shape as i64,
+                    collider_velocity: a.body.linear_velocity,
+                },
+            ));
+        }
+    }
+    for (index, contact) in recorded {
+        bodies[index].body.contacts.push(contact);
+    }
+
+    for entry in &mut bodies {
+        if entry.body.max_contacts > 0 {
+            let cap = entry.body.max_contacts as usize;
+            entry.body.contacts.truncate(cap);
+        }
         if entry.body.mode == body_mode::KINEMATIC {
             let origin = entry.body.transform.get_origin() + entry.body.linear_velocity * delta;
             let rotation =
@@ -225,6 +306,29 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
         }
         if entry.body.mode != body_mode::RIGID || entry.body.sleeping {
             continue;
+        }
+        if entry.body.ccd != ccd_mode::DISABLED {
+            let motion = entry.body.linear_velocity * delta;
+            if motion.length_squared() > 1.0e-8 {
+                if let Some(hit) = motion::sweep(
+                    space,
+                    &entry.body.shapes,
+                    entry.body.transform,
+                    motion,
+                    &[entry.rid],
+                    &[],
+                ) {
+                    if hit.safe < 1.0 {
+                        entry.body.transform =
+                            entry.body.transform.translated(motion * hit.safe);
+                        let normal_velocity = entry.body.linear_velocity.dot(hit.normal);
+                        if normal_velocity < 0.0 {
+                            entry.body.linear_velocity -= hit.normal * normal_velocity;
+                        }
+                        continue;
+                    }
+                }
+            }
         }
         let origin = entry.body.transform.get_origin() + entry.body.linear_velocity * delta;
         let rotation =
@@ -247,8 +351,23 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
         }
     }
 
+    let sync_callbacks: Vec<(Rid, Callable)> = bodies
+        .iter()
+        .filter_map(|entry| {
+            entry
+                .body
+                .state_sync_callback
+                .clone()
+                .map(|callback| (entry.rid, callback))
+        })
+        .collect();
     for entry in bodies {
         set_body(entry.rid, entry.body);
+    }
+    for (rid, callback) in sync_callbacks {
+        if let Some(id) = state_object(rid) {
+            invoke(&callback, &[Variant::Object(id)]);
+        }
     }
 
     update_areas(space);
@@ -381,6 +500,8 @@ fn body_aabb(body: &Body) -> Rect2 {
 struct ContactPoint {
     a: usize,
     b: usize,
+    a_shape: usize,
+    b_shape: usize,
     point: Vector2,
     normal: Vector2,
     normal_mass: real,
@@ -401,7 +522,7 @@ fn collect_pair_contacts(
     space: &Space,
     delta: real,
 ) {
-    for a_shape in &a.body.shapes {
+    for (a_shape_index, a_shape) in a.body.shapes.iter().enumerate() {
         if a_shape.disabled {
             continue;
         }
@@ -410,7 +531,7 @@ fn collect_pair_contacts(
         };
         let a_transform = a.body.transform * a_shape.transform;
         let a_aabb = aabb_for(&a_data, a_transform);
-        for b_shape in &b.body.shapes {
+        for (b_shape_index, b_shape) in b.body.shapes.iter().enumerate() {
             if b_shape.disabled {
                 continue;
             }
@@ -424,6 +545,22 @@ fn collect_pair_contacts(
             let Some(manifold) = collide(&a_data, a_transform, &b_data, b_transform) else {
                 continue;
             };
+            if a_shape.one_way {
+                let up = a_transform
+                    .basis_xform(Vector2::new(0.0, -1.0))
+                    .normalized();
+                if manifold.normal.dot(up) <= 0.0 {
+                    continue;
+                }
+            }
+            if b_shape.one_way {
+                let up = b_transform
+                    .basis_xform(Vector2::new(0.0, -1.0))
+                    .normalized();
+                if (-manifold.normal).dot(up) <= 0.0 {
+                    continue;
+                }
+            }
             let friction = (a.body.params[body_param::FRICTION]
                 * b.body.params[body_param::FRICTION])
                 .max(0.0)
@@ -463,6 +600,8 @@ fn collect_pair_contacts(
                 contacts.push(ContactPoint {
                     a: a_index,
                     b: b_index,
+                    a_shape: a_shape_index,
+                    b_shape: b_shape_index,
                     point: contact.point,
                     normal: manifold.normal,
                     normal_mass: 1.0 / normal_k,
@@ -586,6 +725,19 @@ fn invoke(callable: &Callable, args: &[Variant]) {
     }
 }
 
+fn state_object(rid: Rid) -> Option<u64> {
+    let handle = Object::new("PhysicsDirectBodyState2D")?;
+    let id = {
+        let mut state = handle.lock().unwrap();
+        state.add_state(BodyState {
+            body: rid,
+            step: 1.0 / 60.0,
+        });
+        state.get_instance_id().get_id()
+    };
+    Some(id)
+}
+
 fn new_state_object(class: &str, space: Rid) -> Result<Variant, String> {
     let Some(handle) = Object::new(class) else {
         return Ok(Variant::Object(0));
@@ -616,7 +768,7 @@ pub fn m_body_get_direct_state(_object: &mut Object, args: &[Variant]) -> Result
     };
     let id = {
         let mut state = handle.lock().unwrap();
-        state.add_state(BodyState { body });
+        state.add_state(BodyState { body, step: 1.0 / 60.0 });
         state.get_instance_id()
     };
     Ok(Variant::Object(id.get_id()))
@@ -1091,6 +1243,649 @@ pub fn m_state_apply_torque_impulse(
     Ok(Variant::Nil)
 }
 
-pub fn m_state_contact_count(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(Variant::Int(0))
+pub fn m_state_contact_count(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(
+        body_of(object)
+            .and_then(|rid| physics_server().bodies.with(rid, |body| body.contacts.len() as i64))
+            .unwrap_or(0),
+    ))
+}
+
+// ---------------------------------------------------------------- direct body
+
+fn state_contact(object: &Object, args: &[Variant]) -> Option<BodyContact> {
+    let index = args.first().map(|v| v.as_int()).unwrap_or(0).max(0) as usize;
+    let rid = body_of(object)?;
+    physics_server()
+        .bodies
+        .with(rid, |body| body.contacts.get(index).cloned())
+        .flatten()
+}
+
+pub fn state_get_transform(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Transform2D(body.transform))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_set_transform(object: &mut Object, value: Variant) {
+    if let Variant::Transform2D(transform) = value {
+        body_mut(object, |body| body.transform = transform);
+    }
+}
+
+pub fn state_get_linear_velocity(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Vector2(body.linear_velocity))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_set_linear_velocity(object: &mut Object, value: Variant) {
+    if let Variant::Vector2(velocity) = value {
+        body_mut(object, |body| {
+            body.linear_velocity = velocity;
+            body.wake_up();
+        });
+    }
+}
+
+pub fn state_get_angular_velocity(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Float(body.angular_velocity as f64))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_set_angular_velocity(object: &mut Object, value: Variant) {
+    let angular = value.as_float() as real;
+    body_mut(object, |body| {
+        body.angular_velocity = angular;
+        body.wake_up();
+    });
+}
+
+pub fn state_get_sleeping(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Bool(body.sleeping))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_set_sleeping(object: &mut Object, value: Variant) {
+    let sleeping = value.as_bool();
+    body_mut(object, |body| {
+        body.sleeping = sleeping;
+        if sleeping {
+            body.linear_velocity = Vector2::ZERO;
+            body.angular_velocity = 0.0;
+        } else {
+            body.wake_up();
+        }
+    });
+}
+
+pub fn state_get_layer(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Int(body.layer as i64))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_set_layer(object: &mut Object, value: Variant) {
+    let layer = value.as_int() as u32;
+    body_mut(object, |body| body.layer = layer);
+}
+
+pub fn state_get_mask(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Int(body.mask as i64))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_set_mask(object: &mut Object, value: Variant) {
+    let mask = value.as_int() as u32;
+    body_mut(object, |body| body.mask = mask);
+}
+
+pub fn state_get_inverse_mass(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Float(body.inverse_mass() as f64))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_get_inverse_inertia(object: &Object) -> Variant {
+    let shapes = &physics_server().shapes;
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Float(body.inverse_inertia(shapes) as f64))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_get_center_of_mass(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Vector2(body.transform.get_origin()))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_get_center_of_mass_local(_object: &Object) -> Variant {
+    Variant::Vector2(Vector2::ZERO)
+}
+
+pub fn state_get_total_gravity(object: &Object) -> Variant {
+    let Some(body) = body_of(object).and_then(body_snapshot) else {
+        return Variant::Nil;
+    };
+    let Some(space) = body.space.and_then(space_snapshot) else {
+        return Variant::Vector2(Vector2::ZERO);
+    };
+    Variant::Vector2(
+        space.gravity_vector * space.gravity_magnitude * body.params[body_param::GRAVITY_SCALE],
+    )
+}
+
+pub fn state_get_total_linear_damp(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Float(body.params[body_param::LINEAR_DAMP] as f64))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_get_total_angular_damp(object: &Object) -> Variant {
+    body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| Variant::Float(body.params[body_param::ANGULAR_DAMP] as f64))
+        .unwrap_or(Variant::Nil)
+}
+
+pub fn state_get_step(object: &Object) -> Variant {
+    object
+        .state::<BodyState>()
+        .map(|state| Variant::Float(state.step as f64))
+        .unwrap_or(Variant::Float(1.0 / 60.0))
+}
+
+pub fn m_state_add_constant_force(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let force = match args.first() {
+        Some(Variant::Vector2(v)) => *v,
+        _ => Vector2::ZERO,
+    };
+    body_mut(object, |body| {
+        body.constant_force += force;
+        body.wake_up();
+    });
+    Ok(Variant::Nil)
+}
+
+pub fn m_state_add_constant_torque(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let torque = args.first().map(|v| v.as_float() as real).unwrap_or(0.0);
+    body_mut(object, |body| {
+        body.constant_torque += torque;
+        body.wake_up();
+    });
+    Ok(Variant::Nil)
+}
+
+pub fn m_state_set_constant_force(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let force = match args.first() {
+        Some(Variant::Vector2(v)) => *v,
+        _ => Vector2::ZERO,
+    };
+    body_mut(object, |body| {
+        body.constant_force = force;
+        body.wake_up();
+    });
+    Ok(Variant::Nil)
+}
+
+pub fn m_state_get_constant_force(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(body_mut(object, |body| Variant::Vector2(body.constant_force)).unwrap_or(Variant::Nil))
+}
+
+pub fn m_state_set_constant_torque(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let torque = args.first().map(|v| v.as_float() as real).unwrap_or(0.0);
+    body_mut(object, |body| {
+        body.constant_torque = torque;
+        body.wake_up();
+    });
+    Ok(Variant::Nil)
+}
+
+pub fn m_state_get_constant_torque(
+    object: &mut Object,
+    _args: &[Variant],
+) -> Result<Variant, String> {
+    Ok(body_mut(object, |body| Variant::Float(body.constant_torque as f64))
+        .unwrap_or(Variant::Nil))
+}
+
+pub fn m_state_apply_force(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let force = match args.first() {
+        Some(Variant::Vector2(v)) => *v,
+        _ => Vector2::ZERO,
+    };
+    let position = match args.get(1) {
+        Some(Variant::Vector2(v)) => *v,
+        _ => Vector2::ZERO,
+    };
+    body_mut(object, |body| {
+        body.applied_force += force;
+        let center = body.transform.get_origin();
+        body.applied_torque += (position - center).cross(force);
+        body.wake_up();
+    });
+    Ok(Variant::Nil)
+}
+
+pub fn m_state_apply_central_force(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let force = match args.first() {
+        Some(Variant::Vector2(v)) => *v,
+        _ => Vector2::ZERO,
+    };
+    body_mut(object, |body| {
+        body.applied_force += force;
+        body.wake_up();
+    });
+    Ok(Variant::Nil)
+}
+
+pub fn m_state_apply_torque(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let torque = args.first().map(|v| v.as_float() as real).unwrap_or(0.0);
+    body_mut(object, |body| {
+        body.applied_torque += torque;
+        body.wake_up();
+    });
+    Ok(Variant::Nil)
+}
+
+pub fn m_state_integrate_forces(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+pub fn m_state_contact_collider(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(state_contact(object, args)
+        .filter(|contact| contact.collider_id != 0)
+        .map(|contact| Variant::Object(contact.collider_id))
+        .unwrap_or(Variant::Nil))
+}
+
+pub fn m_state_contact_collider_id(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    Ok(Variant::Int(
+        state_contact(object, args)
+            .map(|contact| contact.collider_id as i64)
+            .unwrap_or(0),
+    ))
+}
+
+pub fn m_state_contact_collider_object(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    m_state_contact_collider(object, args)
+}
+
+pub fn m_state_contact_collider_position(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let Some(contact) = state_contact(object, args) else {
+        return Ok(Variant::Vector2(Vector2::ZERO));
+    };
+    let position = body_snapshot(contact.collider_rid)
+        .map(|body| body.transform.affine_inverse() * contact.position)
+        .unwrap_or(contact.position);
+    Ok(Variant::Vector2(position))
+}
+
+pub fn m_state_contact_collider_shape(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    Ok(Variant::Int(
+        state_contact(object, args)
+            .map(|contact| contact.collider_shape)
+            .unwrap_or(0),
+    ))
+}
+
+pub fn m_state_contact_collider_velocity(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    Ok(Variant::Vector2(
+        state_contact(object, args)
+            .map(|contact| contact.collider_velocity)
+            .unwrap_or(Vector2::ZERO),
+    ))
+}
+
+pub fn m_state_contact_local_normal(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let Some(contact) = state_contact(object, args) else {
+        return Ok(Variant::Vector2(Vector2::ZERO));
+    };
+    let normal = body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| body.transform.basis_xform(contact.normal))
+        .unwrap_or(contact.normal);
+    Ok(Variant::Vector2(normal))
+}
+
+pub fn m_state_contact_local_position(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let Some(contact) = state_contact(object, args) else {
+        return Ok(Variant::Vector2(Vector2::ZERO));
+    };
+    let position = body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| body.transform.affine_inverse() * contact.position)
+        .unwrap_or(contact.position);
+    Ok(Variant::Vector2(position))
+}
+
+pub fn m_state_contact_local_shape(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    Ok(Variant::Int(
+        state_contact(object, args)
+            .map(|contact| contact.local_shape)
+            .unwrap_or(0),
+    ))
+}
+
+pub fn m_state_contact_local_velocity(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let Some(contact) = state_contact(object, args) else {
+        return Ok(Variant::Vector2(Vector2::ZERO));
+    };
+    let velocity = body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| {
+            let r = contact.position - body.transform.get_origin();
+            body.linear_velocity
+                + Vector2::new(-body.angular_velocity * r.y, body.angular_velocity * r.x)
+        })
+        .unwrap_or(Vector2::ZERO);
+    Ok(Variant::Vector2(velocity))
+}
+
+pub fn m_state_contact_impulse(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Vector2(
+        state_contact(object, args)
+            .map(|contact| contact.impulse)
+            .unwrap_or(Vector2::ZERO),
+    ))
+}
+
+pub fn m_state_velocity_at_local_position(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let local = match args.first() {
+        Some(Variant::Vector2(v)) => *v,
+        _ => Vector2::ZERO,
+    };
+    let velocity = body_of(object)
+        .and_then(body_snapshot)
+        .map(|body| {
+            let r = body.transform.basis_xform(local);
+            body.linear_velocity
+                + Vector2::new(-body.angular_velocity * r.y, body.angular_velocity * r.x)
+        })
+        .unwrap_or(Vector2::ZERO);
+    Ok(Variant::Vector2(velocity))
+}
+
+// --------------------------------------------------------------- space state
+
+fn query_shape(dict: &Dictionary) -> Option<(ShapeData, Transform2D)> {
+    let rid = match dict_get(dict, "shape") {
+        Some(Variant::Rid(rid)) => rid,
+        _ => return None,
+    };
+    let transform = match dict_get(dict, "transform") {
+        Some(Variant::Transform2D(transform)) => transform,
+        _ => Transform2D::IDENTITY,
+    };
+    Some((shape_data(rid)?, transform))
+}
+
+fn query_motion(dict: &Dictionary) -> Vector2 {
+    match dict_get(dict, "motion") {
+        Some(Variant::Vector2(motion)) => motion,
+        _ => Vector2::ZERO,
+    }
+}
+
+pub fn m_cast_motion(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let result = Array::new();
+    result.push_back(Variant::Float(1.0));
+    result.push_back(Variant::Float(1.0));
+    let Some(space_rid) = space_of(object) else {
+        return Ok(Variant::Array(result));
+    };
+    let Some(space) = space_snapshot(space_rid) else {
+        return Ok(Variant::Array(result));
+    };
+    let dict = match args.first() {
+        Some(Variant::Dictionary(dict)) => dict.clone(),
+        _ => Dictionary::new(),
+    };
+    let Some((shape, transform)) = query_shape(&dict) else {
+        return Ok(Variant::Array(result));
+    };
+    let scratch = physics_server().shapes.allocate(shape);
+    let shapes = [ShapeInstance {
+        shape: scratch,
+        ..ShapeInstance::default()
+    }];
+    let hit = motion::sweep(
+        &space,
+        &shapes,
+        transform,
+        query_motion(&dict),
+        &query_exclude(&dict),
+        &[],
+    );
+    physics_server().shapes.free(scratch);
+    if let Some(hit) = hit {
+        result.set(0, Variant::Float(hit.safe as f64));
+        result.set(1, Variant::Float(hit.unsafe_fraction as f64));
+    }
+    Ok(Variant::Array(result))
+}
+
+pub fn m_collide_shape(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let results = Array::new();
+    let Some(space_rid) = space_of(object) else {
+        return Ok(Variant::Array(results));
+    };
+    let Some(space) = space_snapshot(space_rid) else {
+        return Ok(Variant::Array(results));
+    };
+    let dict = match args.first() {
+        Some(Variant::Dictionary(dict)) => dict.clone(),
+        _ => Dictionary::new(),
+    };
+    let Some((shape, transform)) = query_shape(&dict) else {
+        return Ok(Variant::Array(results));
+    };
+    let mask = query_mask(&dict);
+    let exclude = query_exclude(&dict);
+    let max_results = args.get(1).map(|v| v.as_int()).unwrap_or(32).max(1) as usize;
+    let with_bodies = query_flag(&dict, "collide_with_bodies", true);
+    let with_areas = query_flag(&dict, "collide_with_areas", false);
+    let collect = |rid: Rid, layer: u32, shapes: &[ShapeInstance], base: Transform2D| {
+        if layer & mask == 0 || exclude.contains(&rid) {
+            return;
+        }
+        for instance in shapes {
+            if instance.disabled {
+                continue;
+            }
+            let Some(data) = shape_data(instance.shape) else {
+                continue;
+            };
+            let other = base * instance.transform;
+            if let Some(manifold) = collide(&shape, transform, &data, other) {
+                for contact in manifold.contacts {
+                    let mut pair = bodot_core::variant::PackedVector2Array::new();
+                    pair.push_back(contact.point);
+                    pair.push_back(contact.point - manifold.normal * contact.depth);
+                    results.push_back(Variant::PackedVector2Array(pair));
+                    if results.size() >= max_results {
+                        return;
+                    }
+                }
+            }
+        }
+    };
+    if with_bodies {
+        for body_rid in &space.bodies {
+            let Some(body) = body_snapshot(*body_rid) else {
+                continue;
+            };
+            collect(*body_rid, body.layer, &body.shapes, body.transform);
+            if results.size() >= max_results {
+                break;
+            }
+        }
+    }
+    if with_areas {
+        for area_rid in &space.areas {
+            let Some(area) = area_snapshot(*area_rid) else {
+                continue;
+            };
+            collect(*area_rid, area.layer, &area.shapes, area.transform);
+            if results.size() >= max_results {
+                break;
+            }
+        }
+    }
+    Ok(Variant::Array(results))
+}
+
+fn copy_dictionary(source: &Dictionary, target: &Dictionary) -> bool {
+    if source.is_empty() {
+        return false;
+    }
+    for (key, value) in source.entries() {
+        target.insert(key, value);
+    }
+    true
+}
+
+fn copy_into_array(source: &Array, target: &Array, max_results: usize) -> i64 {
+    let mut copied: i64 = 0;
+    for index in 0..source.size() {
+        if copied as usize >= max_results {
+            break;
+        }
+        if let Some(value) = source.get(index) {
+            target.push_back(value);
+            copied += 1;
+        }
+    }
+    copied
+}
+
+pub fn m_intersect_ray_into(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let hit = m_intersect_ray(object, &args[..1.min(args.len())])?;
+    let Some(Variant::Dictionary(target)) = args.get(1) else {
+        return Ok(Variant::Bool(false));
+    };
+    match hit {
+        Variant::Dictionary(source) => Ok(Variant::Bool(copy_dictionary(&source, target))),
+        _ => Ok(Variant::Bool(false)),
+    }
+}
+
+pub fn m_intersect_point_into(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let found = m_intersect_point(object, &args[..1.min(args.len())])?;
+    let Some(Variant::Array(target)) = args.get(1) else {
+        return Ok(Variant::Int(0));
+    };
+    let Variant::Array(found) = found else {
+        return Ok(Variant::Int(0));
+    };
+    let max_results = args.get(2).map(|v| v.as_int()).unwrap_or(32).max(1) as usize;
+    Ok(Variant::Int(copy_into_array(&found, target, max_results)))
+}
+
+pub fn m_intersect_shape_into(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let found = m_intersect_shape(object, &args[..1.min(args.len())])?;
+    let Some(Variant::Array(target)) = args.get(1) else {
+        return Ok(Variant::Int(0));
+    };
+    let Variant::Array(found) = found else {
+        return Ok(Variant::Int(0));
+    };
+    let max_results = args.get(2).map(|v| v.as_int()).unwrap_or(32).max(1) as usize;
+    Ok(Variant::Int(copy_into_array(&found, target, max_results)))
+}
+
+pub fn m_collide_shape_into(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let found = m_collide_shape(object, &args[..1.min(args.len())])?;
+    let Some(Variant::Array(target)) = args.get(1) else {
+        return Ok(Variant::Int(0));
+    };
+    let Variant::Array(found) = found else {
+        return Ok(Variant::Int(0));
+    };
+    let max_results = args.get(2).map(|v| v.as_int()).unwrap_or(32).max(1) as usize;
+    Ok(Variant::Int(copy_into_array(&found, target, max_results)))
+}
+
+pub fn m_get_rest_info_into(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let info = m_get_rest_info(object, &args[..1.min(args.len())])?;
+    let Some(Variant::Dictionary(target)) = args.get(1) else {
+        return Ok(Variant::Bool(false));
+    };
+    match info {
+        Variant::Dictionary(source) => Ok(Variant::Bool(copy_dictionary(&source, target))),
+        _ => Ok(Variant::Bool(false)),
+    }
+}
+
+
+pub fn m_cast_motion_into(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let fractions = m_cast_motion(object, &args[..1.min(args.len())])?;
+    let Some(Variant::Array(target)) = args.get(1) else {
+        return Ok(Variant::Int(0));
+    };
+    let Variant::Array(fractions) = fractions else {
+        return Ok(Variant::Int(0));
+    };
+    target.clear();
+    let mut copied = 0;
+    for index in 0..fractions.size() {
+        if let Some(value) = fractions.get(index) {
+            target.push_back(value);
+            copied += 1;
+        }
+    }
+    Ok(Variant::Int(copied))
 }

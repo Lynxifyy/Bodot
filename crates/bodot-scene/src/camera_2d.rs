@@ -154,7 +154,7 @@ impl Camera2DState {
             } else {
                 Vector2::ZERO
             };
-            let mut screen_rect = Rect2::new(camera_pos - screen_offset, screen_size * zoom_scale);
+            let screen_rect = Rect2::new(camera_pos - screen_offset, screen_size * zoom_scale);
 
             if self.limit_enabled && self.limit_smoothed {
                 let limit = self.limit;
@@ -174,7 +174,6 @@ impl Camera2DState {
                 } else if screen_rect.position.y + screen_rect.size.y > limit[SIDE_BOTTOM] {
                     camera_pos.y -= screen_rect.position.y + screen_rect.size.y - limit[SIDE_BOTTOM];
                 }
-                screen_rect.position = camera_pos - screen_offset;
             }
 
             if self.position_smoothing_enabled {

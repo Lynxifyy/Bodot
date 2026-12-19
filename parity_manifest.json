@@ -24381,49 +24381,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 5,
-    "implemented_properties": 0,
-    "missing_methods": [
-     "add_constant_central_force",
-     "add_constant_force",
-     "add_constant_torque",
-     "apply_central_force",
-     "apply_force",
-     "apply_torque",
-     "get_constant_force",
-     "get_constant_torque",
-     "get_contact_collider",
-     "get_contact_collider_id",
-     "get_contact_collider_object",
-     "get_contact_collider_position",
-     "get_contact_collider_shape",
-     "get_contact_collider_velocity_at_position",
-     "get_contact_impulse",
-     "get_contact_local_normal",
-     "get_contact_local_position",
-     "get_contact_local_shape",
-     "get_contact_local_velocity_at_position",
-     "get_velocity_at_local_position",
-     "integrate_forces",
-     "set_constant_force",
-     "set_constant_torque"
-    ],
-    "missing_properties": [
-     "angular_velocity",
-     "center_of_mass",
-     "center_of_mass_local",
-     "collision_layer",
-     "collision_mask",
-     "inverse_inertia",
-     "inverse_mass",
-     "linear_velocity",
-     "sleeping",
-     "step",
-     "total_angular_damp",
-     "total_gravity",
-     "total_linear_damp",
-     "transform"
-    ]
+    "implemented_methods": 28,
+    "implemented_properties": 14
    },
    "inherits": "Object",
    "methods": [
@@ -24672,18 +24631,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 4,
-    "implemented_properties": 0,
-    "missing_methods": [
-     "cast_motion",
-     "cast_motion_into",
-     "collide_shape",
-     "collide_shape_into",
-     "get_rest_info_into",
-     "intersect_point_into",
-     "intersect_ray_into",
-     "intersect_shape_into"
-    ]
+    "implemented_methods": 12,
+    "implemented_properties": 0
    },
    "inherits": "Object",
    "methods": [
@@ -25160,30 +25109,8 @@
     "SPACE_PARAM_SOLVER_ITERATIONS"
    ],
    "implemented": {
-    "implemented_methods": 99,
-    "implemented_properties": 0,
-    "missing_methods": [
-     "body_set_force_integration_callback",
-     "body_set_shape_as_one_way_collision",
-     "body_set_state_sync_callback",
-     "body_test_motion",
-     "damped_spring_joint_get_param",
-     "damped_spring_joint_set_param",
-     "joint_clear",
-     "joint_create",
-     "joint_disable_collisions_between_bodies",
-     "joint_get_param",
-     "joint_get_type",
-     "joint_is_disabled_collisions_between_bodies",
-     "joint_make_damped_spring",
-     "joint_make_groove",
-     "joint_make_pin",
-     "joint_set_param",
-     "pin_joint_get_flag",
-     "pin_joint_get_param",
-     "pin_joint_set_flag",
-     "pin_joint_set_param"
-    ]
+    "implemented_methods": 119,
+    "implemented_properties": 0
    },
    "inherits": "Object",
    "methods": [
@@ -26144,7 +26071,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 7
    },
    "inherits": "RefCounted",
    "methods": [],
@@ -26159,7 +26086,7 @@
     "recovery_as_collision"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "PhysicsTestMotionParameters3D": {
@@ -26190,7 +26117,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 13,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -26212,7 +26139,7 @@
    "name": "PhysicsTestMotionResult2D",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "PhysicsTestMotionResult3D": {

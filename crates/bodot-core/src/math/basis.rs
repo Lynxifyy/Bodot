@@ -404,17 +404,16 @@ impl Basis {
     pub fn get_quaternion(&self) -> Quaternion {
         let m = *self;
         let trace = m.rows[0].x + m.rows[1].y + m.rows[2].z;
-        let temp: [real; 4];
-        if trace > 0.0 {
+        let temp: [real; 4] = if trace > 0.0 {
             let mut s = (trace + 1.0).sqrt();
             let w = s * 0.5;
             s = 0.5 / s;
-            temp = [
+            [
                 (m.rows[2].y - m.rows[1].z) * s,
                 (m.rows[0].z - m.rows[2].x) * s,
                 (m.rows[1].x - m.rows[0].y) * s,
                 w,
-            ];
+            ]
         } else {
             let i = if m.rows[0].x < m.rows[1].y {
                 if m.rows[1].y < m.rows[2].z {
@@ -436,8 +435,8 @@ impl Basis {
             t[3] = (m.rows[k][j] - m.rows[j][k]) * s;
             t[j] = (m.rows[j][i] + m.rows[i][j]) * s;
             t[k] = (m.rows[k][i] + m.rows[i][k]) * s;
-            temp = t;
-        }
+            t
+        };
         Quaternion::new(temp[0], temp[1], temp[2], temp[3])
     }
 

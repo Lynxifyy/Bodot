@@ -394,9 +394,9 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PhysicsServer3DRenderingServerHandler` | `Object` | 6 | 0 | 0 |
 | [~] | `PhysicsShapeQueryParameters2D` | `RefCounted` | 0 | 9 | 0 |
 | [ ] | `PhysicsShapeQueryParameters3D` | `RefCounted` | 0 | 9 | 0 |
-| [ ] | `PhysicsTestMotionParameters2D` | `RefCounted` | 0 | 7 | 0 |
+| [~] | `PhysicsTestMotionParameters2D` | `RefCounted` | 0 | 7 | 0 |
 | [ ] | `PhysicsTestMotionParameters3D` | `RefCounted` | 0 | 8 | 0 |
-| [ ] | `PhysicsTestMotionResult2D` | `RefCounted` | 13 | 0 | 0 |
+| [~] | `PhysicsTestMotionResult2D` | `RefCounted` | 13 | 0 | 0 |
 | [ ] | `PhysicsTestMotionResult3D` | `RefCounted` | 14 | 0 | 0 |
 | [ ] | `RDAccelerationStructureGeometry` | `RefCounted` | 0 | 9 | 0 |
 | [ ] | `RDAccelerationStructureInstance` | `RefCounted` | 0 | 6 | 0 |

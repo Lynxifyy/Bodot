@@ -9,7 +9,9 @@
 //! upstream's concave shapes.
 
 pub mod collide;
+pub mod joints;
 pub mod methods;
+pub mod motion;
 pub mod params;
 pub mod shape;
 pub mod space;
@@ -128,6 +130,10 @@ pub struct ShapeInstance {
     pub shape: Rid,
     pub transform: Transform2D,
     pub disabled: bool,
+    /// `body_set_shape_as_one_way_collision`: contacts are only generated on
+    /// the shape's local up side.
+    pub one_way: bool,
+    pub one_way_margin: real,
 }
 
 impl Default for ShapeInstance {
@@ -136,8 +142,25 @@ impl Default for ShapeInstance {
             shape: Rid::none(),
             transform: Transform2D::IDENTITY,
             disabled: false,
+            one_way: false,
+            one_way_margin: 1.0,
         }
     }
+}
+
+/// One recorded contact, in world space. The direct body state converts the
+/// positions and normals to the body's local frame when they are read.
+#[derive(Clone, Debug, Default)]
+pub struct BodyContact {
+    pub collider_id: u64,
+    pub collider_rid: Rid,
+    pub position: Vector2,
+    pub collider_position: Vector2,
+    pub normal: Vector2,
+    pub impulse: Vector2,
+    pub local_shape: i64,
+    pub collider_shape: i64,
+    pub collider_velocity: Vector2,
 }
 
 #[derive(Clone, Debug)]
@@ -165,6 +188,9 @@ pub struct Body {
     pub sleeping: bool,
     pub can_sleep: bool,
     pub sleep_timer: real,
+    pub contacts: Vec<BodyContact>,
+    pub force_integration_callback: Option<Callable>,
+    pub state_sync_callback: Option<Callable>,
 }
 
 impl Default for Body {
@@ -197,6 +223,9 @@ impl Default for Body {
             sleeping: false,
             can_sleep: true,
             sleep_timer: 0.0,
+            contacts: Vec::new(),
+            force_integration_callback: None,
+            state_sync_callback: None,
         }
     }
 }
@@ -333,6 +362,7 @@ pub struct PhysicsServer2D {
     pub bodies: RidAllocator<Body>,
     pub areas: RidAllocator<Area>,
     pub shapes: RidAllocator<ShapeData>,
+    pub joints: RidAllocator<joints::Joint>,
     pub active: AtomicBool,
     pub step_lock: Mutex<()>,
 }
@@ -344,6 +374,7 @@ impl Default for PhysicsServer2D {
             bodies: RidAllocator::new(),
             areas: RidAllocator::new(),
             shapes: RidAllocator::new(),
+            joints: RidAllocator::new(),
             active: AtomicBool::new(true),
             step_lock: Mutex::new(()),
         }
@@ -370,6 +401,9 @@ pub fn reset_physics_server() {
     }
     for rid in server.shapes.iter_live() {
         server.shapes.free(rid);
+    }
+    for rid in server.joints.iter_live() {
+        server.joints.free(rid);
     }
 }
 
@@ -512,6 +546,20 @@ fn constants() -> Vec<(&'static str, i64)> {
         ("SHAPE_CONVEX_POLYGON", shape_type::CONVEX_POLYGON),
         ("SHAPE_CONCAVE_POLYGON", shape_type::CONCAVE_POLYGON),
         ("SHAPE_CUSTOM", shape_type::CUSTOM),
+        ("JOINT_TYPE_PIN", joints::joint_type::PIN),
+        ("JOINT_TYPE_GROOVE", joints::joint_type::GROOVE),
+        ("JOINT_TYPE_DAMPED_SPRING", joints::joint_type::DAMPED_SPRING),
+        ("JOINT_PARAM_BIAS", joints::joint_param::BIAS as i64),
+        ("JOINT_PARAM_MAX_BIAS", joints::joint_param::MAX_BIAS as i64),
+        ("JOINT_PARAM_MAX_FORCE", joints::joint_param::MAX_FORCE as i64),
+        ("PIN_JOINT_SOFTNESS", joints::pin_joint_param::SOFTNESS as i64),
+        ("PIN_JOINT_LIMIT_UPPER", joints::pin_joint_param::LIMIT_UPPER as i64),
+        ("PIN_JOINT_LIMIT_LOWER", joints::pin_joint_param::LIMIT_LOWER as i64),
+        ("PIN_JOINT_MOTOR_TARGET_VELOCITY", joints::pin_joint_param::MOTOR_TARGET_VELOCITY as i64),
+        ("PIN_JOINT_FLAG_ANGULAR_LIMIT_ENABLED", joints::pin_joint_flag::ANGULAR_LIMIT_ENABLED as i64),
+        ("DAMPED_SPRING_REST_LENGTH", joints::damped_spring_joint_param::REST_LENGTH as i64),
+        ("DAMPED_SPRING_STIFFNESS", joints::damped_spring_joint_param::STIFFNESS as i64),
+        ("DAMPED_SPRING_DAMPING", joints::damped_spring_joint_param::DAMPING as i64),
     ]
 }
 
@@ -623,7 +671,27 @@ pub fn init_physics_2d_classes() {
             .method(method("area_attach_canvas_instance_id", &[("area", VariantType::Rid), ("id", VariantType::Int)], VariantType::Nil, m_area_attach_canvas))
             .method(method("area_get_canvas_instance_id", &[("area", VariantType::Rid)], VariantType::Int, m_area_get_canvas))
             .method(method("area_set_monitor_callback", &[("area", VariantType::Rid), ("callback", VariantType::Callable)], VariantType::Nil, m_area_set_monitor_callback))
-            .method(method("area_set_area_monitor_callback", &[("area", VariantType::Rid), ("callback", VariantType::Callable)], VariantType::Nil, m_area_set_area_monitor_callback));
+            .method(method("area_set_area_monitor_callback", &[("area", VariantType::Rid), ("callback", VariantType::Callable)], VariantType::Nil, m_area_set_area_monitor_callback))
+            .method(method("body_test_motion", &[("body", VariantType::Rid), ("parameters", VariantType::Object), ("result", VariantType::Object)], VariantType::Bool, motion::m_body_test_motion))
+            .method(method("body_set_shape_as_one_way_collision", &[("body", VariantType::Rid), ("shape_idx", VariantType::Int), ("enable", VariantType::Bool), ("margin", VariantType::Float)], VariantType::Nil, m_body_set_one_way))
+            .method(method("body_set_force_integration_callback", &[("body", VariantType::Rid), ("callable", VariantType::Callable), ("userdata", VariantType::Nil)], VariantType::Nil, m_body_set_force_integration_callback))
+            .method(method("body_set_state_sync_callback", &[("body", VariantType::Rid), ("callable", VariantType::Callable)], VariantType::Nil, m_body_set_state_sync_callback))
+            .method(method("joint_create", &[], VariantType::Rid, m_joint_create))
+            .method(method("joint_clear", &[("joint", VariantType::Rid)], VariantType::Nil, m_joint_clear))
+            .method(method("joint_set_param", &[("joint", VariantType::Rid), ("param", VariantType::Int), ("value", VariantType::Float)], VariantType::Nil, m_joint_set_param))
+            .method(method("joint_get_param", &[("joint", VariantType::Rid), ("param", VariantType::Int)], VariantType::Float, m_joint_get_param))
+            .method(method("joint_get_type", &[("joint", VariantType::Rid)], VariantType::Int, m_joint_get_type))
+            .method(method("joint_disable_collisions_between_bodies", &[("joint", VariantType::Rid), ("disable", VariantType::Bool)], VariantType::Nil, m_joint_disable_collisions))
+            .method(method("joint_is_disabled_collisions_between_bodies", &[("joint", VariantType::Rid)], VariantType::Bool, m_joint_is_disabled_collisions))
+            .method(method("joint_make_pin", &[("joint", VariantType::Rid), ("anchor", VariantType::Vector2), ("body_a", VariantType::Rid), ("body_b", VariantType::Rid)], VariantType::Nil, m_joint_make_pin))
+            .method(method("joint_make_groove", &[("joint", VariantType::Rid), ("groove1_a", VariantType::Vector2), ("groove2_a", VariantType::Vector2), ("anchor_b", VariantType::Vector2), ("body_a", VariantType::Rid), ("body_b", VariantType::Rid)], VariantType::Nil, m_joint_make_groove))
+            .method(method("joint_make_damped_spring", &[("joint", VariantType::Rid), ("anchor_a", VariantType::Vector2), ("anchor_b", VariantType::Vector2), ("body_a", VariantType::Rid), ("body_b", VariantType::Rid)], VariantType::Nil, m_joint_make_damped_spring))
+            .method(method("pin_joint_set_param", &[("joint", VariantType::Rid), ("param", VariantType::Int), ("value", VariantType::Float)], VariantType::Nil, m_pin_joint_set_param))
+            .method(method("pin_joint_get_param", &[("joint", VariantType::Rid), ("param", VariantType::Int)], VariantType::Float, m_pin_joint_get_param))
+            .method(method("pin_joint_set_flag", &[("joint", VariantType::Rid), ("flag", VariantType::Int), ("enabled", VariantType::Bool)], VariantType::Nil, m_pin_joint_set_flag))
+            .method(method("pin_joint_get_flag", &[("joint", VariantType::Rid), ("flag", VariantType::Int)], VariantType::Bool, m_pin_joint_get_flag))
+            .method(method("damped_spring_joint_set_param", &[("joint", VariantType::Rid), ("param", VariantType::Int), ("value", VariantType::Float)], VariantType::Nil, m_spring_joint_set_param))
+            .method(method("damped_spring_joint_get_param", &[("joint", VariantType::Rid), ("param", VariantType::Int)], VariantType::Float, m_spring_joint_get_param));
         register_class(builder).unwrap();
 
         let shape_query = ClassInfo::new("PhysicsShapeQueryParameters2D", Some("RefCounted"))
@@ -700,7 +768,15 @@ pub fn init_physics_2d_classes() {
                 &[("parameters", VariantType::Dictionary)],
                 VariantType::Dictionary,
                 space::m_get_rest_info,
-            ));
+            ))
+            .method(method("cast_motion", &[("parameters", VariantType::Dictionary)], VariantType::Array, space::m_cast_motion))
+            .method(method("cast_motion_into", &[("parameters", VariantType::Dictionary), ("results", VariantType::Array)], VariantType::Int, space::m_cast_motion_into))
+            .method(method("collide_shape", &[("parameters", VariantType::Dictionary), ("max_results", VariantType::Int)], VariantType::Array, space::m_collide_shape))
+            .method(method("intersect_ray_into", &[("parameters", VariantType::Dictionary), ("result", VariantType::Dictionary)], VariantType::Bool, space::m_intersect_ray_into))
+            .method(method("intersect_point_into", &[("parameters", VariantType::Dictionary), ("results", VariantType::Array), ("max_results", VariantType::Int)], VariantType::Int, space::m_intersect_point_into))
+            .method(method("intersect_shape_into", &[("parameters", VariantType::Dictionary), ("results", VariantType::Array), ("max_results", VariantType::Int)], VariantType::Int, space::m_intersect_shape_into))
+            .method(method("collide_shape_into", &[("parameters", VariantType::Dictionary), ("results", VariantType::Array), ("max_results", VariantType::Int)], VariantType::Int, space::m_collide_shape_into))
+            .method(method("get_rest_info_into", &[("parameters", VariantType::Dictionary), ("result", VariantType::Dictionary)], VariantType::Bool, space::m_get_rest_info_into));
         register_class(direct_space).unwrap();
 
         let direct_body = ClassInfo::new("PhysicsDirectBodyState2D", Some("RefCounted"))
@@ -718,9 +794,76 @@ pub fn init_physics_2d_classes() {
             .method(method("apply_central_impulse", &[("impulse", VariantType::Vector2)], VariantType::Nil, space::m_state_apply_central_impulse))
             .method(method("apply_impulse", &[("impulse", VariantType::Vector2), ("position", VariantType::Vector2)], VariantType::Nil, space::m_state_apply_impulse))
             .method(method("apply_torque_impulse", &[("impulse", VariantType::Float)], VariantType::Nil, space::m_state_apply_torque_impulse))
-            .method(method("get_contact_count", &[], VariantType::Int, space::m_state_contact_count));
+            .method(method("get_contact_count", &[], VariantType::Int, space::m_state_contact_count))
+
+            .property(prop("transform", VariantType::Transform2D, space::state_get_transform, space::state_set_transform, Variant::Transform2D(Transform2D::IDENTITY)))
+            .property(prop("linear_velocity", VariantType::Vector2, space::state_get_linear_velocity, space::state_set_linear_velocity, Variant::Vector2(Vector2::ZERO)))
+            .property(prop("angular_velocity", VariantType::Float, space::state_get_angular_velocity, space::state_set_angular_velocity, Variant::Float(0.0)))
+            .property(prop("sleeping", VariantType::Bool, space::state_get_sleeping, space::state_set_sleeping, Variant::Bool(false)))
+            .property(prop("collision_layer", VariantType::Int, space::state_get_layer, space::state_set_layer, Variant::Int(1)))
+            .property(prop("collision_mask", VariantType::Int, space::state_get_mask, space::state_set_mask, Variant::Int(1)))
+            .property(PropertyDef { info: PropertyInfo::new("inverse_mass", VariantType::Float), getter: Some(space::state_get_inverse_mass), setter: None, default: Some(Variant::Float(0.0)) })
+            .property(PropertyDef { info: PropertyInfo::new("inverse_inertia", VariantType::Float), getter: Some(space::state_get_inverse_inertia), setter: None, default: Some(Variant::Float(0.0)) })
+            .property(PropertyDef { info: PropertyInfo::new("center_of_mass", VariantType::Vector2), getter: Some(space::state_get_center_of_mass), setter: None, default: Some(Variant::Vector2(Vector2::ZERO)) })
+            .property(PropertyDef { info: PropertyInfo::new("center_of_mass_local", VariantType::Vector2), getter: Some(space::state_get_center_of_mass_local), setter: None, default: Some(Variant::Vector2(Vector2::ZERO)) })
+            .property(PropertyDef { info: PropertyInfo::new("total_gravity", VariantType::Vector2), getter: Some(space::state_get_total_gravity), setter: None, default: Some(Variant::Vector2(Vector2::ZERO)) })
+            .property(PropertyDef { info: PropertyInfo::new("total_linear_damp", VariantType::Float), getter: Some(space::state_get_total_linear_damp), setter: None, default: Some(Variant::Float(0.0)) })
+            .property(PropertyDef { info: PropertyInfo::new("total_angular_damp", VariantType::Float), getter: Some(space::state_get_total_angular_damp), setter: None, default: Some(Variant::Float(0.0)) })
+            .property(PropertyDef { info: PropertyInfo::new("step", VariantType::Float), getter: Some(space::state_get_step), setter: None, default: Some(Variant::Float(1.0 / 60.0)) })
+
+            .method(method("add_constant_central_force", &[("force", VariantType::Vector2)], VariantType::Nil, space::m_state_add_constant_force))
+            .method(method("add_constant_force", &[("force", VariantType::Vector2)], VariantType::Nil, space::m_state_add_constant_force))
+            .method(method("add_constant_torque", &[("torque", VariantType::Float)], VariantType::Nil, space::m_state_add_constant_torque))
+            .method(method("set_constant_force", &[("force", VariantType::Vector2)], VariantType::Nil, space::m_state_set_constant_force))
+            .method(method("get_constant_force", &[], VariantType::Vector2, space::m_state_get_constant_force))
+            .method(method("set_constant_torque", &[("torque", VariantType::Float)], VariantType::Nil, space::m_state_set_constant_torque))
+            .method(method("get_constant_torque", &[], VariantType::Float, space::m_state_get_constant_torque))
+            .method(method("apply_central_force", &[("force", VariantType::Vector2)], VariantType::Nil, space::m_state_apply_central_force))
+            .method(method("apply_force", &[("force", VariantType::Vector2), ("position", VariantType::Vector2)], VariantType::Nil, space::m_state_apply_force))
+            .method(method("apply_torque", &[("torque", VariantType::Float)], VariantType::Nil, space::m_state_apply_torque))
+            .method(method("integrate_forces", &[], VariantType::Nil, space::m_state_integrate_forces))
+            .method(method("get_contact_collider", &[("contact_idx", VariantType::Int)], VariantType::Object, space::m_state_contact_collider))
+            .method(method("get_contact_collider_id", &[("contact_idx", VariantType::Int)], VariantType::Int, space::m_state_contact_collider_id))
+            .method(method("get_contact_collider_object", &[("contact_idx", VariantType::Int)], VariantType::Object, space::m_state_contact_collider_object))
+            .method(method("get_contact_collider_position", &[("contact_idx", VariantType::Int)], VariantType::Vector2, space::m_state_contact_collider_position))
+            .method(method("get_contact_collider_shape", &[("contact_idx", VariantType::Int)], VariantType::Int, space::m_state_contact_collider_shape))
+            .method(method("get_contact_collider_velocity_at_position", &[("contact_idx", VariantType::Int)], VariantType::Vector2, space::m_state_contact_collider_velocity))
+            .method(method("get_contact_impulse", &[("contact_idx", VariantType::Int)], VariantType::Vector2, space::m_state_contact_impulse))
+            .method(method("get_contact_local_normal", &[("contact_idx", VariantType::Int)], VariantType::Vector2, space::m_state_contact_local_normal))
+            .method(method("get_contact_local_position", &[("contact_idx", VariantType::Int)], VariantType::Vector2, space::m_state_contact_local_position))
+            .method(method("get_contact_local_shape", &[("contact_idx", VariantType::Int)], VariantType::Int, space::m_state_contact_local_shape))
+            .method(method("get_contact_local_velocity_at_position", &[("contact_idx", VariantType::Int)], VariantType::Vector2, space::m_state_contact_local_velocity))
+            .method(method("get_velocity_at_local_position", &[("local_position", VariantType::Vector2)], VariantType::Vector2, space::m_state_velocity_at_local_position));
         register_class(direct_body).unwrap();
 
+
+        let motion_parameters = ClassInfo::new("PhysicsTestMotionParameters2D", Some("RefCounted"))
+            .constructor(|| Box::new(motion::MotionParameters::default()))
+            .property(prop("from", VariantType::Transform2D, motion::param_get_from, motion::param_set_from, Variant::Transform2D(Transform2D::IDENTITY)))
+            .property(prop("motion", VariantType::Vector2, motion::param_get_motion, motion::param_set_motion, Variant::Vector2(Vector2::ZERO)))
+            .property(prop("margin", VariantType::Float, motion::param_get_margin, motion::param_set_margin, Variant::Float(0.08)))
+            .property(prop("collide_separation_ray", VariantType::Bool, motion::param_get_separation_ray, motion::param_set_separation_ray, Variant::Bool(false)))
+            .property(prop("exclude_bodies", VariantType::Array, motion::param_get_exclude_bodies, motion::param_set_exclude_bodies, Variant::Array(bodot_core::variant::Array::new())))
+            .property(prop("exclude_objects", VariantType::Array, motion::param_get_exclude_objects, motion::param_set_exclude_objects, Variant::Array(bodot_core::variant::Array::new())))
+            .property(prop("recovery_as_collision", VariantType::Bool, motion::param_get_recovery, motion::param_set_recovery, Variant::Bool(false)));
+        register_class(motion_parameters).unwrap();
+
+        let motion_result = ClassInfo::new("PhysicsTestMotionResult2D", Some("RefCounted"))
+            .constructor(|| Box::new(motion::MotionResult::default()))
+            .method(method("get_collider", &[], VariantType::Object, motion::res_get_collider))
+            .method(method("get_collider_id", &[], VariantType::Int, motion::res_get_collider_id))
+            .method(method("get_collider_rid", &[], VariantType::Rid, motion::res_get_collider_rid))
+            .method(method("get_collider_shape", &[], VariantType::Int, motion::res_get_collider_shape))
+            .method(method("get_collider_velocity", &[], VariantType::Vector2, motion::res_get_collider_velocity))
+            .method(method("get_collision_depth", &[], VariantType::Float, motion::res_get_collision_depth))
+            .method(method("get_collision_local_shape", &[], VariantType::Int, motion::res_get_local_shape))
+            .method(method("get_collision_normal", &[], VariantType::Vector2, motion::res_get_normal))
+            .method(method("get_collision_point", &[], VariantType::Vector2, motion::res_get_point))
+            .method(method("get_collision_safe_fraction", &[], VariantType::Float, motion::res_get_safe_fraction))
+            .method(method("get_collision_unsafe_fraction", &[], VariantType::Float, motion::res_get_unsafe_fraction))
+            .method(method("get_remainder", &[], VariantType::Vector2, motion::res_get_remainder))
+            .method(method("get_travel", &[], VariantType::Vector2, motion::res_get_travel));
+        register_class(motion_result).unwrap();
         // Make sure the singleton class exists even if nothing instantiates it.
         let _ = class_db().class_exists("PhysicsServer2D");
         let _ = GString::from_utf8("");

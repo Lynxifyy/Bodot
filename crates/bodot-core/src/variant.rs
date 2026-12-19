@@ -1164,9 +1164,9 @@ fn format_percent(template: &str, value: &Variant) -> Result<GString, String> {
             Some(width) if payload.chars().count() < width => {
                 let padding = width - payload.chars().count();
                 if zero_pad {
-                    out.extend(std::iter::repeat('0').take(padding));
+                    out.extend(std::iter::repeat_n('0', padding));
                 } else {
-                    out.extend(std::iter::repeat(' ').take(padding));
+                    out.extend(std::iter::repeat_n(' ', padding));
                 }
                 out.push_str(&payload);
             }

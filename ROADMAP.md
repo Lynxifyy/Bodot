@@ -103,8 +103,12 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       bodies, areas with gravity and damp overrides, all 2D shape types, the contact solver
       with restitution/friction/sleeping, body and area state, direct space and body state
       objects, ray/point/shape/rest queries, monitor callbacks. 99 of 119 upstream methods.
-- [ ] `PhysicsServer2D` joints, `body_test_motion`, CCD application, `*_into` query
-      variants, `cast_motion`/`collide_shape`, direct-body contact accessors.
+- [x] `PhysicsServer2D` joints (pin/groove/damped spring), `body_test_motion`, CCD,
+      `cast_motion`/`collide_shape`, `*_into` query variants, direct-body contact
+      accessors and properties, one-way collision and force/state callbacks. 119/119
+      methods registered.
+- [ ] Joint limits/motors/softness and `body_set_shape_as_one_way_collision` margins are
+      stored but not applied (see `PARITY_LOG.md`).
 - [ ] `PhysicsServer3D` (Jolt-compatible behavior), `RenderingServer` (Forward+/Mobile/
       Compatibility, shadows, GI, particles, multimesh, compositor effects),
       `AudioServer`, `NavigationServer2D/3D`, `DisplayServer`, `TextServer`, `XRServer`.
@@ -257,7 +261,7 @@ on-device tests → update the manifest and this roadmap → next item.
 
 ## Current position
 
-Baseline is green: `cargo build`, 492 tests, `cargo clippy --workspace --all-targets --
+Baseline is green: `cargo build`, 499 tests, `cargo clippy --workspace --all-targets --
 -D warnings` and `tools/sync_manifest_status.py --check` all pass. The toolchain used is
 Debian's `rustc 1.85.1`; install `cargo`, `rustc` and `rust-clippy` from apt on a fresh
 container.

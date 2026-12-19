@@ -365,7 +365,7 @@ pub(crate) fn resort_box(object: &mut Object) {
     }
 
     let max_space = main(container.size) - state.separation * (children.len() as f32 - 1.0);
-    let mut stretch_diff = (max_space - total_min).max(0.0);
+    let stretch_diff = (max_space - total_min).max(0.0);
     let mut sizes = mins.clone();
 
     if stretch_diff > 0.0 && total_extra > 0.0 {
@@ -375,8 +375,6 @@ pub(crate) fn resort_box(object: &mut Object) {
             sizes[i] += extra;
             if expands[i] {
                 mins[i] += extra;
-            } else {
-                stretch_diff -= extra;
             }
         }
     }
