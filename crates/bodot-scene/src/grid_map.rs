@@ -106,9 +106,9 @@ pub fn orientation_for_basis(basis: Basis) -> i64 {
     let mut best = 0;
     let mut best_score = f32::NEG_INFINITY;
     for (index, candidate) in bases.iter().enumerate() {
-        let score = (candidate.rows[0].dot(basis.rows[0])
+        let score = candidate.rows[0].dot(basis.rows[0])
             + candidate.rows[1].dot(basis.rows[1])
-            + candidate.rows[2].dot(basis.rows[2]));
+            + candidate.rows[2].dot(basis.rows[2]);
         if score > best_score {
             best_score = score;
             best = index;

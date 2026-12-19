@@ -686,7 +686,14 @@ fn s_up_vector_enabled(object: &mut Object, value: Variant) {
     }
 }
 
-fn point_component(object: &Object, name: &str) -> Variant {
+/// Resolves the concrete indexed name (`point_2/position`) for the current
+/// property access, falling back to the registered template.
+fn resolved_name(template: &str) -> String {
+    bodot_core::object::current_indexed_property().unwrap_or_else(|| template.to_string())
+}
+
+fn point_component(object: &Object, template: &str) -> Variant {
+    let name = resolved_name(template);
     let Some(rest) = name.strip_prefix("point_") else {
         return Variant::Nil;
     };
@@ -708,7 +715,8 @@ fn point_component(object: &Object, name: &str) -> Variant {
     }
 }
 
-fn set_point_component(object: &mut Object, name: &str, value: Variant) {
+fn set_point_component(object: &mut Object, template: &str, value: Variant) {
+    let name = resolved_name(template);
     let Some(rest) = name.strip_prefix("point_") else {
         return;
     };
@@ -1186,6 +1194,26 @@ mod tests {
         assert!((transform.origin.x).abs() < 1e-3);
         let forward = transform.basis.xform(Vector3::FORWARD);
         assert!(forward.x > 0.9, "forward follows +x: {forward:?}");
+    }
+
+    #[test]
+    fn indexed_point_properties_resolve() {
+        let _guard = setup();
+        let node = Object::new("Curve3D").unwrap();
+        let mut object = node.lock().unwrap();
+        object.call("add_point", &[Variant::Vector3(Vector3::new(1.0, 2.0, 3.0))]).unwrap();
+        object.call("add_point", &[Variant::Vector3(Vector3::new(4.0, 5.0, 6.0))]).unwrap();
+        assert_eq!(
+            object.get("point_1/position"),
+            Variant::Vector3(Vector3::new(4.0, 5.0, 6.0))
+        );
+        object.set("point_1/position", Variant::Vector3(Vector3::new(7.0, 8.0, 9.0)));
+        assert_eq!(
+            object.call("get_point_position", &[Variant::Int(1)]).unwrap(),
+            Variant::Vector3(Vector3::new(7.0, 8.0, 9.0))
+        );
+        assert!(object.has_property("point_0/tilt"));
+        assert!(!object.has_property("point_x/tilt"));
     }
 
     #[test]

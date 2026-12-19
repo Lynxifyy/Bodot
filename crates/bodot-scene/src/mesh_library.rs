@@ -315,7 +315,12 @@ fn m_set_item_preview(object: &mut Object, args: &[Variant]) -> Result<Variant, 
     Ok(Variant::Nil)
 }
 
-fn g_item_field(object: &Object, name: &str) -> Variant {
+fn resolved_name(template: &str) -> String {
+    bodot_core::object::current_indexed_property().unwrap_or_else(|| template.to_string())
+}
+
+fn g_item_field(object: &Object, template: &str) -> Variant {
+    let name = resolved_name(template);
     let Some(rest) = name.strip_prefix("item/") else {
         return Variant::Nil;
     };
@@ -343,7 +348,8 @@ fn g_item_field(object: &Object, name: &str) -> Variant {
     }
 }
 
-fn s_item_field(object: &mut Object, name: &str, value: Variant) {
+fn s_item_field(object: &mut Object, template: &str, value: Variant) {
+    let name = resolved_name(template);
     let Some(rest) = name.strip_prefix("item/") else {
         return;
     };
@@ -666,6 +672,13 @@ mod tests {
             object.call("get_item_category", &[Variant::Int(7)]).unwrap(),
             gstring("terrain")
         );
+        assert_eq!(object.get("item/7/category"), gstring("terrain"));
+        object.set("item/7/name", gstring("stone"));
+        assert_eq!(
+            object.call("get_item_name", &[Variant::Int(7)]).unwrap(),
+            gstring("stone")
+        );
+        assert_eq!(object.get("item/7/mesh"), Variant::Object(mesh_id));
     }
 
     #[test]

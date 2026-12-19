@@ -424,6 +424,18 @@ impl ClassDb {
             .find_map(|c| c.properties.iter().find(|p| p.info.name == target).cloned())
     }
 
+    /// Resolves a property whose registered name contains an `{index}` slot
+    /// (`point_{index}/position`, `item/{index}/mesh`) against a concrete name.
+    pub fn find_indexed_property(&self, class: &str, property: &str) -> Option<PropertyDef> {
+        let chain = self.class_chain(class);
+        chain.iter().rev().find_map(|c| {
+            c.properties
+                .iter()
+                .find(|p| matches_indexed_name(p.info.name.as_str(), property))
+                .cloned()
+        })
+    }
+
     pub fn find_method(&self, class: &str, method: &str) -> Option<MethodInfo> {
         let chain = self.class_chain(class);
         let target = StringName::new(method);
@@ -490,6 +502,54 @@ pub fn class_db() -> &'static ClassDb {
 }
 
 /// Registers a class in the global `ClassDB`.
+/// True when `pattern` contains `{index}` and `name` matches it with digits in
+/// the slot.
+fn matches_indexed_name(pattern: &str, name: &str) -> bool {
+    let Some(slot) = pattern.find("{index}") else {
+        return false;
+    };
+    let (prefix, rest) = pattern.split_at(slot);
+    let suffix = &rest["{index}".len()..];
+    let Some(middle) = name
+        .strip_prefix(prefix)
+        .and_then(|tail| tail.strip_suffix(suffix))
+    else {
+        return false;
+    };
+    !middle.is_empty() && middle.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+thread_local! {
+    static CURRENT_INDEXED_PROPERTY: std::cell::RefCell<Vec<String>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The concrete name of the indexed property currently being resolved
+/// (`point_3/position`), for getters and setters of `{index}` properties.
+pub fn current_indexed_property() -> Option<String> {
+    CURRENT_INDEXED_PROPERTY.with(|stack| stack.borrow().last().cloned())
+}
+
+/// The `{index}` number of the property currently being resolved, if any.
+pub fn current_indexed_index() -> Option<i64> {
+    let name = current_indexed_property()?;
+    let start = name.find(|c: char| c.is_ascii_digit())?;
+    let digits: String = name[start..]
+        .chars()
+        .take_while(|c| c.is_ascii_digit())
+        .collect();
+    digits.parse().ok()
+}
+
+fn with_indexed_property<T>(name: &str, action: impl FnOnce() -> T) -> T {
+    CURRENT_INDEXED_PROPERTY.with(|stack| stack.borrow_mut().push(name.to_string()));
+    let result = action();
+    CURRENT_INDEXED_PROPERTY.with(|stack| {
+        stack.borrow_mut().pop();
+    });
+    result
+}
+
 pub fn register_class(info: ClassInfo) -> Result<()> {
     class_db().register(info)
 }
@@ -851,6 +911,12 @@ impl Object {
                 return;
             }
         }
+        if let Some(def) = class_db().find_indexed_property(&self.class.to_string(), name) {
+            if let Some(setter) = def.setter {
+                with_indexed_property(name, || setter(self, value));
+                return;
+            }
+        }
         let key = StringName::new(name);
         if let Some(entry) = self.props.iter_mut().find(|(k, _)| *k == key) {
             entry.1 = value;
@@ -865,6 +931,11 @@ impl Object {
                 return getter(self);
             }
         }
+        if let Some(def) = class_db().find_indexed_property(&self.class.to_string(), name) {
+            if let Some(getter) = def.getter {
+                return with_indexed_property(name, || getter(self));
+            }
+        }
         let key = StringName::new(name);
         self.props
             .iter()
@@ -875,6 +946,9 @@ impl Object {
 
     pub fn has_property(&self, name: &str) -> bool {
         class_db().has_property(&self.class.to_string(), name)
+            || class_db()
+                .find_indexed_property(&self.class.to_string(), name)
+                .is_some()
             || self.props.iter().any(|(k, _)| *k == StringName::new(name))
     }
 
