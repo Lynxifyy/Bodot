@@ -380,31 +380,6 @@ fn object_id(value: &Variant) -> Option<u64> {
     }
 }
 
-macro_rules! item_property {
-    ($name:literal, $ty:ident) => {
-        property(
-            $name,
-            VariantType::$ty,
-            |object| g_item_field(object, $name),
-            |object, value| s_item_field(object, $name, value),
-        )
-    };
-}
-
-fn item_properties(builder: ClassInfo) -> ClassInfo {
-    builder
-        .property(item_property!("item/{index}/category", String))
-        .property(item_property!("item/{index}/mesh", Object))
-        .property(item_property!("item/{index}/mesh_cast_shadow", Int))
-        .property(item_property!("item/{index}/mesh_transform", Transform3D))
-        .property(item_property!("item/{index}/name", String))
-        .property(item_property!("item/{index}/navigation_layers", Int))
-        .property(item_property!("item/{index}/navigation_mesh", Object))
-        .property(item_property!("item/{index}/navigation_mesh_transform", Transform3D))
-        .property(item_property!("item/{index}/preview", Object))
-        .property(item_property!("item/{index}/shapes", Array))
-}
-
 /// Registers `MeshLibrary`.
 pub fn init_mesh_library_class() {
     bodot_core::io::resource_loader::init_resource_classes();
@@ -551,6 +526,31 @@ pub fn init_mesh_library_class() {
             m_set_item_preview,
         ));
     register_class(item_properties(info)).expect("MeshLibrary");
+}
+
+macro_rules! item_property {
+    ($name:literal, $ty:ident) => {
+        property(
+            $name,
+            VariantType::$ty,
+            |object| g_item_field(object, $name),
+            |object, value| s_item_field(object, $name, value),
+        )
+    };
+}
+
+fn item_properties(builder: ClassInfo) -> ClassInfo {
+    builder
+        .property(item_property!("item/{index}/category", String))
+        .property(item_property!("item/{index}/mesh", Object))
+        .property(item_property!("item/{index}/mesh_cast_shadow", Int))
+        .property(item_property!("item/{index}/mesh_transform", Transform3D))
+        .property(item_property!("item/{index}/name", String))
+        .property(item_property!("item/{index}/navigation_layers", Int))
+        .property(item_property!("item/{index}/navigation_mesh", Object))
+        .property(item_property!("item/{index}/navigation_mesh_transform", Transform3D))
+        .property(item_property!("item/{index}/preview", Object))
+        .property(item_property!("item/{index}/shapes", Array))
 }
 
 #[cfg(test)]

@@ -18777,19 +18777,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 27,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "item/{index}/category",
-     "item/{index}/mesh",
-     "item/{index}/mesh_cast_shadow",
-     "item/{index}/mesh_transform",
-     "item/{index}/name",
-     "item/{index}/navigation_layers",
-     "item/{index}/navigation_mesh",
-     "item/{index}/navigation_mesh_transform",
-     "item/{index}/preview",
-     "item/{index}/shapes"
-    ]
+    "implemented_properties": 10
    },
    "inherits": "Resource",
    "methods": [
@@ -18835,7 +18823,7 @@
     "item/{index}/shapes"
    ],
    "signals": [],
-   "status": "in_progress",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "MeshTexture": {
