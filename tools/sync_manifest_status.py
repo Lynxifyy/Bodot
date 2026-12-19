@@ -28,7 +28,9 @@ from pathlib import Path
 
 CLASS_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"|register_joint_class\(\s*"([^"]+)"')
 METHOD_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults)\(\s*"([^"]+)"')
-PROPERTY_RE = re.compile(r'(?:PropertyInfo::new\(|prop\(|property\()\s*"([^"]+)"')
+PROPERTY_RE = re.compile(
+    r'(?:PropertyInfo::new\(|prop\(|property\(|subdivision_property!\(|text_prop!\()\s*"([^"]+)"'
+)
 TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
 TABLE_METHOD_RE = re.compile(
     r'(?:"([a-z0-9_]+)", vec!\[|method(?:_with_defaults)?\(\s*"([a-z0-9_]+)")'

@@ -56,6 +56,9 @@ pub fn init_scene_classes() {
     crate::physics_3d_nodes::init_physics_3d_node_classes();
     crate::physics_3d_motion::init_physics_3d_motion_classes();
     crate::joints_3d::init_joint_3d_classes();
+    crate::primitive_mesh::init_primitive_mesh_classes();
+    crate::soft_body_3d::init_soft_body_3d_classes();
+    crate::surface_tool::init_surface_tool_classes();
     if class_db().class_exists("PackedScene") {
         return;
     }

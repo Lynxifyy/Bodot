@@ -147,8 +147,10 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       nodes, `PhysicsTestMotionParameters3D`/`Result3D` and `body_test_motion`.
 - [x] `Mesh`/`ArrayMesh`/`MeshInstance3D` resources and nodes, plus `SoftBody3D` on top of
       the soft-body server (mesh upload, pinned points, body lifetime, forces/impulses).
-- [ ] `SoftBody3D.pinned_points` node paths, `PrimitiveMesh` (plane/box/sphere/cylinder/
-      capsule/torus) and `ImmediateMesh`/`SurfaceTool`.
+- [x] `PrimitiveMesh` and its procedural subclasses (plane, quad, box, sphere, cylinder,
+      capsule, torus, prism, point, text), plus `SurfaceTool` and `ImmediateMesh`.
+- [ ] `SoftBody3D.pinned_points` node paths, `TextMesh` glyph generation (needs the font
+      stack) and `PrimitiveMesh` UV2/LOD parity.
 - [ ] AnimationPlayer/AnimationTree/Tween; all node types in `scene/2d|3d|gui|animation`.
 
 ### M8 — Modules
@@ -285,7 +287,7 @@ Landed: the `bodot-core` value/variant/container/IO layers, `Object`/`ClassDB`, 
 `.res`/`.scn`, the GDScript 2.0 front end and VM, the node/2D/GUI scene subset above, the
 M12 budget + terrain streamer, and the CLI.
 
-85 of 1112 classes are registered in `ClassDB` (9 verified, 76 in progress).
+98 of 1112 classes are registered in `ClassDB` (22 verified, 76 in progress).
 `PhysicsServer2D` (119/119) and `PhysicsServer3D` (177/177) are method-complete and verified
 by their own test modules; the 2D and 3D scene physics nodes sit on top of them.
 

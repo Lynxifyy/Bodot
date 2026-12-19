@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 5 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 18 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 0 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **9** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **22** |
 
 ## Upstream unit tests
 
@@ -524,7 +524,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `BoneSpaceAdjuster3D` | `SkeletonModifier3D` | 9 | 2 | 0 |
 | [ ] | `BoneTwistDisperser3D` | `SkeletonModifier3D` | 30 | 2 | 0 |
 | [~] | `BoxContainer` | `Container` | 1 | 3 | 0 |
-| [ ] | `BoxMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
+| [x] | `BoxMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
 | [ ] | `BoxOccluder3D` | `Occluder3D` | 0 | 1 | 0 |
 | [ ] | `BoxShape3D` | `Shape3D` | 0 | 1 | 0 |
 | [ ] | `Button` | `BaseButton` | 0 | 13 | 0 |
@@ -545,7 +545,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `CanvasLayer` | `Node` | 4 | 9 | 1 |
 | [ ] | `CanvasModulate` | `Node2D` | 0 | 1 | 0 |
 | [ ] | `CanvasTexture` | `Texture2D` | 0 | 8 | 0 |
-| [ ] | `CapsuleMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
+| [x] | `CapsuleMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
 | [~] | `CapsuleShape2D` | `Shape2D` | 0 | 3 | 0 |
 | [ ] | `CapsuleShape3D` | `Shape3D` | 0 | 3 | 0 |
 | [x] | `CenterContainer` | `Container` | 0 | 1 | 0 |
@@ -593,7 +593,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Curve3D` | `Resource` | 24 | 8 | 0 |
 | [ ] | `CurveTexture` | `Texture2D` | 0 | 4 | 0 |
 | [ ] | `CurveXYZTexture` | `Texture2D` | 0 | 5 | 0 |
-| [ ] | `CylinderMesh` | `PrimitiveMesh` | 0 | 7 | 0 |
+| [x] | `CylinderMesh` | `PrimitiveMesh` | 0 | 7 | 0 |
 | [ ] | `CylinderShape3D` | `Shape3D` | 0 | 2 | 0 |
 | [ ] | `DPITexture` | `Texture2D` | 5 | 6 | 0 |
 | [ ] | `DampedSpringJoint2D` | `Joint2D` | 0 | 4 | 0 |
@@ -648,7 +648,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `ImageTexture` | `Texture2D` | 4 | 1 | 0 |
 | [ ] | `ImageTexture3D` | `Texture3D` | 2 | 0 | 0 |
 | [ ] | `ImageTextureLayered` | `TextureLayered` | 2 | 0 | 0 |
-| [ ] | `ImmediateMesh` | `Mesh` | 10 | 0 | 0 |
+| [x] | `ImmediateMesh` | `Mesh` | 10 | 0 | 0 |
 | [ ] | `ImporterMesh` | `Resource` | 25 | 0 | 0 |
 | [ ] | `ImporterMeshInstance3D` | `Node3D` | 0 | 10 | 0 |
 | [ ] | `InstancePlaceholder` | `Node` | 3 | 0 | 0 |
@@ -753,9 +753,9 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PlaceholderTexture2DArray` | `PlaceholderTextureLayered` | 0 | 0 | 0 |
 | [ ] | `PlaceholderTexture3D` | `Texture3D` | 0 | 1 | 0 |
 | [ ] | `PlaceholderTextureLayered` | `TextureLayered` | 0 | 2 | 0 |
-| [ ] | `PlaneMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
+| [x] | `PlaneMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
 | [ ] | `PointLight2D` | `Light2D` | 0 | 4 | 0 |
-| [ ] | `PointMesh` | `PrimitiveMesh` | 0 | 0 | 0 |
+| [x] | `PointMesh` | `PrimitiveMesh` | 0 | 0 | 0 |
 | [ ] | `Polygon2D` | `Node2D` | 8 | 15 | 0 |
 | [ ] | `PolygonOccluder3D` | `Occluder3D` | 0 | 1 | 0 |
 | [ ] | `PolygonPathFinder` | `Resource` | 8 | 0 | 0 |
@@ -763,12 +763,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PopupMenu` | `Popup` | 76 | 26 | 4 |
 | [ ] | `PopupPanel` | `Popup` | 0 | 4 | 0 |
 | [ ] | `PortableCompressedTexture2D` | `Texture2D` | 5 | 3 | 0 |
-| [ ] | `PrimitiveMesh` | `Mesh` | 3 | 5 | 0 |
-| [ ] | `PrismMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
+| [x] | `PrimitiveMesh` | `Mesh` | 3 | 5 | 0 |
+| [x] | `PrismMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
 | [ ] | `ProceduralSkyMaterial` | `Material` | 0 | 14 | 0 |
 | [ ] | `ProgressBar` | `Range` | 0 | 4 | 0 |
 | [ ] | `PropertyTweener` | `Tweener` | 7 | 0 | 0 |
-| [ ] | `QuadMesh` | `PlaneMesh` | 0 | 2 | 0 |
+| [x] | `QuadMesh` | `PlaneMesh` | 0 | 2 | 0 |
 | [ ] | `QuadOccluder3D` | `Occluder3D` | 0 | 1 | 0 |
 | [ ] | `Range` | `Control` | 4 | 11 | 2 |
 | [ ] | `RayCast2D` | `Node2D` | 14 | 7 | 0 |
@@ -824,7 +824,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Slider` | `Range` | 0 | 7 | 2 |
 | [~] | `SliderJoint3D` | `Joint3D` | 2 | 22 | 0 |
 | [x] | `SoftBody3D` | `MeshInstance3D` | 15 | 13 | 0 |
-| [ ] | `SphereMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
+| [x] | `SphereMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
 | [ ] | `SphereOccluder3D` | `Occluder3D` | 0 | 1 | 0 |
 | [ ] | `SphereShape3D` | `Shape3D` | 0 | 1 | 0 |
 | [ ] | `SpinBox` | `Range` | 2 | 13 | 0 |
@@ -854,14 +854,14 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `SubViewport` | `Viewport` | 0 | 6 | 0 |
 | [ ] | `SubViewportContainer` | `Container` | 1 | 4 | 0 |
 | [ ] | `SubtweenTweener` | `Tweener` | 1 | 0 | 0 |
-| [ ] | `SurfaceTool` | `RefCounted` | 33 | 0 | 0 |
+| [x] | `SurfaceTool` | `RefCounted` | 33 | 0 | 0 |
 | [ ] | `SyntaxHighlighter` | `Resource` | 7 | 0 | 0 |
 | [ ] | `SystemFont` | `Font` | 0 | 17 | 0 |
 | [ ] | `TabBar` | `Control` | 32 | 20 | 8 |
 | [ ] | `TabContainer` | `Container` | 27 | 17 | 7 |
 | [ ] | `TextEdit` | `Control` | 161 | 50 | 7 |
 | [ ] | `TextLine` | `RefCounted` | 21 | 9 | 0 |
-| [ ] | `TextMesh` | `PrimitiveMesh` | 0 | 18 | 0 |
+| [x] | `TextMesh` | `PrimitiveMesh` | 0 | 18 | 0 |
 | [ ] | `TextParagraph` | `RefCounted` | 36 | 13 | 0 |
 | [ ] | `Texture` | `Resource` | 0 | 0 | 0 |
 | [~] | `Texture2D` | `Texture` | 23 | 0 | 0 |
@@ -880,7 +880,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Theme` | `Resource` | 70 | 3 | 0 |
 | [ ] | `ThemeDB` | `Object` | 2 | 6 | 1 |
 | [ ] | `Timer` | `Node` | 3 | 7 | 1 |
-| [ ] | `TorusMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
+| [x] | `TorusMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
 | [ ] | `TouchScreenButton` | `Node2D` | 1 | 9 | 2 |
 | [ ] | `Trail3D` | `LineBase3D` | 2 | 15 | 0 |
 | [ ] | `Tree` | `Control` | 40 | 18 | 15 |

@@ -1211,3 +1211,38 @@ Anything not listed is intended to match upstream exactly.
   registrations, so classes that use the `property` helper report their real
   property coverage (`ArrayMesh`, `MeshInstance3D` and `SoftBody3D` are
   `parity_verified`).
+
+## Primitive meshes, `SurfaceTool` and `ImmediateMesh` (2026-12-19)
+
+- `crates/bodot-scene/src/primitive_mesh.rs`: `PrimitiveMesh` plus `PlaneMesh`, `QuadMesh`,
+  `BoxMesh`, `SphereMesh`, `CylinderMesh`, `CapsuleMesh`, `TorusMesh`, `PrismMesh`,
+  `PointMesh` and `TextMesh`. Every subclass generates the surface arrays upstream's
+  `_create_mesh_array` returns (vertices, normals, tangents, uvs, optional uv2s, indices,
+  `primitive = TRIANGLES`) and stores them on the `Mesh` base state, so `get_aabb`,
+  `surface_get_arrays`, `create_trimesh_shape` and `MeshInstance3D` work unchanged.
+  `flip_faces` reverses the winding, `add_uv2`/`uv2_padding` add a padded second UV set,
+  `custom_aabb` overrides the computed bounds and `material` lands on the surface.
+  Subdivision counts follow upstream (`0` = one quad); `BoxMesh` subdivides each face by
+  its two axes; per-class defaults match upstream (`CylinderMesh.rings = 4`,
+  `CapsuleMesh.rings = 8`, `TorusMesh.rings = 64`, `QuadMesh.size = 1x1`).
+- Deviations: `TextMesh` stores and exposes all 18 properties but generates no geometry —
+  glyph meshes need the font rasterizer, which Bodot does not have yet. `PrismMesh`
+  ignores its subdivision properties (the triangular prism is emitted as 8 triangles).
+- `crates/bodot-scene/src/surface_tool.rs`: `SurfaceTool` (33 methods) and `ImmediateMesh`
+  (10 methods). `SurfaceTool` keeps the pending color/normal/tangent/uv state upstream
+  applies to the next `add_vertex`, can index, deindex, generate flat normals and tangents,
+  copy a surface out of a mesh (`create_from`, `create_from_arrays`,
+  `create_from_blend_shape`, `append_from`) and commits either to an `ArrayMesh`
+  (`commit`) or to the nine-element array `commit_to_arrays` returns. `ImmediateMesh`
+  accumulates a surface between `surface_begin`/`surface_end` and appends it to the mesh.
+- Deviations: `SurfaceTool` does not store custom channels, bones or skin weights
+  (`set_custom`, `set_bones`, `set_weights`, `set_skin_weight_count`,
+  `set_custom_format` are accepted and ignored, `get_custom_format` returns `0`), and
+  `generate_lod` returns the input indices unchanged.
+- Tests: `box_mesh_builds_six_quads_and_feeds_the_mesh_base`,
+  `flip_faces_reverses_the_winding`, `primitive_shapes_generate_triangle_surfaces`,
+  `text_and_point_meshes_register_without_geometry`,
+  `surface_tool_builds_an_indexed_quad`, `surface_tool_generates_normals_and_deindexes`,
+  `immediate_mesh_commits_surfaces` (536 workspace tests).
+- `tools/sync_manifest_status.py` also recognises `subdivision_property!("...")` and
+  `text_prop!("...")` registrations. 98 classes registered, 22 `parity_verified`.

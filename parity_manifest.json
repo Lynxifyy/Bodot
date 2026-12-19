@@ -4766,7 +4766,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 4
    },
    "inherits": "PrimitiveMesh",
    "methods": [],
@@ -4778,7 +4778,7 @@
     "subdivide_width"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "BoxOccluder3D": {
@@ -6051,7 +6051,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 4
    },
    "inherits": "PrimitiveMesh",
    "methods": [],
@@ -6063,7 +6063,7 @@
     "rings"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "CapsuleShape2D": {
@@ -8433,7 +8433,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 7
    },
    "inherits": "PrimitiveMesh",
    "methods": [],
@@ -8448,7 +8448,7 @@
     "top_radius"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "CylinderShape3D": {
@@ -16399,7 +16399,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 10,
     "implemented_properties": 0
    },
    "inherits": "Mesh",
@@ -16418,7 +16418,7 @@
    "name": "ImmediateMesh",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "ImporterMesh": {
@@ -26867,7 +26867,7 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 5
    },
    "inherits": "PrimitiveMesh",
    "methods": [],
@@ -26880,7 +26880,7 @@
     "subdivide_width"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "PointLight2D": {
@@ -26915,7 +26915,7 @@
    "name": "PointMesh",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Polygon2D": {
@@ -27207,8 +27207,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 3,
+    "implemented_properties": 5
    },
    "inherits": "Mesh",
    "methods": [
@@ -27225,7 +27225,7 @@
     "uv2_padding"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "PrismMesh": {
@@ -27233,7 +27233,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 5
    },
    "inherits": "PrimitiveMesh",
    "methods": [],
@@ -27246,7 +27246,7 @@
     "subdivide_width"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "ProceduralSkyMaterial": {
@@ -28401,7 +28401,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2
    },
    "inherits": "PlaneMesh",
    "methods": [],
@@ -28411,7 +28411,7 @@
     "size"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "QuadOccluder3D": {
@@ -34456,7 +34456,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 5
    },
    "inherits": "PrimitiveMesh",
    "methods": [],
@@ -34469,7 +34469,7 @@
     "rings"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "SphereOccluder3D": {
@@ -35805,7 +35805,7 @@
     "SKIN_8_WEIGHTS"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 33,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -35847,7 +35847,7 @@
    "name": "SurfaceTool",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "SyntaxHighlighter": {
@@ -36455,7 +36455,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 18
    },
    "inherits": "PrimitiveMesh",
    "methods": [],
@@ -36481,7 +36481,7 @@
     "width"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "TextParagraph": {
@@ -38386,7 +38386,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 4
    },
    "inherits": "PrimitiveMesh",
    "methods": [],
@@ -38398,7 +38398,7 @@
     "rings"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "TouchScreenButton": {
