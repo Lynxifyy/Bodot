@@ -173,8 +173,11 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] `GridMap` (cells, 24 orientations, octants, mesh/bake lists, collision bits).
 - [x] Indexed (`{index}`) property resolution in `Object::get/set/has_property`.
 - [x] `PhysicsServer3D.cast_motion` (sampled) used by `ShapeCast3D`/`SpringArm3D`.
-- [ ] 3D render nodes remaining: `Decal`, `GPUParticles3D`/`CPUParticles3D`,
-      `ReflectionProbe`, `VoxelGI`/`LightmapGI`, `NavigationRegion3D`.
+- [x] `Decal`, `ReflectionProbe`, `VoxelGI`, `LightmapGI`, `LightmapGIData`.
+- [x] `CPUParticles3D`, `GPUParticles3D` (configuration only, no simulation).
+- [x] Audio resources/players/listeners (no `AudioServer`, nothing audible).
+- [ ] 3D render nodes remaining: `NavigationRegion3D`; `AudioServer`; particle
+      simulation and draw passes.
 - [ ] `RenderingServer` camera/viewport notifications: `Camera3D` pushes its transform when
       its projection changes or it enters the tree; movement updates arrive with the
       transform-changed notification plumbing the Vulkan pass needs.

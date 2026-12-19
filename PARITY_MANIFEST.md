@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 2 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 2 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 46 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 49 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **51** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **54** |
 
 ## Upstream unit tests
 
@@ -313,8 +313,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | Status | Class | Inherits | Methods | Props | Signals |
 | --- | --- | --- | ---: | ---: | ---: |
 | [ ] | `AccessibilityServer` | `Object` | 75 | 0 | 0 |
-| [ ] | `AudioBusLayout` | `Resource` | 0 | 0 | 0 |
-| [ ] | `AudioEffect` | `Resource` | 1 | 0 | 0 |
+| [~] | `AudioBusLayout` | `Resource` | 0 | 0 | 0 |
+| [~] | `AudioEffect` | `Resource` | 1 | 0 | 0 |
 | [ ] | `AudioEffectAmplify` | `AudioEffect` | 0 | 2 | 0 |
 | [ ] | `AudioEffectBandLimitFilter` | `AudioEffectFilter` | 0 | 0 | 0 |
 | [ ] | `AudioEffectBandPassFilter` | `AudioEffectFilter` | 0 | 0 | 0 |
@@ -496,21 +496,21 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `ArrayOccluder3D` | `Occluder3D` | 1 | 2 | 0 |
 | [ ] | `AspectRatioContainer` | `Container` | 0 | 4 | 0 |
 | [ ] | `AtlasTexture` | `Texture2D` | 0 | 5 | 0 |
-| [ ] | `AudioListener2D` | `Node2D` | 3 | 0 | 0 |
-| [ ] | `AudioListener3D` | `Node3D` | 4 | 1 | 0 |
-| [ ] | `AudioStream` | `Resource` | 16 | 0 | 1 |
+| [~] | `AudioListener2D` | `Node2D` | 3 | 0 | 0 |
+| [x] | `AudioListener3D` | `Node3D` | 4 | 1 | 0 |
+| [x] | `AudioStream` | `Resource` | 16 | 0 | 1 |
 | [ ] | `AudioStreamGenerator` | `AudioStream` | 0 | 3 | 0 |
 | [ ] | `AudioStreamGeneratorPlayback` | `AudioStreamPlaybackResampled` | 6 | 0 | 0 |
 | [ ] | `AudioStreamMicrophone` | `AudioStream` | 0 | 0 | 0 |
 | [ ] | `AudioStreamPlayback` | `RefCounted` | 19 | 0 | 0 |
 | [ ] | `AudioStreamPlaybackPolyphonic` | `AudioStreamPlayback` | 5 | 0 | 0 |
 | [ ] | `AudioStreamPlaybackResampled` | `AudioStreamPlayback` | 3 | 0 | 0 |
-| [ ] | `AudioStreamPlayer` | `Node` | 6 | 11 | 1 |
-| [ ] | `AudioStreamPlayer2D` | `Node2D` | 6 | 14 | 1 |
-| [ ] | `AudioStreamPlayer3D` | `Node3D` | 6 | 22 | 1 |
+| [~] | `AudioStreamPlayer` | `Node` | 6 | 11 | 1 |
+| [~] | `AudioStreamPlayer2D` | `Node2D` | 6 | 14 | 1 |
+| [~] | `AudioStreamPlayer3D` | `Node3D` | 6 | 22 | 1 |
 | [ ] | `AudioStreamPolyphonic` | `AudioStream` | 0 | 1 | 0 |
-| [ ] | `AudioStreamRandomizer` | `AudioStream` | 7 | 7 | 0 |
-| [ ] | `AudioStreamWAV` | `AudioStream` | 3 | 8 | 0 |
+| [~] | `AudioStreamRandomizer` | `AudioStream` | 7 | 7 | 0 |
+| [x] | `AudioStreamWAV` | `AudioStream` | 3 | 8 | 0 |
 | [ ] | `AwaitTweener` | `Tweener` | 1 | 0 | 0 |
 | [ ] | `BackBufferCopy` | `Node2D` | 0 | 2 | 0 |
 | [ ] | `BaseButton` | `Control` | 6 | 11 | 4 |

@@ -2670,7 +2670,7 @@
    "name": "AudioBusLayout",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "AudioEffect": {
@@ -2678,7 +2678,10 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "_instantiate"
+    ]
    },
    "inherits": "Resource",
    "methods": [
@@ -2687,7 +2690,7 @@
    "name": "AudioEffect",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "servers"
   },
   "AudioEffectAmplify": {
@@ -3296,7 +3299,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 3,
     "implemented_properties": 0
    },
    "inherits": "Node2D",
@@ -3308,7 +3311,7 @@
    "name": "AudioListener2D",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "AudioListener3D": {
@@ -3319,8 +3322,8 @@
     "DOPPLER_TRACKING_PHYSICS_STEP"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 4,
+    "implemented_properties": 1
    },
    "inherits": "Node3D",
    "methods": [
@@ -3334,7 +3337,7 @@
     "doppler_tracking"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "AudioSample": {
@@ -3453,7 +3456,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 16,
     "implemented_properties": 0
    },
    "inherits": "Resource",
@@ -3480,7 +3483,7 @@
    "signals": [
     "parameter_list_changed"
    ],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "AudioStreamGenerator": {
@@ -3800,7 +3803,15 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 11,
+    "missing_methods": [
+     "get_playback_position",
+     "get_stream_playback",
+     "has_stream_playback",
+     "play",
+     "seek",
+     "stop"
+    ]
    },
    "inherits": "Node",
    "methods": [
@@ -3828,7 +3839,7 @@
    "signals": [
     "finished"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "AudioStreamPlayer2D": {
@@ -3836,7 +3847,15 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 14,
+    "missing_methods": [
+     "get_playback_position",
+     "get_stream_playback",
+     "has_stream_playback",
+     "play",
+     "seek",
+     "stop"
+    ]
    },
    "inherits": "Node2D",
    "methods": [
@@ -3867,7 +3886,7 @@
    "signals": [
     "finished"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "AudioStreamPlayer3D": {
@@ -3883,7 +3902,15 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 22,
+    "missing_methods": [
+     "get_playback_position",
+     "get_stream_playback",
+     "has_stream_playback",
+     "play",
+     "seek",
+     "stop"
+    ]
    },
    "inherits": "Node3D",
    "methods": [
@@ -3922,7 +3949,7 @@
    "signals": [
     "finished"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "AudioStreamPlaylist": {
@@ -3976,8 +4003,12 @@
     "PLAYBACK_SEQUENTIAL"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 7,
+    "implemented_properties": 5,
+    "missing_properties": [
+     "stream_{index}/stream",
+     "stream_{index}/weight"
+    ]
    },
    "inherits": "AudioStream",
    "methods": [
@@ -4000,7 +4031,7 @@
     "streams_count"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "AudioStreamSynchronized": {
@@ -4040,8 +4071,8 @@
     "LOOP_PINGPONG"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 3,
+    "implemented_properties": 8
    },
    "inherits": "AudioStream",
    "methods": [
@@ -4061,7 +4092,7 @@
     "tags"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "AwaitTweener": {

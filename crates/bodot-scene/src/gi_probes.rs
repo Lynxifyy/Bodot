@@ -152,7 +152,7 @@ fn m_add_user(object: &mut Object, args: &[Variant]) -> Result<Variant, String> 
         _ => -1,
     };
     if let Some(state) = object.state_mut::<LightmapGIDataState>() {
-        let mut users = match state.values.get("users").cloned() {
+        let users = match state.values.get("users").cloned() {
             Some(Variant::Array(users)) => users,
             _ => Array::new(),
         };

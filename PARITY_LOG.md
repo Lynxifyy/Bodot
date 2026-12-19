@@ -1345,3 +1345,20 @@ Deviations:
 - `ShapeCast3D` uses `cast_motion` for the fractions and `intersect_shape` at the
   first overlapping sample for the hit list; `SpringArm3D` sweeps its `shape` with
   `cast_motion` when one is set and falls back to a ray otherwise.
+
+## 2026-12-19 — Particles and audio
+
+- `CPUParticles3D`/`GPUParticles3D` expose their full property surfaces and the
+  parameter triplets (`get/set_param_{min,max,curve}` map the 12 `PARAM_*` ids to
+  `<name>_min`/`_max`/`_curve`). No emission or draw pass runs: `restart`,
+  `request_particles_process` and `emit_particle` only record state, and
+  `get_stream_playback`-style RIDs are absent.
+- Audio: `AudioStream`, `AudioStreamWAV` (RIFF parse/write, `get_length` from the
+  sample count), `AudioStreamRandomizer`, `AudioStreamPlayer`(+`2D`/`3D`),
+  `AudioListener2D`/`3D`, `AudioEffect`, `AudioBusLayout`.
+- **`AudioServer` is not implemented**, so there are no buses, effects or mixing:
+  players track `playing`/position locally, `has_stream_playback` reports the
+  flag, and `get_stream_playback` returns null. Nothing is audible.
+- The shared `prop_class!` macro now lives in `bodot_scene::props` and keys its
+  bag by `String` so dynamic property names (particle params, randomizer
+  streams) can be stored.
