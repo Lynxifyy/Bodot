@@ -46,6 +46,10 @@ BAG_PROPS_RE = re.compile(
     re.S,
 )
 STR_LIST_RE = re.compile(r'"([^"]+)"')
+# `fn reg_name() { ... ClassInfo::new("X" ...) ... for ... in X_ROWS ... }`
+BAG_FN_RE = re.compile(r"fn reg_\w+\(\)\s*\{(.*?)\n\}", re.S)
+BAG_FN_CLASS_RE = re.compile(r'ClassInfo::new\("([^"]+)"')
+BAG_FN_ROWS_RE = re.compile(r'in ([A-Z0-9_]+_ROWS)')
 TABLE_METHOD_RE = re.compile(
     r'(?:"([a-z0-9_]+)", vec!\[|method(?:_with_defaults)?\(\s*"([a-z0-9_]+)")'
 )
@@ -89,6 +93,26 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
                 )
                 if table:
                     entry["methods"].update(BAG_ROW_RE.findall(table.group(1)))
+                entry["files"].add(path.name)
+            for body in BAG_FN_RE.findall(text):
+                class_match = BAG_FN_CLASS_RE.search(body)
+                rows_match = BAG_FN_ROWS_RE.search(body)
+                if not (class_match and rows_match):
+                    continue
+                entry = registered.setdefault(
+                    class_match.group(1),
+                    {"methods": set(), "properties": set(), "files": set()},
+                )
+                table = re.search(
+                    r"const %s: &\[Row\] = &\[(.*?)\n\];" % rows_match.group(1),
+                    text,
+                    re.S,
+                )
+                if table:
+                    entry["methods"].update(BAG_ROW_RE.findall(table.group(1)))
+                entry["properties"].update(
+                    re.findall(r'property\(\s*"([^"]+)"', body)
+                )
                 entry["files"].add(path.name)
             generated = crates / "bodot-scene" / "src" / "project_settings_props.rs"
             for class_name, const_name in BAG_PROPS_RE.findall(text):

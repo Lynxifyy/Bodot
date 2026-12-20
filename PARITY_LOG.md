@@ -1529,3 +1529,19 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
   registry (locale + `get_message` lookup for `translate`), plural selection,
   pseudolocalization, number formatting/parsing, small ISO tables for
   languages/countries/scripts. `find_translations` returns an empty dictionary.
+
+## 2026-12-19 — ResourceUID, Marshalls, HashingContext, DirAccess (59 methods)
+
+- `ResourceUID` (12): base32 `uid://` text conversion, id/path registry
+  (add/remove/has/get/set, path_to_uid/uid_to_path, ensure_path, create_id).
+- `Marshalls` (6): base64 encode/decode for raw bytes, UTF-8 and variants
+  (variants go through the JSON stringifier).
+- `HashingContext` (3): start/update/finish with a from-scratch SHA-256.
+  MD5 and SHA-1 report an empty digest (documented).
+- `DirAccess` (38 + 2 properties): real `std::fs` access — open/change_dir,
+  listing (`get_files`/`get_directories`, `list_dir_begin`/`get_next`),
+  make_dir(+recursive, +absolute), remove/rename/copy, symlinks, case
+  sensitivity, equivalence, temp files. `include_hidden` and
+  `include_navigational` are real properties that filter listings.
+  Drive queries report a single `/` drive, `get_space_left` is 0 and
+  `is_bundle` is false (no PCK mounting yet).

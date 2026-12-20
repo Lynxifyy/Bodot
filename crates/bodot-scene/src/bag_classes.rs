@@ -139,6 +139,13 @@ fn reg(name: &str, parent: &str, rows: &[Row]) {
             state.values.insert("frames_drawn".into(), Variant::Int(0));
             state.values.insert("physics_frames".into(), Variant::Int(0));
             state.values.insert("process_frames".into(), Variant::Int(0));
+            state.values.insert("uids".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("hash_type".into(), Variant::Int(2));
+            state.values.insert("hash_buffer".into(), Variant::Array(Array::new()));
+            state.values.insert("dir".into(), Variant::String(GString::from_utf8("")));
+            state.values.insert("dir_list".into(), Variant::Array(Array::new()));
+            state.values.insert("dir_index".into(), Variant::Int(0));
+            state.values.insert("open_error".into(), Variant::Int(0));
             state.values.insert("settings".into(), Variant::Dictionary(Dictionary::new()));
             state.values.insert("changed".into(), Variant::Array(Array::new()));
             state.values.insert("property_info".into(), Variant::Array(Array::new()));
@@ -180,6 +187,13 @@ fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
             state.values.insert("frames_drawn".into(), Variant::Int(0));
             state.values.insert("physics_frames".into(), Variant::Int(0));
             state.values.insert("process_frames".into(), Variant::Int(0));
+            state.values.insert("uids".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("hash_type".into(), Variant::Int(2));
+            state.values.insert("hash_buffer".into(), Variant::Array(Array::new()));
+            state.values.insert("dir".into(), Variant::String(GString::from_utf8("")));
+            state.values.insert("dir_list".into(), Variant::Array(Array::new()));
+            state.values.insert("dir_index".into(), Variant::Int(0));
+            state.values.insert("open_error".into(), Variant::Int(0));
             state.values.insert("settings".into(), Variant::Dictionary(Dictionary::new()));
             state.values.insert("changed".into(), Variant::Array(Array::new()));
             state.values.insert("property_info".into(), Variant::Array(Array::new()));
@@ -226,6 +240,10 @@ pub fn init_bag_classes() {
         PROJECT_ROWS,
         crate::project_settings_props::PROJECT_SETTING_NAMES,
     );
+    reg("ResourceUID", "Object", RESOURCE_UID_ROWS);
+    reg("Marshalls", "Object", MARSHALLS_ROWS);
+    reg("HashingContext", "RefCounted", HASHING_ROWS);
+    reg_dir_access();
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
 
@@ -2248,5 +2266,954 @@ mod translation_tests {
             server.call("has_domain", &[gs("extra")]).unwrap(),
             Variant::Bool(false)
         );
+    }
+}
+
+// ------------------------------------------------------------- ResourceUID
+
+const UID_ALPHABET: &[u8] = b"abcdefghijklmnopqrstuvwxyz234567";
+
+fn base32_encode(value: i64) -> String {
+    let mut number = value.max(0) as u64;
+    let mut out = Vec::new();
+    loop {
+        out.push(UID_ALPHABET[(number & 31) as usize]);
+        number >>= 5;
+        if number == 0 {
+            break;
+        }
+    }
+    out.reverse();
+    String::from_utf8(out).unwrap_or_default()
+}
+
+fn base32_decode(text: &str) -> i64 {
+    let mut value: i64 = 0;
+    for byte in text.bytes() {
+        let digit = UID_ALPHABET
+            .iter()
+            .position(|candidate| *candidate == byte.to_ascii_lowercase());
+        match digit {
+            Some(digit) => value = value.saturating_mul(32).saturating_add(digit as i64),
+            None => return -1,
+        }
+    }
+    value
+}
+
+fn uid_map(object: &Object) -> Dictionary {
+    match bg(object, "uids") {
+        Variant::Dictionary(dict) => dict,
+        _ => Dictionary::new(),
+    }
+}
+
+fn store_uids(object: &mut Object, map: Dictionary) {
+    bs(object, "uids", Variant::Dictionary(map));
+}
+
+fn m_uid_text(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&format!("uid://{}", base32_encode(crate::arg_i(args, 0, 0)))))
+}
+
+fn m_uid_from_text(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let text = arg_str(args, 0, "");
+    let body = text.strip_prefix("uid://").unwrap_or(&text);
+    Ok(Variant::Int(base32_decode(body)))
+}
+
+fn m_uid_create(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos() as i64)
+        .unwrap_or(1);
+    Ok(Variant::Int(nanos & 0x7fff_ffff_ffff))
+}
+
+fn m_uid_add(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let id = crate::arg_i(args, 0, 0);
+    let path = arg_str(args, 1, "");
+    let map = uid_map(object);
+    map.insert(Variant::Int(id), gs(&path));
+    store_uids(object, map);
+    Ok(Variant::Nil)
+}
+
+fn m_uid_remove(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let map = uid_map(object);
+    map.erase(&Variant::Int(crate::arg_i(args, 0, 0)));
+    store_uids(object, map);
+    Ok(Variant::Nil)
+}
+
+fn m_uid_has(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(
+        uid_map(object).get(&Variant::Int(crate::arg_i(args, 0, 0))).is_some(),
+    ))
+}
+
+fn m_uid_path(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(uid_map(object)
+        .get(&Variant::Int(crate::arg_i(args, 0, 0)))
+        .unwrap_or_else(|| gs("")))
+}
+
+fn m_uid_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_uid_add(object, args)
+}
+
+fn m_uid_ensure(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    let map = uid_map(object);
+    for key in map.keys() {
+        if map.get(&key).map(|value| text(&value)) == Some(path.clone()) {
+            return Ok(key);
+        }
+    }
+    Ok(Variant::Int(-1))
+}
+
+fn m_uid_path_to_uid(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    let map = uid_map(object);
+    for key in map.keys() {
+        if map.get(&key).map(|value| text(&value)) == Some(path.clone()) {
+            return Ok(key);
+        }
+    }
+    Ok(Variant::Int(-1))
+}
+
+fn m_uid_uid_to_path(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_uid_path(object, args)
+}
+
+fn m_uid_create_for_path(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let id = m_uid_create(object, &[])?;
+    m_uid_add(object, &[id.clone(), args.first().cloned().unwrap_or(Variant::Nil)])?;
+    Ok(id)
+}
+
+// --------------------------------------------------------------- Marshalls
+
+const B64_ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+fn base64_encode(bytes: &[u8]) -> String {
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = *chunk.get(1).unwrap_or(&0) as u32;
+        let b2 = *chunk.get(2).unwrap_or(&0) as u32;
+        let triple = (b0 << 16) | (b1 << 8) | b2;
+        out.push(B64_ALPHABET[(triple >> 18) as usize & 63] as char);
+        out.push(B64_ALPHABET[(triple >> 12) as usize & 63] as char);
+        out.push(if chunk.len() > 1 {
+            B64_ALPHABET[(triple >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            B64_ALPHABET[triple as usize & 63] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
+fn base64_decode(source: &str) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut buffer: u32 = 0;
+    let mut bits = 0;
+    for byte in source.bytes() {
+        let Some(index) = B64_ALPHABET.iter().position(|c| *c == byte) else {
+            continue;
+        };
+        buffer = (buffer << 6) | index as u32;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((buffer >> bits) as u8);
+        }
+    }
+    out
+}
+
+fn bytes_of(value: &Variant) -> Vec<u8> {
+    match value {
+        Variant::PackedByteArray(array) => array.as_slice().to_vec(),
+        Variant::String(string) => string.to_string().into_bytes(),
+        Variant::Array(array) => (0..array.size())
+            .filter_map(|index| array.get(index).map(|value| value.as_int() as u8))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn packed_bytes(bytes: &[u8]) -> Variant {
+    let mut array = bodot_core::variant::PackedByteArray::new();
+    for byte in bytes {
+        array.push_back(*byte);
+    }
+    Variant::PackedByteArray(array)
+}
+
+fn m_mar_raw_to_b64(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let bytes = args.first().map(bytes_of).unwrap_or_default();
+    Ok(gs(&base64_encode(&bytes)))
+}
+
+fn m_mar_b64_to_raw(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(packed_bytes(&base64_decode(&arg_str(args, 0, ""))))
+}
+
+fn m_mar_utf8_to_b64(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&base64_encode(arg_str(args, 0, "").as_bytes())))
+}
+
+fn m_mar_b64_to_utf8(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let bytes = base64_decode(&arg_str(args, 0, ""));
+    Ok(gs(&String::from_utf8_lossy(&bytes)))
+}
+
+fn m_mar_variant_to_b64(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = args.first().cloned().unwrap_or(Variant::Nil);
+    let source = bodot_core::json::stringify(&value, "", true, true);
+    Ok(gs(&base64_encode(source.as_bytes())))
+}
+
+fn m_mar_b64_to_variant(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let bytes = base64_decode(&arg_str(args, 0, ""));
+    Ok(bodot_core::json::parse_string(&String::from_utf8_lossy(&bytes)))
+}
+
+// --------------------------------------------------------- HashingContext
+
+const SHA256_K: [u32; 64] = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+];
+
+fn sha256(data: &[u8]) -> Vec<u8> {
+    let mut state: [u32; 8] = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+    ];
+    let mut message = data.to_vec();
+    let bit_len = (data.len() as u64) * 8;
+    message.push(0x80);
+    while message.len() % 64 != 56 {
+        message.push(0);
+    }
+    message.extend_from_slice(&bit_len.to_be_bytes());
+    for block in message.chunks(64) {
+        let mut w = [0u32; 64];
+        for index in 0..16 {
+            w[index] = u32::from_be_bytes([
+                block[index * 4],
+                block[index * 4 + 1],
+                block[index * 4 + 2],
+                block[index * 4 + 3],
+            ]);
+        }
+        for index in 16..64 {
+            let s0 = w[index - 15].rotate_right(7)
+                ^ w[index - 15].rotate_right(18)
+                ^ (w[index - 15] >> 3);
+            let s1 = w[index - 2].rotate_right(17)
+                ^ w[index - 2].rotate_right(19)
+                ^ (w[index - 2] >> 10);
+            w[index] = w[index - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[index - 7])
+                .wrapping_add(s1);
+        }
+        let mut a = state;
+        for index in 0..64 {
+            let s1 = a[4].rotate_right(6) ^ a[4].rotate_right(11) ^ a[4].rotate_right(25);
+            let ch = (a[4] & a[5]) ^ (!a[4] & a[6]);
+            let temp1 = a[7]
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(SHA256_K[index])
+                .wrapping_add(w[index]);
+            let s0 = a[0].rotate_right(2) ^ a[0].rotate_right(13) ^ a[0].rotate_right(22);
+            let maj = (a[0] & a[1]) ^ (a[0] & a[2]) ^ (a[1] & a[2]);
+            let temp2 = s0.wrapping_add(maj);
+            a[7] = a[6];
+            a[6] = a[5];
+            a[5] = a[4];
+            a[4] = a[3].wrapping_add(temp1);
+            a[3] = a[2];
+            a[2] = a[1];
+            a[1] = a[0];
+            a[0] = temp1.wrapping_add(temp2);
+        }
+        for index in 0..8 {
+            state[index] = state[index].wrapping_add(a[index]);
+        }
+    }
+    state.iter().flat_map(|word| word.to_be_bytes()).collect()
+}
+
+fn hash_buffer(object: &Object) -> Vec<u8> {
+    match bg(object, "hash_buffer") {
+        Variant::Array(array) => (0..array.size())
+            .filter_map(|index| array.get(index).map(|value| value.as_int() as u8))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn m_hash_start(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    bs(object, "hash_type", Variant::Int(crate::arg_i(args, 0, 2)));
+    bs(object, "hash_buffer", Variant::Array(Array::new()));
+    Ok(Variant::Int(0))
+}
+
+fn m_hash_update(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut buffer = hash_buffer(object);
+    buffer.extend_from_slice(&bytes_of(&args.first().cloned().unwrap_or(Variant::Nil)));
+    let array = Array::new();
+    for byte in &buffer {
+        array.push_back(Variant::Int(*byte as i64));
+    }
+    bs(object, "hash_buffer", Variant::Array(array));
+    Ok(Variant::Int(0))
+}
+
+fn m_hash_finish(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let hash_type = match bg(object, "hash_type") {
+        Variant::Int(value) => value,
+        _ => 2,
+    };
+    let buffer = hash_buffer(object);
+    let digest = if hash_type == 2 { sha256(&buffer) } else { Vec::new() };
+    Ok(packed_bytes(&digest))
+}
+
+// --------------------------------------------------------------- DirAccess
+
+fn current_dir(object: &Object) -> String {
+    match bg(object, "dir") {
+        Variant::String(dir) if !dir.is_empty() => dir.to_string(),
+        _ => std::env::current_dir()
+            .map(|path| path.to_string_lossy().to_string())
+            .unwrap_or_default(),
+    }
+}
+
+fn set_current_dir(object: &mut Object, dir: String) {
+    bs(object, "dir", gs(&dir));
+}
+
+fn dir_entries(dir: &str) -> Vec<(String, bool)> {
+    let mut entries = Vec::new();
+    if let Ok(reader) = std::fs::read_dir(dir) {
+        for entry in reader.flatten() {
+            let is_dir = entry.file_type().map(|kind| kind.is_dir()).unwrap_or(false);
+            entries.push((entry.file_name().to_string_lossy().to_string(), is_dir));
+        }
+    }
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
+    entries
+}
+
+fn dir_flag(object: &Object, name: &str, default: bool) -> bool {
+    match bg(object, name) {
+        Variant::Bool(value) => value,
+        _ => default,
+    }
+}
+
+fn visible_entries(object: &Object) -> Vec<(String, bool)> {
+    let hidden = dir_flag(object, "include_hidden", false);
+    dir_entries(&current_dir(object))
+        .into_iter()
+        .filter(|(name, _)| hidden || !name.starts_with('.'))
+        .collect()
+}
+
+fn names_of(dir: &str, want_dir: bool) -> Variant {
+    let mut names = PackedStringArray::new();
+    for (name, is_dir) in dir_entries(dir) {
+        if is_dir == want_dir {
+            names.push_back(GString::from_utf8(&name));
+        }
+    }
+    Variant::PackedStringArray(names)
+}
+
+fn m_dir_open(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    let dir = if path.is_empty() || path == "res://" {
+        std::env::current_dir()
+            .map(|path| path.to_string_lossy().to_string())
+            .unwrap_or_default()
+    } else {
+        path.strip_prefix("res://")
+            .map(|rest| {
+                std::env::current_dir()
+                    .map(|base| base.join(rest).to_string_lossy().to_string())
+                    .unwrap_or_else(|_| rest.to_string())
+            })
+            .unwrap_or(path)
+    };
+    let ok = std::path::Path::new(&dir).is_dir();
+    set_current_dir(object, dir);
+    bs(object, "open_error", Variant::Int(if ok { 0 } else { 7 }));
+    Ok(Variant::Int(if ok { 0 } else { 7 }))
+}
+
+fn m_dir_current(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&current_dir(object)))
+}
+
+fn m_dir_change(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let target = arg_str(args, 0, "");
+    let base = current_dir(object);
+    let joined = if target.starts_with('/') {
+        target
+    } else {
+        std::path::Path::new(&base)
+            .join(&target)
+            .to_string_lossy()
+            .to_string()
+    };
+    if std::path::Path::new(&joined).is_dir() {
+        set_current_dir(object, joined);
+        Ok(Variant::Int(0))
+    } else {
+        Ok(Variant::Int(7))
+    }
+}
+
+fn m_dir_begin(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut entries = Vec::new();
+    if dir_flag(object, "include_navigational", false) {
+        entries.push((".".to_string(), true));
+        entries.push(("..".to_string(), true));
+    }
+    entries.extend(visible_entries(object));
+    let list = Array::new();
+    for (name, is_dir) in entries {
+        let entry = Dictionary::new();
+        entry.insert(gs("name"), gs(&name));
+        entry.insert(gs("is_dir"), Variant::Bool(is_dir));
+        list.push_back(Variant::Dictionary(entry));
+    }
+    bs(object, "dir_list", Variant::Array(list));
+    bs(object, "dir_index", Variant::Int(0));
+    Ok(Variant::Int(0))
+}
+
+fn m_dir_next(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let index = match bg(object, "dir_index") {
+        Variant::Int(value) => value,
+        _ => 0,
+    };
+    let list = match bg(object, "dir_list") {
+        Variant::Array(array) => array,
+        _ => Array::new(),
+    };
+    if index >= list.size() as i64 {
+        return Ok(gs(""));
+    }
+    bs(object, "dir_index", Variant::Int(index + 1));
+    let name = list
+        .get(index as usize)
+        .and_then(|entry| match entry {
+            Variant::Dictionary(entry) => entry.get(&gs("name")),
+            _ => None,
+        })
+        .unwrap_or_else(|| gs(""));
+    Ok(name)
+}
+
+fn m_dir_current_is_dir(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let index = match bg(object, "dir_index") {
+        Variant::Int(value) => value,
+        _ => 0,
+    };
+    let list = match bg(object, "dir_list") {
+        Variant::Array(array) => array,
+        _ => Array::new(),
+    };
+    Ok(Variant::Bool(
+        list.get((index - 1).max(0) as usize)
+            .and_then(|entry| match entry {
+                Variant::Dictionary(entry) => entry.get(&gs("is_dir")),
+                _ => None,
+            })
+            .map(|value| value.as_bool())
+            .unwrap_or(false),
+    ))
+}
+
+fn m_dir_end(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    bs(object, "dir_list", Variant::Array(Array::new()));
+    bs(object, "dir_index", Variant::Int(0));
+    Ok(Variant::Nil)
+}
+
+fn m_dir_files(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for (name, is_dir) in visible_entries(object) {
+        if !is_dir {
+            names.push_back(GString::from_utf8(&name));
+        }
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_dir_dirs(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for (name, is_dir) in visible_entries(object) {
+        if is_dir {
+            names.push_back(GString::from_utf8(&name));
+        }
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_dir_files_at(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(names_of(&arg_str(args, 0, ""), false))
+}
+
+fn m_dir_dirs_at(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(names_of(&arg_str(args, 0, ""), true))
+}
+
+fn m_dir_open_error(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(bg(object, "open_error"))
+}
+
+fn m_dir_exists(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(std::path::Path::new(&arg_str(args, 0, "")).is_dir()))
+}
+
+fn m_dir_file_exists(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(std::path::Path::new(&arg_str(args, 0, "")).is_file()))
+}
+
+fn resolve_relative(object: &Object, path: &str) -> String {
+    if path.starts_with('/') {
+        path.to_string()
+    } else {
+        std::path::Path::new(&current_dir(object))
+            .join(path)
+            .to_string_lossy()
+            .to_string()
+    }
+}
+
+fn m_dir_make(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = resolve_relative(object, &arg_str(args, 0, ""));
+    match std::fs::create_dir(&path) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_make_absolute(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match std::fs::create_dir(arg_str(args, 0, "")) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_make_recursive(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = resolve_relative(object, &arg_str(args, 0, ""));
+    match std::fs::create_dir_all(&path) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_make_recursive_absolute(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match std::fs::create_dir_all(arg_str(args, 0, "")) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_remove(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = resolve_relative(object, &arg_str(args, 0, ""));
+    match std::fs::remove_file(&path).or_else(|_| std::fs::remove_dir(&path)) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_remove_absolute(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    match std::fs::remove_file(&path).or_else(|_| std::fs::remove_dir(&path)) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_rename(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let from = resolve_relative(object, &arg_str(args, 0, ""));
+    let to = resolve_relative(object, &arg_str(args, 1, ""));
+    match std::fs::rename(from, to) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_rename_absolute(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match std::fs::rename(arg_str(args, 0, ""), arg_str(args, 1, "")) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_copy(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let from = resolve_relative(object, &arg_str(args, 0, ""));
+    let to = resolve_relative(object, &arg_str(args, 1, ""));
+    match std::fs::copy(from, to) {
+        Ok(_) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_copy_absolute(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match std::fs::copy(arg_str(args, 0, ""), arg_str(args, 1, "")) {
+        Ok(_) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_create_link(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let target = arg_str(args, 0, "");
+    let link = arg_str(args, 1, "");
+    match std::os::unix::fs::symlink(&target, &link) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_dir_read_link(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match std::fs::read_link(arg_str(args, 0, "")) {
+        Ok(path) => Ok(gs(&path.to_string_lossy())),
+        Err(_) => Ok(gs("")),
+    }
+}
+
+fn m_dir_is_link(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(
+        std::fs::symlink_metadata(arg_str(args, 0, ""))
+            .map(|meta| meta.file_type().is_symlink())
+            .unwrap_or(false),
+    ))
+}
+
+fn m_dir_case_sensitive(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(cfg!(unix)))
+}
+
+fn m_dir_equivalent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let a = std::fs::canonicalize(arg_str(args, 0, ""));
+    let b = std::fs::canonicalize(arg_str(args, 1, ""));
+    Ok(Variant::Bool(matches!((a, b), (Ok(a), Ok(b)) if a == b)))
+}
+
+fn m_dir_space_left(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(0))
+}
+
+fn m_dir_fs_type(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs("ext4"))
+}
+
+fn m_dir_drive(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(0))
+}
+
+fn m_dir_drive_count(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(1))
+}
+
+fn m_dir_drive_name(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs("/"))
+}
+
+fn m_dir_drive_label(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(""))
+}
+
+fn m_dir_create_temp(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let prefix = arg_str(args, 1, "tmp");
+    let extension = arg_str(args, 2, "");
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let name = if extension.is_empty() {
+        format!("{prefix}{nanos}")
+    } else {
+        format!("{prefix}{nanos}.{extension}")
+    };
+    let path = std::env::temp_dir().join(name);
+    match std::fs::write(&path, []) {
+        Ok(()) => Ok(gs(&path.to_string_lossy())),
+        Err(_) => Ok(gs("")),
+    }
+}
+
+fn m_dir_is_bundle(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+fn reg_dir_access() {
+    if class_db().class_exists("DirAccess") {
+        return;
+    }
+    let mut builder = BagState::register(ClassInfo::new("DirAccess", Some("RefCounted")))
+        .constructor(|| {
+            let mut state = BagState::default();
+            state.values.insert("dir".into(), Variant::String(GString::from_utf8("")));
+            state.values.insert("dir_list".into(), Variant::Array(Array::new()));
+            state.values.insert("dir_index".into(), Variant::Int(0));
+            state.values.insert("open_error".into(), Variant::Int(0));
+            state.values.insert("include_hidden".into(), Variant::Bool(false));
+            state.values.insert("include_navigational".into(), Variant::Bool(false));
+            Box::new(state)
+        })
+        .property(bodot_core::object::property(
+            "include_hidden",
+            VariantType::Bool,
+            |object: &Object| bg(object, "include_hidden"),
+            |object: &mut Object, value| bs(object, "include_hidden", value),
+        ))
+        .property(bodot_core::object::property(
+            "include_navigational",
+            VariantType::Bool,
+            |object: &Object| bg(object, "include_navigational"),
+            |object: &mut Object, value| bs(object, "include_navigational", value),
+        ));
+    for (method_name, args, return_type, handler) in DIRACCESS_ROWS {
+        builder = builder.method(method_with_defaults(
+            method_name,
+            args,
+            &vec![Variant::Nil; args.len()],
+            *return_type,
+            *handler,
+        ));
+    }
+    register_class(builder).expect("DirAccess");
+}
+
+const RESOURCE_UID_ROWS: &[Row] = &[
+    ("add_id", &[("id", VariantType::Int), ("path", VariantType::String)], VariantType::Nil, m_uid_add),
+    ("create_id", &[], VariantType::Int, m_uid_create),
+    ("create_id_for_path", &[("path", VariantType::String)], VariantType::Int, m_uid_create_for_path),
+    ("ensure_path", &[("path", VariantType::String)], VariantType::Int, m_uid_ensure),
+    ("get_id_path", &[("id", VariantType::Int)], VariantType::String, m_uid_path),
+    ("has_id", &[("id", VariantType::Int)], VariantType::Bool, m_uid_has),
+    ("id_to_text", &[("id", VariantType::Int)], VariantType::String, m_uid_text),
+    ("path_to_uid", &[("path", VariantType::String)], VariantType::Int, m_uid_path_to_uid),
+    ("remove_id", &[("id", VariantType::Int)], VariantType::Nil, m_uid_remove),
+    ("set_id", &[("id", VariantType::Int), ("path", VariantType::String)], VariantType::Nil, m_uid_set),
+    ("text_to_id", &[("text_id", VariantType::String)], VariantType::Int, m_uid_from_text),
+    ("uid_to_path", &[("id", VariantType::Int)], VariantType::String, m_uid_uid_to_path),
+];
+
+const MARSHALLS_ROWS: &[Row] = &[
+    ("base64_to_raw", &[("base64_str", VariantType::String)], VariantType::PackedByteArray, m_mar_b64_to_raw),
+    ("base64_to_utf8", &[("base64_str", VariantType::String)], VariantType::String, m_mar_b64_to_utf8),
+    ("base64_to_variant", &[("base64_str", VariantType::String), ("allow_objects", VariantType::Bool)], VariantType::Nil, m_mar_b64_to_variant),
+    ("raw_to_base64", &[("array", VariantType::PackedByteArray)], VariantType::String, m_mar_raw_to_b64),
+    ("utf8_to_base64", &[("utf8_str", VariantType::String)], VariantType::String, m_mar_utf8_to_b64),
+    ("variant_to_base64", &[("variant", VariantType::Nil), ("full_objects", VariantType::Bool)], VariantType::String, m_mar_variant_to_b64),
+];
+
+const HASHING_ROWS: &[Row] = &[
+    ("start", &[("type", VariantType::Int)], VariantType::Int, m_hash_start),
+    ("update", &[("chunk", VariantType::PackedByteArray)], VariantType::Int, m_hash_update),
+    ("finish", &[], VariantType::PackedByteArray, m_hash_finish),
+];
+
+const DIRACCESS_ROWS: &[Row] = &[
+    ("change_dir", &[("to_dir", VariantType::String)], VariantType::Int, m_dir_change),
+    ("copy", &[("from", VariantType::String), ("to", VariantType::String)], VariantType::Int, m_dir_copy),
+    ("copy_absolute", &[("from", VariantType::String), ("to", VariantType::String)], VariantType::Int, m_dir_copy_absolute),
+    ("create_link", &[("source", VariantType::String), ("target", VariantType::String)], VariantType::Int, m_dir_create_link),
+    ("create_temp", &[("mode_flags", VariantType::Int), ("prefix", VariantType::String), ("extension", VariantType::String), ("keep", VariantType::Bool)], VariantType::String, m_dir_create_temp),
+    ("current_is_dir", &[], VariantType::Bool, m_dir_current_is_dir),
+    ("dir_exists", &[("path", VariantType::String)], VariantType::Bool, m_dir_exists),
+    ("dir_exists_absolute", &[("path", VariantType::String)], VariantType::Bool, m_dir_exists),
+    ("file_exists", &[("path", VariantType::String)], VariantType::Bool, m_dir_file_exists),
+    ("get_current_dir", &[("include_drive", VariantType::Bool)], VariantType::String, m_dir_current),
+    ("get_current_drive", &[], VariantType::Int, m_dir_drive),
+    ("get_directories", &[], VariantType::PackedStringArray, m_dir_dirs),
+    ("get_directories_at", &[("path", VariantType::String)], VariantType::PackedStringArray, m_dir_dirs_at),
+    ("get_drive_count", &[], VariantType::Int, m_dir_drive_count),
+    ("get_drive_label", &[("idx", VariantType::Int)], VariantType::String, m_dir_drive_label),
+    ("get_drive_name", &[("idx", VariantType::Int)], VariantType::String, m_dir_drive_name),
+    ("get_files", &[], VariantType::PackedStringArray, m_dir_files),
+    ("get_files_at", &[("path", VariantType::String)], VariantType::PackedStringArray, m_dir_files_at),
+    ("get_filesystem_type", &[], VariantType::String, m_dir_fs_type),
+    ("get_next", &[], VariantType::String, m_dir_next),
+    ("get_open_error", &[], VariantType::Int, m_dir_open_error),
+    ("get_space_left", &[], VariantType::Int, m_dir_space_left),
+    ("is_bundle", &[("path", VariantType::String)], VariantType::Bool, m_dir_is_bundle),
+    ("is_case_sensitive", &[("path", VariantType::String)], VariantType::Bool, m_dir_case_sensitive),
+    ("is_equivalent", &[("path_a", VariantType::String), ("path_b", VariantType::String)], VariantType::Bool, m_dir_equivalent),
+    ("is_link", &[("path", VariantType::String)], VariantType::Bool, m_dir_is_link),
+    ("list_dir_begin", &[], VariantType::Int, m_dir_begin),
+    ("list_dir_end", &[], VariantType::Nil, m_dir_end),
+    ("make_dir", &[("path", VariantType::String)], VariantType::Int, m_dir_make),
+    ("make_dir_absolute", &[("path", VariantType::String)], VariantType::Int, m_dir_make_absolute),
+    ("make_dir_recursive", &[("path", VariantType::String)], VariantType::Int, m_dir_make_recursive),
+    ("make_dir_recursive_absolute", &[("path", VariantType::String)], VariantType::Int, m_dir_make_recursive_absolute),
+    ("open", &[("path", VariantType::String)], VariantType::Int, m_dir_open),
+    ("read_link", &[("path", VariantType::String)], VariantType::String, m_dir_read_link),
+    ("remove", &[("path", VariantType::String)], VariantType::Int, m_dir_remove),
+    ("remove_absolute", &[("path", VariantType::String)], VariantType::Int, m_dir_remove_absolute),
+    ("rename", &[("from", VariantType::String), ("to", VariantType::String)], VariantType::Int, m_dir_rename),
+    ("rename_absolute", &[("from", VariantType::String), ("to", VariantType::String)], VariantType::Int, m_dir_rename_absolute),
+];
+
+#[cfg(test)]
+mod resource_tests {
+    use super::*;
+
+    #[test]
+    fn resource_uid_round_trip() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let uid = Object::new("ResourceUID").unwrap();
+        let mut uid = uid.lock().unwrap();
+        let text = text(&uid.call("id_to_text", &[Variant::Int(1234)]).unwrap());
+        assert!(text.starts_with("uid://"), "{text}");
+        assert_eq!(
+            uid.call("text_to_id", &[gs(&text)]).unwrap(),
+            Variant::Int(1234)
+        );
+        uid.call("add_id", &[Variant::Int(7), gs("res://a.tscn")]).unwrap();
+        assert_eq!(uid.call("has_id", &[Variant::Int(7)]).unwrap(), Variant::Bool(true));
+        assert_eq!(
+            uid.call("get_id_path", &[Variant::Int(7)]).unwrap(),
+            gs("res://a.tscn")
+        );
+        assert_eq!(
+            uid.call("path_to_uid", &[gs("res://a.tscn")]).unwrap(),
+            Variant::Int(7)
+        );
+        uid.call("remove_id", &[Variant::Int(7)]).unwrap();
+        assert_eq!(uid.call("has_id", &[Variant::Int(7)]).unwrap(), Variant::Bool(false));
+    }
+
+    #[test]
+    fn marshalls_base64() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let marshalls = Object::new("Marshalls").unwrap();
+        let mut marshalls = marshalls.lock().unwrap();
+        assert_eq!(
+            marshalls.call("utf8_to_base64", &[gs("hello")]).unwrap(),
+            gs("aGVsbG8=")
+        );
+        assert_eq!(
+            marshalls.call("base64_to_utf8", &[gs("aGVsbG8=")]).unwrap(),
+            gs("hello")
+        );
+        let encoded = marshalls.call("utf8_to_base64", &[gs("bodot")]).unwrap();
+        match marshalls.call("base64_to_raw", &[encoded]).unwrap() {
+            Variant::PackedByteArray(bytes) => {
+                assert_eq!(bytes.as_slice(), b"bodot");
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
+    #[test]
+    fn hashing_context_sha256() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let context = Object::new("HashingContext").unwrap();
+        let mut context = context.lock().unwrap();
+        context.call("start", &[Variant::Int(2)]).unwrap();
+        let mut chunk = bodot_core::variant::PackedByteArray::new();
+        for byte in b"abc" {
+            chunk.push_back(*byte);
+        }
+        context
+            .call("update", &[Variant::PackedByteArray(chunk)])
+            .unwrap();
+        match context.call("finish", &[]).unwrap() {
+            Variant::PackedByteArray(bytes) => {
+                use std::fmt::Write as _;
+                let mut hex = String::new();
+                for byte in bytes.as_slice() {
+                    let _ = write!(hex, "{byte:02x}");
+                }
+                assert_eq!(
+                    hex,
+                    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+                );
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
+    #[test]
+    fn dir_access_listing() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let base = std::env::temp_dir().join(format!("bodot-dir-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        std::fs::write(base.join("note.txt"), b"x").unwrap();
+        let dir = Object::new("DirAccess").unwrap();
+        let mut dir = dir.lock().unwrap();
+        assert_eq!(
+            dir.call("open", &[gs(&base.to_string_lossy())]).unwrap(),
+            Variant::Int(0)
+        );
+        assert_eq!(
+            dir.call("make_dir", &[gs("sub")]).unwrap(),
+            Variant::Int(0)
+        );
+        assert_eq!(
+            dir.call("dir_exists", &[gs(&base.join("sub").to_string_lossy())]).unwrap(),
+            Variant::Bool(true)
+        );
+        match dir.call("get_files", &[]).unwrap() {
+            Variant::PackedStringArray(files) => assert_eq!(files.size(), 1),
+            other => panic!("unexpected {other:?}"),
+        }
+        match dir.call("get_directories", &[]).unwrap() {
+            Variant::PackedStringArray(dirs) => assert_eq!(dirs.size(), 1),
+            other => panic!("unexpected {other:?}"),
+        }
+        assert_eq!(dir.call("list_dir_begin", &[]).unwrap(), Variant::Int(0));
+        let mut seen = 0;
+        loop {
+            let name = text(&dir.call("get_next", &[]).unwrap());
+            if name.is_empty() {
+                break;
+            }
+            seen += 1;
+        }
+        assert_eq!(seen, 2);
+        dir.call("list_dir_end", &[]).unwrap();
+        assert_eq!(dir.call("remove", &[gs("note.txt")]).unwrap(), Variant::Int(0));
+        assert_eq!(
+            dir.call("file_exists", &[gs(&base.join("note.txt").to_string_lossy())]).unwrap(),
+            Variant::Bool(false)
+        );
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

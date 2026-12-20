@@ -8833,8 +8833,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 38,
+    "implemented_properties": 2
    },
    "inherits": "RefCounted",
    "methods": [
@@ -8883,7 +8883,7 @@
     "include_navigational"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "DirectionalLight2D": {
@@ -16103,7 +16103,7 @@
     "HASH_SHA256"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 3,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -16115,7 +16115,7 @@
    "name": "HashingContext",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "HeightMapShape3D": {
@@ -18598,7 +18598,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 6,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -18613,7 +18613,7 @@
    "name": "Marshalls",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Material": {
@@ -32330,7 +32330,7 @@
     "INVALID_ID"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 12,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -32351,7 +32351,7 @@
    "name": "ResourceUID",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "RetargetModifier3D": {

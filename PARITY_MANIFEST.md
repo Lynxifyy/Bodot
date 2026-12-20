@@ -9,7 +9,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 13 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 17 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
@@ -17,7 +17,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **80** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **84** |
 
 ## Upstream unit tests
 
@@ -164,7 +164,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CryptoKey` | `Resource` | 5 | 0 | 0 |
 | [ ] | `DTLSServer` | `RefCounted` | 2 | 0 | 0 |
 | [ ] | `Dictionary` | `` | 34 | 0 | 0 |
-| [ ] | `DirAccess` | `RefCounted` | 38 | 2 | 0 |
+| [x] | `DirAccess` | `RefCounted` | 38 | 2 | 0 |
 | [x] | `EncodedObjectAsID` | `RefCounted` | 0 | 1 | 0 |
 | [x] | `Engine` | `Object` | 27 | 7 | 0 |
 | [ ] | `EngineDebugger` | `Object` | 23 | 0 | 0 |
@@ -180,7 +180,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `GodotInstance` | `Object` | 7 | 0 | 0 |
 | [ ] | `HMACContext` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `HTTPClient` | `RefCounted` | 16 | 3 | 0 |
-| [ ] | `HashingContext` | `RefCounted` | 3 | 0 | 0 |
+| [x] | `HashingContext` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `IP` | `Object` | 10 | 0 | 0 |
 | [~] | `Image` | `Resource` | 76 | 1 | 0 |
 | [ ] | `ImageFormatLoader` | `RefCounted` | 0 | 0 | 0 |
@@ -213,7 +213,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `JavaScriptObject` | `RefCounted` | 0 | 0 | 0 |
 | [ ] | `Logger` | `RefCounted` | 2 | 0 | 0 |
 | [~] | `MainLoop` | `Object` | 4 | 0 | 1 |
-| [ ] | `Marshalls` | `Object` | 6 | 0 | 0 |
+| [x] | `Marshalls` | `Object` | 6 | 0 | 0 |
 | [ ] | `MissingResource` | `Resource` | 0 | 2 | 0 |
 | [ ] | `Mutex` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `NodePath` | `` | 11 | 0 | 0 |
@@ -256,7 +256,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `ResourceImporter` | `RefCounted` | 1 | 0 | 0 |
 | [ ] | `ResourceLoader` | `Object` | 15 | 0 | 0 |
 | [ ] | `ResourceSaver` | `Object` | 6 | 0 | 0 |
-| [ ] | `ResourceUID` | `Object` | 12 | 0 | 0 |
+| [x] | `ResourceUID` | `Object` | 12 | 0 | 0 |
 | [~] | `Script` | `Resource` | 17 | 1 | 0 |
 | [ ] | `ScriptBacktrace` | `RefCounted` | 16 | 0 | 0 |
 | [ ] | `ScriptExtension` | `Script` | 37 | 0 | 0 |
