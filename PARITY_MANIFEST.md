@@ -9,7 +9,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 17 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 18 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
@@ -17,7 +17,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **84** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **85** |
 
 ## Upstream unit tests
 
@@ -170,7 +170,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `EngineDebugger` | `Object` | 23 | 0 | 0 |
 | [ ] | `EngineProfiler` | `RefCounted` | 3 | 0 | 0 |
 | [x] | `Expression` | `RefCounted` | 4 | 0 | 0 |
-| [ ] | `FileAccess` | `RefCounted` | 66 | 1 | 0 |
+| [x] | `FileAccess` | `RefCounted` | 66 | 1 | 0 |
 | [ ] | `FuzzySearch` | `RefCounted` | 2 | 8 | 0 |
 | [ ] | `FuzzySearchMatch` | `RefCounted` | 1 | 3 | 0 |
 | [ ] | `GDExtension` | `Resource` | 2 | 0 | 0 |

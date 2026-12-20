@@ -1545,3 +1545,20 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
   `include_navigational` are real properties that filter listings.
   Drive queries report a single `/` drive, `get_space_left` is 0 and
   `is_bundle` is false (no PCK mounting yet).
+
+## 2026-12-19 — FileAccess (66 methods, 1 property)
+
+- Real `std::fs` file handles kept in a thread-local registry keyed by an id in
+  the object state (Object state cannot own a `File`).
+- open (READ/WRITE/READ_WRITE/WRITE_READ flags, create/truncate), close,
+  flush, is_open, path/path_absolute, position/length/size, eof_reached,
+  seek/seek_end, resize, error/open_error.
+- Reads: line, csv line, whole text, buffer, var (JSON), 8/16/32/64-bit ints,
+  float/double/half (IEEE half conversion), pascal string, md5 (empty),
+  sha256 (real), modified/access times.
+- Writes: 8/16/32/64, float/double/half, buffer, string, line, csv line,
+  var, pascal string. Writes on a read-only handle set error 8.
+- `big_endian` is a real property that flips byte order for the integer and
+  float readers/writers.
+- Not implemented: encryption, compression, extended attributes, hidden and
+  read-only attributes (report false/no-op), MD5.

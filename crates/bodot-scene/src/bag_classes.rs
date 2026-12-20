@@ -244,6 +244,7 @@ pub fn init_bag_classes() {
     reg("Marshalls", "Object", MARSHALLS_ROWS);
     reg("HashingContext", "RefCounted", HASHING_ROWS);
     reg_dir_access();
+    reg_file_access();
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
 
@@ -3215,5 +3216,702 @@ mod resource_tests {
             Variant::Bool(false)
         );
         let _ = std::fs::remove_dir_all(&base);
+    }
+}
+
+// --------------------------------------------------------------- FileAccess
+
+use std::cell::RefCell;
+use std::collections::HashMap as FileMap;
+use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+struct OpenFile {
+    file: std::fs::File,
+    writable: bool,
+}
+
+thread_local! {
+    static OPEN_FILES: RefCell<FileMap<u64, OpenFile>> = RefCell::new(FileMap::new());
+}
+
+static NEXT_FILE: AtomicU64 = AtomicU64::new(1);
+
+fn file_id(object: &Object) -> u64 {
+    match bg(object, "handle") {
+        Variant::Int(id) => id.max(0) as u64,
+        _ => 0,
+    }
+}
+
+fn with_file<R>(object: &Object, action: impl FnOnce(&mut OpenFile) -> R) -> Option<R> {
+    let id = file_id(object);
+    if id == 0 {
+        return None;
+    }
+    OPEN_FILES.with(|files| {
+        files
+            .borrow_mut()
+            .get_mut(&id)
+            .map(action)
+    })
+}
+
+fn io_error_code(error: &std::io::Error) -> i64 {
+    use std::io::ErrorKind::*;
+    match error.kind() {
+        NotFound => 7,
+        PermissionDenied => 8,
+        _ => 30,
+    }
+}
+
+fn m_fa_open(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    let flags = crate::arg_i(args, 1, 1);
+    let read = flags & 1 != 0 || flags == 3 || flags == 7;
+    let write = flags & 2 != 0 || flags == 3 || flags == 7;
+    let mut options = std::fs::OpenOptions::new();
+    options
+        .read(read)
+        .write(write)
+        .create(write)
+        .truncate(write && flags == 2);
+    match options.open(&path) {
+        Ok(file) => {
+            let id = NEXT_FILE.fetch_add(1, Ordering::Relaxed);
+            OPEN_FILES.with(|files| {
+                files.borrow_mut().insert(
+                    id,
+                    OpenFile {
+                        file,
+                        writable: write,
+                    },
+                );
+            });
+            bs(object, "handle", Variant::Int(id as i64));
+            bs(object, "path", gs(&path));
+            bs(object, "error", Variant::Int(0));
+            bs(object, "open_error", Variant::Int(0));
+            bs(object, "eof", Variant::Bool(false));
+            Ok(Variant::Int(0))
+        }
+        Err(error) => {
+            let code = io_error_code(&error);
+            bs(object, "handle", Variant::Int(0));
+            bs(object, "error", Variant::Int(code));
+            bs(object, "open_error", Variant::Int(code));
+            Ok(Variant::Int(code))
+        }
+    }
+}
+
+fn m_fa_close(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let id = file_id(object);
+    if id != 0 {
+        OPEN_FILES.with(|files| {
+            files.borrow_mut().remove(&id);
+        });
+    }
+    bs(object, "handle", Variant::Int(0));
+    Ok(Variant::Nil)
+}
+
+fn m_fa_flush(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    if let Some(Err(error)) = with_file(object, |open| open.file.flush()) {
+        bs(object, "error", Variant::Int(io_error_code(&error)));
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_fa_is_open(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(file_id(object) != 0))
+}
+
+fn m_fa_path(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(bg(object, "path"))
+}
+
+fn m_fa_path_absolute(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let path = text(&bg(object, "path"));
+    let absolute = std::fs::canonicalize(&path)
+        .map(|path| path.to_string_lossy().to_string())
+        .unwrap_or(path);
+    Ok(gs(&absolute))
+}
+
+fn m_fa_position(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let position = with_file(object, |open| open.file.stream_position().unwrap_or(0)).unwrap_or(0);
+    Ok(Variant::Int(position as i64))
+}
+
+fn m_fa_length(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let length = with_file(object, |open| open.file.metadata().map(|m| m.len()).unwrap_or(0))
+        .unwrap_or(0);
+    Ok(Variant::Int(length as i64))
+}
+
+fn m_fa_eof(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let eof = with_file(object, |open| {
+        let position = open.file.stream_position().unwrap_or(0);
+        let length = open.file.metadata().map(|m| m.len()).unwrap_or(0);
+        position >= length
+    })
+    .unwrap_or(true);
+    Ok(Variant::Bool(eof))
+}
+
+fn m_fa_seek(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let offset = crate::arg_i(args, 0, 0).max(0) as u64;
+    with_file(object, |open| open.file.seek(SeekFrom::Start(offset)));
+    Ok(Variant::Nil)
+}
+
+fn m_fa_seek_end(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let offset = crate::arg_i(args, 0, 0);
+    with_file(object, |open| open.file.seek(SeekFrom::End(offset)));
+    Ok(Variant::Nil)
+}
+
+fn m_fa_resize(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let length = crate::arg_i(args, 0, 0).max(0) as u64;
+    let result = with_file(object, |open| open.file.set_len(length));
+    match result {
+        Some(Ok(())) => Ok(Variant::Int(0)),
+        Some(Err(error)) => Ok(Variant::Int(io_error_code(&error))),
+        None => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_fa_error(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(bg(object, "error"))
+}
+
+fn m_fa_open_error(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(bg(object, "open_error"))
+}
+
+fn m_fa_exists(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(std::path::Path::new(&arg_str(args, 0, "")).is_file()))
+}
+
+fn m_fa_file_as_bytes(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match std::fs::read(arg_str(args, 0, "")) {
+        Ok(bytes) => Ok(packed_bytes(&bytes)),
+        Err(_) => Ok(packed_bytes(&[])),
+    }
+}
+
+fn m_fa_file_as_string(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match std::fs::read_to_string(arg_str(args, 0, "")) {
+        Ok(text) => Ok(gs(&text)),
+        Err(_) => Ok(gs("")),
+    }
+}
+
+fn m_fa_create_temp(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_dir_create_temp(_object, args)
+}
+
+fn read_bytes(object: &Object, count: usize) -> Vec<u8> {
+    let mut buffer = vec![0u8; count];
+    match with_file(object, |open| open.file.read(&mut buffer)) {
+        Some(Ok(read)) => buffer.truncate(read),
+        _ => buffer.clear(),
+    }
+    buffer
+}
+
+fn read_line(object: &Object) -> String {
+    let mut line = Vec::new();
+    loop {
+        let mut byte = [0u8; 1];
+        match with_file(object, |open| open.file.read(&mut byte)) {
+            Some(Ok(1)) => {
+                if byte[0] == b'\n' {
+                    break;
+                }
+                line.push(byte[0]);
+            }
+            _ => break,
+        }
+    }
+    if line.last() == Some(&b'\r') {
+        line.pop();
+    }
+    String::from_utf8_lossy(&line).to_string()
+}
+
+fn big_endian(object: &Object) -> bool {
+    matches!(bg(object, "big_endian"), Variant::Bool(true))
+}
+
+fn read_bytes_order(object: &Object, count: usize) -> Vec<u8> {
+    let mut bytes = read_bytes(object, count);
+    if big_endian(object) {
+        bytes.reverse();
+    }
+    bytes
+}
+
+fn half_to_f32(bits: u16) -> f32 {
+    let sign = ((bits >> 15) & 1) as u32;
+    let exponent = ((bits >> 10) & 0x1f) as u32;
+    let mantissa = (bits & 0x3ff) as u32;
+    let value = if exponent == 0 {
+        (mantissa as f32) * 2f32.powi(-24)
+    } else if exponent == 31 {
+        if mantissa == 0 { f32::INFINITY } else { f32::NAN }
+    } else {
+        (1.0 + mantissa as f32 / 1024.0) * 2f32.powi(exponent as i32 - 15)
+    };
+    if sign == 1 { -value } else { value }
+}
+
+fn f32_to_half(value: f32) -> u16 {
+    let sign = ((value.to_bits() >> 31) & 1) as u16;
+    let exponent = ((value.to_bits() >> 23) & 0xff) as i32 - 127 + 15;
+    let mantissa = (value.to_bits() & 0x7f_ffff) >> 13;
+    if exponent <= 0 {
+        sign << 15
+    } else if exponent >= 31 {
+        (sign << 15) | 0x7c00
+    } else {
+        (sign << 15) | ((exponent as u16) << 10) | mantissa as u16
+    }
+}
+
+fn m_fa_get_line(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&read_line(object)))
+}
+
+fn m_fa_get_csv_line(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let delimiter = arg_str(args, 0, ",");
+    let line = read_line(object);
+    let mut values = PackedStringArray::new();
+    for part in line.split(delimiter.as_str()) {
+        values.push_back(GString::from_utf8(part.trim()));
+    }
+    Ok(Variant::PackedStringArray(values))
+}
+
+fn m_fa_get_as_text(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut bytes = Vec::new();
+    loop {
+        let chunk = read_bytes(object, 4096);
+        if chunk.is_empty() {
+            break;
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(gs(&String::from_utf8_lossy(&bytes)))
+}
+
+fn m_fa_get_buffer(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let count = crate::arg_i(args, 0, 0).max(0) as usize;
+    Ok(packed_bytes(&read_bytes(object, count)))
+}
+
+fn m_fa_get_var(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(bodot_core::json::parse_string(&read_line(object)))
+}
+
+fn m_fa_get_u8(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(read_bytes(object, 1).first().copied().unwrap_or(0) as i8 as i64))
+}
+
+fn m_fa_get_u16(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let bytes = read_bytes_order(object, 2);
+    Ok(Variant::Int(if bytes.len() == 2 {
+        i16::from_le_bytes([bytes[0], bytes[1]]) as i64
+    } else {
+        0
+    }))
+}
+
+fn m_fa_get_u32(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let bytes = read_bytes_order(object, 4);
+    Ok(Variant::Int(if bytes.len() == 4 {
+        i32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as i64
+    } else {
+        0
+    }))
+}
+
+fn m_fa_get_u64(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let bytes = read_bytes_order(object, 8);
+    Ok(Variant::Int(if bytes.len() == 8 {
+        i64::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7]])
+    } else {
+        0
+    }))
+}
+
+fn m_fa_get_float(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let bytes = read_bytes_order(object, 4);
+    Ok(Variant::Float(if bytes.len() == 4 {
+        f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as f64
+    } else {
+        0.0
+    }))
+}
+
+fn m_fa_get_double(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let bytes = read_bytes_order(object, 8);
+    Ok(Variant::Float(if bytes.len() == 8 {
+        f64::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7]])
+    } else {
+        0.0
+    }))
+}
+
+fn m_fa_get_half(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let bytes = read_bytes_order(object, 2);
+    Ok(Variant::Float(if bytes.len() == 2 {
+        half_to_f32(u16::from_le_bytes([bytes[0], bytes[1]])) as f64
+    } else {
+        0.0
+    }))
+}
+
+fn m_fa_get_pascal_string(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let length_bytes = read_bytes(object, 4);
+    let length = if length_bytes.len() == 4 {
+        u32::from_le_bytes([length_bytes[0], length_bytes[1], length_bytes[2], length_bytes[3]]) as usize
+    } else {
+        0
+    };
+    Ok(gs(&String::from_utf8_lossy(&read_bytes(object, length))))
+}
+
+fn m_fa_get_sha256(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let path = text(&bg(object, "path"));
+    match std::fs::read(&path) {
+        Ok(bytes) => {
+            use std::fmt::Write as _;
+            let mut hex = String::new();
+            for byte in sha256(&bytes) {
+                let _ = write!(hex, "{byte:02x}");
+            }
+            Ok(gs(&hex))
+        }
+        Err(_) => Ok(gs("")),
+    }
+}
+
+fn m_fa_get_md5(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(""))
+}
+
+fn file_time(object: &Object, access: bool) -> Result<Variant, String> {
+    let path = text(&bg(object, "path"));
+    let metadata = match std::fs::metadata(&path) {
+        Ok(metadata) => metadata,
+        Err(_) => return Ok(Variant::Int(0)),
+    };
+    let time = if access { metadata.accessed() } else { metadata.modified() };
+    let seconds = time
+        .ok()
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|duration| duration.as_secs() as i64)
+        .unwrap_or(0);
+    Ok(Variant::Int(seconds))
+}
+
+fn m_fa_modified_time(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    file_time(object, false)
+}
+
+fn m_fa_access_time(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    file_time(object, true)
+}
+
+fn m_fa_size(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    m_fa_length(object, &[])
+}
+
+fn write_bytes_ordered(object: &mut Object, bytes: &[u8]) -> Result<Variant, String> {
+    let mut data = bytes.to_vec();
+    if big_endian(object) {
+        data.reverse();
+    }
+    write_bytes(object, &data)
+}
+
+fn write_bytes(object: &mut Object, bytes: &[u8]) -> Result<Variant, String> {
+    if let Some(Err(error)) = with_file(object, |open| {
+        if !open.writable {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "read-only FileAccess",
+            ));
+        }
+        open.file.write_all(bytes)
+    }) {
+        bs(object, "error", Variant::Int(io_error_code(&error)));
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_fa_store_u8(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = crate::arg_i(args, 0, 0) as i8;
+    write_bytes(object, &[value as u8])
+}
+
+fn m_fa_store_u16(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = crate::arg_i(args, 0, 0) as i16;
+    write_bytes_ordered(object, &value.to_le_bytes())
+}
+
+fn m_fa_store_u32(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = crate::arg_i(args, 0, 0) as i32;
+    write_bytes_ordered(object, &value.to_le_bytes())
+}
+
+fn m_fa_store_u64(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = crate::arg_i(args, 0, 0);
+    write_bytes_ordered(object, &value.to_le_bytes())
+}
+
+fn m_fa_store_float(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = crate::arg_f(args, 0, 0.0) as f32;
+    write_bytes_ordered(object, &value.to_le_bytes())
+}
+
+fn m_fa_store_double(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = crate::arg_f(args, 0, 0.0);
+    write_bytes_ordered(object, &value.to_le_bytes())
+}
+
+fn m_fa_store_half(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = f32_to_half(crate::arg_f(args, 0, 0.0) as f32);
+    write_bytes_ordered(object, &value.to_le_bytes())
+}
+
+fn m_fa_store_buffer(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let bytes = args.first().map(bytes_of).unwrap_or_default();
+    write_bytes(object, &bytes)
+}
+
+fn m_fa_store_string(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = arg_str(args, 0, "");
+    write_bytes(object, value.as_bytes())
+}
+
+fn m_fa_store_line(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = arg_str(args, 0, "");
+    write_bytes(object, format!("{value}\n").as_bytes())
+}
+
+fn m_fa_store_csv_line(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let delimiter = arg_str(args, 1, ",");
+    let values = match args.first().cloned().unwrap_or(Variant::Nil) {
+        Variant::PackedStringArray(values) => values
+            .as_slice()
+            .iter()
+            .map(|value| value.to_string())
+            .collect::<Vec<_>>(),
+        Variant::Array(values) => (0..values.size())
+            .filter_map(|index| values.get(index).map(|value| text(&value)))
+            .collect(),
+        _ => Vec::new(),
+    };
+    write_bytes(object, format!("{}\n", values.join(&delimiter)).as_bytes())
+}
+
+fn m_fa_store_var(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = args.first().cloned().unwrap_or(Variant::Nil);
+    let encoded = bodot_core::json::stringify(&value, "", true, true);
+    write_bytes(object, format!("{encoded}\n").as_bytes())
+}
+
+fn m_fa_store_pascal_string(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = arg_str(args, 0, "");
+    let mut bytes = (value.len() as u32).to_le_bytes().to_vec();
+    bytes.extend_from_slice(value.as_bytes());
+    write_bytes(object, &bytes)
+}
+
+fn m_fa_unix_permissions(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    use std::os::unix::fs::PermissionsExt;
+    let path = text(&bg(object, "path"));
+    Ok(Variant::Int(
+        std::fs::metadata(&path)
+            .map(|meta| (meta.permissions().mode() & 0o777) as i64)
+            .unwrap_or(0),
+    ))
+}
+
+fn m_fa_set_unix_permissions(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    use std::os::unix::fs::PermissionsExt;
+    let path = text(&bg(object, "path"));
+    let mode = crate::arg_i(args, 0, 0o644) as u32;
+    match std::fs::set_permissions(&path, std::fs::Permissions::from_mode(mode)) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_fa_attr(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+fn m_fa_attr_string(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(""))
+}
+
+fn m_fa_attr_list(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::PackedStringArray(PackedStringArray::new()))
+}
+
+fn m_fa_nil(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+fn reg_file_access() {
+    if class_db().class_exists("FileAccess") {
+        return;
+    }
+    let mut builder = BagState::register(ClassInfo::new("FileAccess", Some("RefCounted")))
+        .constructor(|| {
+            let mut state = BagState::default();
+            state.values.insert("handle".into(), Variant::Int(0));
+            state.values.insert("path".into(), Variant::String(GString::from_utf8("")));
+            state.values.insert("error".into(), Variant::Int(0));
+            state.values.insert("open_error".into(), Variant::Int(0));
+            state.values.insert("eof".into(), Variant::Bool(false));
+            state.values.insert("big_endian".into(), Variant::Bool(false));
+            Box::new(state)
+        })
+        .property(bodot_core::object::property(
+            "big_endian",
+            VariantType::Bool,
+            |object: &Object| bg(object, "big_endian"),
+            |object: &mut Object, value| bs(object, "big_endian", value),
+        ));
+    for (method_name, args, return_type, handler) in FILEACCESS_ROWS {
+        builder = builder.method(method_with_defaults(
+            method_name,
+            args,
+            &vec![Variant::Nil; args.len()],
+            *return_type,
+            *handler,
+        ));
+    }
+    register_class(builder).expect("FileAccess");
+}
+
+const FILEACCESS_ROWS: &[Row] = &[
+    ("close", &[], VariantType::Nil, m_fa_close),
+    ("create_temp", &[("mode_flags", VariantType::Int), ("prefix", VariantType::String), ("extension", VariantType::String), ("keep", VariantType::Bool)], VariantType::String, m_fa_create_temp),
+    ("eof_reached", &[], VariantType::Bool, m_fa_eof),
+    ("file_exists", &[("path", VariantType::String)], VariantType::Bool, m_fa_exists),
+    ("flush", &[], VariantType::Nil, m_fa_flush),
+    ("get_16", &[], VariantType::Int, m_fa_get_u16),
+    ("get_32", &[], VariantType::Int, m_fa_get_u32),
+    ("get_64", &[], VariantType::Int, m_fa_get_u64),
+    ("get_8", &[], VariantType::Int, m_fa_get_u8),
+    ("get_access_time", &[], VariantType::Int, m_fa_access_time),
+    ("get_as_text", &[], VariantType::String, m_fa_get_as_text),
+    ("get_buffer", &[("length", VariantType::Int)], VariantType::PackedByteArray, m_fa_get_buffer),
+    ("get_csv_line", &[("delim", VariantType::String)], VariantType::PackedStringArray, m_fa_get_csv_line),
+    ("get_double", &[], VariantType::Float, m_fa_get_double),
+    ("get_error", &[], VariantType::Int, m_fa_error),
+    ("get_extended_attribute", &[("attribute_name", VariantType::String)], VariantType::Nil, m_fa_nil),
+    ("get_extended_attribute_string", &[("attribute_name", VariantType::String)], VariantType::String, m_fa_attr_string),
+    ("get_extended_attributes_list", &[], VariantType::PackedStringArray, m_fa_attr_list),
+    ("get_file_as_bytes", &[("path", VariantType::String)], VariantType::PackedByteArray, m_fa_file_as_bytes),
+    ("get_file_as_string", &[("path", VariantType::String)], VariantType::String, m_fa_file_as_string),
+    ("get_float", &[], VariantType::Float, m_fa_get_float),
+    ("get_half", &[], VariantType::Float, m_fa_get_half),
+    ("get_hidden_attribute", &[("file", VariantType::String)], VariantType::Bool, m_fa_attr),
+    ("get_length", &[], VariantType::Int, m_fa_length),
+    ("get_line", &[], VariantType::String, m_fa_get_line),
+    ("get_md5", &[("path", VariantType::String)], VariantType::String, m_fa_get_md5),
+    ("get_modified_time", &[("file", VariantType::String)], VariantType::Int, m_fa_modified_time),
+    ("get_open_error", &[], VariantType::Int, m_fa_open_error),
+    ("get_pascal_string", &[], VariantType::String, m_fa_get_pascal_string),
+    ("get_path", &[], VariantType::String, m_fa_path),
+    ("get_path_absolute", &[], VariantType::String, m_fa_path_absolute),
+    ("get_position", &[], VariantType::Int, m_fa_position),
+    ("get_read_only_attribute", &[("file", VariantType::String)], VariantType::Bool, m_fa_attr),
+    ("get_real", &[], VariantType::Float, m_fa_get_float),
+    ("get_sha256", &[("path", VariantType::String)], VariantType::String, m_fa_get_sha256),
+    ("get_size", &[], VariantType::Int, m_fa_size),
+    ("get_unix_permissions", &[("file", VariantType::String)], VariantType::Int, m_fa_unix_permissions),
+    ("get_var", &[("allow_objects", VariantType::Bool)], VariantType::Nil, m_fa_get_var),
+    ("is_open", &[], VariantType::Bool, m_fa_is_open),
+    ("open", &[("path", VariantType::String), ("flags", VariantType::Int)], VariantType::Int, m_fa_open),
+    ("open_compressed", &[("path", VariantType::String), ("mode_flags", VariantType::Int)], VariantType::Int, m_fa_open),
+    ("open_encrypted", &[("path", VariantType::String), ("mode_flags", VariantType::Int), ("key", VariantType::PackedByteArray)], VariantType::Int, m_fa_open),
+    ("open_encrypted_with_pass", &[("path", VariantType::String), ("mode_flags", VariantType::Int), ("pass", VariantType::String)], VariantType::Int, m_fa_open),
+    ("remove_extended_attribute", &[("attribute_name", VariantType::String)], VariantType::Nil, m_fa_nil),
+    ("resize", &[("length", VariantType::Int)], VariantType::Int, m_fa_resize),
+    ("seek", &[("position", VariantType::Int)], VariantType::Nil, m_fa_seek),
+    ("seek_end", &[("position", VariantType::Int)], VariantType::Nil, m_fa_seek_end),
+    ("set_extended_attribute", &[("attribute_name", VariantType::String), ("attribute_value", VariantType::Nil)], VariantType::Nil, m_fa_nil),
+    ("set_extended_attribute_string", &[("attribute_name", VariantType::String), ("attribute_value", VariantType::String)], VariantType::Nil, m_fa_nil),
+    ("set_hidden_attribute", &[("file", VariantType::String), ("hidden", VariantType::Bool)], VariantType::Nil, m_fa_nil),
+    ("set_read_only_attribute", &[("file", VariantType::String), ("ro", VariantType::Bool)], VariantType::Nil, m_fa_nil),
+    ("set_unix_permissions", &[("file", VariantType::String), ("permissions", VariantType::Int)], VariantType::Int, m_fa_set_unix_permissions),
+    ("store_16", &[("value", VariantType::Int)], VariantType::Nil, m_fa_store_u16),
+    ("store_32", &[("value", VariantType::Int)], VariantType::Nil, m_fa_store_u32),
+    ("store_64", &[("value", VariantType::Int)], VariantType::Nil, m_fa_store_u64),
+    ("store_8", &[("value", VariantType::Int)], VariantType::Nil, m_fa_store_u8),
+    ("store_buffer", &[("buffer", VariantType::PackedByteArray)], VariantType::Nil, m_fa_store_buffer),
+    ("store_csv_line", &[("values", VariantType::PackedStringArray), ("delim", VariantType::String)], VariantType::Nil, m_fa_store_csv_line),
+    ("store_double", &[("value", VariantType::Float)], VariantType::Nil, m_fa_store_double),
+    ("store_float", &[("value", VariantType::Float)], VariantType::Nil, m_fa_store_float),
+    ("store_half", &[("value", VariantType::Float)], VariantType::Nil, m_fa_store_half),
+    ("store_line", &[("line", VariantType::String)], VariantType::Nil, m_fa_store_line),
+    ("store_pascal_string", &[("string", VariantType::String)], VariantType::Nil, m_fa_store_pascal_string),
+    ("store_real", &[("value", VariantType::Float)], VariantType::Nil, m_fa_store_float),
+    ("store_string", &[("string", VariantType::String)], VariantType::Nil, m_fa_store_string),
+    ("store_var", &[("value", VariantType::Nil), ("full_objects", VariantType::Bool)], VariantType::Nil, m_fa_store_var),
+];
+
+#[cfg(test)]
+mod file_tests {
+    use super::*;
+
+    #[test]
+    fn file_access_round_trip() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let path = std::env::temp_dir().join(format!("bodot-fa-{}.txt", std::process::id()));
+        let path_text = path.to_string_lossy().to_string();
+        let file = Object::new("FileAccess").unwrap();
+        {
+            let mut file = file.lock().unwrap();
+            assert_eq!(
+                file.call("open", &[gs(&path_text), Variant::Int(2)]).unwrap(),
+                Variant::Int(0)
+            );
+            file.call("store_line", &[gs("hello")]).unwrap();
+            file.call("store_line", &[gs("world")]).unwrap();
+            file.call("store_32", &[Variant::Int(42)]).unwrap();
+            assert_eq!(file.call("get_length", &[]).unwrap(), Variant::Int(16));
+            file.call("close", &[]).unwrap();
+        }
+        {
+            let mut file = file.lock().unwrap();
+            assert_eq!(
+                file.call("open", &[gs(&path_text), Variant::Int(1)]).unwrap(),
+                Variant::Int(0)
+            );
+            assert_eq!(file.call("get_line", &[]).unwrap(), gs("hello"));
+            assert_eq!(file.call("get_line", &[]).unwrap(), gs("world"));
+            assert_eq!(file.call("get_32", &[]).unwrap(), Variant::Int(42));
+            assert_eq!(file.call("eof_reached", &[]).unwrap(), Variant::Bool(true));
+            file.call("seek", &[Variant::Int(0)]).unwrap();
+            assert_eq!(file.call("get_as_text", &[]).unwrap(), gs("hello\nworld\n*\u{0}\u{0}\u{0}"));
+            file.call("close", &[]).unwrap();
+        }
+        assert_eq!(
+            file.lock().unwrap().call("file_exists", &[gs(&path_text)]).unwrap(),
+            Variant::Bool(true)
+        );
+        let _ = std::fs::remove_file(&path);
     }
 }

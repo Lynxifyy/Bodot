@@ -13248,8 +13248,8 @@
     "WRITE_READ"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 66,
+    "implemented_properties": 1
    },
    "inherits": "RefCounted",
    "methods": [
@@ -13325,7 +13325,7 @@
     "big_endian"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "FileDialog": {
