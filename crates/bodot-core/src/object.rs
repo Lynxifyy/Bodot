@@ -296,6 +296,16 @@ impl ClassDb {
         Ok(())
     }
 
+    /// Every registered class name, for `ClassDB.get_class_list`.
+    pub fn class_names(&self) -> Vec<StringName> {
+        self.classes
+            .read()
+            .unwrap_or_else(|error| error.into_inner())
+            .keys()
+            .cloned()
+            .collect()
+    }
+
     pub fn class_exists(&self, class: &str) -> bool {
         let classes = self.classes.read().unwrap_or_else(|e| e.into_inner());
         classes.contains_key(&StringName::new(class))

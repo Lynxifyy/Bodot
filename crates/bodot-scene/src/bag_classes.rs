@@ -142,6 +142,7 @@ pub fn init_bag_classes() {
     reg("ConfigFile", "RefCounted", CONFIG_ROWS);
     reg("InputMap", "Object", INPUT_MAP_ROWS);
     reg("Performance", "Object", PERFORMANCE_ROWS);
+    reg("ClassDB", "Object", CLASSDB_ROWS);
 }
 
 #[cfg(test)]
@@ -704,5 +705,306 @@ mod singleton_tests {
             perf.call("has_custom_monitor", &[gs("fps")]).unwrap(),
             Variant::Bool(false)
         );
+    }
+}
+
+// ----------------------------------------------------------------- ClassDB
+
+fn class_names() -> Vec<String> {
+    let mut names: Vec<String> = class_db()
+        .class_names()
+        .into_iter()
+        .map(|name| name.to_string())
+        .collect();
+    names.sort();
+    names
+}
+
+fn property_info(name: &str, type_: VariantType) -> Variant {
+    let mut entry = Dictionary::new();
+    entry.insert(gs("name"), gs(name));
+    entry.insert(gs("type"), Variant::Int(type_ as i64));
+    entry.insert(gs("class_name"), gs(""));
+    entry.insert(gs("hint"), Variant::Int(0));
+    entry.insert(gs("hint_string"), gs(""));
+    entry.insert(gs("usage"), Variant::Int(6));
+    Variant::Dictionary(entry)
+}
+
+fn m_cdb_exists(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(class_db().class_exists(&arg_str(args, 0, ""))))
+}
+
+fn m_cdb_list(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for name in class_names() {
+        names.push_back(GString::from_utf8(&name));
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_cdb_parent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(match class_db().get_parent_class(&arg_str(args, 0, "")) {
+        Some(parent) => gs(&parent.to_string()),
+        None => gs(""),
+    })
+}
+
+fn m_cdb_is_parent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(class_db().is_parent_class(
+        &arg_str(args, 0, ""),
+        &arg_str(args, 1, ""),
+    )))
+}
+
+fn m_cdb_can_instantiate(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(
+        class_db()
+            .get_class(&arg_str(args, 0, ""))
+            .map(|info| info.is_instantiable)
+            .unwrap_or(false),
+    ))
+}
+
+fn m_cdb_instantiate(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match Object::new(&arg_str(args, 0, "")) {
+        Some(handle) => Ok(Variant::Object(
+            handle.lock().unwrap_or_else(|e| e.into_inner()).get_instance_id().get_id(),
+        )),
+        None => Ok(Variant::Nil),
+    }
+}
+
+fn m_cdb_true(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(true))
+}
+
+fn m_cdb_false(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+fn m_cdb_zero(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(0))
+}
+
+fn m_cdb_methods(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut list = Array::new();
+    if let Some(info) = class_db().get_class(&arg_str(args, 0, "")) {
+        for method in &info.methods {
+            let mut entry = Dictionary::new();
+            entry.insert(gs("name"), gs(&method.name.to_string()));
+            entry.insert(gs("flags"), Variant::Int(1));
+            entry.insert(gs("id"), Variant::Int(0));
+            let mut method_args = Array::new();
+            for arg in &method.args {
+                method_args.push_back(property_info(&arg.name.to_string(), arg.type_));
+            }
+            entry.insert(gs("args"), Variant::Array(method_args));
+            let mut defaults = Array::new();
+            for value in &method.defaults {
+                defaults.push_back(value.clone());
+            }
+            entry.insert(gs("default_args"), Variant::Array(defaults));
+            entry.insert(
+                gs("return"),
+                property_info("", method.return_info.type_),
+            );
+            list.push_back(Variant::Dictionary(entry));
+        }
+    }
+    Ok(Variant::Array(list))
+}
+
+fn m_cdb_properties(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut list = Array::new();
+    if let Some(info) = class_db().get_class(&arg_str(args, 0, "")) {
+        for property in &info.properties {
+            list.push_back(property_info(&property.info.name.to_string(), property.info.type_));
+        }
+    }
+    Ok(Variant::Array(list))
+}
+
+fn m_cdb_signals(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut list = Array::new();
+    if let Some(info) = class_db().get_class(&arg_str(args, 0, "")) {
+        for signal in &info.signals {
+            let mut entry = Dictionary::new();
+            entry.insert(gs("name"), gs(&signal.name.to_string()));
+            let mut signal_args = Array::new();
+            for arg in &signal.args {
+                signal_args.push_back(property_info(&arg.name.to_string(), arg.type_));
+            }
+            entry.insert(gs("args"), Variant::Array(signal_args));
+            list.push_back(Variant::Dictionary(entry));
+        }
+    }
+    Ok(Variant::Array(list))
+}
+
+fn m_cdb_has_method(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let class = arg_str(args, 0, "");
+    let method = arg_str(args, 1, "");
+    Ok(Variant::Bool(
+        class_db()
+            .get_class(&class)
+            .map(|info| info.methods.iter().any(|m| m.name.to_string() == method))
+            .unwrap_or(false),
+    ))
+}
+
+fn m_cdb_has_signal(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let class = arg_str(args, 0, "");
+    let signal = arg_str(args, 1, "");
+    Ok(Variant::Bool(
+        class_db()
+            .get_class(&class)
+            .map(|info| info.signals.iter().any(|s| s.name.to_string() == signal))
+            .unwrap_or(false),
+    ))
+}
+
+fn m_cdb_has_constant(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let class = arg_str(args, 0, "");
+    let constant = arg_str(args, 1, "");
+    Ok(Variant::Bool(
+        class_db()
+            .get_class(&class)
+            .map(|info| info.constants.iter().any(|(name, _)| name.to_string() == constant))
+            .unwrap_or(false),
+    ))
+}
+
+fn m_cdb_constant(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let class = arg_str(args, 0, "");
+    let constant = arg_str(args, 1, "");
+    Ok(class_db()
+        .get_class(&class)
+        .and_then(|info| {
+            info.constants
+                .iter()
+                .find(|(name, _)| name.to_string() == constant)
+                .map(|(_, value)| Variant::Int(*value))
+        })
+        .unwrap_or(Variant::Int(0)))
+}
+
+fn m_cdb_constants(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    if let Some(info) = class_db().get_class(&arg_str(args, 0, "")) {
+        for (name, _) in &info.constants {
+            names.push_back(GString::from_utf8(&name.to_string()));
+        }
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_cdb_argument_count(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let class = arg_str(args, 0, "");
+    let method = arg_str(args, 1, "");
+    Ok(Variant::Int(
+        class_db()
+            .get_class(&class)
+            .and_then(|info| info.methods.iter().find(|m| m.name.to_string() == method).map(|m| m.args.len() as i64))
+            .unwrap_or(0),
+    ))
+}
+
+fn m_cdb_inheriters(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let base = arg_str(args, 0, "");
+    let mut names = PackedStringArray::new();
+    for name in class_names() {
+        if name != base && class_db().is_parent_class(&name, &base) {
+            names.push_back(GString::from_utf8(&name));
+        }
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_cdb_nil(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+fn m_cdb_empty(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(""))
+}
+
+fn m_cdb_empty_names(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::PackedStringArray(PackedStringArray::new()))
+}
+
+const CLASSDB_ROWS: &[Row] = &[
+    ("can_instantiate", &[("class", VariantType::StringName)], VariantType::Bool, m_cdb_can_instantiate),
+    ("class_call_static", &[("class", VariantType::StringName), ("method", VariantType::StringName)], VariantType::Nil, m_cdb_nil),
+    ("class_exists", &[("class", VariantType::StringName)], VariantType::Bool, m_cdb_exists),
+    ("class_get_api_type", &[("class", VariantType::StringName)], VariantType::Int, m_cdb_zero),
+    ("class_get_enum_constants", &[("class", VariantType::StringName), ("enum", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::PackedStringArray, m_cdb_empty_names),
+    ("class_get_enum_list", &[("class", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::PackedStringArray, m_cdb_empty_names),
+    ("class_get_integer_constant", &[("class", VariantType::StringName), ("name", VariantType::StringName)], VariantType::Int, m_cdb_constant),
+    ("class_get_integer_constant_enum", &[("class", VariantType::StringName), ("name", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::StringName, m_cdb_empty),
+    ("class_get_integer_constant_list", &[("class", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::PackedStringArray, m_cdb_constants),
+    ("class_get_method_argument_count", &[("class", VariantType::StringName), ("method", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::Int, m_cdb_argument_count),
+    ("class_get_method_list", &[("class", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::Array, m_cdb_methods),
+    ("class_get_property", &[("object", VariantType::Object), ("property", VariantType::StringName)], VariantType::Nil, m_cdb_nil),
+    ("class_get_property_default_value", &[("class", VariantType::StringName), ("property", VariantType::StringName)], VariantType::Nil, m_cdb_nil),
+    ("class_get_property_getter", &[("class", VariantType::StringName), ("property", VariantType::StringName)], VariantType::StringName, m_cdb_empty),
+    ("class_get_property_list", &[("class", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::Array, m_cdb_properties),
+    ("class_get_property_setter", &[("class", VariantType::StringName), ("property", VariantType::StringName)], VariantType::StringName, m_cdb_empty),
+    ("class_get_signal", &[("class", VariantType::StringName), ("signal", VariantType::StringName)], VariantType::Nil, m_cdb_nil),
+    ("class_get_signal_list", &[("class", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::Array, m_cdb_signals),
+    ("class_has_enum", &[("class", VariantType::StringName), ("name", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::Bool, m_cdb_false),
+    ("class_has_integer_constant", &[("class", VariantType::StringName), ("name", VariantType::StringName)], VariantType::Bool, m_cdb_has_constant),
+    ("class_has_method", &[("class", VariantType::StringName), ("method", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::Bool, m_cdb_has_method),
+    ("class_has_signal", &[("class", VariantType::StringName), ("signal", VariantType::StringName)], VariantType::Bool, m_cdb_has_signal),
+    ("class_set_property", &[("object", VariantType::Object), ("property", VariantType::StringName), ("value", VariantType::Nil)], VariantType::Nil, m_cdb_nil),
+    ("get_class_list", &[], VariantType::PackedStringArray, m_cdb_list),
+    ("get_inheriters_from_class", &[("class", VariantType::StringName)], VariantType::PackedStringArray, m_cdb_inheriters),
+    ("get_parent_class", &[("class", VariantType::StringName)], VariantType::StringName, m_cdb_parent),
+    ("instantiate", &[("class", VariantType::StringName)], VariantType::Object, m_cdb_instantiate),
+    ("is_class_enabled", &[("class", VariantType::StringName)], VariantType::Bool, m_cdb_true),
+    ("is_class_enum_bitfield", &[("class", VariantType::StringName), ("enum", VariantType::StringName), ("no_inheritance", VariantType::Bool)], VariantType::Bool, m_cdb_false),
+    ("is_class_exposed", &[("class", VariantType::StringName)], VariantType::Bool, m_cdb_true),
+    ("is_parent_class", &[("class", VariantType::StringName), ("inherits", VariantType::StringName)], VariantType::Bool, m_cdb_is_parent),
+];
+
+#[cfg(test)]
+mod classdb_tests {
+    use super::*;
+
+    #[test]
+    fn class_db_introspection() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let db = Object::new("ClassDB").unwrap();
+        let mut db = db.lock().unwrap();
+        assert_eq!(
+            db.call("class_exists", &[gs("Node")]).unwrap(),
+            Variant::Bool(true)
+        );
+        assert_eq!(
+            db.call("get_parent_class", &[gs("Node2D")]).unwrap(),
+            gs("CanvasItem")
+        );
+        assert_eq!(
+            db.call("is_parent_class", &[gs("Node2D"), gs("Node")]).unwrap(),
+            Variant::Bool(true)
+        );
+        assert_eq!(
+            db.call("class_has_method", &[gs("Node"), gs("get_name")]).unwrap(),
+            Variant::Bool(true)
+        );
+        match db.call("get_class_list", &[]).unwrap() {
+            Variant::PackedStringArray(names) => assert!(names.size() > 10),
+            other => panic!("unexpected {other:?}"),
+        }
+        match db.call("class_get_method_list", &[gs("Node")]).unwrap() {
+            Variant::Array(methods) => assert!(methods.size() > 0),
+            other => panic!("unexpected {other:?}"),
+        }
+        match db.call("instantiate", &[gs("Node2D")]).unwrap() {
+            Variant::Object(id) => assert_ne!(id, 0),
+            other => panic!("unexpected {other:?}"),
+        }
     }
 }
