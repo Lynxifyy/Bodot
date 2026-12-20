@@ -89,7 +89,7 @@ fn append(object: &mut Object, tweener: &bodot_core::object::ObjectHandle) -> Va
 fn m_tween_property(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let property = args.first().map(|value| value.to_string()).unwrap_or_default();
     let value = args.get(1).cloned().unwrap_or(Variant::Nil);
-    let duration = args.get(2).map(|value| value.as_float()).unwrap_or(1.0);
+    let duration = crate::arg_f(args, 2, 1.0);
     let tweener = create_tweener(0, duration);
     {
         let mut handle = tweener.lock().unwrap_or_else(|error| error.into_inner());
@@ -105,7 +105,7 @@ fn m_tween_method(object: &mut Object, args: &[Variant]) -> Result<Variant, Stri
     let method_name = args.first().map(|value| value.to_string()).unwrap_or_default();
     let from = args.get(1).cloned().unwrap_or(Variant::Nil);
     let to = args.get(2).cloned().unwrap_or(Variant::Nil);
-    let duration = args.get(3).map(|value| value.as_float()).unwrap_or(1.0);
+    let duration = crate::arg_f(args, 3, 1.0);
     let tweener = create_tweener(1, duration);
     {
         let mut handle = tweener.lock().unwrap_or_else(|error| error.into_inner());
@@ -128,7 +128,7 @@ fn m_tween_callback(object: &mut Object, args: &[Variant]) -> Result<Variant, St
 }
 
 fn m_tween_interval(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let duration = args.first().map(|value| value.as_float()).unwrap_or(0.0);
+    let duration = crate::arg_f(args, 0, 0.0);
     let tweener = create_tweener(3, duration);
     Ok(append(object, &tweener))
 }
@@ -162,7 +162,7 @@ fn m_parallel(object: &mut Object, _args: &[Variant]) -> Result<Variant, String>
 }
 
 fn m_set_parallel(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    set_tween(object, "parallel", Variant::Bool(args.first().map(|value| value.as_bool()).unwrap_or(false)));
+    set_tween(object, "parallel", Variant::Bool(crate::arg_b(args, 0, false)));
     Ok(Variant::Nil)
 }
 
@@ -333,7 +333,7 @@ fn m_custom_step(object: &mut Object, args: &[Variant]) -> Result<Variant, Strin
     if get_tween(object, "paused").as_bool() || !get_tween(object, "running").as_bool() {
         return Ok(Variant::Bool(false));
     }
-    let mut delta = args.first().map(|value| value.as_float()).unwrap_or(0.0);
+    let mut delta = crate::arg_f(args, 0, 0.0);
     delta *= get_tween(object, "speed_scale").as_float().max(0.0);
     let parallel = get_tween(object, "parallel").as_bool();
     let array = tweeners(object);
@@ -450,11 +450,11 @@ fn m_elapsed(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> 
 fn m_interpolate_value(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let initial = args.first().cloned().unwrap_or(Variant::Nil);
     let delta_value = args.get(1).cloned().unwrap_or(Variant::Nil);
-    let elapsed = args.get(2).map(|value| value.as_float()).unwrap_or(0.0);
-    let duration = args.get(3).map(|value| value.as_float()).unwrap_or(1.0).max(0.0001);
+    let elapsed = crate::arg_f(args, 2, 0.0);
+    let duration = crate::arg_f(args, 3, 1.0).max(0.0001);
     let t = (elapsed / duration).clamp(0.0, 1.0);
-    let trans = args.get(4).map(|value| value.as_int()).unwrap_or(0);
-    let ease = args.get(5).map(|value| value.as_int()).unwrap_or(0);
+    let trans = crate::arg_i(args, 4, 0);
+    let ease = crate::arg_i(args, 5, 0);
     let shaped = ease_value(t as f32, trans, ease) as f64;
     let _ = object;
     Ok(lerp(&initial, &add_variant(&initial, &delta_value), shaped))

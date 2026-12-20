@@ -276,8 +276,8 @@ fn with_key<R>(
 }
 
 fn m_add_track(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let kind = args.first().map(|value| value.as_int()).unwrap_or(0);
-    let at = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
+    let kind = crate::arg_i(args, 0, 0);
+    let at = crate::arg_i(args, 1, -1);
     let array = tracks(object);
     let track = new_track(kind, "");
     let position = if at < 0 || at as usize >= array.size() {
@@ -291,7 +291,7 @@ fn m_add_track(object: &mut Object, args: &[Variant]) -> Result<Variant, String>
 }
 
 fn m_remove_track(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
     if let Ok(index) = usize::try_from(index) {
         let array = tracks(object);
         if index < array.size() {
@@ -307,31 +307,31 @@ fn m_track_count(object: &mut Object, _args: &[Variant]) -> Result<Variant, Stri
 }
 
 fn m_track_get_type(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
     Ok(track_of(object, index)
         .map(|track| field(&track, "type"))
         .unwrap_or(Variant::Int(-1)))
 }
 
 fn m_track_get_path(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
     Ok(track_of(object, index)
         .map(|track| field(&track, "path"))
         .unwrap_or_else(|| Variant::String(GString::from_utf8(""))))
 }
 
 fn m_track_set_path(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
     let path = args.get(1).cloned().unwrap_or_else(|| Variant::String(GString::from_utf8("")));
     with_track(object, index, |track| put(track, "path", path));
     Ok(Variant::Nil)
 }
 
 fn m_track_insert_key(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let time = args.get(1).map(|value| value.as_float()).unwrap_or(0.0);
+    let index = crate::arg_i(args, 0, -1);
+    let time = crate::arg_f(args, 1, 0.0);
     let value = args.get(2).cloned().unwrap_or(Variant::Nil);
-    let transition = args.get(3).map(|value| value.as_float()).unwrap_or(1.0);
+    let transition = crate::arg_f(args, 3, 1.0);
     let mut entry = new_key(time, value);
     put(&mut entry, "transition", Variant::Float(transition));
     let result = with_track(object, index, |track| insert_key(track, entry)).unwrap_or(-1);
@@ -339,8 +339,8 @@ fn m_track_insert_key(object: &mut Object, args: &[Variant]) -> Result<Variant, 
 }
 
 fn m_track_remove_key(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let key_index = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
+    let key_index = crate::arg_i(args, 1, -1);
     with_track(object, index, |track| {
         if let Ok(key_index) = usize::try_from(key_index) {
             let keys = keys_of(track);
@@ -354,8 +354,8 @@ fn m_track_remove_key(object: &mut Object, args: &[Variant]) -> Result<Variant, 
 }
 
 fn m_track_remove_key_at_time(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let time = args.get(1).map(|value| value.as_float()).unwrap_or(0.0);
+    let index = crate::arg_i(args, 0, -1);
+    let time = crate::arg_f(args, 1, 0.0);
     with_track(object, index, |track| {
         let keys = keys_of(track);
         for position in 0..keys.size() {
@@ -374,10 +374,10 @@ fn m_track_remove_key_at_time(object: &mut Object, args: &[Variant]) -> Result<V
 }
 
 fn m_track_find_key(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let time = args.get(1).map(|value| value.as_float()).unwrap_or(0.0);
-    let mode = args.get(2).map(|value| value.as_int()).unwrap_or(0);
-    let limit = args.get(3).map(|value| value.as_bool()).unwrap_or(false);
+    let index = crate::arg_i(args, 0, -1);
+    let time = crate::arg_f(args, 1, 0.0);
+    let mode = crate::arg_i(args, 2, 0);
+    let limit = crate::arg_b(args, 3, false);
     let Some(track) = track_of(object, index) else {
         return Ok(Variant::Int(-1));
     };
@@ -409,15 +409,15 @@ fn m_track_find_key(object: &mut Object, args: &[Variant]) -> Result<Variant, St
 }
 
 fn m_track_key_count(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
     Ok(track_of(object, index)
         .map(|track| Variant::Int(keys_of(&track).size() as i64))
         .unwrap_or(Variant::Int(0)))
 }
 
 fn m_track_get_key_value(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let key_index = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
+    let key_index = crate::arg_i(args, 1, -1);
     Ok(track_of(object, index)
         .and_then(|track| key_of(&track, key_index))
         .map(|entry| field(&entry, "value"))
@@ -425,16 +425,16 @@ fn m_track_get_key_value(object: &mut Object, args: &[Variant]) -> Result<Varian
 }
 
 fn m_track_set_key_value(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let key_index = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
+    let key_index = crate::arg_i(args, 1, -1);
     let value = args.get(2).cloned().unwrap_or(Variant::Nil);
     with_key(object, index, key_index, |entry| put(entry, "value", value));
     Ok(Variant::Nil)
 }
 
 fn m_track_get_key_time(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let key_index = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
+    let key_index = crate::arg_i(args, 1, -1);
     Ok(track_of(object, index)
         .and_then(|track| key_of(&track, key_index))
         .map(|entry| field(&entry, "time"))
@@ -442,16 +442,16 @@ fn m_track_get_key_time(object: &mut Object, args: &[Variant]) -> Result<Variant
 }
 
 fn m_track_set_key_time(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let key_index = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
-    let time = args.get(2).map(|value| value.as_float()).unwrap_or(0.0);
+    let index = crate::arg_i(args, 0, -1);
+    let key_index = crate::arg_i(args, 1, -1);
+    let time = crate::arg_f(args, 2, 0.0);
     with_key(object, index, key_index, |entry| put(entry, "time", Variant::Float(time)));
     Ok(Variant::Nil)
 }
 
 fn m_track_get_key_transition(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let key_index = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
+    let key_index = crate::arg_i(args, 1, -1);
     Ok(track_of(object, index)
         .and_then(|track| key_of(&track, key_index))
         .map(|entry| field(&entry, "transition"))
@@ -459,9 +459,9 @@ fn m_track_get_key_transition(object: &mut Object, args: &[Variant]) -> Result<V
 }
 
 fn m_track_set_key_transition(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let key_index = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
-    let transition = args.get(2).map(|value| value.as_float()).unwrap_or(1.0);
+    let index = crate::arg_i(args, 0, -1);
+    let key_index = crate::arg_i(args, 1, -1);
+    let transition = crate::arg_f(args, 2, 1.0);
     with_key(object, index, key_index, |entry| {
         put(entry, "transition", Variant::Float(transition))
     });
@@ -469,22 +469,22 @@ fn m_track_set_key_transition(object: &mut Object, args: &[Variant]) -> Result<V
 }
 
 fn m_track_flag(object: &mut Object, args: &[Variant], name: &'static str) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
     Ok(track_of(object, index)
         .map(|track| field(&track, name))
         .unwrap_or(Variant::Nil))
 }
 
 fn m_track_set_flag(object: &mut Object, args: &[Variant], name: &'static str) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
     let value = args.get(1).cloned().unwrap_or(Variant::Nil);
     with_track(object, index, |track| put(track, name, value));
     Ok(Variant::Nil)
 }
 
 fn m_interpolate(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let time = args.get(1).map(|value| value.as_float()).unwrap_or(0.0);
+    let index = crate::arg_i(args, 0, -1);
+    let time = crate::arg_f(args, 1, 0.0);
     Ok(track_of(object, index)
         .map(|track| interpolate_track(&track, time))
         .unwrap_or(Variant::Nil))
@@ -500,8 +500,8 @@ fn m_set_update_mode(object: &mut Object, args: &[Variant]) -> Result<Variant, S
 }
 
 fn m_track_move(object: &mut Object, args: &[Variant], direction: i64) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let target = args.get(1).map(|value| value.as_int()).unwrap_or(index + direction);
+    let index = crate::arg_i(args, 0, -1);
+    let target = crate::arg_i(args, 1, index + direction);
     let target = if direction == 0 { target } else { index + direction };
     let array = tracks(object);
     if index < 0 || target < 0 || index as usize >= array.size() || target as usize >= array.size() {
@@ -515,8 +515,8 @@ fn m_track_move(object: &mut Object, args: &[Variant], direction: i64) -> Result
 }
 
 fn m_track_swap(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let with = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
+    let with = crate::arg_i(args, 1, -1);
     let array = tracks(object);
     if index < 0 || with < 0 || index as usize >= array.size() || with as usize >= array.size() {
         return Ok(Variant::Nil);
@@ -530,7 +530,7 @@ fn m_track_swap(object: &mut Object, args: &[Variant]) -> Result<Variant, String
 }
 
 fn m_copy_track(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
     let target = match args.get(1) {
         Some(Variant::Object(id)) => *id,
         _ => 0,
@@ -553,7 +553,7 @@ fn m_copy_track(object: &mut Object, args: &[Variant]) -> Result<Variant, String
 
 fn m_find_track(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let path = args.first().map(|value| value.to_string()).unwrap_or_default();
-    let kind = args.get(1).map(|value| value.as_int()).unwrap_or(0);
+    let kind = crate::arg_i(args, 1, 0);
     let array = tracks(object);
     for index in 0..array.size() {
         let Some(Variant::Dictionary(track)) = array.get(index) else {
@@ -596,7 +596,7 @@ fn m_compress(object: &mut Object, _args: &[Variant]) -> Result<Variant, String>
 
 fn m_add_marker(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let name = args.first().map(|value| value.to_string()).unwrap_or_default();
-    let time = args.get(1).map(|value| value.as_float()).unwrap_or(0.0);
+    let time = crate::arg_f(args, 1, 0.0);
     let mut marker = Dictionary::new();
     put(&mut marker, "name", Variant::String(GString::from_utf8(&name)));
     put(&mut marker, "time", Variant::Float(time));
@@ -684,7 +684,7 @@ fn m_marker_names(object: &mut Object, _args: &[Variant]) -> Result<Variant, Str
 }
 
 fn m_marker_at_time(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let time = args.first().map(|value| value.as_float()).unwrap_or(0.0);
+    let time = crate::arg_f(args, 0, 0.0);
     let array = markers(object);
     for index in 0..array.size() {
         if let Some(Variant::Dictionary(marker)) = array.get(index) {
@@ -701,7 +701,7 @@ fn m_marker_at_time(object: &mut Object, args: &[Variant]) -> Result<Variant, St
 }
 
 fn m_next_marker(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let time = args.first().map(|value| value.as_float()).unwrap_or(0.0);
+    let time = crate::arg_f(args, 0, 0.0);
     let array = markers(object);
     let mut best: Option<(f64, String)> = None;
     for index in 0..array.size() {
@@ -719,7 +719,7 @@ fn m_next_marker(object: &mut Object, args: &[Variant]) -> Result<Variant, Strin
 }
 
 fn m_prev_marker(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let time = args.first().map(|value| value.as_float()).unwrap_or(0.0);
+    let time = crate::arg_f(args, 0, 0.0);
     let array = markers(object);
     let mut best: Option<(f64, String)> = None;
     for index in 0..array.size() {
@@ -737,8 +737,8 @@ fn m_prev_marker(object: &mut Object, args: &[Variant]) -> Result<Variant, Strin
 }
 
 fn insert_with(object: &mut Object, args: &[Variant], extra: impl FnOnce(&mut Dictionary, &[Variant])) -> i64 {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let time = args.get(1).map(|value| value.as_float()).unwrap_or(0.0);
+    let index = crate::arg_i(args, 0, -1);
+    let time = crate::arg_f(args, 1, 0.0);
     let value = args.get(2).cloned().unwrap_or(Variant::Nil);
     let mut entry = new_key(time, value);
     extra(&mut entry, args);
@@ -770,8 +770,8 @@ fn m_bezier_insert(object: &mut Object, args: &[Variant]) -> Result<Variant, Str
 }
 
 fn m_bezier_field(object: &mut Object, args: &[Variant], name: &'static str) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let key_index = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
+    let key_index = crate::arg_i(args, 1, -1);
     Ok(track_of(object, index)
         .and_then(|track| key_of(&track, key_index))
         .map(|entry| field(&entry, name))
@@ -779,8 +779,8 @@ fn m_bezier_field(object: &mut Object, args: &[Variant], name: &'static str) -> 
 }
 
 fn m_bezier_set_field(object: &mut Object, args: &[Variant], name: &'static str) -> Result<Variant, String> {
-    let index = args.first().map(|value| value.as_int()).unwrap_or(-1);
-    let key_index = args.get(1).map(|value| value.as_int()).unwrap_or(-1);
+    let index = crate::arg_i(args, 0, -1);
+    let key_index = crate::arg_i(args, 1, -1);
     let value = args.get(2).cloned().unwrap_or(Variant::Nil);
     with_key(object, index, key_index, |entry| put(entry, name, value));
     Ok(Variant::Nil)

@@ -461,7 +461,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `AnimatedTexture` | `Texture2D` | 4 | 6 | 0 |
 | [~] | `Animation` | `Resource` | 78 | 4 | 0 |
 | [x] | `AnimationLibrary` | `Resource` | 7 | 0 | 4 |
-| [ ] | `AnimationMixer` | `Node` | 21 | 10 | 7 |
+| [~] | `AnimationMixer` | `Node` | 21 | 10 | 7 |
 | [ ] | `AnimationNode` | `Resource` | 23 | 1 | 4 |
 | [ ] | `AnimationNodeAdd2` | `AnimationNodeSync` | 0 | 0 | 0 |
 | [ ] | `AnimationNodeAdd3` | `AnimationNodeSync` | 0 | 0 | 0 |
@@ -486,7 +486,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `AnimationNodeTimeScale` | `AnimationNode` | 0 | 0 | 0 |
 | [ ] | `AnimationNodeTimeSeek` | `AnimationNode` | 0 | 1 | 0 |
 | [ ] | `AnimationNodeTransition` | `AnimationNodeSync` | 6 | 4 | 0 |
-| [ ] | `AnimationPlayer` | `AnimationMixer` | 32 | 13 | 2 |
+| [~] | `AnimationPlayer` | `AnimationMixer` | 32 | 13 | 2 |
 | [ ] | `AnimationRootNode` | `AnimationNode` | 0 | 0 | 0 |
 | [ ] | `AnimationTree` | `AnimationMixer` | 2 | 5 | 1 |
 | [~] | `Area2D` | `CollisionObject2D` | 6 | 15 | 8 |

@@ -26,7 +26,32 @@ pub mod environment;
 pub mod multimesh;
 pub mod soft_body_3d;
 pub mod misc_classes;
+/// Reads an optional float argument; `Nil` (a padded default) means absent.
+pub(crate) fn arg_f(args: &[bodot_core::variant::Variant], index: usize, default: f64) -> f64 {
+    match args.get(index) {
+        Some(bodot_core::variant::Variant::Nil) | None => default,
+        Some(value) => value.as_float(),
+    }
+}
+
+/// Reads an optional bool argument; `Nil` means absent.
+pub(crate) fn arg_b(args: &[bodot_core::variant::Variant], index: usize, default: bool) -> bool {
+    match args.get(index) {
+        Some(bodot_core::variant::Variant::Nil) | None => default,
+        Some(value) => value.as_bool(),
+    }
+}
+
+/// Reads an optional int argument; `Nil` means absent.
+pub(crate) fn arg_i(args: &[bodot_core::variant::Variant], index: usize, default: i64) -> i64 {
+    match args.get(index) {
+        Some(bodot_core::variant::Variant::Nil) | None => default,
+        Some(value) => value.as_int(),
+    }
+}
+
 pub mod animation;
+pub mod animation_player;
 pub mod tween;
 pub mod navigation;
 pub mod navigation_server;
@@ -85,6 +110,7 @@ pub use gi_probes::init_gi_classes;
 pub use grid_map::init_grid_map_class;
 pub use misc_classes::init_misc_classes;
 pub use animation::init_animation_classes;
+pub use animation_player::init_animation_player_classes;
 pub use tween::init_tween_classes;
 pub use navigation::init_navigation_classes;
 pub use navigation_server::init_navigation_server_classes;

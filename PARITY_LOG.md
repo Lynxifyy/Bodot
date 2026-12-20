@@ -1475,3 +1475,25 @@ Deviations:
   merging it.
 - **Not implemented yet**: `AnimationMixer` (21 methods) and `AnimationPlayer`
   (32 methods) — playback, libraries and section/blend handling.
+
+## 2026-12-19 — AnimationMixer and AnimationPlayer
+
+- `AnimationMixer` registers all 21 methods: named `AnimationLibrary` objects
+  (add/remove/rename/has/get/list), animation lookup across libraries
+  (has/get/find/find-library/list), `advance`, `capture`, `clear_caches`,
+  `_post_process_key_value` and the six root-motion getters (stored, zeroed).
+- `AnimationPlayer` registers all 32 methods: play/play_backwards,
+  play_section(+backwards, +markers), play_with_capture, pause/stop/seek, queue
+  and clear_queue, animation_get_next/set_next, blend times, method call mode,
+  process callback, root, section get/set/has/reset, is_playing,
+  is_animation_active, get_playing_speed.
+- `advance(delta)` really plays: position advances by `delta * speed`, the
+  animation's `loop_mode` (none/linear/loop/ping-pong) is honoured, a queued
+  animation starts when the current one ends, and value/position/rotation/scale
+  tracks are sampled with `value_track_interpolate` and written to the node
+  resolved from the track path (`node:property`, relative to the player root).
+  Method tracks call the named method with the key's parameters.
+- Caveats: blend times and blend shapes are stored but not applied, audio and
+  animation tracks are skipped, `capture()` only clears active animations, and
+  root motion stays zero. Optional arguments now treat a padded `Nil` as absent
+  (`arg_f`/`arg_b`/`arg_i` in `lib.rs`), which fixed every defaulted setter.

@@ -531,7 +531,7 @@ fn s_debug_color(object: &mut Object, value: Variant) {
 }
 
 fn raycast_notification(object: &mut Object, what: i32) {
-    if matches!(what, NOTIFICATION_ENTER_TREE | NOTIFICATION_EXIT_TREE) {
+    if what == NOTIFICATION_ENTER_TREE || what == NOTIFICATION_EXIT_TREE {
         invalidate(object);
     }
 }

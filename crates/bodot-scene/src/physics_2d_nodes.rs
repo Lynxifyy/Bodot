@@ -632,7 +632,7 @@ fn area_notification(object: &mut Object, what: i32) {
 }
 
 fn shape_notification(object: &mut Object, what: i32) {
-    if matches!(what, NOTIFICATION_ENTER_TREE | NOTIFICATION_EXIT_TREE | NOTIFICATION_READY) {
+    if what == NOTIFICATION_ENTER_TREE || what == NOTIFICATION_EXIT_TREE || what == NOTIFICATION_READY {
         if let Some(parent) = object.node().and_then(|node| node.parent) {
             mark_dirty(parent);
         }

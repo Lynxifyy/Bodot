@@ -1601,7 +1601,42 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "_post_process_key_value",
+     "add_animation_library",
+     "advance",
+     "capture",
+     "clear_caches",
+     "find_animation",
+     "find_animation_library",
+     "get_animation",
+     "get_animation_library",
+     "get_animation_library_list",
+     "get_animation_list",
+     "get_root_motion_position",
+     "get_root_motion_position_accumulator",
+     "get_root_motion_rotation",
+     "get_root_motion_rotation_accumulator",
+     "get_root_motion_scale",
+     "get_root_motion_scale_accumulator",
+     "has_animation",
+     "has_animation_library",
+     "remove_animation_library",
+     "rename_animation_library"
+    ],
+    "missing_properties": [
+     "active",
+     "audio_max_polyphony",
+     "callback_mode_discrete",
+     "callback_mode_method",
+     "callback_mode_process",
+     "deterministic",
+     "reset_on_save",
+     "root_motion_local",
+     "root_motion_track",
+     "root_node"
+    ]
    },
    "inherits": "Node",
    "methods": [
@@ -1649,7 +1684,7 @@
     "mixer_applied",
     "mixer_updated"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "AnimationNode": {
@@ -2277,7 +2312,56 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "animation_get_next",
+     "animation_set_next",
+     "clear_queue",
+     "get_blend_time",
+     "get_method_call_mode",
+     "get_playing_speed",
+     "get_process_callback",
+     "get_queue",
+     "get_root",
+     "get_section_end_time",
+     "get_section_start_time",
+     "has_section",
+     "is_animation_active",
+     "is_playing",
+     "pause",
+     "play",
+     "play_backwards",
+     "play_section",
+     "play_section_backwards",
+     "play_section_with_markers",
+     "play_section_with_markers_backwards",
+     "play_with_capture",
+     "queue",
+     "reset_section",
+     "seek",
+     "set_blend_time",
+     "set_method_call_mode",
+     "set_process_callback",
+     "set_root",
+     "set_section",
+     "set_section_with_markers",
+     "stop"
+    ],
+    "missing_properties": [
+     "assigned_animation",
+     "autoplay",
+     "clear_cache_on_stop",
+     "current_animation",
+     "current_animation_length",
+     "current_animation_position",
+     "movie_quit_on_finish",
+     "playback_auto_capture",
+     "playback_auto_capture_duration",
+     "playback_auto_capture_ease_type",
+     "playback_auto_capture_transition_type",
+     "playback_default_blend_time",
+     "speed_scale"
+    ]
    },
    "inherits": "AnimationMixer",
    "methods": [
@@ -2334,7 +2418,7 @@
     "animation_changed",
     "current_animation_changed"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "AnimationRootNode": {
