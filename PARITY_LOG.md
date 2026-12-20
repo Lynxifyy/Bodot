@@ -1437,3 +1437,24 @@ Deviations:
   draw pass exists.
 - `GPUParticles3D` only reports `active_particles` = `amount` while emitting;
   nothing is simulated on the GPU.
+
+## 2026-12-19 — Animation and AnimationLibrary
+
+- `Animation` registers all 78 methods. Tracks live in the state bag as
+  dictionaries (type, path, enabled, interpolation, loop wrap, imported,
+  compressed, update mode, use blend, keys). Keys store time, value,
+  transition, bezier in/out handles, and audio/method/animation payloads.
+- Implemented: track add/remove/move/swap/copy/find, key insert (sorted by
+  time)/remove/find/value/time/transition, per-track flags, value, position,
+  rotation, scale and blend-shape interpolation (linear + nearest; cubic falls
+  back to linear), bezier key access and interpolation of the stored values,
+  audio keys (stream + offsets + blend), method keys, animation keys, markers
+  (add/remove/has/time/color/names/at-time/next/prev) and `clear`.
+- `optimize()` and `compress()` only mark tracks `compressed`; no key
+  reduction happens. `copy_track` appends to another `Animation` object.
+- `AnimationLibrary` registers all 7 methods over a name → `Animation`
+  dictionary (add/remove/rename/has/get/list/list size).
+- **Not implemented yet**: `AnimationMixer`, `AnimationPlayer`, `Tween` and the
+  tweener classes (110 methods). They remain `not_started` in the manifest.
+- All method parameters are registered as optional so GDScript can omit them;
+  handlers default missing arguments.

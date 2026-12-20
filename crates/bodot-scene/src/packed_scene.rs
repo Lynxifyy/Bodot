@@ -67,6 +67,7 @@ pub fn init_scene_classes() {
     crate::gi_probes::init_gi_classes();
     crate::grid_map::init_grid_map_class();
     crate::misc_classes::init_misc_classes();
+    crate::animation::init_animation_classes();
     crate::navigation::init_navigation_classes();
     crate::navigation_server::init_navigation_server_classes();
     crate::particles_3d::init_particles_3d_classes();
