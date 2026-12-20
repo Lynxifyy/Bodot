@@ -107,22 +107,23 @@ const JSON_ROWS: &[Row] = &[
     ("get_parsed_text", &[], VariantType::String, m_parsed_text),
 ];
 
-/// Registers the `JSON` singleton.
-pub fn init_bag_classes() {
-    init_node_classes();
-    if class_db().class_exists("JSON") {
+fn reg(name: &str, parent: &str, rows: &[Row]) {
+    if class_db().class_exists(name) {
         return;
     }
-    let mut builder = BagState::register(ClassInfo::new("JSON", Some("RefCounted")))
+    let mut builder = BagState::register(ClassInfo::new(name, Some(parent)))
         .constructor(|| {
             let mut state = BagState::default();
             state.values.insert("data".into(), Variant::Nil);
             state.values.insert("text".into(), Variant::String(GString::from_utf8("")));
             state.values.insert("error_line".into(), Variant::Int(0));
             state.values.insert("error_message".into(), Variant::String(GString::from_utf8("")));
+            state.values.insert("config".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("actions".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("monitors".into(), Variant::Dictionary(Dictionary::new()));
             Box::new(state)
         });
-    for (name, args, return_type, handler) in JSON_ROWS {
+    for (name, args, return_type, handler) in rows {
         builder = builder.method(method_with_defaults(
             name,
             args,
@@ -131,7 +132,14 @@ pub fn init_bag_classes() {
             *handler,
         ));
     }
-    register_class(builder).expect("JSON");
+    register_class(builder).expect("bag class");
+}
+
+/// Registers the small engine singletons.
+pub fn init_bag_classes() {
+    init_node_classes();
+    reg("JSON", "RefCounted", JSON_ROWS);
+    reg("ConfigFile", "RefCounted", CONFIG_ROWS);
 }
 
 #[cfg(test)]
@@ -153,5 +161,279 @@ mod tests {
         assert_eq!(json.call("stringify", &[Variant::Int(7), gs("")]).unwrap(), gs("7"));
         assert_eq!(json.call("parse", &[gs("{bad")]).unwrap(), Variant::Int(1));
         assert_ne!(json.call("get_error_message", &[]).unwrap(), gs(""));
+    }
+}
+
+// ------------------------------------------------------------- ConfigFile
+
+use bodot_core::variant::{Dictionary, PackedStringArray};
+
+fn dict(object: &Object, name: &str) -> Dictionary {
+    match bg(object, name) {
+        Variant::Dictionary(d) => d,
+        _ => Dictionary::new(),
+    }
+}
+
+fn store_dict(object: &mut Object, name: &str, d: Dictionary) {
+    bs(object, name, Variant::Dictionary(d));
+}
+
+fn section_of(object: &Object, section: &str) -> Dictionary {
+    match dict(object, "config").get(&gs(section)) {
+        Some(Variant::Dictionary(d)) => d,
+        _ => Dictionary::new(),
+    }
+}
+
+fn m_cfg_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let section = arg_str(args, 0, "");
+    let key = arg_str(args, 1, "");
+    let value = args.get(2).cloned().unwrap_or(Variant::Nil);
+    let mut config = dict(object, "config");
+    let mut entries = section_of(object, &section);
+    entries.insert(gs(&key), value);
+    config.insert(gs(&section), Variant::Dictionary(entries));
+    store_dict(object, "config", config);
+    Ok(Variant::Nil)
+}
+
+fn m_cfg_get(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let section = arg_str(args, 0, "");
+    let key = arg_str(args, 1, "");
+    Ok(section_of(object, &section)
+        .get(&gs(&key))
+        .unwrap_or_else(|| args.get(2).cloned().unwrap_or(Variant::Nil)))
+}
+
+fn m_cfg_has_section(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(dict(object, "config").get(&gs(&arg_str(args, 0, ""))).is_some()))
+}
+
+fn m_cfg_has_key(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let section = arg_str(args, 0, "");
+    Ok(Variant::Bool(section_of(object, &section).get(&gs(&arg_str(args, 1, ""))).is_some()))
+}
+
+fn m_cfg_sections(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for key in dict(object, "config").keys() {
+        names.push_back(GString::from_utf8(&text(&key)));
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_cfg_section_keys(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for key in section_of(object, &arg_str(args, 0, "")).keys() {
+        names.push_back(GString::from_utf8(&text(&key)));
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_cfg_erase_section(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut config = dict(object, "config");
+    config.erase(&gs(&arg_str(args, 0, "")));
+    store_dict(object, "config", config);
+    Ok(Variant::Nil)
+}
+
+fn m_cfg_erase_key(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let section = arg_str(args, 0, "");
+    let mut config = dict(object, "config");
+    let mut entries = section_of(object, &section);
+    entries.erase(&gs(&arg_str(args, 1, "")));
+    config.insert(gs(&section), Variant::Dictionary(entries));
+    store_dict(object, "config", config);
+    Ok(Variant::Nil)
+}
+
+fn m_cfg_clear(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    store_dict(object, "config", Dictionary::new());
+    Ok(Variant::Nil)
+}
+
+fn m_cfg_encode(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut out = String::new();
+    for section in dict(object, "config").keys() {
+        out.push('[');
+        out.push_str(&text(&section));
+        out.push_str("]\n");
+        for key in section_of(object, &text(&section)).keys() {
+            let value = section_of(object, &text(&section))
+                .get(&key)
+                .unwrap_or(Variant::Nil);
+            let rendered = match &value {
+                Variant::String(s) => {
+                    format!("\"{}\"", s.to_string().replace('\\', "\\\\").replace('"', "\\\""))
+                }
+                other => other.stringify(true),
+            };
+            out.push_str(&text(&key));
+            out.push('=');
+            out.push_str(&rendered);
+            out.push('\n');
+        }
+    }
+    Ok(gs(&out))
+}
+
+fn m_cfg_parse(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let source = arg_str(args, 0, "");
+    let mut config = Dictionary::new();
+    let mut section = String::new();
+    for line in source.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with(';') || line.starts_with('#') {
+            continue;
+        }
+        if line.starts_with('[') && line.ends_with(']') {
+            section = line[1..line.len() - 1].to_string();
+            if config.get(&gs(&section)).is_none() {
+                config.insert(gs(&section), Variant::Dictionary(Dictionary::new()));
+            }
+            continue;
+        }
+        if let Some((key, value)) = line.split_once('=') {
+            let mut entries = match config.get(&gs(&section)) {
+                Some(Variant::Dictionary(d)) => d,
+                _ => Dictionary::new(),
+            };
+            let stored = match bodot_core::json::parse_string(value.trim()) {
+                Variant::Nil => gs(value.trim()),
+                other => other,
+            };
+            entries.insert(gs(key.trim()), stored);
+            config.insert(gs(&section), Variant::Dictionary(entries));
+        }
+    }
+    store_dict(object, "config", config);
+    Ok(Variant::Int(0))
+}
+
+fn m_cfg_load(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match std::fs::read_to_string(arg_str(args, 0, "")) {
+        Ok(source) => m_cfg_parse(object, &[gs(&source)]),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_cfg_save(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let source = text(&m_cfg_encode(object, &[])?);
+    match std::fs::write(arg_str(args, 0, ""), source) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_cfg_load_encrypted(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_cfg_load(object, &args[..1.min(args.len())])
+}
+
+fn m_cfg_save_encrypted(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_cfg_save(object, &args[..1.min(args.len())])
+}
+
+const CONFIG_ROWS: &[Row] = &[
+    ("set_value", &[("section", VariantType::String), ("key", VariantType::String), ("value", VariantType::Nil)], VariantType::Nil, m_cfg_set),
+    ("get_value", &[("section", VariantType::String), ("key", VariantType::String), ("default", VariantType::Nil)], VariantType::Nil, m_cfg_get),
+    ("has_section", &[("section", VariantType::String)], VariantType::Bool, m_cfg_has_section),
+    ("has_section_key", &[("section", VariantType::String), ("key", VariantType::String)], VariantType::Bool, m_cfg_has_key),
+    ("get_sections", &[], VariantType::PackedStringArray, m_cfg_sections),
+    ("get_section_keys", &[("section", VariantType::String)], VariantType::PackedStringArray, m_cfg_section_keys),
+    ("erase_section", &[("section", VariantType::String)], VariantType::Nil, m_cfg_erase_section),
+    ("erase_section_key", &[("section", VariantType::String), ("key", VariantType::String)], VariantType::Nil, m_cfg_erase_key),
+    ("clear", &[], VariantType::Nil, m_cfg_clear),
+    ("encode_to_text", &[], VariantType::String, m_cfg_encode),
+    ("parse", &[("data", VariantType::String)], VariantType::Int, m_cfg_parse),
+    ("load", &[("path", VariantType::String)], VariantType::Int, m_cfg_load),
+    ("save", &[("path", VariantType::String)], VariantType::Int, m_cfg_save),
+    ("load_encrypted", &[("path", VariantType::String), ("key", VariantType::PackedByteArray)], VariantType::Int, m_cfg_load_encrypted),
+    ("load_encrypted_pass", &[("path", VariantType::String), ("password", VariantType::String)], VariantType::Int, m_cfg_load_encrypted),
+    ("save_encrypted", &[("path", VariantType::String), ("key", VariantType::PackedByteArray)], VariantType::Int, m_cfg_save_encrypted),
+    ("save_encrypted_pass", &[("path", VariantType::String), ("password", VariantType::String)], VariantType::Int, m_cfg_save_encrypted),
+];
+
+#[cfg(test)]
+mod config_tests {
+    use super::*;
+
+    #[test]
+    fn config_text_round_trip() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let config = Object::new("ConfigFile").unwrap();
+        {
+            let mut config = config.lock().unwrap();
+            config
+                .call("set_value", &[gs("app"), gs("name"), gs("bodot")])
+                .unwrap();
+            config
+                .call("set_value", &[gs("app"), gs("width"), Variant::Int(800)])
+                .unwrap();
+            let encoded = text(&config.call("encode_to_text", &[]).unwrap());
+            assert!(encoded.contains("[app]"), "{encoded}");
+            assert!(encoded.contains("name=\"bodot\""), "{encoded}");
+        }
+        let other = Object::new("ConfigFile").unwrap();
+        {
+            let encoded = text(&config.lock().unwrap().call("encode_to_text", &[]).unwrap());
+            let mut other = other.lock().unwrap();
+            assert_eq!(other.call("parse", &[gs(&encoded)]).unwrap(), Variant::Int(0));
+            assert_eq!(
+                other.call("get_value", &[gs("app"), gs("name")]).unwrap(),
+                gs("bodot")
+            );
+            assert_eq!(
+                other.call("get_value", &[gs("app"), gs("width")]).unwrap(),
+                Variant::Int(800)
+            );
+            assert_eq!(
+                other.call("has_section_key", &[gs("app"), gs("width")]).unwrap(),
+                Variant::Bool(true)
+            );
+            other.call("erase_section_key", &[gs("app"), gs("width")]).unwrap();
+            assert_eq!(
+                other.call("has_section_key", &[gs("app"), gs("width")]).unwrap(),
+                Variant::Bool(false)
+            );
+        }
+    }
+
+    #[test]
+    fn config_file_round_trip() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let path = std::env::temp_dir().join("bodot-config-test.cfg");
+        let config = Object::new("ConfigFile").unwrap();
+        config
+            .lock()
+            .unwrap()
+            .call("set_value", &[gs("net"), gs("port"), Variant::Int(7777)])
+            .unwrap();
+        let saved = config
+            .lock()
+            .unwrap()
+            .call("save", &[gs(&path.to_string_lossy())])
+            .unwrap();
+        assert_eq!(saved, Variant::Int(0));
+        let other = Object::new("ConfigFile").unwrap();
+        let loaded = other
+            .lock()
+            .unwrap()
+            .call("load", &[gs(&path.to_string_lossy())])
+            .unwrap();
+        assert_eq!(loaded, Variant::Int(0));
+        assert_eq!(
+            other
+                .lock()
+                .unwrap()
+                .call("get_value", &[gs("net"), gs("port")])
+                .unwrap(),
+            Variant::Int(7777)
+        );
+        let _ = std::fs::remove_file(path);
     }
 }
