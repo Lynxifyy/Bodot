@@ -50,6 +50,7 @@ pub(crate) fn arg_i(args: &[bodot_core::variant::Variant], index: usize, default
     }
 }
 
+pub mod bag_classes;
 pub mod animation;
 pub mod animation_player;
 pub mod tween;
@@ -109,6 +110,7 @@ pub use audio_server::init_audio_server_classes;
 pub use gi_probes::init_gi_classes;
 pub use grid_map::init_grid_map_class;
 pub use misc_classes::init_misc_classes;
+pub use bag_classes::init_bag_classes;
 pub use animation::init_animation_classes;
 pub use animation_player::init_animation_player_classes;
 pub use tween::init_tween_classes;
