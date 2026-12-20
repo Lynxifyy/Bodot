@@ -140,6 +140,8 @@ pub fn init_bag_classes() {
     init_node_classes();
     reg("JSON", "RefCounted", JSON_ROWS);
     reg("ConfigFile", "RefCounted", CONFIG_ROWS);
+    reg("InputMap", "Object", INPUT_MAP_ROWS);
+    reg("Performance", "Object", PERFORMANCE_ROWS);
 }
 
 #[cfg(test)]
@@ -435,5 +437,272 @@ mod config_tests {
             Variant::Int(7777)
         );
         let _ = std::fs::remove_file(path);
+    }
+}
+
+// ---------------------------------------------------------------- InputMap
+
+use bodot_core::variant::Array;
+
+fn action_of(object: &Object, action: &str) -> Dictionary {
+    match dict(object, "actions").get(&gs(action)) {
+        Some(Variant::Dictionary(d)) => d,
+        _ => Dictionary::new(),
+    }
+}
+
+fn store_action(object: &mut Object, action: &str, entry: Dictionary) {
+    let mut actions = dict(object, "actions");
+    actions.insert(gs(action), Variant::Dictionary(entry));
+    store_dict(object, "actions", actions);
+}
+
+fn events_of(entry: &Dictionary) -> Array {
+    match entry.get(&gs("events")) {
+        Some(Variant::Array(a)) => a,
+        _ => Array::new(),
+    }
+}
+
+fn m_im_add_action(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut entry = Dictionary::new();
+    entry.insert(gs("deadzone"), Variant::Float(crate::arg_f(args, 1, 0.5)));
+    entry.insert(gs("events"), Variant::Array(Array::new()));
+    entry.insert(gs("description"), gs(""));
+    store_action(object, &arg_str(args, 0, ""), entry);
+    Ok(Variant::Nil)
+}
+
+fn m_im_erase_action(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut actions = dict(object, "actions");
+    actions.erase(&gs(&arg_str(args, 0, "")));
+    store_dict(object, "actions", actions);
+    Ok(Variant::Nil)
+}
+
+fn m_im_has_action(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(dict(object, "actions").get(&gs(&arg_str(args, 0, ""))).is_some()))
+}
+
+fn m_im_actions(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for key in dict(object, "actions").keys() {
+        names.push_back(GString::from_utf8(&text(&key)));
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_im_add_event(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let action = arg_str(args, 0, "");
+    let mut entry = action_of(object, &action);
+    let mut events = events_of(&entry);
+    events.push_back(args.get(1).cloned().unwrap_or(Variant::Nil));
+    entry.insert(gs("events"), Variant::Array(events));
+    store_action(object, &action, entry);
+    Ok(Variant::Nil)
+}
+
+fn m_im_erase_event(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let action = arg_str(args, 0, "");
+    let wanted = text(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let mut entry = action_of(object, &action);
+    let events = events_of(&entry);
+    let mut kept = Array::new();
+    for index in 0..events.size() {
+        if let Some(item) = events.get(index) {
+            if text(&item) != wanted {
+                kept.push_back(item);
+            }
+        }
+    }
+    entry.insert(gs("events"), Variant::Array(kept));
+    store_action(object, &action, entry);
+    Ok(Variant::Nil)
+}
+
+fn m_im_erase_events(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let action = arg_str(args, 0, "");
+    let mut entry = action_of(object, &action);
+    entry.insert(gs("events"), Variant::Array(Array::new()));
+    store_action(object, &action, entry);
+    Ok(Variant::Nil)
+}
+
+fn m_im_get_deadzone(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(action_of(object, &arg_str(args, 0, ""))
+        .get(&gs("deadzone"))
+        .unwrap_or(Variant::Float(0.5)))
+}
+
+fn m_im_set_deadzone(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let action = arg_str(args, 0, "");
+    let mut entry = action_of(object, &action);
+    entry.insert(gs("deadzone"), Variant::Float(crate::arg_f(args, 1, 0.5)));
+    store_action(object, &action, entry);
+    Ok(Variant::Nil)
+}
+
+fn m_im_get_events(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Array(events_of(&action_of(object, &arg_str(args, 0, "")))))
+}
+
+fn m_im_has_event(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let events = events_of(&action_of(object, &arg_str(args, 0, "")));
+    let wanted = text(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    Ok(Variant::Bool(
+        (0..events.size()).any(|i| events.get(i).map(|v| text(&v)) == Some(wanted.clone())),
+    ))
+}
+
+fn m_im_event_is_action(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let events = events_of(&action_of(object, &arg_str(args, 1, "")));
+    let wanted = text(&args.first().cloned().unwrap_or(Variant::Nil));
+    Ok(Variant::Bool(
+        (0..events.size()).any(|i| events.get(i).map(|v| text(&v)) == Some(wanted.clone())),
+    ))
+}
+
+fn m_im_description(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(action_of(object, &arg_str(args, 0, ""))
+        .get(&gs("description"))
+        .unwrap_or_else(|| gs("")))
+}
+
+fn m_im_load(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+// ------------------------------------------------------------ Performance
+
+fn m_perf_add(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut monitors = dict(object, "monitors");
+    monitors.insert(gs(&arg_str(args, 0, "")), args.get(1).cloned().unwrap_or(Variant::Nil));
+    store_dict(object, "monitors", monitors);
+    Ok(Variant::Nil)
+}
+
+fn m_perf_remove(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut monitors = dict(object, "monitors");
+    monitors.erase(&gs(&arg_str(args, 0, "")));
+    store_dict(object, "monitors", monitors);
+    Ok(Variant::Nil)
+}
+
+fn m_perf_has(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(dict(object, "monitors").get(&gs(&arg_str(args, 0, ""))).is_some()))
+}
+
+fn m_perf_get(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(dict(object, "monitors").get(&gs(&arg_str(args, 0, ""))).unwrap_or(Variant::Nil))
+}
+
+fn m_perf_names(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for key in dict(object, "monitors").keys() {
+        names.push_back(GString::from_utf8(&text(&key)));
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_perf_types(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut types = Array::new();
+    for _ in dict(object, "monitors").keys() {
+        types.push_back(Variant::Int(0));
+    }
+    Ok(Variant::Array(types))
+}
+
+fn m_perf_monitor(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Float(0.0))
+}
+
+fn m_perf_modified(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(0))
+}
+
+const INPUT_MAP_ROWS: &[Row] = &[
+    ("add_action", &[("action", VariantType::StringName), ("deadzone", VariantType::Float)], VariantType::Nil, m_im_add_action),
+    ("erase_action", &[("action", VariantType::StringName)], VariantType::Nil, m_im_erase_action),
+    ("has_action", &[("action", VariantType::StringName)], VariantType::Bool, m_im_has_action),
+    ("get_actions", &[], VariantType::PackedStringArray, m_im_actions),
+    ("action_add_event", &[("action", VariantType::StringName), ("event", VariantType::Object)], VariantType::Nil, m_im_add_event),
+    ("action_erase_event", &[("action", VariantType::StringName), ("event", VariantType::Object)], VariantType::Nil, m_im_erase_event),
+    ("action_erase_events", &[("action", VariantType::StringName)], VariantType::Nil, m_im_erase_events),
+    ("action_get_deadzone", &[("action", VariantType::StringName)], VariantType::Float, m_im_get_deadzone),
+    ("action_set_deadzone", &[("action", VariantType::StringName), ("deadzone", VariantType::Float)], VariantType::Nil, m_im_set_deadzone),
+    ("action_get_events", &[("action", VariantType::StringName)], VariantType::Array, m_im_get_events),
+    ("action_has_event", &[("action", VariantType::StringName), ("event", VariantType::Object)], VariantType::Bool, m_im_has_event),
+    ("event_is_action", &[("event", VariantType::Object), ("action", VariantType::StringName), ("exact_match", VariantType::Bool)], VariantType::Bool, m_im_event_is_action),
+    ("get_action_description", &[("action", VariantType::StringName)], VariantType::String, m_im_description),
+    ("load_from_project_settings", &[], VariantType::Nil, m_im_load),
+];
+
+const PERFORMANCE_ROWS: &[Row] = &[
+    ("add_custom_monitor", &[("id", VariantType::StringName), ("callable", VariantType::Callable), ("arguments", VariantType::Array)], VariantType::Nil, m_perf_add),
+    ("remove_custom_monitor", &[("id", VariantType::StringName)], VariantType::Nil, m_perf_remove),
+    ("has_custom_monitor", &[("id", VariantType::StringName)], VariantType::Bool, m_perf_has),
+    ("get_custom_monitor", &[("id", VariantType::StringName)], VariantType::Nil, m_perf_get),
+    ("get_custom_monitor_names", &[], VariantType::PackedStringArray, m_perf_names),
+    ("get_custom_monitor_types", &[], VariantType::Array, m_perf_types),
+    ("get_monitor", &[("monitor", VariantType::Int)], VariantType::Float, m_perf_monitor),
+    ("get_monitor_modification_time", &[], VariantType::Int, m_perf_modified),
+];
+
+#[cfg(test)]
+mod singleton_tests {
+    use super::*;
+
+    #[test]
+    fn input_map_actions() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let map = Object::new("InputMap").unwrap();
+        let mut map = map.lock().unwrap();
+        map.call("add_action", &[gs("jump"), Variant::Float(0.25)]).unwrap();
+        assert_eq!(map.call("has_action", &[gs("jump")]).unwrap(), Variant::Bool(true));
+        assert_eq!(
+            map.call("action_get_deadzone", &[gs("jump")]).unwrap(),
+            Variant::Float(0.25)
+        );
+        map.call("action_add_event", &[gs("jump"), Variant::Int(1)]).unwrap();
+        assert_eq!(
+            map.call("action_has_event", &[gs("jump"), Variant::Int(1)]).unwrap(),
+            Variant::Bool(true)
+        );
+        map.call("action_erase_event", &[gs("jump"), Variant::Int(1)]).unwrap();
+        assert_eq!(
+            map.call("action_has_event", &[gs("jump"), Variant::Int(1)]).unwrap(),
+            Variant::Bool(false)
+        );
+        match map.call("get_actions", &[]).unwrap() {
+            Variant::PackedStringArray(names) => assert_eq!(names.size(), 1),
+            other => panic!("unexpected {other:?}"),
+        }
+        map.call("erase_action", &[gs("jump")]).unwrap();
+        assert_eq!(map.call("has_action", &[gs("jump")]).unwrap(), Variant::Bool(false));
+    }
+
+    #[test]
+    fn performance_monitors() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let perf = Object::new("Performance").unwrap();
+        let mut perf = perf.lock().unwrap();
+        perf.call("add_custom_monitor", &[gs("fps")]).unwrap();
+        assert_eq!(
+            perf.call("has_custom_monitor", &[gs("fps")]).unwrap(),
+            Variant::Bool(true)
+        );
+        match perf.call("get_custom_monitor_names", &[]).unwrap() {
+            Variant::PackedStringArray(names) => assert_eq!(names.size(), 1),
+            other => panic!("unexpected {other:?}"),
+        }
+        perf.call("remove_custom_monitor", &[gs("fps")]).unwrap();
+        assert_eq!(
+            perf.call("has_custom_monitor", &[gs("fps")]).unwrap(),
+            Variant::Bool(false)
+        );
     }
 }
