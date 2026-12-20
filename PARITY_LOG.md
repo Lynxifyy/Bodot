@@ -1497,3 +1497,35 @@ Deviations:
   animation tracks are skipped, `capture()` only clears active animations, and
   root motion stays zero. Optional arguments now treat a padded `Nil` as absent
   (`arg_f`/`arg_b`/`arg_i` in `lib.rs`), which fixed every defaulted setter.
+
+## 2026-12-19 — Ten singletons (185 methods)
+
+Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
+`crates/bodot-scene/src/bag_classes.rs`, registered from `init_bag_classes()`.
+
+- `JSON` (8): parse/parse_string with error state, stringify/from_native,
+  to_native, get_error_line/message/parsed_text over `bodot_core::json`.
+- `ConfigFile` (17): section/key accessors, INI encode (quoted strings, typed
+  values via the JSON parser), parse, load/save through `std::fs`. Encrypted
+  variants delegate to the plain path.
+- `InputMap` (14): action registry with deadzones and event arrays;
+  `event_is_action` compares stored events by value.
+- `Performance` (8): custom monitor registry and listings; engine monitors
+  report 0 (no measurement source yet).
+- `ClassDB` (31): real introspection over `ClassDb` (new `class_names()` for
+  `get_class_list`), method/property/signal lists as Godot-shaped dictionaries,
+  constants, argument counts, `instantiate`. Enums and property getter/setter
+  names are empty: `ClassInfo` has no enum metadata and `PropertyDef` does not
+  keep the accessor names.
+- `Engine` (27): version info 4.8.0-stable, architecture, license text, frame
+  counters, singleton registry, script-language stubs, editor/physics flags.
+- `Time` (21): unix <-> civil conversions (Hinnant), datetime/date/time
+  dictionaries, ISO-8601 strings, offset strings, ticks, UTC zone. All times
+  are UTC; no local time zone database.
+- `ProjectSettings` (21): setting registry with change tracking, per-group
+  queries, order/flags, res:// path conversion against the working directory,
+  save/save_custom writing key=value text. `load_resource_pack` returns false.
+- `TranslationServer` (32): locale normalisation/compare, translation object
+  registry (locale + `get_message` lookup for `translate`), plural selection,
+  pseudolocalization, number formatting/parsing, small ISO tables for
+  languages/countries/scripts. `find_translations` returns an empty dictionary.

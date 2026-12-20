@@ -130,6 +130,9 @@ fn reg(name: &str, parent: &str, rows: &[Row]) {
             state.values.insert("property_info".into(), Variant::Array(Array::new()));
             state.values.insert("order".into(), Variant::Dictionary(Dictionary::new()));
             state.values.insert("flags".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("domains".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("locale".into(), Variant::String(GString::from_utf8("en")));
+            state.values.insert("translations".into(), Variant::Array(Array::new()));
             Box::new(state)
         });
     for (name, args, return_type, handler) in rows {
@@ -155,6 +158,7 @@ pub fn init_bag_classes() {
     reg("Engine", "Object", ENGINE_ROWS);
     reg("Time", "Object", TIME_ROWS);
     reg("ProjectSettings", "Object", PROJECT_ROWS);
+    reg("TranslationServer", "Object", TRANSLATION_ROWS);
 }
 
 #[cfg(test)]
@@ -205,8 +209,8 @@ fn m_cfg_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let section = arg_str(args, 0, "");
     let key = arg_str(args, 1, "");
     let value = args.get(2).cloned().unwrap_or(Variant::Nil);
-    let mut config = dict(object, "config");
-    let mut entries = section_of(object, &section);
+    let config = dict(object, "config");
+    let entries = section_of(object, &section);
     entries.insert(gs(&key), value);
     config.insert(gs(&section), Variant::Dictionary(entries));
     store_dict(object, "config", config);
@@ -247,7 +251,7 @@ fn m_cfg_section_keys(object: &mut Object, args: &[Variant]) -> Result<Variant, 
 }
 
 fn m_cfg_erase_section(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut config = dict(object, "config");
+    let config = dict(object, "config");
     config.erase(&gs(&arg_str(args, 0, "")));
     store_dict(object, "config", config);
     Ok(Variant::Nil)
@@ -255,8 +259,8 @@ fn m_cfg_erase_section(object: &mut Object, args: &[Variant]) -> Result<Variant,
 
 fn m_cfg_erase_key(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let section = arg_str(args, 0, "");
-    let mut config = dict(object, "config");
-    let mut entries = section_of(object, &section);
+    let config = dict(object, "config");
+    let entries = section_of(object, &section);
     entries.erase(&gs(&arg_str(args, 1, "")));
     config.insert(gs(&section), Variant::Dictionary(entries));
     store_dict(object, "config", config);
@@ -295,7 +299,7 @@ fn m_cfg_encode(object: &mut Object, _args: &[Variant]) -> Result<Variant, Strin
 
 fn m_cfg_parse(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let source = arg_str(args, 0, "");
-    let mut config = Dictionary::new();
+    let config = Dictionary::new();
     let mut section = String::new();
     for line in source.lines() {
         let line = line.trim();
@@ -310,7 +314,7 @@ fn m_cfg_parse(object: &mut Object, args: &[Variant]) -> Result<Variant, String>
             continue;
         }
         if let Some((key, value)) = line.split_once('=') {
-            let mut entries = match config.get(&gs(&section)) {
+            let entries = match config.get(&gs(&section)) {
                 Some(Variant::Dictionary(d)) => d,
                 _ => Dictionary::new(),
             };
@@ -465,7 +469,7 @@ fn action_of(object: &Object, action: &str) -> Dictionary {
 }
 
 fn store_action(object: &mut Object, action: &str, entry: Dictionary) {
-    let mut actions = dict(object, "actions");
+    let actions = dict(object, "actions");
     actions.insert(gs(action), Variant::Dictionary(entry));
     store_dict(object, "actions", actions);
 }
@@ -478,7 +482,7 @@ fn events_of(entry: &Dictionary) -> Array {
 }
 
 fn m_im_add_action(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut entry = Dictionary::new();
+    let entry = Dictionary::new();
     entry.insert(gs("deadzone"), Variant::Float(crate::arg_f(args, 1, 0.5)));
     entry.insert(gs("events"), Variant::Array(Array::new()));
     entry.insert(gs("description"), gs(""));
@@ -487,7 +491,7 @@ fn m_im_add_action(object: &mut Object, args: &[Variant]) -> Result<Variant, Str
 }
 
 fn m_im_erase_action(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut actions = dict(object, "actions");
+    let actions = dict(object, "actions");
     actions.erase(&gs(&arg_str(args, 0, "")));
     store_dict(object, "actions", actions);
     Ok(Variant::Nil)
@@ -507,8 +511,8 @@ fn m_im_actions(object: &mut Object, _args: &[Variant]) -> Result<Variant, Strin
 
 fn m_im_add_event(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let action = arg_str(args, 0, "");
-    let mut entry = action_of(object, &action);
-    let mut events = events_of(&entry);
+    let entry = action_of(object, &action);
+    let events = events_of(&entry);
     events.push_back(args.get(1).cloned().unwrap_or(Variant::Nil));
     entry.insert(gs("events"), Variant::Array(events));
     store_action(object, &action, entry);
@@ -518,9 +522,9 @@ fn m_im_add_event(object: &mut Object, args: &[Variant]) -> Result<Variant, Stri
 fn m_im_erase_event(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let action = arg_str(args, 0, "");
     let wanted = text(&args.get(1).cloned().unwrap_or(Variant::Nil));
-    let mut entry = action_of(object, &action);
+    let entry = action_of(object, &action);
     let events = events_of(&entry);
-    let mut kept = Array::new();
+    let kept = Array::new();
     for index in 0..events.size() {
         if let Some(item) = events.get(index) {
             if text(&item) != wanted {
@@ -535,7 +539,7 @@ fn m_im_erase_event(object: &mut Object, args: &[Variant]) -> Result<Variant, St
 
 fn m_im_erase_events(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let action = arg_str(args, 0, "");
-    let mut entry = action_of(object, &action);
+    let entry = action_of(object, &action);
     entry.insert(gs("events"), Variant::Array(Array::new()));
     store_action(object, &action, entry);
     Ok(Variant::Nil)
@@ -549,7 +553,7 @@ fn m_im_get_deadzone(object: &mut Object, args: &[Variant]) -> Result<Variant, S
 
 fn m_im_set_deadzone(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let action = arg_str(args, 0, "");
-    let mut entry = action_of(object, &action);
+    let entry = action_of(object, &action);
     entry.insert(gs("deadzone"), Variant::Float(crate::arg_f(args, 1, 0.5)));
     store_action(object, &action, entry);
     Ok(Variant::Nil)
@@ -588,14 +592,14 @@ fn m_im_load(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String>
 // ------------------------------------------------------------ Performance
 
 fn m_perf_add(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut monitors = dict(object, "monitors");
+    let monitors = dict(object, "monitors");
     monitors.insert(gs(&arg_str(args, 0, "")), args.get(1).cloned().unwrap_or(Variant::Nil));
     store_dict(object, "monitors", monitors);
     Ok(Variant::Nil)
 }
 
 fn m_perf_remove(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut monitors = dict(object, "monitors");
+    let monitors = dict(object, "monitors");
     monitors.erase(&gs(&arg_str(args, 0, "")));
     store_dict(object, "monitors", monitors);
     Ok(Variant::Nil)
@@ -618,7 +622,7 @@ fn m_perf_names(object: &mut Object, _args: &[Variant]) -> Result<Variant, Strin
 }
 
 fn m_perf_types(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    let mut types = Array::new();
+    let types = Array::new();
     for _ in dict(object, "monitors").keys() {
         types.push_back(Variant::Int(0));
     }
@@ -733,7 +737,7 @@ fn class_names() -> Vec<String> {
 }
 
 fn property_info(name: &str, type_: VariantType) -> Variant {
-    let mut entry = Dictionary::new();
+    let entry = Dictionary::new();
     entry.insert(gs("name"), gs(name));
     entry.insert(gs("type"), Variant::Int(type_ as i64));
     entry.insert(gs("class_name"), gs(""));
@@ -800,19 +804,19 @@ fn m_cdb_zero(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String
 }
 
 fn m_cdb_methods(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut list = Array::new();
+    let list = Array::new();
     if let Some(info) = class_db().get_class(&arg_str(args, 0, "")) {
         for method in &info.methods {
-            let mut entry = Dictionary::new();
+            let entry = Dictionary::new();
             entry.insert(gs("name"), gs(&method.name.to_string()));
             entry.insert(gs("flags"), Variant::Int(1));
             entry.insert(gs("id"), Variant::Int(0));
-            let mut method_args = Array::new();
+            let method_args = Array::new();
             for arg in &method.args {
                 method_args.push_back(property_info(&arg.name.to_string(), arg.type_));
             }
             entry.insert(gs("args"), Variant::Array(method_args));
-            let mut defaults = Array::new();
+            let defaults = Array::new();
             for value in &method.defaults {
                 defaults.push_back(value.clone());
             }
@@ -828,7 +832,7 @@ fn m_cdb_methods(_object: &mut Object, args: &[Variant]) -> Result<Variant, Stri
 }
 
 fn m_cdb_properties(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut list = Array::new();
+    let list = Array::new();
     if let Some(info) = class_db().get_class(&arg_str(args, 0, "")) {
         for property in &info.properties {
             list.push_back(property_info(&property.info.name.to_string(), property.info.type_));
@@ -838,12 +842,12 @@ fn m_cdb_properties(_object: &mut Object, args: &[Variant]) -> Result<Variant, S
 }
 
 fn m_cdb_signals(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut list = Array::new();
+    let list = Array::new();
     if let Some(info) = class_db().get_class(&arg_str(args, 0, "")) {
         for signal in &info.signals {
-            let mut entry = Dictionary::new();
+            let entry = Dictionary::new();
             entry.insert(gs("name"), gs(&signal.name.to_string()));
-            let mut signal_args = Array::new();
+            let signal_args = Array::new();
             for arg in &signal.args {
                 signal_args.push_back(property_info(&arg.name.to_string(), arg.type_));
             }
@@ -1024,7 +1028,7 @@ mod classdb_tests {
 // ------------------------------------------------------------------ Engine
 
 fn m_eng_version_info(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    let mut info = Dictionary::new();
+    let info = Dictionary::new();
     info.insert(gs("major"), Variant::Int(4));
     info.insert(gs("minor"), Variant::Int(8));
     info.insert(gs("patch"), Variant::Int(0));
@@ -1077,21 +1081,17 @@ fn m_eng_false(_object: &mut Object, _args: &[Variant]) -> Result<Variant, Strin
     Ok(Variant::Bool(false))
 }
 
-fn m_eng_empty_names(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(Variant::PackedStringArray(PackedStringArray::new()))
-}
-
 fn m_eng_register_singleton(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let name = arg_str(args, 0, "");
     let value = args.get(1).cloned().unwrap_or(Variant::Nil);
-    let mut singletons = dict(object, "singletons");
+    let singletons = dict(object, "singletons");
     singletons.insert(gs(&name), value);
     store_dict(object, "singletons", singletons);
     Ok(Variant::Nil)
 }
 
 fn m_eng_unregister_singleton(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut singletons = dict(object, "singletons");
+    let singletons = dict(object, "singletons");
     singletons.erase(&gs(&arg_str(args, 0, "")));
     store_dict(object, "singletons", singletons);
     Ok(Variant::Nil)
@@ -1251,7 +1251,7 @@ fn parts(unix: f64) -> (i64, i64, i64, i64, i64, i64, i64) {
 
 fn datetime_dict(unix: f64) -> Dictionary {
     let (year, month, day, weekday, hour, minute, second) = parts(unix);
-    let mut dict = Dictionary::new();
+    let dict = Dictionary::new();
     dict.insert(gs("year"), Variant::Int(year));
     dict.insert(gs("month"), Variant::Int(month));
     dict.insert(gs("day"), Variant::Int(day));
@@ -1315,7 +1315,7 @@ fn m_time_dict_unix(_object: &mut Object, args: &[Variant]) -> Result<Variant, S
 }
 
 fn m_time_date_dict_system(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    let mut dict = datetime_dict(now_unix());
+    let dict = datetime_dict(now_unix());
     dict.erase(&gs("hour"));
     dict.erase(&gs("minute"));
     dict.erase(&gs("second"));
@@ -1323,7 +1323,7 @@ fn m_time_date_dict_system(_object: &mut Object, _args: &[Variant]) -> Result<Va
 }
 
 fn m_time_date_dict_unix(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut dict = datetime_dict(crate::arg_f(args, 0, 0.0));
+    let dict = datetime_dict(crate::arg_f(args, 0, 0.0));
     dict.erase(&gs("hour"));
     dict.erase(&gs("minute"));
     dict.erase(&gs("second"));
@@ -1331,7 +1331,7 @@ fn m_time_date_dict_unix(_object: &mut Object, args: &[Variant]) -> Result<Varia
 }
 
 fn m_time_time_dict_system(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    let mut dict = datetime_dict(now_unix());
+    let dict = datetime_dict(now_unix());
     dict.erase(&gs("year"));
     dict.erase(&gs("month"));
     dict.erase(&gs("day"));
@@ -1340,7 +1340,7 @@ fn m_time_time_dict_system(_object: &mut Object, _args: &[Variant]) -> Result<Va
 }
 
 fn m_time_time_dict_unix(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut dict = datetime_dict(crate::arg_f(args, 0, 0.0));
+    let dict = datetime_dict(crate::arg_f(args, 0, 0.0));
     dict.erase(&gs("year"));
     dict.erase(&gs("month"));
     dict.erase(&gs("day"));
@@ -1437,7 +1437,7 @@ fn m_time_unix_from_string(_object: &mut Object, args: &[Variant]) -> Result<Var
 }
 
 fn m_time_zone(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    let mut zone = Dictionary::new();
+    let zone = Dictionary::new();
     zone.insert(gs("bias"), Variant::Int(0));
     zone.insert(gs("name"), gs("UTC"));
     Ok(Variant::Dictionary(zone))
@@ -1525,9 +1525,9 @@ fn settings(object: &Object) -> Dictionary {
 fn m_ps_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let name = arg_str(args, 0, "");
     let value = args.get(1).cloned().unwrap_or(Variant::Nil);
-    let mut all = settings(object);
+    let all = settings(object);
     if all.get(&gs(&name)) != Some(value.clone()) {
-        let mut changed = match bg(object, "changed") {
+        let changed = match bg(object, "changed") {
             Variant::Array(array) => array,
             _ => Array::new(),
         };
@@ -1552,7 +1552,7 @@ fn m_ps_has(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
 }
 
 fn m_ps_clear(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut all = settings(object);
+    let all = settings(object);
     all.erase(&gs(&arg_str(args, 0, "")));
     store_dict(object, "settings", all);
     Ok(Variant::Nil)
@@ -1587,7 +1587,7 @@ fn m_ps_changed_in_group(object: &mut Object, args: &[Variant]) -> Result<Varian
 }
 
 fn m_ps_add_info(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut infos = match bg(object, "property_info") {
+    let infos = match bg(object, "property_info") {
         Variant::Array(array) => array,
         _ => Array::new(),
     };
@@ -1608,7 +1608,7 @@ fn m_ps_order(object: &mut Object, args: &[Variant]) -> Result<Variant, String> 
 }
 
 fn m_ps_set_order(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut order = match bg(object, "order") {
+    let order = match bg(object, "order") {
         Variant::Dictionary(order) => order,
         _ => Dictionary::new(),
     };
@@ -1648,7 +1648,7 @@ fn m_ps_save_text(object: &Object) -> String {
     for name in settings(object).keys() {
         let value = settings(object).get(&name).unwrap_or(Variant::Nil);
         let rendered = match &value {
-            Variant::String(s) => format!("\"{}\"", s.to_string()),
+            Variant::String(s) => format!("\"{}\"", s),
             other => other.stringify(true),
         };
         out.push_str(&text(&name));
@@ -1676,7 +1676,7 @@ fn m_ps_save_custom(object: &mut Object, args: &[Variant]) -> Result<Variant, St
 }
 
 fn m_ps_flag(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut flags = match bg(object, "flags") {
+    let flags = match bg(object, "flags") {
         Variant::Dictionary(dict) => dict,
         _ => Dictionary::new(),
     };
@@ -1765,6 +1765,419 @@ mod project_tests {
         project.call("clear", &[gs("application/config/name")]).unwrap();
         assert_eq!(
             project.call("has_setting", &[gs("application/config/name")]).unwrap(),
+            Variant::Bool(false)
+        );
+    }
+}
+
+// ------------------------------------------------------- TranslationServer
+
+fn as_object(value: &Variant) -> Option<bodot_core::object::ObjectHandle> {
+    match value {
+        Variant::Object(id) => {
+            bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(*id))
+        }
+        _ => None,
+    }
+}
+
+fn translation_ids(object: &Object) -> Array {
+    match bg(object, "translations") {
+        Variant::Array(array) => array,
+        _ => Array::new(),
+    }
+}
+
+fn store_translations(object: &mut Object, array: Array) {
+    bs(object, "translations", Variant::Array(array));
+}
+
+fn translation_locale(handle: &bodot_core::object::ObjectHandle) -> String {
+    let guard = handle.lock().unwrap_or_else(|e| e.into_inner());
+    let locale = guard.get("locale");
+    if locale == Variant::Nil {
+        String::new()
+    } else {
+        text(&locale)
+    }
+}
+
+fn normalize_locale(locale: &str) -> String {
+    let normalized = locale.replace('-', "_");
+    let mut parts = normalized.split('_');
+    let language = parts.next().unwrap_or("").to_lowercase();
+    let rest: Vec<String> = parts.map(|part| part.to_uppercase()).collect();
+    if rest.is_empty() {
+        language
+    } else {
+        format!("{language}_{}", rest.join("_"))
+    }
+}
+
+fn m_tr_set_locale(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let locale = normalize_locale(&arg_str(args, 0, "en"));
+    bs(object, "locale", gs(&locale));
+    Ok(Variant::Nil)
+}
+
+fn m_tr_locale(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(bg(object, "locale"))
+}
+
+fn m_tr_standardize(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&normalize_locale(&arg_str(args, 0, ""))))
+}
+
+fn m_tr_compare(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let a = normalize_locale(&arg_str(args, 0, ""));
+    let b = normalize_locale(&arg_str(args, 1, ""));
+    Ok(Variant::Int(match a.cmp(&b) {
+        std::cmp::Ordering::Equal => 0,
+        std::cmp::Ordering::Less => -1,
+        std::cmp::Ordering::Greater => 1,
+    }))
+}
+
+fn m_tr_add(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let ids = translation_ids(object);
+    ids.push_back(args.first().cloned().unwrap_or(Variant::Nil));
+    store_translations(object, ids);
+    Ok(Variant::Nil)
+}
+
+fn m_tr_clear(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    store_translations(object, Array::new());
+    Ok(Variant::Nil)
+}
+
+fn m_tr_all(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Array(translation_ids(object)))
+}
+
+fn m_tr_loaded_locales(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let ids = translation_ids(object);
+    let mut names = PackedStringArray::new();
+    for index in 0..ids.size() {
+        if let Some(handle) = ids.get(index).and_then(|value| as_object(&value)) {
+            let locale = translation_locale(&handle);
+            if !locale.is_empty() {
+                names.push_back(GString::from_utf8(&locale));
+            }
+        }
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_tr_has(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let ids = translation_ids(object);
+    let wanted = text(&args.first().cloned().unwrap_or(Variant::Nil));
+    Ok(Variant::Bool(
+        (0..ids.size()).any(|i| ids.get(i).map(|v| text(&v)) == Some(wanted.clone())),
+    ))
+}
+
+fn m_tr_has_locale(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let wanted = normalize_locale(&arg_str(args, 0, ""));
+    let ids = translation_ids(object);
+    Ok(Variant::Bool((0..ids.size()).any(|i| {
+        ids.get(i)
+            .and_then(|value| as_object(&value))
+            .map(|handle| normalize_locale(&translation_locale(&handle)) == wanted)
+            .unwrap_or(false)
+    })))
+}
+
+fn m_tr_object(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let wanted = normalize_locale(&arg_str(args, 0, ""));
+    let ids = translation_ids(object);
+    for index in 0..ids.size() {
+        if let Some(value) = ids.get(index) {
+            if let Some(handle) = as_object(&value) {
+                if normalize_locale(&translation_locale(&handle)) == wanted {
+                    return Ok(value);
+                }
+            }
+        }
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_tr_remove(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let ids = translation_ids(object);
+    let wanted = text(&args.first().cloned().unwrap_or(Variant::Nil));
+    let kept = Array::new();
+    for index in 0..ids.size() {
+        if let Some(value) = ids.get(index) {
+            if text(&value) != wanted {
+                kept.push_back(value);
+            }
+        }
+    }
+    store_translations(object, kept);
+    Ok(Variant::Nil)
+}
+
+fn translate_message(object: &Object, message: &str, context: &str) -> String {
+    let ids = translation_ids(object);
+    for index in 0..ids.size() {
+        let Some(handle) = ids.get(index).and_then(|value| as_object(&value)) else {
+            continue;
+        };
+        let mut guard = handle.lock().unwrap_or_else(|e| e.into_inner());
+        if !guard.has_method("get_message") {
+            continue;
+        }
+        let args = if context.is_empty() {
+            vec![gs(message)]
+        } else {
+            vec![gs(message), gs(context)]
+        };
+        if let Ok(Variant::String(translated)) = guard.call("get_message", &args) {
+            if !translated.is_empty() {
+                return translated.to_string();
+            }
+        }
+    }
+    message.to_string()
+}
+
+fn m_tr_translate(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let message = arg_str(args, 0, "");
+    let context = arg_str(args, 1, "");
+    Ok(gs(&translate_message(object, &message, &context)))
+}
+
+fn m_tr_translate_plural(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let message = arg_str(args, 0, "");
+    let plural = arg_str(args, 1, "");
+    let count = crate::arg_i(args, 2, 1);
+    let context = arg_str(args, 3, "");
+    let base = if count == 1 { message } else { plural };
+    Ok(gs(&translate_message(object, &base, &context)))
+}
+
+fn m_tr_domain(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let domains = match bg(object, "domains") {
+        Variant::Dictionary(dict) => dict,
+        _ => Dictionary::new(),
+    };
+    let name = arg_str(args, 0, "");
+    if let Some(existing) = domains.get(&gs(&name)) {
+        return Ok(existing);
+    }
+    let index = domains.size() as i64;
+    domains.insert(gs(&name), Variant::Int(index));
+    bs(object, "domains", Variant::Dictionary(domains));
+    Ok(Variant::Int(index))
+}
+
+fn m_tr_has_domain(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(match bg(object, "domains") {
+        Variant::Dictionary(dict) => dict.get(&gs(&arg_str(args, 0, ""))).is_some(),
+        _ => false,
+    }))
+}
+
+fn m_tr_remove_domain(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let domains = match bg(object, "domains") {
+        Variant::Dictionary(dict) => dict,
+        _ => Dictionary::new(),
+    };
+    domains.erase(&gs(&arg_str(args, 0, "")));
+    bs(object, "domains", Variant::Dictionary(domains));
+    Ok(Variant::Nil)
+}
+
+fn m_tr_plural_rules(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(2))
+}
+
+fn m_tr_percent(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs("%"))
+}
+
+fn m_tr_format_number(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let number = crate::arg_f(args, 0, 0.0);
+    let decimals = crate::arg_i(args, 1, -1);
+    if decimals >= 0 {
+        Ok(gs(&format!("{:.*}", decimals as usize, number)))
+    } else {
+        Ok(gs(&format!("{number}")))
+    }
+}
+
+fn m_tr_parse_number(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let source = arg_str(args, 0, "").replace(',', "");
+    Ok(Variant::Float(source.trim().parse().unwrap_or(0.0)))
+}
+
+fn m_tr_pseudolocalize(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&format!("[!! {} !!]", arg_str(args, 0, ""))))
+}
+
+fn m_tr_reload(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+fn m_tr_all_codes(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for code in ["en", "de", "es", "fr", "ja", "ko", "pt", "ru", "zh", "zh_Hant"] {
+        names.push_back(GString::from_utf8(code));
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_tr_all_countries(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for code in ["US", "GB", "DE", "FR", "ES", "JP", "KR", "BR", "RU", "CN", "TW"] {
+        names.push_back(GString::from_utf8(code));
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_tr_all_scripts(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for code in ["Latn", "Cyrl", "Arab", "Hani", "Hang", "Hira", "Kana", "Grek", "Hebr"] {
+        names.push_back(GString::from_utf8(code));
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn code_name(code: &str, table: &[(&str, &str)]) -> String {
+    table
+        .iter()
+        .find(|(key, _)| key.eq_ignore_ascii_case(code))
+        .map(|(_, name)| (*name).to_string())
+        .unwrap_or_else(|| code.to_string())
+}
+
+fn m_tr_language_name(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&code_name(&arg_str(args, 0, ""), &[
+        ("en", "English"), ("de", "German"), ("es", "Spanish"), ("fr", "French"),
+        ("ja", "Japanese"), ("ko", "Korean"), ("pt", "Portuguese"), ("ru", "Russian"),
+        ("zh", "Chinese"), ("zh_Hant", "Traditional Chinese"),
+    ])))
+}
+
+fn m_tr_country_name(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&code_name(&arg_str(args, 0, ""), &[
+        ("US", "United States"), ("GB", "United Kingdom"), ("DE", "Germany"),
+        ("FR", "France"), ("ES", "Spain"), ("JP", "Japan"), ("KR", "South Korea"),
+        ("BR", "Brazil"), ("RU", "Russia"), ("CN", "China"), ("TW", "Taiwan"),
+    ])))
+}
+
+fn m_tr_script_name(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&code_name(&arg_str(args, 0, ""), &[
+        ("Latn", "Latin"), ("Cyrl", "Cyrillic"), ("Arab", "Arabic"), ("Hani", "Han"),
+        ("Hang", "Hangul"), ("Hira", "Hiragana"), ("Kana", "Katakana"),
+        ("Grek", "Greek"), ("Hebr", "Hebrew"),
+    ])))
+}
+
+fn m_tr_find(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Dictionary(Dictionary::new()))
+}
+
+const TRANSLATION_ROWS: &[Row] = &[
+    ("add_translation", &[("translation", VariantType::Object)], VariantType::Nil, m_tr_add),
+    ("clear", &[], VariantType::Nil, m_tr_clear),
+    ("compare_locales", &[("locale_a", VariantType::String), ("locale_b", VariantType::String)], VariantType::Int, m_tr_compare),
+    ("find_translations", &[("path", VariantType::String), ("min_value", VariantType::Float), ("max_value", VariantType::Float)], VariantType::Dictionary, m_tr_find),
+    ("format_number", &[("number", VariantType::String), ("decimals", VariantType::Int)], VariantType::String, m_tr_format_number),
+    ("get_all_countries", &[], VariantType::PackedStringArray, m_tr_all_countries),
+    ("get_all_languages", &[], VariantType::PackedStringArray, m_tr_all_codes),
+    ("get_all_scripts", &[], VariantType::PackedStringArray, m_tr_all_scripts),
+    ("get_country_name", &[("country", VariantType::String)], VariantType::String, m_tr_country_name),
+    ("get_language_name", &[("language", VariantType::String)], VariantType::String, m_tr_language_name),
+    ("get_loaded_locales", &[], VariantType::PackedStringArray, m_tr_loaded_locales),
+    ("get_locale", &[], VariantType::String, m_tr_locale),
+    ("get_locale_name", &[("locale", VariantType::String)], VariantType::String, m_tr_language_name),
+    ("get_or_add_domain", &[("domain", VariantType::StringName)], VariantType::Int, m_tr_domain),
+    ("get_percent_sign", &[], VariantType::String, m_tr_percent),
+    ("get_plural_rules", &[("locale", VariantType::String)], VariantType::Int, m_tr_plural_rules),
+    ("get_script_name", &[("script", VariantType::String)], VariantType::String, m_tr_script_name),
+    ("get_tool_locale", &[], VariantType::String, m_tr_locale),
+    ("get_translation_object", &[("locale", VariantType::String)], VariantType::Object, m_tr_object),
+    ("get_translations", &[], VariantType::Array, m_tr_all),
+    ("has_domain", &[("domain", VariantType::StringName)], VariantType::Bool, m_tr_has_domain),
+    ("has_translation", &[("translation", VariantType::Object), ("locale", VariantType::String)], VariantType::Bool, m_tr_has),
+    ("has_translation_for_locale", &[("locale", VariantType::String)], VariantType::Bool, m_tr_has_locale),
+    ("parse_number", &[("number", VariantType::String), ("locale", VariantType::String)], VariantType::Float, m_tr_parse_number),
+    ("pseudolocalize", &[("message", VariantType::StringName)], VariantType::StringName, m_tr_pseudolocalize),
+    ("reload_pseudolocalization", &[], VariantType::Nil, m_tr_reload),
+    ("remove_domain", &[("domain", VariantType::StringName)], VariantType::Nil, m_tr_remove_domain),
+    ("remove_translation", &[("translation", VariantType::Object)], VariantType::Nil, m_tr_remove),
+    ("set_locale", &[("locale", VariantType::String)], VariantType::Nil, m_tr_set_locale),
+    ("standardize_locale", &[("locale", VariantType::String), ("add_defaults", VariantType::Bool)], VariantType::String, m_tr_standardize),
+    ("translate", &[("message", VariantType::StringName), ("context", VariantType::StringName)], VariantType::StringName, m_tr_translate),
+    ("translate_plural", &[("message", VariantType::StringName), ("plural_message", VariantType::StringName), ("n", VariantType::Int), ("context", VariantType::StringName)], VariantType::StringName, m_tr_translate_plural),
+];
+
+#[cfg(test)]
+mod translation_tests {
+    use super::*;
+
+    #[test]
+    fn translation_server_locales() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let server = Object::new("TranslationServer").unwrap();
+        let mut server = server.lock().unwrap();
+        server.call("set_locale", &[gs("en-us")]).unwrap();
+        assert_eq!(server.call("get_locale", &[]).unwrap(), gs("en_US"));
+        assert_eq!(
+            server.call("standardize_locale", &[gs("pt-br")]).unwrap(),
+            gs("pt_BR")
+        );
+        assert_eq!(
+            server.call("compare_locales", &[gs("en_US"), gs("en-us")]).unwrap(),
+            Variant::Int(0)
+        );
+        assert_eq!(
+            server.call("translate", &[gs("Hello")]).unwrap(),
+            gs("Hello")
+        );
+        assert_eq!(
+            server.call("translate_plural", &[gs("one"), gs("many"), Variant::Int(3)]).unwrap(),
+            gs("many")
+        );
+        assert_eq!(
+            server.call("pseudolocalize", &[gs("Hi")]).unwrap(),
+            gs("[!! Hi !!]")
+        );
+        assert_eq!(
+            server.call("format_number", &[Variant::Float(1.5), Variant::Int(2)]).unwrap(),
+            gs("1.50")
+        );
+        assert_eq!(
+            server.call("parse_number", &[gs("1,234.5")]).unwrap(),
+            Variant::Float(1234.5)
+        );
+        assert_eq!(
+            server.call("get_language_name", &[gs("de")]).unwrap(),
+            gs("German")
+        );
+        assert_eq!(
+            server.call("get_or_add_domain", &[gs("main")]).unwrap(),
+            Variant::Int(0)
+        );
+        assert_eq!(
+            server.call("get_or_add_domain", &[gs("main")]).unwrap(),
+            Variant::Int(0)
+        );
+        assert_eq!(
+            server.call("get_or_add_domain", &[gs("extra")]).unwrap(),
+            Variant::Int(1)
+        );
+        assert_eq!(
+            server.call("has_domain", &[gs("extra")]).unwrap(),
+            Variant::Bool(true)
+        );
+        server.call("remove_domain", &[gs("extra")]).unwrap();
+        assert_eq!(
+            server.call("has_domain", &[gs("extra")]).unwrap(),
             Variant::Bool(false)
         );
     }
