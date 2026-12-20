@@ -148,6 +148,7 @@ pub fn init_bag_classes() {
     reg("Performance", "Object", PERFORMANCE_ROWS);
     reg("ClassDB", "Object", CLASSDB_ROWS);
     reg("Engine", "Object", ENGINE_ROWS);
+    reg("Time", "Object", TIME_ROWS);
 }
 
 #[cfg(test)]
@@ -1198,5 +1199,313 @@ mod engine_tests {
             engine.call("has_singleton", &[gs("AudioServer")]).unwrap(),
             Variant::Bool(false)
         );
+    }
+}
+
+// -------------------------------------------------------------------- Time
+
+fn now_unix() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs_f64())
+        .unwrap_or(0.0)
+}
+
+fn civil_from_days(days: i64) -> (i64, i64, i64) {
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    (year, month, day)
+}
+
+fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+    let year = if month <= 2 { year - 1 } else { year };
+    let era = if year >= 0 { year } else { year - 399 } / 400;
+    let yoe = year - era * 400;
+    let mp = if month > 2 { month - 3 } else { month + 9 };
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
+fn parts(unix: f64) -> (i64, i64, i64, i64, i64, i64, i64) {
+    let seconds = unix.floor() as i64;
+    let days = seconds.div_euclid(86_400);
+    let rest = seconds.rem_euclid(86_400);
+    let (year, month, day) = civil_from_days(days);
+    let weekday = (days + 4).rem_euclid(7);
+    (year, month, day, weekday, rest / 3_600, (rest % 3_600) / 60, rest % 60)
+}
+
+fn datetime_dict(unix: f64) -> Dictionary {
+    let (year, month, day, weekday, hour, minute, second) = parts(unix);
+    let mut dict = Dictionary::new();
+    dict.insert(gs("year"), Variant::Int(year));
+    dict.insert(gs("month"), Variant::Int(month));
+    dict.insert(gs("day"), Variant::Int(day));
+    dict.insert(gs("weekday"), Variant::Int(weekday));
+    dict.insert(gs("hour"), Variant::Int(hour));
+    dict.insert(gs("minute"), Variant::Int(minute));
+    dict.insert(gs("second"), Variant::Int(second));
+    dict.insert(gs("dst"), Variant::Bool(false));
+    dict
+}
+
+fn datetime_text(unix: f64, use_space: bool) -> String {
+    let (year, month, day, _, hour, minute, second) = parts(unix);
+    format!(
+        "{year:04}-{month:02}-{day:02}{}{hour:02}:{minute:02}:{second:02}",
+        if use_space { ' ' } else { 'T' }
+    )
+}
+
+fn date_text(unix: f64) -> String {
+    let (year, month, day, ..) = parts(unix);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
+fn time_text(unix: f64) -> String {
+    let (_, _, _, _, hour, minute, second) = parts(unix);
+    format!("{hour:02}:{minute:02}:{second:02}")
+}
+
+fn parse_datetime(source: &str) -> Option<f64> {
+    let cleaned = source.trim().replace('T', " ");
+    let mut date_time = cleaned.split_whitespace();
+    let date = date_time.next()?;
+    let time = date_time.next().unwrap_or("00:00:00");
+    let mut date_parts = date.split('-');
+    let year: i64 = date_parts.next()?.parse().ok()?;
+    let month: i64 = date_parts.next()?.parse().ok()?;
+    let day: i64 = date_parts.next()?.parse().ok()?;
+    let mut time_parts = time.split(':');
+    let hour: i64 = time_parts.next().unwrap_or("0").parse().ok()?;
+    let minute: i64 = time_parts.next().unwrap_or("0").parse().ok()?;
+    let second: i64 = time_parts.next().unwrap_or("0").parse().ok()?;
+    Some(
+        (days_from_civil(year, month, day) * 86_400 + hour * 3_600 + minute * 60 + second) as f64,
+    )
+}
+
+fn dict_int(dict: &Dictionary, key: &str) -> i64 {
+    match dict.get(&gs(key)) {
+        Some(value) => value.as_int(),
+        None => 0,
+    }
+}
+
+fn m_time_dict_system(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Dictionary(datetime_dict(now_unix())))
+}
+
+fn m_time_dict_unix(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Dictionary(datetime_dict(crate::arg_f(args, 0, 0.0))))
+}
+
+fn m_time_date_dict_system(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut dict = datetime_dict(now_unix());
+    dict.erase(&gs("hour"));
+    dict.erase(&gs("minute"));
+    dict.erase(&gs("second"));
+    Ok(Variant::Dictionary(dict))
+}
+
+fn m_time_date_dict_unix(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut dict = datetime_dict(crate::arg_f(args, 0, 0.0));
+    dict.erase(&gs("hour"));
+    dict.erase(&gs("minute"));
+    dict.erase(&gs("second"));
+    Ok(Variant::Dictionary(dict))
+}
+
+fn m_time_time_dict_system(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut dict = datetime_dict(now_unix());
+    dict.erase(&gs("year"));
+    dict.erase(&gs("month"));
+    dict.erase(&gs("day"));
+    dict.erase(&gs("weekday"));
+    Ok(Variant::Dictionary(dict))
+}
+
+fn m_time_time_dict_unix(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut dict = datetime_dict(crate::arg_f(args, 0, 0.0));
+    dict.erase(&gs("year"));
+    dict.erase(&gs("month"));
+    dict.erase(&gs("day"));
+    dict.erase(&gs("weekday"));
+    Ok(Variant::Dictionary(dict))
+}
+
+fn m_time_datetime_system(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&datetime_text(now_unix(), crate::arg_b(args, 0, false))))
+}
+
+fn m_time_datetime_unix(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&datetime_text(
+        crate::arg_f(args, 0, 0.0),
+        crate::arg_b(args, 1, false),
+    )))
+}
+
+fn m_time_datetime_from_dict(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let dict = match args.first().cloned().unwrap_or(Variant::Nil) {
+        Variant::Dictionary(dict) => dict,
+        _ => Dictionary::new(),
+    };
+    let unix = (days_from_civil(
+        dict_int(&dict, "year"),
+        dict_int(&dict, "month"),
+        dict_int(&dict, "day"),
+    ) * 86_400
+        + dict_int(&dict, "hour") * 3_600
+        + dict_int(&dict, "minute") * 60
+        + dict_int(&dict, "second")) as f64;
+    Ok(gs(&datetime_text(unix, crate::arg_b(args, 1, false))))
+}
+
+fn m_time_datetime_from_string(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match parse_datetime(&arg_str(args, 0, "")) {
+        Some(unix) => Ok(Variant::Dictionary(datetime_dict(unix))),
+        None => Ok(Variant::Dictionary(Dictionary::new())),
+    }
+}
+
+fn m_time_date_system(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&date_text(now_unix())))
+}
+
+fn m_time_date_unix(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&date_text(crate::arg_f(args, 0, 0.0))))
+}
+
+fn m_time_time_system(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&time_text(now_unix())))
+}
+
+fn m_time_time_unix(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&time_text(crate::arg_f(args, 0, 0.0))))
+}
+
+fn m_time_offset_string(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let minutes = crate::arg_i(args, 0, 0);
+    let sign = if minutes < 0 { '-' } else { '+' };
+    let total = minutes.abs();
+    Ok(gs(&format!("{sign}{:02}:{:02}", total / 60, total % 60)))
+}
+
+fn m_time_ticks_msec(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int((now_unix() * 1_000.0) as i64))
+}
+
+fn m_time_ticks_usec(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int((now_unix() * 1_000_000.0) as i64))
+}
+
+fn m_time_unix_from_dict(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let dict = match args.first().cloned().unwrap_or(Variant::Nil) {
+        Variant::Dictionary(dict) => dict,
+        _ => Dictionary::new(),
+    };
+    Ok(Variant::Float(
+        (days_from_civil(
+            dict_int(&dict, "year"),
+            dict_int(&dict, "month"),
+            dict_int(&dict, "day"),
+        ) * 86_400
+            + dict_int(&dict, "hour") * 3_600
+            + dict_int(&dict, "minute") * 60
+            + dict_int(&dict, "second")) as f64,
+    ))
+}
+
+fn m_time_unix_from_string(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Float(
+        parse_datetime(&arg_str(args, 0, "")).unwrap_or(0.0),
+    ))
+}
+
+fn m_time_zone(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut zone = Dictionary::new();
+    zone.insert(gs("bias"), Variant::Int(0));
+    zone.insert(gs("name"), gs("UTC"));
+    Ok(Variant::Dictionary(zone))
+}
+
+fn m_time_now(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Float(now_unix()))
+}
+
+const TIME_ROWS: &[Row] = &[
+    ("get_date_dict_from_system", &[], VariantType::Dictionary, m_time_date_dict_system),
+    ("get_date_dict_from_unix_time", &[("unix_time_val", VariantType::Int)], VariantType::Dictionary, m_time_date_dict_unix),
+    ("get_date_string_from_system", &[], VariantType::String, m_time_date_system),
+    ("get_date_string_from_unix_time", &[("unix_time_val", VariantType::Int)], VariantType::String, m_time_date_unix),
+    ("get_datetime_dict_from_datetime_string", &[("datetime", VariantType::String), ("weekday", VariantType::Bool)], VariantType::Dictionary, m_time_datetime_from_string),
+    ("get_datetime_dict_from_system", &[("utc", VariantType::Bool)], VariantType::Dictionary, m_time_dict_system),
+    ("get_datetime_dict_from_unix_time", &[("unix_time_val", VariantType::Int)], VariantType::Dictionary, m_time_dict_unix),
+    ("get_datetime_string_from_datetime_dict", &[("datetime", VariantType::Dictionary), ("use_space", VariantType::Bool)], VariantType::String, m_time_datetime_from_dict),
+    ("get_datetime_string_from_system", &[("utc", VariantType::Bool), ("use_space", VariantType::Bool)], VariantType::String, m_time_datetime_system),
+    ("get_datetime_string_from_unix_time", &[("unix_time_val", VariantType::Int), ("use_space", VariantType::Bool)], VariantType::String, m_time_datetime_unix),
+    ("get_offset_string_from_offset_minutes", &[("offset_minutes", VariantType::Int)], VariantType::String, m_time_offset_string),
+    ("get_ticks_msec", &[], VariantType::Int, m_time_ticks_msec),
+    ("get_ticks_usec", &[], VariantType::Int, m_time_ticks_usec),
+    ("get_time_dict_from_system", &[("utc", VariantType::Bool)], VariantType::Dictionary, m_time_time_dict_system),
+    ("get_time_dict_from_unix_time", &[("unix_time_val", VariantType::Int)], VariantType::Dictionary, m_time_time_dict_unix),
+    ("get_time_string_from_system", &[("utc", VariantType::Bool)], VariantType::String, m_time_time_system),
+    ("get_time_string_from_unix_time", &[("unix_time_val", VariantType::Int)], VariantType::String, m_time_time_unix),
+    ("get_time_zone_from_system", &[], VariantType::Dictionary, m_time_zone),
+    ("get_unix_time_from_datetime_dict", &[("datetime", VariantType::Dictionary)], VariantType::Float, m_time_unix_from_dict),
+    ("get_unix_time_from_datetime_string", &[("datetime", VariantType::String)], VariantType::Float, m_time_unix_from_string),
+    ("get_unix_time_from_system", &[], VariantType::Float, m_time_now),
+];
+
+#[cfg(test)]
+mod time_tests {
+    use super::*;
+
+    #[test]
+    fn time_conversions() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let time = Object::new("Time").unwrap();
+        let mut time = time.lock().unwrap();
+        assert_eq!(
+            time.call("get_datetime_string_from_unix_time", &[Variant::Int(0)])
+                .unwrap(),
+            gs("1970-01-01T00:00:00")
+        );
+        assert_eq!(
+            time.call("get_unix_time_from_datetime_string", &[gs("1970-01-01T00:00:00")])
+                .unwrap(),
+            Variant::Float(0.0)
+        );
+        assert_eq!(
+            time.call("get_date_string_from_unix_time", &[Variant::Int(86_400)])
+                .unwrap(),
+            gs("1970-01-02")
+        );
+        assert_eq!(
+            time.call("get_offset_string_from_offset_minutes", &[Variant::Int(-90)])
+                .unwrap(),
+            gs("-01:30")
+        );
+        match time.call("get_datetime_dict_from_unix_time", &[Variant::Int(0)]).unwrap() {
+            Variant::Dictionary(dict) => {
+                assert_eq!(dict.get(&gs("year")), Some(Variant::Int(1970)));
+                assert_eq!(dict.get(&gs("weekday")), Some(Variant::Int(4)));
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+        match time.call("get_ticks_msec", &[]).unwrap() {
+            Variant::Int(ticks) => assert!(ticks > 0),
+            other => panic!("unexpected {other:?}"),
+        }
     }
 }
