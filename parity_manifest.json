@@ -5536,7 +5536,10 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "set_delay"
+    ]
    },
    "inherits": "Tweener",
    "methods": [
@@ -5545,7 +5548,7 @@
    "name": "CallbackTweener",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "Camera2D": {
@@ -17160,7 +17163,7 @@
    "name": "IntervalTweener",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "ItemList": {
@@ -18968,7 +18971,12 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "set_delay",
+     "set_ease",
+     "set_trans"
+    ]
    },
    "inherits": "Tweener",
    "methods": [
@@ -18979,7 +18987,7 @@
    "name": "MethodTweener",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "MissingNode": {
@@ -28495,7 +28503,16 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "as_relative",
+     "from",
+     "from_current",
+     "set_custom_interpolator",
+     "set_delay",
+     "set_ease",
+     "set_trans"
+    ]
    },
    "inherits": "Tweener",
    "methods": [
@@ -28510,7 +28527,7 @@
    "name": "PropertyTweener",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "QuadMesh": {
@@ -39123,7 +39140,37 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "missing_methods": [
+     "bind_node",
+     "chain",
+     "custom_step",
+     "get_loops_left",
+     "get_total_elapsed_time",
+     "has_tweeners",
+     "interpolate_value",
+     "is_running",
+     "is_valid",
+     "kill",
+     "parallel",
+     "pause",
+     "play",
+     "set_ease",
+     "set_ignore_time_scale",
+     "set_loops",
+     "set_parallel",
+     "set_pause_mode",
+     "set_process_mode",
+     "set_speed_scale",
+     "set_trans",
+     "stop",
+     "tween_await",
+     "tween_callback",
+     "tween_interval",
+     "tween_method",
+     "tween_property",
+     "tween_subtween"
+    ]
    },
    "inherits": "RefCounted",
    "methods": [
@@ -39163,7 +39210,7 @@
     "loop_finished",
     "step_finished"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "Tweener": {
@@ -39180,7 +39227,7 @@
    "signals": [
     "finished"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "scene"
   },
   "TwoBoneIK3D": {

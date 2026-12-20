@@ -1458,3 +1458,20 @@ Deviations:
   tweener classes (110 methods). They remain `not_started` in the manifest.
 - All method parameters are registered as optional so GDScript can omit them;
   handlers default missing arguments.
+
+## 2026-12-19 — Tween family
+
+- `Tween` registers all 28 methods, `PropertyTweener` 7, `MethodTweener` 3,
+  `CallbackTweener` 1, `IntervalTweener` 0 and the `Tweener` base.
+- `custom_step(delta)` advances the tweener list (sequential, or all at once
+  after `parallel()`), applies `speed_scale`, interpolates properties on the
+  bound node (`from` captured on the first step unless `from()`/`from_current()`
+  set it), calls methods with the interpolated value, fires callback tweener
+  objects and honours `delay`, `ease`, `trans`, `loops` and `kill/stop/play/pause`.
+- Sine/quint/quartic/cubic/expo transitions and in/out/in-out easing are
+  implemented; elastic, bounce, back, spring fall back to linear. Custom
+  interpolators are stored but never called; `tween_await` behaves like a
+  zero-duration callback; `tween_subtween` returns the subtween without
+  merging it.
+- **Not implemented yet**: `AnimationMixer` (21 methods) and `AnimationPlayer`
+  (32 methods) — playback, libraries and section/blend handling.

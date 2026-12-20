@@ -532,7 +532,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CCDIK3D` | `IterateIK3D` | 0 | 0 | 0 |
 | [ ] | `CPUParticles2D` | `Node2D` | 11 | 70 | 1 |
 | [x] | `CPUParticles3D` | `GeometryInstance3D` | 12 | 77 | 1 |
-| [ ] | `CallbackTweener` | `Tweener` | 1 | 0 | 0 |
+| [~] | `CallbackTweener` | `Tweener` | 1 | 0 | 0 |
 | [~] | `Camera2D` | `Node2D` | 12 | 28 | 0 |
 | [x] | `Camera3D` | `Node3D` | 19 | 15 | 0 |
 | [ ] | `CameraAttributes` | `Resource` | 0 | 5 | 0 |
@@ -652,7 +652,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `ImporterMesh` | `Resource` | 25 | 0 | 0 |
 | [ ] | `ImporterMeshInstance3D` | `Node3D` | 0 | 10 | 0 |
 | [ ] | `InstancePlaceholder` | `Node` | 3 | 0 | 0 |
-| [ ] | `IntervalTweener` | `Tweener` | 0 | 0 | 0 |
+| [~] | `IntervalTweener` | `Tweener` | 0 | 0 | 0 |
 | [ ] | `ItemList` | `Control` | 49 | 24 | 5 |
 | [ ] | `IterateIK3D` | `ChainIK3D` | 16 | 5 | 0 |
 | [ ] | `JacobianIK3D` | `IterateIK3D` | 0 | 0 | 0 |
@@ -691,7 +691,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `MeshInstance3D` | `GeometryInstance3D` | 15 | 3 | 0 |
 | [x] | `MeshLibrary` | `Resource` | 27 | 10 | 0 |
 | [ ] | `MeshTexture` | `Texture2D` | 0 | 4 | 0 |
-| [ ] | `MethodTweener` | `Tweener` | 3 | 0 | 0 |
+| [~] | `MethodTweener` | `Tweener` | 3 | 0 | 0 |
 | [ ] | `MissingNode` | `Node` | 0 | 4 | 0 |
 | [ ] | `ModifierBoneTarget3D` | `SkeletonModifier3D` | 0 | 3 | 0 |
 | [x] | `MultiMesh` | `Resource` | 12 | 13 | 0 |
@@ -767,7 +767,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `PrismMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
 | [ ] | `ProceduralSkyMaterial` | `Material` | 0 | 14 | 0 |
 | [ ] | `ProgressBar` | `Range` | 0 | 4 | 0 |
-| [ ] | `PropertyTweener` | `Tweener` | 7 | 0 | 0 |
+| [~] | `PropertyTweener` | `Tweener` | 7 | 0 | 0 |
 | [x] | `QuadMesh` | `PlaneMesh` | 0 | 2 | 0 |
 | [ ] | `QuadOccluder3D` | `Occluder3D` | 0 | 1 | 0 |
 | [ ] | `Range` | `Control` | 4 | 11 | 2 |
@@ -886,8 +886,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Tree` | `Control` | 40 | 18 | 15 |
 | [ ] | `TreeItem` | `Object` | 117 | 4 | 0 |
 | [ ] | `TubeTrailMesh` | `PrimitiveMesh` | 0 | 8 | 0 |
-| [ ] | `Tween` | `RefCounted` | 28 | 0 | 3 |
-| [ ] | `Tweener` | `RefCounted` | 0 | 0 | 1 |
+| [~] | `Tween` | `RefCounted` | 28 | 0 | 3 |
+| [~] | `Tweener` | `RefCounted` | 0 | 0 | 1 |
 | [ ] | `TwoBoneIK3D` | `IKModifier3D` | 28 | 1 | 0 |
 | [ ] | `VBoxContainer` | `BoxContainer` | 0 | 0 | 0 |
 | [ ] | `VFlowContainer` | `FlowContainer` | 0 | 0 | 0 |
