@@ -178,8 +178,13 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
 - [x] Audio resources/players/listeners (no `AudioServer`, nothing audible).
 - [x] Navigation nodes and `NavigationMesh` (configuration; no `NavigationServer3D`).
 - [x] 22 leaf classes (markers, palette, compositor, base types).
-- [ ] Remaining infrastructure: `NavigationServer3D`, `AudioServer`, particle
-      simulation/draw passes, Vulkan backend.
+- [x] `AudioServer` bus graph, playbacks, `AudioStreamPlayback*`.
+- [x] `NavigationServer3D` (all 154 methods) with A* `map_get_path`,
+      `NavigationPathQueryParameters3D`/`Result3D`, node wiring.
+- [x] `CPUParticles3D` simulation (gravity/velocity/lifetime/emission).
+- [ ] Remaining infrastructure: animation stack (`Animation`, `AnimationPlayer`,
+      `Tween`), audio driver/mixing, avoidance simulation, particle draw pass,
+      Vulkan backend, GDScript VM, editor and export pipelines.
 - [ ] `RenderingServer` camera/viewport notifications: `Camera3D` pushes its transform when
       its projection changes or it enters the tree; movement updates arrive with the
       transform-changed notification plumbing the Vulkan pass needs.
