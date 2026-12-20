@@ -476,8 +476,18 @@ pub fn can_process_id(id: u64) -> bool {
     can_process_object(&object)
 }
 
+thread_local! {
+    static FRAME_DELTA: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
+}
+
+/// The delta of the frame currently being processed (0 outside `tick`).
+pub fn frame_delta() -> f64 {
+    FRAME_DELTA.with(|delta| delta.get())
+}
+
 /// One main-loop iteration: notifications, deferred calls, deletions.
 pub fn tick(tree: &mut Object, delta: f64, physics: bool) -> Result<()> {
+    FRAME_DELTA.with(|frame| frame.set(delta));
     if physics {
         world_2d_space(tree);
         crate::physics_2d_nodes::flush_dirty_shapes();

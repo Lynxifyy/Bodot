@@ -1421,3 +1421,19 @@ Deviations:
   `NavigationMesh` (vertices + polygons), global transform, enabled flag, layers
   and costs to the server; `NavigationAgent3D` queries the server for its path
   when it has a `navigation_map`, and falls back to a straight line otherwise.
+
+## 2026-12-19 — CPU particle simulation
+
+- `CPUParticles3D` now simulates on `NOTIFICATION_PROCESS`: existing particles
+  integrate gravity and their velocity, expire after `lifetime`, and emission
+  spawns `ceil(amount * delta / lifetime)` particles per frame (`amount` once
+  for `one_shot`, tracked by `emitted`). The live count is stored as
+  `active_particles` and the particle list in the state bag.
+- `scene_tree::frame_delta()` exposes the delta of the frame being processed, so
+  notification handlers can advance time.
+- **Not evaluated**: emission shapes, colour ramps, scale/angle curves,
+  `lifetime_randomness`, `speed_scale`, `fixed_fps` and `explosiveness` are
+  stored but ignored; particles are points with position and velocity, and no
+  draw pass exists.
+- `GPUParticles3D` only reports `active_particles` = `amount` while emitting;
+  nothing is simulated on the GPU.

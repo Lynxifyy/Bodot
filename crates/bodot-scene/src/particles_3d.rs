@@ -408,6 +408,7 @@ pub fn init_particles_3d_classes() {
     }
     let info = CPUParticles3DState::register(ClassInfo::new("CPUParticles3D", Some("GeometryInstance3D")))
         .constructor(|| Box::new(CPUParticles3DState::default()))
+        .notification_handler(cpu_notification)
         .method(method(
             "get_param_min",
             &[("param", VariantType::Int)],
@@ -479,6 +480,7 @@ pub fn init_particles_3d_classes() {
 
     let info = GPUParticles3DState::register(ClassInfo::new("GPUParticles3D", Some("GeometryInstance3D")))
         .constructor(|| Box::new(GPUParticles3DState::default()))
+        .notification_handler(gpu_notification)
         .method(method("restart", &[], VariantType::Nil, m_gpu_restart))
         .method(method(
             "request_particles_process",
@@ -648,5 +650,212 @@ mod tests {
             object.call("capture_aabb", &[]).unwrap(),
             object.get("visibility_aabb")
         );
+    }
+}
+
+/// One simulated CPU particle.
+fn particle(age: f64, lifetime: f64, position: Vector3, velocity: Vector3) -> Variant {
+    let entry = bodot_core::variant::Dictionary::new();
+    entry.insert(Variant::String(bodot_core::string::GString::from_utf8("age")), Variant::Float(age));
+    entry.insert(
+        Variant::String(bodot_core::string::GString::from_utf8("lifetime")),
+        Variant::Float(lifetime),
+    );
+    entry.insert(
+        Variant::String(bodot_core::string::GString::from_utf8("position")),
+        Variant::Vector3(position),
+    );
+    entry.insert(
+        Variant::String(bodot_core::string::GString::from_utf8("velocity")),
+        Variant::Vector3(velocity),
+    );
+    Variant::Dictionary(entry)
+}
+
+fn particle_field(entry: &Variant, name: &str) -> Option<Variant> {
+    match entry {
+        Variant::Dictionary(dictionary) => dictionary
+            .get(&Variant::String(bodot_core::string::GString::from_utf8(name))),
+        _ => None,
+    }
+}
+
+/// Advances a `CPUParticles3D` by `delta` and returns the live particle count.
+///
+/// Emission is uniform over the lifetime (`amount / lifetime` particles per
+/// second), particles integrate gravity and their initial velocity, and expire
+/// after `lifetime`. Emission shapes, colour ramps and curves are stored but not
+/// evaluated: particles carry position and velocity only.
+pub fn simulate(object: &mut Object, delta: f64) -> usize {
+    if object.state::<CPUParticles3DState>().is_none() {
+        return 0;
+    }
+    let mut particles = match cpu_value(object, "particles") {
+        Variant::Array(array) => array,
+        _ => bodot_core::variant::Array::new(),
+    };
+    let gravity = match cpu_value(object, "gravity") {
+        Variant::Vector3(vector) => vector,
+        _ => Vector3::ZERO,
+    };
+    let delta_f = delta as f32;
+    let live = bodot_core::variant::Array::new();
+    for index in 0..particles.size() {
+        let Some(entry) = particles.get(index) else {
+            continue;
+        };
+        let age = match particle_field(&entry, "age") {
+            Some(Variant::Float(age)) => age + delta,
+            _ => delta,
+        };
+        let lifetime = match particle_field(&entry, "lifetime") {
+            Some(Variant::Float(lifetime)) => lifetime,
+            _ => 1.0,
+        };
+        if age >= lifetime {
+            continue;
+        }
+        let position = match particle_field(&entry, "position") {
+            Some(Variant::Vector3(position)) => position,
+            _ => Vector3::ZERO,
+        };
+        let velocity = match particle_field(&entry, "velocity") {
+            Some(Variant::Vector3(velocity)) => velocity,
+            _ => Vector3::ZERO,
+        };
+        let velocity = velocity + gravity * delta_f;
+        let position = position + velocity * delta_f;
+        live.push_back(particle(age, lifetime, position, velocity));
+    }
+    particles = live;
+    let emitting = cpu_value(object, "emitting").as_bool();
+    let amount = cpu_value(object, "amount").as_int().max(0) as usize;
+    let lifetime = cpu_value(object, "lifetime").as_float().max(0.001);
+    let one_shot = cpu_value(object, "one_shot").as_bool();
+    let already_emitted = cpu_value(object, "emitted").as_bool();
+    if emitting && (!one_shot || !already_emitted) {
+        let spawn = if one_shot {
+            amount
+        } else {
+            ((amount as f64 * delta / lifetime).ceil() as usize).min(amount)
+        };
+        let speed_min = cpu_value(object, "initial_velocity_min").as_float() as f32;
+        let speed_max = cpu_value(object, "initial_velocity_max").as_float() as f32;
+        let direction = match cpu_value(object, "direction") {
+            Variant::Vector3(vector) => vector.normalized(),
+            _ => Vector3::new(0.0, 1.0, 0.0),
+        };
+        for index in 0..spawn {
+            let t = if spawn <= 1 {
+                0.0
+            } else {
+                index as f32 / (spawn - 1) as f32
+            };
+            let speed = speed_min + (speed_max - speed_min) * t;
+            particles.push_back(particle(
+                0.0,
+                lifetime,
+                Vector3::ZERO,
+                direction * speed,
+            ));
+        }
+        if one_shot {
+            set_cpu_value(object, "emitted", Variant::Bool(true));
+        }
+    }
+    let count = particles.size();
+    set_cpu_value(object, "particles", Variant::Array(particles));
+    set_cpu_value(object, "active_particles", Variant::Int(count as i64));
+    count
+}
+
+/// Advances GPU particles: emission bookkeeping only, no simulation.
+pub fn simulate_gpu(object: &mut Object) -> usize {
+    let emitting = object
+        .state::<GPUParticles3DState>()
+        .map(|state| state.values.get("emitting").map(|v| v.as_bool()).unwrap_or(false))
+        .unwrap_or(false);
+    let count = if emitting {
+        object
+            .state::<GPUParticles3DState>()
+            .and_then(|state| state.values.get("amount"))
+            .map(|value| value.as_int().max(0) as usize)
+            .unwrap_or(0)
+    } else {
+        0
+    };
+    if let Some(state) = object.state_mut::<GPUParticles3DState>() {
+        state
+            .values
+            .insert("active_particles".to_string(), Variant::Int(count as i64));
+    }
+    count
+}
+
+fn cpu_notification(object: &mut Object, what: i32) {
+    if what == crate::node::NOTIFICATION_PROCESS {
+        simulate(object, crate::scene_tree::frame_delta());
+    }
+}
+
+fn gpu_notification(object: &mut Object, what: i32) {
+    if what == crate::node::NOTIFICATION_PROCESS {
+        simulate_gpu(object);
+    }
+}
+
+#[cfg(test)]
+mod simulation_tests {
+    use super::*;
+
+    fn setup() -> std::sync::MutexGuard<'static, ()> {
+        let guard = crate::test_serial();
+        crate::node::init_node_classes();
+        init_particles_3d_classes();
+        guard
+    }
+
+    #[test]
+    fn cpu_particles_emit_and_expire() {
+        let _guard = setup();
+        let node = Object::new("CPUParticles3D").unwrap();
+        let mut object = node.lock().unwrap();
+        object.set("amount", Variant::Int(8));
+        object.set("lifetime", Variant::Float(1.0));
+        object.set("emitting", Variant::Bool(true));
+        object.set("direction", Variant::Vector3(Vector3::new(0.0, 1.0, 0.0)));
+        object.set("initial_velocity_min", Variant::Float(2.0));
+        object.set("initial_velocity_max", Variant::Float(2.0));
+        object.set("gravity", Variant::Vector3(Vector3::ZERO));
+        assert_eq!(simulate(&mut object, 0.5), 4);
+        let count = simulate(&mut object, 0.1);
+        assert!(count >= 4, "count {count}");
+        object.set("emitting", Variant::Bool(false));
+        assert_eq!(simulate(&mut object, 2.0), 0);
+    }
+
+    #[test]
+    fn cpu_particles_one_shot() {
+        let _guard = setup();
+        let node = Object::new("CPUParticles3D").unwrap();
+        let mut object = node.lock().unwrap();
+        object.set("amount", Variant::Int(3));
+        object.set("lifetime", Variant::Float(10.0));
+        object.set("one_shot", Variant::Bool(true));
+        object.set("emitting", Variant::Bool(true));
+        assert_eq!(simulate(&mut object, 0.1), 3);
+        assert_eq!(simulate(&mut object, 0.1), 3);
+    }
+
+    #[test]
+    fn gpu_particles_report_emission() {
+        let _guard = setup();
+        let node = Object::new("GPUParticles3D").unwrap();
+        let mut object = node.lock().unwrap();
+        object.set("amount", Variant::Int(16));
+        object.set("emitting", Variant::Bool(true));
+        assert_eq!(simulate_gpu(&mut object), 16);
+        object.set("emitting", Variant::Bool(false));
+        assert_eq!(simulate_gpu(&mut object), 0);
     }
 }
