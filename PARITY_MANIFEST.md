@@ -9,7 +9,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 4 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 13 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
@@ -17,7 +17,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **71** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **80** |
 
 ## Upstream unit tests
 
@@ -157,16 +157,16 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Array` | `` | 51 | 0 | 0 |
 | [ ] | `Basis` | `` | 21 | 3 | 0 |
 | [ ] | `Callable` | `` | 21 | 0 | 0 |
-| [ ] | `ClassDB` | `Object` | 31 | 0 | 0 |
+| [x] | `ClassDB` | `Object` | 31 | 0 | 0 |
 | [ ] | `Color` | `` | 26 | 14 | 0 |
-| [ ] | `ConfigFile` | `RefCounted` | 17 | 0 | 0 |
+| [x] | `ConfigFile` | `RefCounted` | 17 | 0 | 0 |
 | [ ] | `Crypto` | `RefCounted` | 9 | 0 | 0 |
 | [ ] | `CryptoKey` | `Resource` | 5 | 0 | 0 |
 | [ ] | `DTLSServer` | `RefCounted` | 2 | 0 | 0 |
 | [ ] | `Dictionary` | `` | 34 | 0 | 0 |
 | [ ] | `DirAccess` | `RefCounted` | 38 | 2 | 0 |
 | [x] | `EncodedObjectAsID` | `RefCounted` | 0 | 1 | 0 |
-| [ ] | `Engine` | `Object` | 27 | 7 | 0 |
+| [x] | `Engine` | `Object` | 27 | 7 | 0 |
 | [ ] | `EngineDebugger` | `Object` | 23 | 0 | 0 |
 | [ ] | `EngineProfiler` | `RefCounted` | 3 | 0 | 0 |
 | [x] | `Expression` | `RefCounted` | 4 | 0 | 0 |
@@ -203,9 +203,9 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `InputEventScreenTouch` | `InputEventFromWindow` | 0 | 6 | 0 |
 | [ ] | `InputEventShortcut` | `InputEvent` | 0 | 1 | 0 |
 | [ ] | `InputEventWithModifiers` | `InputEventFromWindow` | 2 | 6 | 0 |
-| [ ] | `InputMap` | `Object` | 14 | 0 | 1 |
+| [x] | `InputMap` | `Object` | 14 | 0 | 1 |
 | [~] | `JNISingleton` | `Object` | 1 | 0 | 0 |
-| [ ] | `JSON` | `Resource` | 8 | 1 | 0 |
+| [x] | `JSON` | `Resource` | 8 | 1 | 0 |
 | [ ] | `JavaClass` | `RefCounted` | 4 | 0 | 0 |
 | [ ] | `JavaClassWrapper` | `Object` | 4 | 0 | 0 |
 | [ ] | `JavaObject` | `RefCounted` | 2 | 0 | 0 |
@@ -238,9 +238,9 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PacketPeerExtension` | `PacketPeer` | 4 | 0 | 0 |
 | [ ] | `PacketPeerStream` | `PacketPeer` | 0 | 3 | 0 |
 | [ ] | `PacketPeerUDP` | `PacketPeer` | 13 | 0 | 0 |
-| [ ] | `Performance` | `Object` | 8 | 0 | 0 |
+| [x] | `Performance` | `Object` | 8 | 0 | 0 |
 | [ ] | `Plane` | `` | 11 | 5 | 0 |
-| [ ] | `ProjectSettings` | `Object` | 21 | 973 | 1 |
+| [x] | `ProjectSettings` | `Object` | 21 | 973 | 1 |
 | [ ] | `Projection` | `` | 26 | 4 | 0 |
 | [ ] | `Quaternion` | `` | 19 | 4 | 0 |
 | [ ] | `RID` | `` | 2 | 0 | 0 |
@@ -279,12 +279,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `TCPServer` | `SocketServer` | 3 | 0 | 0 |
 | [ ] | `TLSOptions` | `RefCounted` | 9 | 0 | 0 |
 | [ ] | `Thread` | `RefCounted` | 7 | 0 | 0 |
-| [ ] | `Time` | `Object` | 21 | 0 | 0 |
+| [x] | `Time` | `Object` | 21 | 0 | 0 |
 | [ ] | `Transform2D` | `` | 21 | 3 | 0 |
 | [ ] | `Transform3D` | `` | 13 | 2 | 0 |
 | [ ] | `Translation` | `Resource` | 10 | 2 | 0 |
 | [ ] | `TranslationDomain` | `RefCounted` | 13 | 10 | 0 |
-| [ ] | `TranslationServer` | `Object` | 32 | 1 | 0 |
+| [x] | `TranslationServer` | `Object` | 32 | 1 | 0 |
 | [ ] | `TriangleMesh` | `RefCounted` | 4 | 0 | 0 |
 | [ ] | `UDPServer` | `RefCounted` | 7 | 1 | 0 |
 | [ ] | `UDSServer` | `SocketServer` | 2 | 0 | 0 |

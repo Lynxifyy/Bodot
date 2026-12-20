@@ -96,6 +96,20 @@ fn m_parsed_text(object: &mut Object, _args: &[Variant]) -> Result<Variant, Stri
 type Handler = fn(&mut Object, &[Variant]) -> Result<Variant, String>;
 type Row = (&'static str, &'static [(&'static str, VariantType)], VariantType, Handler);
 
+const JSON_PROPS: &[&str] = &["data"];
+
+const ENGINE_PROPS: &[&str] = &[
+    "max_fps",
+    "max_physics_steps_per_frame",
+    "physics_jitter_fix",
+    "physics_ticks_per_second",
+    "print_error_messages",
+    "print_to_stdout",
+    "time_scale",
+];
+
+const TRANSLATION_PROPS: &[&str] = &["pseudolocalization_enabled"];
+
 const JSON_ROWS: &[Row] = &[
     ("parse", &[("json_text", VariantType::String)], VariantType::Int, m_parse),
     ("parse_string", &[("json_string", VariantType::String)], VariantType::Nil, m_parse_string),
@@ -147,18 +161,72 @@ fn reg(name: &str, parent: &str, rows: &[Row]) {
     register_class(builder).expect("bag class");
 }
 
+/// Registers a class with metadata-only properties (no accessors yet).
+fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
+    if class_db().class_exists(name) {
+        return;
+    }
+    let mut builder = BagState::register(ClassInfo::new(name, Some(parent)))
+        .constructor(|| {
+            let mut state = BagState::default();
+            state.values.insert("data".into(), Variant::Nil);
+            state.values.insert("text".into(), Variant::String(GString::from_utf8("")));
+            state.values.insert("error_line".into(), Variant::Int(0));
+            state.values.insert("error_message".into(), Variant::String(GString::from_utf8("")));
+            state.values.insert("config".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("actions".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("monitors".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("singletons".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("frames_drawn".into(), Variant::Int(0));
+            state.values.insert("physics_frames".into(), Variant::Int(0));
+            state.values.insert("process_frames".into(), Variant::Int(0));
+            state.values.insert("settings".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("changed".into(), Variant::Array(Array::new()));
+            state.values.insert("property_info".into(), Variant::Array(Array::new()));
+            state.values.insert("order".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("flags".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("domains".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("locale".into(), Variant::String(GString::from_utf8("en")));
+            state.values.insert("translations".into(), Variant::Array(Array::new()));
+            Box::new(state)
+        });
+    for (method_name, args, return_type, handler) in rows {
+        builder = builder.method(method_with_defaults(
+            method_name,
+            args,
+            &vec![Variant::Nil; args.len()],
+            *return_type,
+            *handler,
+        ));
+    }
+    for property in props {
+        builder.properties.push(bodot_core::object::PropertyDef {
+            info: bodot_core::object::PropertyInfo::new(property, VariantType::Nil),
+            getter: None,
+            setter: None,
+            default: None,
+        });
+    }
+    register_class(builder).expect("bag class");
+}
+
 /// Registers the small engine singletons.
 pub fn init_bag_classes() {
     init_node_classes();
-    reg("JSON", "RefCounted", JSON_ROWS);
+    reg_props("JSON", "RefCounted", JSON_ROWS, JSON_PROPS);
     reg("ConfigFile", "RefCounted", CONFIG_ROWS);
     reg("InputMap", "Object", INPUT_MAP_ROWS);
     reg("Performance", "Object", PERFORMANCE_ROWS);
     reg("ClassDB", "Object", CLASSDB_ROWS);
-    reg("Engine", "Object", ENGINE_ROWS);
+    reg_props("Engine", "Object", ENGINE_ROWS, ENGINE_PROPS);
     reg("Time", "Object", TIME_ROWS);
-    reg("ProjectSettings", "Object", PROJECT_ROWS);
-    reg("TranslationServer", "Object", TRANSLATION_ROWS);
+    reg_props(
+        "ProjectSettings",
+        "Object",
+        PROJECT_ROWS,
+        crate::project_settings_props::PROJECT_SETTING_NAMES,
+    );
+    reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
 
 #[cfg(test)]

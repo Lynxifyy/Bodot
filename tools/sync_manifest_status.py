@@ -37,6 +37,15 @@ PROPERTY_RE = re.compile(
     r'\w*property!\(\s*(?:[A-Za-z_][\w:<>]*,\s*)?))\s*"([^"]+)"'
 )
 TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
+# `reg("Name", "Parent", NAME_ROWS)` tables in bag_classes.rs.
+BAG_REG_RE = re.compile(r'(?:reg|reg_props)\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*([A-Z0-9_]+_ROWS)')
+BAG_ROW_RE = re.compile(r'\("([a-z0-9_]+)",\s*&\[')
+# `reg_props("Name", "Parent", NAME_ROWS, NAME_PROPS)` with a `const` name list.
+BAG_PROPS_RE = re.compile(
+    r'reg_props\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*[A-Z0-9_]+_ROWS\s*,\s*([A-Za-z0-9_:]+)',
+    re.S,
+)
+STR_LIST_RE = re.compile(r'"([^"]+)"')
 TABLE_METHOD_RE = re.compile(
     r'(?:"([a-z0-9_]+)", vec!\[|method(?:_with_defaults)?\(\s*"([a-z0-9_]+)")'
 )
@@ -70,6 +79,32 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             per_class_tables.setdefault(class_name, set()).update(
                 PROPERTY_ROW_RE.findall(table)
             )
+        if path.name == "bag_classes.rs":
+            for class_name, rows_name in BAG_REG_RE.findall(text):
+                entry = registered.setdefault(
+                    class_name, {"methods": set(), "properties": set(), "files": set()}
+                )
+                table = re.search(
+                    r"const %s: &\[Row\] = &\[(.*?)\n\];" % rows_name, text, re.S
+                )
+                if table:
+                    entry["methods"].update(BAG_ROW_RE.findall(table.group(1)))
+                entry["files"].add(path.name)
+            generated = crates / "bodot-scene" / "src" / "project_settings_props.rs"
+            for class_name, const_name in BAG_PROPS_RE.findall(text):
+                entry = registered.setdefault(
+                    class_name, {"methods": set(), "properties": set(), "files": set()}
+                )
+                const_name = const_name.split("::")[-1]
+                if const_name == "PROJECT_SETTING_NAMES" and generated.exists():
+                    source = generated.read_text(encoding="utf-8")
+                else:
+                    found = re.search(
+                        r"const %s: &\[&str\] = &\[(.*?)\];" % const_name, text, re.S
+                    )
+                    source = found.group(1) if found else ""
+                entry["properties"].update(STR_LIST_RE.findall(source))
+                entry["files"].add(path.name)
         starts = [
             (m.start(), next(g for g in m.groups() if g))
             for m in CLASS_RE.finditer(text)

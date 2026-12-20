@@ -51,6 +51,7 @@ pub(crate) fn arg_i(args: &[bodot_core::variant::Variant], index: usize, default
 }
 
 pub mod bag_classes;
+mod project_settings_props;
 pub mod animation;
 pub mod animation_player;
 pub mod tween;
