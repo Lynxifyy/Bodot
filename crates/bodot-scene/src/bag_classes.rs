@@ -121,6 +121,10 @@ fn reg(name: &str, parent: &str, rows: &[Row]) {
             state.values.insert("config".into(), Variant::Dictionary(Dictionary::new()));
             state.values.insert("actions".into(), Variant::Dictionary(Dictionary::new()));
             state.values.insert("monitors".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("singletons".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("frames_drawn".into(), Variant::Int(0));
+            state.values.insert("physics_frames".into(), Variant::Int(0));
+            state.values.insert("process_frames".into(), Variant::Int(0));
             Box::new(state)
         });
     for (name, args, return_type, handler) in rows {
@@ -143,6 +147,7 @@ pub fn init_bag_classes() {
     reg("InputMap", "Object", INPUT_MAP_ROWS);
     reg("Performance", "Object", PERFORMANCE_ROWS);
     reg("ClassDB", "Object", CLASSDB_ROWS);
+    reg("Engine", "Object", ENGINE_ROWS);
 }
 
 #[cfg(test)]
@@ -1006,5 +1011,192 @@ mod classdb_tests {
             Variant::Object(id) => assert_ne!(id, 0),
             other => panic!("unexpected {other:?}"),
         }
+    }
+}
+
+// ------------------------------------------------------------------ Engine
+
+fn m_eng_version_info(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut info = Dictionary::new();
+    info.insert(gs("major"), Variant::Int(4));
+    info.insert(gs("minor"), Variant::Int(8));
+    info.insert(gs("patch"), Variant::Int(0));
+    info.insert(gs("hex"), Variant::Int(0x04_08_00));
+    info.insert(gs("status"), gs("stable"));
+    info.insert(gs("build"), gs(""));
+    info.insert(gs("hash"), gs("6b1d9928"));
+    info.insert(gs("timestamp"), Variant::Int(0));
+    info.insert(gs("string"), gs("4.8.stable.bodot"));
+    Ok(Variant::Dictionary(info))
+}
+
+fn m_eng_architecture(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(std::env::consts::ARCH))
+}
+
+fn m_eng_empty_dict(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Dictionary(Dictionary::new()))
+}
+
+fn m_eng_license(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(
+        "Bodot is a clean-room Rust rewrite of Godot Engine 4.8-stable (MIT). \
+         Godot Engine is Copyright (c) 2014-present Godot Engine contributors; \
+         Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.",
+    ))
+}
+
+fn m_eng_counter(object: &mut Object, _args: &[Variant], name: &'static str) -> Result<Variant, String> {
+    Ok(bg(object, name))
+}
+
+fn m_eng_fps(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Float(0.0))
+}
+
+fn m_eng_zero_float(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Float(0.0))
+}
+
+fn m_eng_nil(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+fn m_eng_zero(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(0))
+}
+
+fn m_eng_false(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+fn m_eng_empty_names(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::PackedStringArray(PackedStringArray::new()))
+}
+
+fn m_eng_register_singleton(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let name = arg_str(args, 0, "");
+    let value = args.get(1).cloned().unwrap_or(Variant::Nil);
+    let mut singletons = dict(object, "singletons");
+    singletons.insert(gs(&name), value);
+    store_dict(object, "singletons", singletons);
+    Ok(Variant::Nil)
+}
+
+fn m_eng_unregister_singleton(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut singletons = dict(object, "singletons");
+    singletons.erase(&gs(&arg_str(args, 0, "")));
+    store_dict(object, "singletons", singletons);
+    Ok(Variant::Nil)
+}
+
+fn m_eng_has_singleton(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(
+        dict(object, "singletons").get(&gs(&arg_str(args, 0, ""))).is_some(),
+    ))
+}
+
+fn m_eng_get_singleton(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(dict(object, "singletons")
+        .get(&gs(&arg_str(args, 0, "")))
+        .unwrap_or(Variant::Nil))
+}
+
+fn m_eng_singleton_list(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    for key in dict(object, "singletons").keys() {
+        names.push_back(GString::from_utf8(&text(&key)));
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_eng_empty_array(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Array(Array::new()))
+}
+
+fn m_eng_frames_drawn(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_eng_counter(object, args, "frames_drawn")
+}
+
+fn m_eng_physics_frames(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_eng_counter(object, args, "physics_frames")
+}
+
+fn m_eng_process_frames(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_eng_counter(object, args, "process_frames")
+}
+
+const ENGINE_ROWS: &[Row] = &[
+    ("capture_script_backtraces", &[("enabled", VariantType::Bool)], VariantType::Nil, m_eng_nil),
+    ("get_architecture_name", &[], VariantType::String, m_eng_architecture),
+    ("get_author_info", &[], VariantType::Dictionary, m_eng_empty_dict),
+    ("get_copyright_info", &[], VariantType::Array, m_eng_empty_array),
+    ("get_donor_info", &[], VariantType::Dictionary, m_eng_empty_dict),
+    ("get_frames_drawn", &[], VariantType::Int, m_eng_frames_drawn),
+    ("get_frames_per_second", &[], VariantType::Float, m_eng_fps),
+    ("get_license_info", &[], VariantType::Dictionary, m_eng_empty_dict),
+    ("get_license_text", &[], VariantType::String, m_eng_license),
+    ("get_main_loop", &[], VariantType::Object, m_eng_nil),
+    ("get_physics_frames", &[], VariantType::Int, m_eng_physics_frames),
+    ("get_physics_interpolation_fraction", &[], VariantType::Float, m_eng_zero_float),
+    ("get_process_frames", &[], VariantType::Int, m_eng_process_frames),
+    ("get_script_language", &[("index", VariantType::Int)], VariantType::Object, m_eng_nil),
+    ("get_script_language_count", &[], VariantType::Int, m_eng_zero),
+    ("get_singleton", &[("name", VariantType::StringName)], VariantType::Object, m_eng_get_singleton),
+    ("get_singleton_list", &[], VariantType::PackedStringArray, m_eng_singleton_list),
+    ("get_version_info", &[], VariantType::Dictionary, m_eng_version_info),
+    ("get_write_movie_path", &[], VariantType::String, m_cdb_empty),
+    ("has_singleton", &[("name", VariantType::StringName)], VariantType::Bool, m_eng_has_singleton),
+    ("is_editor_hint", &[], VariantType::Bool, m_eng_false),
+    ("is_embedded_in_editor", &[], VariantType::Bool, m_eng_false),
+    ("is_in_physics_frame", &[], VariantType::Bool, m_eng_false),
+    ("register_script_language", &[("language", VariantType::Object)], VariantType::Nil, m_eng_nil),
+    ("register_singleton", &[("name", VariantType::StringName), ("instance", VariantType::Object)], VariantType::Nil, m_eng_register_singleton),
+    ("unregister_script_language", &[("language", VariantType::Object)], VariantType::Nil, m_eng_nil),
+    ("unregister_singleton", &[("name", VariantType::StringName)], VariantType::Nil, m_eng_unregister_singleton),
+];
+
+#[cfg(test)]
+mod engine_tests {
+    use super::*;
+
+    #[test]
+    fn engine_singletons_and_version() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let engine = Object::new("Engine").unwrap();
+        let mut engine = engine.lock().unwrap();
+        match engine.call("get_version_info", &[]).unwrap() {
+            Variant::Dictionary(info) => {
+                assert_eq!(info.get(&gs("major")), Some(Variant::Int(4)));
+                assert_eq!(info.get(&gs("minor")), Some(Variant::Int(8)));
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+        assert_ne!(engine.call("get_architecture_name", &[]).unwrap(), gs(""));
+        assert_eq!(engine.call("is_editor_hint", &[]).unwrap(), Variant::Bool(false));
+        engine
+            .call("register_singleton", &[gs("AudioServer"), Variant::Int(7)])
+            .unwrap();
+        assert_eq!(
+            engine.call("has_singleton", &[gs("AudioServer")]).unwrap(),
+            Variant::Bool(true)
+        );
+        assert_eq!(
+            engine.call("get_singleton", &[gs("AudioServer")]).unwrap(),
+            Variant::Int(7)
+        );
+        match engine.call("get_singleton_list", &[]).unwrap() {
+            Variant::PackedStringArray(names) => assert_eq!(names.size(), 1),
+            other => panic!("unexpected {other:?}"),
+        }
+        engine
+            .call("unregister_singleton", &[gs("AudioServer")])
+            .unwrap();
+        assert_eq!(
+            engine.call("has_singleton", &[gs("AudioServer")]).unwrap(),
+            Variant::Bool(false)
+        );
     }
 }
