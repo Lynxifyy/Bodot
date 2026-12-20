@@ -125,6 +125,11 @@ fn reg(name: &str, parent: &str, rows: &[Row]) {
             state.values.insert("frames_drawn".into(), Variant::Int(0));
             state.values.insert("physics_frames".into(), Variant::Int(0));
             state.values.insert("process_frames".into(), Variant::Int(0));
+            state.values.insert("settings".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("changed".into(), Variant::Array(Array::new()));
+            state.values.insert("property_info".into(), Variant::Array(Array::new()));
+            state.values.insert("order".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("flags".into(), Variant::Dictionary(Dictionary::new()));
             Box::new(state)
         });
     for (name, args, return_type, handler) in rows {
@@ -149,6 +154,7 @@ pub fn init_bag_classes() {
     reg("ClassDB", "Object", CLASSDB_ROWS);
     reg("Engine", "Object", ENGINE_ROWS);
     reg("Time", "Object", TIME_ROWS);
+    reg("ProjectSettings", "Object", PROJECT_ROWS);
 }
 
 #[cfg(test)]
@@ -1507,5 +1513,259 @@ mod time_tests {
             Variant::Int(ticks) => assert!(ticks > 0),
             other => panic!("unexpected {other:?}"),
         }
+    }
+}
+
+// -------------------------------------------------------- ProjectSettings
+
+fn settings(object: &Object) -> Dictionary {
+    dict(object, "settings")
+}
+
+fn m_ps_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let name = arg_str(args, 0, "");
+    let value = args.get(1).cloned().unwrap_or(Variant::Nil);
+    let mut all = settings(object);
+    if all.get(&gs(&name)) != Some(value.clone()) {
+        let mut changed = match bg(object, "changed") {
+            Variant::Array(array) => array,
+            _ => Array::new(),
+        };
+        if !(0..changed.size()).any(|i| changed.get(i).map(|v| text(&v)) == Some(name.clone())) {
+            changed.push_back(gs(&name));
+        }
+        bs(object, "changed", Variant::Array(changed));
+    }
+    all.insert(gs(&name), value);
+    store_dict(object, "settings", all);
+    Ok(Variant::Nil)
+}
+
+fn m_ps_get(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(settings(object)
+        .get(&gs(&arg_str(args, 0, "")))
+        .unwrap_or_else(|| args.get(1).cloned().unwrap_or(Variant::Nil)))
+}
+
+fn m_ps_has(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(settings(object).get(&gs(&arg_str(args, 0, ""))).is_some()))
+}
+
+fn m_ps_clear(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut all = settings(object);
+    all.erase(&gs(&arg_str(args, 0, "")));
+    store_dict(object, "settings", all);
+    Ok(Variant::Nil)
+}
+
+fn m_ps_changed(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    if let Variant::Array(array) = bg(object, "changed") {
+        for index in 0..array.size() {
+            if let Some(value) = array.get(index) {
+                names.push_back(GString::from_utf8(&text(&value)));
+            }
+        }
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_ps_changed_in_group(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let prefix = arg_str(args, 0, "");
+    let mut names = PackedStringArray::new();
+    if let Variant::Array(array) = bg(object, "changed") {
+        for index in 0..array.size() {
+            if let Some(value) = array.get(index) {
+                let name = text(&value);
+                if name.starts_with(&prefix) {
+                    names.push_back(GString::from_utf8(&name));
+                }
+            }
+        }
+    }
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_ps_add_info(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut infos = match bg(object, "property_info") {
+        Variant::Array(array) => array,
+        _ => Array::new(),
+    };
+    infos.push_back(args.first().cloned().unwrap_or(Variant::Nil));
+    bs(object, "property_info", Variant::Array(infos));
+    Ok(Variant::Nil)
+}
+
+fn m_ps_global_classes(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Array(Array::new()))
+}
+
+fn m_ps_order(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(match bg(object, "order") {
+        Variant::Dictionary(order) => order.get(&gs(&arg_str(args, 0, ""))).unwrap_or(Variant::Int(0)),
+        _ => Variant::Int(0),
+    })
+}
+
+fn m_ps_set_order(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut order = match bg(object, "order") {
+        Variant::Dictionary(order) => order,
+        _ => Dictionary::new(),
+    };
+    order.insert(
+        gs(&arg_str(args, 0, "")),
+        Variant::Int(crate::arg_i(args, 1, 0)),
+    );
+    bs(object, "order", Variant::Dictionary(order));
+    Ok(Variant::Nil)
+}
+
+fn m_ps_globalize(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    if let Some(rest) = path.strip_prefix("res://") {
+        let base = std::env::current_dir().unwrap_or_default();
+        return Ok(gs(&base.join(rest).to_string_lossy()));
+    }
+    Ok(gs(&path))
+}
+
+fn m_ps_localize(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    let base = std::env::current_dir().unwrap_or_default();
+    let base = base.to_string_lossy().to_string();
+    if let Some(rest) = path.strip_prefix(&base) {
+        return Ok(gs(&format!("res://{}", rest.trim_start_matches('/'))));
+    }
+    Ok(gs(&path))
+}
+
+fn m_ps_load_pack(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+fn m_ps_save_text(object: &Object) -> String {
+    let mut out = String::new();
+    for name in settings(object).keys() {
+        let value = settings(object).get(&name).unwrap_or(Variant::Nil);
+        let rendered = match &value {
+            Variant::String(s) => format!("\"{}\"", s.to_string()),
+            other => other.stringify(true),
+        };
+        out.push_str(&text(&name));
+        out.push('=');
+        out.push_str(&rendered);
+        out.push('\n');
+    }
+    out
+}
+
+fn m_ps_save(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let base = std::env::current_dir().unwrap_or_default();
+    match std::fs::write(base.join("project.godot"), m_ps_save_text(object)) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_ps_save_custom(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    match std::fs::write(path, m_ps_save_text(object)) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_ps_flag(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut flags = match bg(object, "flags") {
+        Variant::Dictionary(dict) => dict,
+        _ => Dictionary::new(),
+    };
+    flags.insert(
+        gs(&arg_str(args, 0, "")),
+        args.get(1).cloned().unwrap_or(Variant::Bool(true)),
+    );
+    bs(object, "flags", Variant::Dictionary(flags));
+    Ok(Variant::Nil)
+}
+
+fn m_ps_initial(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_ps_set(object, args)
+}
+
+const PROJECT_ROWS: &[Row] = &[
+    ("add_property_info", &[("info", VariantType::Dictionary)], VariantType::Nil, m_ps_add_info),
+    ("check_changed_settings_in_group", &[("setting_prefix", VariantType::String)], VariantType::PackedStringArray, m_ps_changed_in_group),
+    ("clear", &[("name", VariantType::String)], VariantType::Nil, m_ps_clear),
+    ("get_changed_settings", &[], VariantType::PackedStringArray, m_ps_changed),
+    ("get_global_class_list", &[], VariantType::Array, m_ps_global_classes),
+    ("get_order", &[("name", VariantType::String)], VariantType::Int, m_ps_order),
+    ("get_setting", &[("name", VariantType::String), ("default", VariantType::Nil)], VariantType::Nil, m_ps_get),
+    ("get_setting_with_override", &[("name", VariantType::StringName)], VariantType::Nil, m_ps_get),
+    ("get_setting_with_override_and_custom_features", &[("name", VariantType::StringName), ("features", VariantType::PackedStringArray)], VariantType::Nil, m_ps_get),
+    ("globalize_path", &[("path", VariantType::String)], VariantType::String, m_ps_globalize),
+    ("has_setting", &[("name", VariantType::String)], VariantType::Bool, m_ps_has),
+    ("load_resource_pack", &[("pack", VariantType::String), ("replace_files", VariantType::Bool), ("offset", VariantType::Int)], VariantType::Bool, m_ps_load_pack),
+    ("localize_path", &[("path", VariantType::String)], VariantType::String, m_ps_localize),
+    ("save", &[], VariantType::Int, m_ps_save),
+    ("save_custom", &[("file", VariantType::String)], VariantType::Int, m_ps_save_custom),
+    ("set_as_basic", &[("name", VariantType::String), ("basic", VariantType::Bool)], VariantType::Nil, m_ps_flag),
+    ("set_as_internal", &[("name", VariantType::String), ("internal", VariantType::Bool)], VariantType::Nil, m_ps_flag),
+    ("set_initial_value", &[("name", VariantType::String), ("value", VariantType::Nil)], VariantType::Nil, m_ps_initial),
+    ("set_order", &[("name", VariantType::String), ("position", VariantType::Int)], VariantType::Nil, m_ps_set_order),
+    ("set_restart_if_changed", &[("name", VariantType::String), ("restart", VariantType::Bool)], VariantType::Nil, m_ps_flag),
+    ("set_setting", &[("name", VariantType::String), ("value", VariantType::Nil)], VariantType::Nil, m_ps_set),
+];
+
+#[cfg(test)]
+mod project_tests {
+    use super::*;
+
+    #[test]
+    fn project_settings_round_trip() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let project = Object::new("ProjectSettings").unwrap();
+        let mut project = project.lock().unwrap();
+        project
+            .call("set_setting", &[gs("application/config/name"), gs("Bodot")])
+            .unwrap();
+        project
+            .call("set_setting", &[gs("display/window/size/viewport_width"), Variant::Int(1280)])
+            .unwrap();
+        assert_eq!(
+            project.call("get_setting", &[gs("application/config/name")]).unwrap(),
+            gs("Bodot")
+        );
+        assert_eq!(
+            project.call("get_setting", &[gs("missing"), Variant::Int(5)]).unwrap(),
+            Variant::Int(5)
+        );
+        assert_eq!(
+            project.call("has_setting", &[gs("application/config/name")]).unwrap(),
+            Variant::Bool(true)
+        );
+        match project.call("get_changed_settings", &[]).unwrap() {
+            Variant::PackedStringArray(names) => assert_eq!(names.size(), 2),
+            other => panic!("unexpected {other:?}"),
+        }
+        match project
+            .call("check_changed_settings_in_group", &[gs("display/")])
+            .unwrap()
+        {
+            Variant::PackedStringArray(names) => assert_eq!(names.size(), 1),
+            other => panic!("unexpected {other:?}"),
+        }
+        let global = text(&project.call("globalize_path", &[gs("res://icon.svg")]).unwrap());
+        assert!(global.ends_with("icon.svg"), "{global}");
+        assert_eq!(
+            project.call("localize_path", &[gs(&global)]).unwrap(),
+            gs("res://icon.svg")
+        );
+        project.call("clear", &[gs("application/config/name")]).unwrap();
+        assert_eq!(
+            project.call("has_setting", &[gs("application/config/name")]).unwrap(),
+            Variant::Bool(false)
+        );
     }
 }
