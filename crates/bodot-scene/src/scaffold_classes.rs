@@ -6660,6 +6660,317 @@ const SCAFFOLD_609_ROWS: &[Row] = &[
     ("property_set_watch", &[], VariantType::Nil, nil_stub),
     ("remove_property", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_610_ROWS: &[Row] = &[
+    ("get_base_scene_state", &[], VariantType::Nil, nil_stub),
+    ("get_connection_binds", &[], VariantType::Nil, nil_stub),
+    ("get_connection_count", &[], VariantType::Nil, nil_stub),
+    ("get_connection_flags", &[], VariantType::Nil, nil_stub),
+    ("get_connection_method", &[], VariantType::Nil, nil_stub),
+    ("get_connection_signal", &[], VariantType::Nil, nil_stub),
+    ("get_connection_source", &[], VariantType::Nil, nil_stub),
+    ("get_connection_target", &[], VariantType::Nil, nil_stub),
+    ("get_connection_unbinds", &[], VariantType::Nil, nil_stub),
+    ("get_node_count", &[], VariantType::Nil, nil_stub),
+    ("get_node_groups", &[], VariantType::Nil, nil_stub),
+    ("get_node_index", &[], VariantType::Nil, nil_stub),
+    ("get_node_instance", &[], VariantType::Nil, nil_stub),
+    ("get_node_instance_placeholder", &[], VariantType::Nil, nil_stub),
+    ("get_node_name", &[], VariantType::Nil, nil_stub),
+    ("get_node_owner_path", &[], VariantType::Nil, nil_stub),
+    ("get_node_path", &[], VariantType::Nil, nil_stub),
+    ("get_node_property_count", &[], VariantType::Nil, nil_stub),
+    ("get_node_property_name", &[], VariantType::Nil, nil_stub),
+    ("get_node_property_value", &[], VariantType::Nil, nil_stub),
+    ("get_node_type", &[], VariantType::Nil, nil_stub),
+    ("get_path", &[], VariantType::Nil, nil_stub),
+    ("is_node_instance_placeholder", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_611_ROWS: &[Row] = &[
+];
+const SCAFFOLD_612_ROWS: &[Row] = &[
+    ("format", &[], VariantType::Nil, nil_stub),
+    ("get_frame_count", &[], VariantType::Nil, nil_stub),
+    ("get_frame_file", &[], VariantType::Nil, nil_stub),
+    ("get_frame_function", &[], VariantType::Nil, nil_stub),
+    ("get_frame_line", &[], VariantType::Nil, nil_stub),
+    ("get_global_variable_count", &[], VariantType::Nil, nil_stub),
+    ("get_global_variable_name", &[], VariantType::Nil, nil_stub),
+    ("get_global_variable_value", &[], VariantType::Nil, nil_stub),
+    ("get_language_name", &[], VariantType::Nil, nil_stub),
+    ("get_local_variable_count", &[], VariantType::Nil, nil_stub),
+    ("get_local_variable_name", &[], VariantType::Nil, nil_stub),
+    ("get_local_variable_value", &[], VariantType::Nil, nil_stub),
+    ("get_member_variable_count", &[], VariantType::Nil, nil_stub),
+    ("get_member_variable_name", &[], VariantType::Nil, nil_stub),
+    ("get_member_variable_value", &[], VariantType::Nil, nil_stub),
+    ("is_empty", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_613_ROWS: &[Row] = &[
+    ("config", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_614_ROWS: &[Row] = &[
+    ("clear_docs_from_script", &[], VariantType::Nil, nil_stub),
+    ("close_file", &[], VariantType::Nil, nil_stub),
+    ("get_breakpoints", &[], VariantType::Nil, nil_stub),
+    ("get_current_editor", &[], VariantType::Nil, nil_stub),
+    ("get_current_script", &[], VariantType::Nil, nil_stub),
+    ("get_open_script_editors", &[], VariantType::Nil, nil_stub),
+    ("get_open_scripts", &[], VariantType::Nil, nil_stub),
+    ("get_unsaved_files", &[], VariantType::Nil, nil_stub),
+    ("goto_help", &[], VariantType::Nil, nil_stub),
+    ("goto_line", &[], VariantType::Nil, nil_stub),
+    ("open_script_create_dialog", &[], VariantType::Nil, nil_stub),
+    ("register_syntax_highlighter", &[], VariantType::Nil, nil_stub),
+    ("reload_open_files", &[], VariantType::Nil, nil_stub),
+    ("save_all_scripts", &[], VariantType::Nil, nil_stub),
+    ("unregister_syntax_highlighter", &[], VariantType::Nil, nil_stub),
+    ("update_docs_from_script", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_615_ROWS: &[Row] = &[
+    ("add_syntax_highlighter", &[], VariantType::Nil, nil_stub),
+    ("get_base_editor", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_616_ROWS: &[Row] = &[
+    ("_can_instantiate", &[], VariantType::Nil, nil_stub),
+    ("_editor_can_reload_from_file", &[], VariantType::Nil, nil_stub),
+    ("_get_base_script", &[], VariantType::Nil, nil_stub),
+    ("_get_class_icon_path", &[], VariantType::Nil, nil_stub),
+    ("_get_constants", &[], VariantType::Nil, nil_stub),
+    ("_get_doc_class_name", &[], VariantType::Nil, nil_stub),
+    ("_get_documentation", &[], VariantType::Nil, nil_stub),
+    ("_get_global_name", &[], VariantType::Nil, nil_stub),
+    ("_get_instance_base_type", &[], VariantType::Nil, nil_stub),
+    ("_get_language", &[], VariantType::Nil, nil_stub),
+    ("_get_member_line", &[], VariantType::Nil, nil_stub),
+    ("_get_members", &[], VariantType::Nil, nil_stub),
+    ("_get_method_info", &[], VariantType::Nil, nil_stub),
+    ("_get_property_default_value", &[], VariantType::Nil, nil_stub),
+    ("_get_rpc_config", &[], VariantType::Nil, nil_stub),
+    ("_get_script_method_argument_count", &[], VariantType::Nil, nil_stub),
+    ("_get_script_method_list", &[], VariantType::Nil, nil_stub),
+    ("_get_script_property_list", &[], VariantType::Nil, nil_stub),
+    ("_get_script_signal_list", &[], VariantType::Nil, nil_stub),
+    ("_get_source_code", &[], VariantType::Nil, nil_stub),
+    ("_has_method", &[], VariantType::Nil, nil_stub),
+    ("_has_property_default_value", &[], VariantType::Nil, nil_stub),
+    ("_has_script_signal", &[], VariantType::Nil, nil_stub),
+    ("_has_source_code", &[], VariantType::Nil, nil_stub),
+    ("_has_static_method", &[], VariantType::Nil, nil_stub),
+    ("_inherits_script", &[], VariantType::Nil, nil_stub),
+    ("_instance_create", &[], VariantType::Nil, nil_stub),
+    ("_instance_has", &[], VariantType::Nil, nil_stub),
+    ("_is_abstract", &[], VariantType::Nil, nil_stub),
+    ("_is_placeholder_fallback_enabled", &[], VariantType::Nil, nil_stub),
+    ("_is_tool", &[], VariantType::Nil, nil_stub),
+    ("_is_valid", &[], VariantType::Nil, nil_stub),
+    ("_placeholder_erased", &[], VariantType::Nil, nil_stub),
+    ("_placeholder_instance_create", &[], VariantType::Nil, nil_stub),
+    ("_reload", &[], VariantType::Nil, nil_stub),
+    ("_set_source_code", &[], VariantType::Nil, nil_stub),
+    ("_update_exports", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_617_ROWS: &[Row] = &[
+];
+const SCAFFOLD_618_ROWS: &[Row] = &[
+    ("_add_global_constant", &[], VariantType::Nil, nil_stub),
+    ("_add_named_global_constant", &[], VariantType::Nil, nil_stub),
+    ("_auto_indent_code", &[], VariantType::Nil, nil_stub),
+    ("_can_inherit_from_file", &[], VariantType::Nil, nil_stub),
+    ("_can_make_function", &[], VariantType::Nil, nil_stub),
+    ("_complete_code", &[], VariantType::Nil, nil_stub),
+    ("_create_script", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_current_stack_info", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_error", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_globals", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_stack_level_count", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_stack_level_function", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_stack_level_instance", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_stack_level_line", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_stack_level_locals", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_stack_level_members", &[], VariantType::Nil, nil_stub),
+    ("_debug_get_stack_level_source", &[], VariantType::Nil, nil_stub),
+    ("_debug_parse_stack_level_expression", &[], VariantType::Nil, nil_stub),
+    ("_find_function", &[], VariantType::Nil, nil_stub),
+    ("_finish", &[], VariantType::Nil, nil_stub),
+    ("_frame", &[], VariantType::Nil, nil_stub),
+    ("_get_built_in_templates", &[], VariantType::Nil, nil_stub),
+    ("_get_comment_delimiters", &[], VariantType::Nil, nil_stub),
+    ("_get_doc_comment_delimiters", &[], VariantType::Nil, nil_stub),
+    ("_get_extension", &[], VariantType::Nil, nil_stub),
+    ("_get_global_class_name", &[], VariantType::Nil, nil_stub),
+    ("_get_name", &[], VariantType::Nil, nil_stub),
+    ("_get_public_annotations", &[], VariantType::Nil, nil_stub),
+    ("_get_public_constants", &[], VariantType::Nil, nil_stub),
+    ("_get_public_functions", &[], VariantType::Nil, nil_stub),
+    ("_get_recognized_extensions", &[], VariantType::Nil, nil_stub),
+    ("_get_reserved_words", &[], VariantType::Nil, nil_stub),
+    ("_get_string_delimiters", &[], VariantType::Nil, nil_stub),
+    ("_get_type", &[], VariantType::Nil, nil_stub),
+    ("_handles_global_class_type", &[], VariantType::Nil, nil_stub),
+    ("_has_named_classes", &[], VariantType::Nil, nil_stub),
+    ("_init", &[], VariantType::Nil, nil_stub),
+    ("_is_control_flow_keyword", &[], VariantType::Nil, nil_stub),
+    ("_is_using_templates", &[], VariantType::Nil, nil_stub),
+    ("_lookup_code", &[], VariantType::Nil, nil_stub),
+    ("_make_function", &[], VariantType::Nil, nil_stub),
+    ("_make_template", &[], VariantType::Nil, nil_stub),
+    ("_open_in_external_editor", &[], VariantType::Nil, nil_stub),
+    ("_overrides_external_editor", &[], VariantType::Nil, nil_stub),
+    ("_preferred_file_name_casing", &[], VariantType::Nil, nil_stub),
+    ("_profiling_get_accumulated_data", &[], VariantType::Nil, nil_stub),
+    ("_profiling_get_frame_data", &[], VariantType::Nil, nil_stub),
+    ("_profiling_set_save_native_calls", &[], VariantType::Nil, nil_stub),
+    ("_profiling_start", &[], VariantType::Nil, nil_stub),
+    ("_profiling_stop", &[], VariantType::Nil, nil_stub),
+    ("_reload_all_scripts", &[], VariantType::Nil, nil_stub),
+    ("_reload_scripts", &[], VariantType::Nil, nil_stub),
+    ("_reload_tool_script", &[], VariantType::Nil, nil_stub),
+    ("_remove_named_global_constant", &[], VariantType::Nil, nil_stub),
+    ("_supports_builtin_mode", &[], VariantType::Nil, nil_stub),
+    ("_supports_documentation", &[], VariantType::Nil, nil_stub),
+    ("_thread_enter", &[], VariantType::Nil, nil_stub),
+    ("_thread_exit", &[], VariantType::Nil, nil_stub),
+    ("_validate", &[], VariantType::Nil, nil_stub),
+    ("_validate_path", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_619_ROWS: &[Row] = &[
+];
+const SCAFFOLD_620_ROWS: &[Row] = &[
+    ("ensure_control_visible", &[], VariantType::Nil, nil_stub),
+    ("get_h_scroll_bar", &[], VariantType::Nil, nil_stub),
+    ("get_v_scroll_bar", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_621_ROWS: &[Row] = &[
+];
+const SCAFFOLD_622_ROWS: &[Row] = &[
+];
+const SCAFFOLD_623_ROWS: &[Row] = &[
+];
+const SCAFFOLD_624_ROWS: &[Row] = &[
+    ("get_default_texture_parameter", &[], VariantType::Nil, nil_stub),
+    ("get_mode", &[], VariantType::Nil, nil_stub),
+    ("get_shader_uniform_list", &[], VariantType::Nil, nil_stub),
+    ("inspect_native_shader_code", &[], VariantType::Nil, nil_stub),
+    ("set_default_texture_parameter", &[], VariantType::Nil, nil_stub),
+    ("set_include_path", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_625_ROWS: &[Row] = &[
+];
+const SCAFFOLD_626_ROWS: &[Row] = &[
+];
+const SCAFFOLD_627_ROWS: &[Row] = &[
+    ("get_built_in_include_file", &[], VariantType::Nil, nil_stub),
+    ("has_built_in_include_file", &[], VariantType::Nil, nil_stub),
+    ("list_built_in_include_files", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_628_ROWS: &[Row] = &[
+    ("get_shader_parameter", &[], VariantType::Nil, nil_stub),
+    ("set_shader_parameter", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_629_ROWS: &[Row] = &[
+    ("add_exception", &[], VariantType::Nil, nil_stub),
+    ("add_exception_rid", &[], VariantType::Nil, nil_stub),
+    ("clear_exceptions", &[], VariantType::Nil, nil_stub),
+    ("force_shapecast_update", &[], VariantType::Nil, nil_stub),
+    ("get_closest_collision_safe_fraction", &[], VariantType::Nil, nil_stub),
+    ("get_closest_collision_unsafe_fraction", &[], VariantType::Nil, nil_stub),
+    ("get_collider", &[], VariantType::Nil, nil_stub),
+    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("get_collision_count", &[], VariantType::Nil, nil_stub),
+    ("get_collision_mask_value", &[], VariantType::Nil, nil_stub),
+    ("get_collision_normal", &[], VariantType::Nil, nil_stub),
+    ("get_collision_point", &[], VariantType::Nil, nil_stub),
+    ("is_colliding", &[], VariantType::Nil, nil_stub),
+    ("remove_exception", &[], VariantType::Nil, nil_stub),
+    ("remove_exception_rid", &[], VariantType::Nil, nil_stub),
+    ("set_collision_mask_value", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_630_ROWS: &[Row] = &[
+    ("get_as_text", &[], VariantType::Nil, nil_stub),
+    ("has_valid_event", &[], VariantType::Nil, nil_stub),
+    ("matches_event", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_631_ROWS: &[Row] = &[
+    ("connect", &[], VariantType::Nil, nil_stub),
+    ("disconnect", &[], VariantType::Nil, nil_stub),
+    ("emit", &[], VariantType::Nil, nil_stub),
+    ("get_connections", &[], VariantType::Nil, nil_stub),
+    ("get_name", &[], VariantType::Nil, nil_stub),
+    ("get_object", &[], VariantType::Nil, nil_stub),
+    ("get_object_id", &[], VariantType::Nil, nil_stub),
+    ("has_connections", &[], VariantType::Nil, nil_stub),
+    ("is_connected", &[], VariantType::Nil, nil_stub),
+    ("is_null", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_632_ROWS: &[Row] = &[
+    ("execute_modifications", &[], VariantType::Nil, nil_stub),
+    ("get_bone", &[], VariantType::Nil, nil_stub),
+    ("get_bone_count", &[], VariantType::Nil, nil_stub),
+    ("get_bone_local_pose_override", &[], VariantType::Nil, nil_stub),
+    ("get_modification_stack", &[], VariantType::Nil, nil_stub),
+    ("get_skeleton", &[], VariantType::Nil, nil_stub),
+    ("set_bone_local_pose_override", &[], VariantType::Nil, nil_stub),
+    ("set_modification_stack", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_633_ROWS: &[Row] = &[
+    ("add_bone", &[], VariantType::Nil, nil_stub),
+    ("advance", &[], VariantType::Nil, nil_stub),
+    ("clear_bones", &[], VariantType::Nil, nil_stub),
+    ("clear_bones_global_pose_override", &[], VariantType::Nil, nil_stub),
+    ("create_skin_from_rest_transforms", &[], VariantType::Nil, nil_stub),
+    ("find_bone", &[], VariantType::Nil, nil_stub),
+    ("force_update_all_bone_transforms", &[], VariantType::Nil, nil_stub),
+    ("force_update_bone_child_transform", &[], VariantType::Nil, nil_stub),
+    ("get_bone_children", &[], VariantType::Nil, nil_stub),
+    ("get_bone_count", &[], VariantType::Nil, nil_stub),
+    ("get_bone_global_pose", &[], VariantType::Nil, nil_stub),
+    ("get_bone_global_pose_no_override", &[], VariantType::Nil, nil_stub),
+    ("get_bone_global_pose_override", &[], VariantType::Nil, nil_stub),
+    ("get_bone_global_rest", &[], VariantType::Nil, nil_stub),
+    ("get_bone_meta", &[], VariantType::Nil, nil_stub),
+    ("get_bone_meta_list", &[], VariantType::Nil, nil_stub),
+    ("get_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_bone_parent", &[], VariantType::Nil, nil_stub),
+    ("get_bone_pose", &[], VariantType::Nil, nil_stub),
+    ("get_bone_pose_position", &[], VariantType::Nil, nil_stub),
+    ("get_bone_pose_rotation", &[], VariantType::Nil, nil_stub),
+    ("get_bone_pose_scale", &[], VariantType::Nil, nil_stub),
+    ("get_bone_rest", &[], VariantType::Nil, nil_stub),
+    ("get_bone_skin_scale", &[], VariantType::Nil, nil_stub),
+    ("get_concatenated_bone_names", &[], VariantType::Nil, nil_stub),
+    ("get_parentless_bones", &[], VariantType::Nil, nil_stub),
+    ("get_version", &[], VariantType::Nil, nil_stub),
+    ("has_bone_meta", &[], VariantType::Nil, nil_stub),
+    ("is_bone_enabled", &[], VariantType::Nil, nil_stub),
+    ("localize_rests", &[], VariantType::Nil, nil_stub),
+    ("physical_bones_add_collision_exception", &[], VariantType::Nil, nil_stub),
+    ("physical_bones_remove_collision_exception", &[], VariantType::Nil, nil_stub),
+    ("physical_bones_start_simulation", &[], VariantType::Nil, nil_stub),
+    ("physical_bones_stop_simulation", &[], VariantType::Nil, nil_stub),
+    ("register_skin", &[], VariantType::Nil, nil_stub),
+    ("reset_bone_pose", &[], VariantType::Nil, nil_stub),
+    ("reset_bone_poses", &[], VariantType::Nil, nil_stub),
+    ("set_bone_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_bone_global_pose", &[], VariantType::Nil, nil_stub),
+    ("set_bone_global_pose_override", &[], VariantType::Nil, nil_stub),
+    ("set_bone_meta", &[], VariantType::Nil, nil_stub),
+    ("set_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_bone_parent", &[], VariantType::Nil, nil_stub),
+    ("set_bone_pose", &[], VariantType::Nil, nil_stub),
+    ("set_bone_pose_position", &[], VariantType::Nil, nil_stub),
+    ("set_bone_pose_rotation", &[], VariantType::Nil, nil_stub),
+    ("set_bone_pose_scale", &[], VariantType::Nil, nil_stub),
+    ("set_bone_rest", &[], VariantType::Nil, nil_stub),
+    ("set_bone_skin_scale", &[], VariantType::Nil, nil_stub),
+    ("unparent_bone_and_rest", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_634_ROWS: &[Row] = &[
+    ("get_parent_skeleton", &[], VariantType::Nil, nil_stub),
+    ("is_running", &[], VariantType::Nil, nil_stub),
+    ("start", &[], VariantType::Nil, nil_stub),
+    ("stop", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -7272,4 +7583,29 @@ pub(crate) fn register_all() {
     reg("SceneMultiplayer", "Object", SCAFFOLD_607_ROWS);
     reg("ScenePaint2DEditor", "Object", SCAFFOLD_608_ROWS);
     reg("SceneReplicationConfig", "Object", SCAFFOLD_609_ROWS);
+    reg("SceneState", "Object", SCAFFOLD_610_ROWS);
+    reg("SceneTreeTimer", "Object", SCAFFOLD_611_ROWS);
+    reg("ScriptBacktrace", "Object", SCAFFOLD_612_ROWS);
+    reg("ScriptCreateDialog", "Object", SCAFFOLD_613_ROWS);
+    reg("ScriptEditor", "Object", SCAFFOLD_614_ROWS);
+    reg("ScriptEditorBase", "Object", SCAFFOLD_615_ROWS);
+    reg("ScriptExtension", "Object", SCAFFOLD_616_ROWS);
+    reg("ScriptLanguage", "Object", SCAFFOLD_617_ROWS);
+    reg("ScriptLanguageExtension", "Object", SCAFFOLD_618_ROWS);
+    reg("ScrollBar", "Object", SCAFFOLD_619_ROWS);
+    reg("ScrollContainer", "Object", SCAFFOLD_620_ROWS);
+    reg("SeparationRayShape2D", "Object", SCAFFOLD_621_ROWS);
+    reg("SeparationRayShape3D", "Object", SCAFFOLD_622_ROWS);
+    reg("Separator", "Object", SCAFFOLD_623_ROWS);
+    reg("Shader", "Object", SCAFFOLD_624_ROWS);
+    reg("ShaderGlobalsOverride", "Object", SCAFFOLD_625_ROWS);
+    reg("ShaderInclude", "Object", SCAFFOLD_626_ROWS);
+    reg("ShaderIncludeDB", "Object", SCAFFOLD_627_ROWS);
+    reg("ShaderMaterial", "Object", SCAFFOLD_628_ROWS);
+    reg("ShapeCast2D", "Object", SCAFFOLD_629_ROWS);
+    reg("Shortcut", "Object", SCAFFOLD_630_ROWS);
+    reg("Signal", "Object", SCAFFOLD_631_ROWS);
+    reg("Skeleton2D", "Object", SCAFFOLD_632_ROWS);
+    reg("Skeleton3D", "Object", SCAFFOLD_633_ROWS);
+    reg("SkeletonIK3D", "Object", SCAFFOLD_634_ROWS);
 }

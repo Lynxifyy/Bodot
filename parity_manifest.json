@@ -40106,8 +40106,34 @@
    ],
    "name": "SceneState",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_base_scene_state",
+    "get_connection_binds",
+    "get_connection_count",
+    "get_connection_flags",
+    "get_connection_method",
+    "get_connection_signal",
+    "get_connection_source",
+    "get_connection_target",
+    "get_connection_unbinds",
+    "get_node_count",
+    "get_node_groups",
+    "get_node_index",
+    "get_node_instance",
+    "get_node_instance_placeholder",
+    "get_node_name",
+    "get_node_owner_path",
+    "get_node_path",
+    "get_node_property_count",
+    "get_node_property_name",
+    "get_node_property_value",
+    "get_node_type",
+    "get_path",
+    "is_node_instance_placeholder"
+   ],
    "subsystem": "scene"
   },
   "SceneTree": {
@@ -40229,10 +40255,12 @@
    "properties": [
     "time_left"
    ],
+   "scaffolded": true,
    "signals": [
     "timeout"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Script": {
@@ -40316,8 +40344,27 @@
    ],
    "name": "ScriptBacktrace",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "format",
+    "get_frame_count",
+    "get_frame_file",
+    "get_frame_function",
+    "get_frame_line",
+    "get_global_variable_count",
+    "get_global_variable_name",
+    "get_global_variable_value",
+    "get_language_name",
+    "get_local_variable_count",
+    "get_local_variable_name",
+    "get_local_variable_value",
+    "get_member_variable_count",
+    "get_member_variable_name",
+    "get_member_variable_value",
+    "is_empty"
+   ],
    "subsystem": "core"
   },
   "ScriptCreateDialog": {
@@ -40337,10 +40384,14 @@
     "ok_button_text",
     "title"
    ],
+   "scaffolded": true,
    "signals": [
     "script_created"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "config"
+   ],
    "subsystem": "editor"
   },
   "ScriptEditor": {
@@ -40371,11 +40422,30 @@
    ],
    "name": "ScriptEditor",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "editor_script_changed",
     "script_close"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "clear_docs_from_script",
+    "close_file",
+    "get_breakpoints",
+    "get_current_editor",
+    "get_current_script",
+    "get_open_script_editors",
+    "get_open_scripts",
+    "get_unsaved_files",
+    "goto_help",
+    "goto_line",
+    "open_script_create_dialog",
+    "register_syntax_highlighter",
+    "reload_open_files",
+    "save_all_scripts",
+    "unregister_syntax_highlighter",
+    "update_docs_from_script"
+   ],
    "subsystem": "editor"
   },
   "ScriptEditorBase": {
@@ -40392,6 +40462,7 @@
    ],
    "name": "ScriptEditorBase",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "edited_script_changed",
     "go_to_help",
@@ -40405,6 +40476,10 @@
     "search_in_files_requested"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_syntax_highlighter",
+    "get_base_editor"
+   ],
    "subsystem": "editor"
   },
   "ScriptExtension": {
@@ -40456,8 +40531,48 @@
    ],
    "name": "ScriptExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_can_instantiate",
+    "_editor_can_reload_from_file",
+    "_get_base_script",
+    "_get_class_icon_path",
+    "_get_constants",
+    "_get_doc_class_name",
+    "_get_documentation",
+    "_get_global_name",
+    "_get_instance_base_type",
+    "_get_language",
+    "_get_member_line",
+    "_get_members",
+    "_get_method_info",
+    "_get_property_default_value",
+    "_get_rpc_config",
+    "_get_script_method_argument_count",
+    "_get_script_method_list",
+    "_get_script_property_list",
+    "_get_script_signal_list",
+    "_get_source_code",
+    "_has_method",
+    "_has_property_default_value",
+    "_has_script_signal",
+    "_has_source_code",
+    "_has_static_method",
+    "_inherits_script",
+    "_instance_create",
+    "_instance_has",
+    "_is_abstract",
+    "_is_placeholder_fallback_enabled",
+    "_is_tool",
+    "_is_valid",
+    "_placeholder_erased",
+    "_placeholder_instance_create",
+    "_reload",
+    "_set_source_code",
+    "_update_exports"
+   ],
    "subsystem": "core"
   },
   "ScriptLanguage": {
@@ -40477,8 +40592,10 @@
    "methods": [],
    "name": "ScriptLanguage",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "ScriptLanguageExtension": {
@@ -40582,8 +40699,71 @@
    ],
    "name": "ScriptLanguageExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_add_global_constant",
+    "_add_named_global_constant",
+    "_auto_indent_code",
+    "_can_inherit_from_file",
+    "_can_make_function",
+    "_complete_code",
+    "_create_script",
+    "_debug_get_current_stack_info",
+    "_debug_get_error",
+    "_debug_get_globals",
+    "_debug_get_stack_level_count",
+    "_debug_get_stack_level_function",
+    "_debug_get_stack_level_instance",
+    "_debug_get_stack_level_line",
+    "_debug_get_stack_level_locals",
+    "_debug_get_stack_level_members",
+    "_debug_get_stack_level_source",
+    "_debug_parse_stack_level_expression",
+    "_find_function",
+    "_finish",
+    "_frame",
+    "_get_built_in_templates",
+    "_get_comment_delimiters",
+    "_get_doc_comment_delimiters",
+    "_get_extension",
+    "_get_global_class_name",
+    "_get_name",
+    "_get_public_annotations",
+    "_get_public_constants",
+    "_get_public_functions",
+    "_get_recognized_extensions",
+    "_get_reserved_words",
+    "_get_string_delimiters",
+    "_get_type",
+    "_handles_global_class_type",
+    "_has_named_classes",
+    "_init",
+    "_is_control_flow_keyword",
+    "_is_using_templates",
+    "_lookup_code",
+    "_make_function",
+    "_make_template",
+    "_open_in_external_editor",
+    "_overrides_external_editor",
+    "_preferred_file_name_casing",
+    "_profiling_get_accumulated_data",
+    "_profiling_get_frame_data",
+    "_profiling_set_save_native_calls",
+    "_profiling_start",
+    "_profiling_stop",
+    "_reload_all_scripts",
+    "_reload_scripts",
+    "_reload_tool_script",
+    "_remove_named_global_constant",
+    "_supports_builtin_mode",
+    "_supports_documentation",
+    "_thread_enter",
+    "_thread_exit",
+    "_validate",
+    "_validate_path"
+   ],
    "subsystem": "core"
   },
   "ScrollBar": {
@@ -40601,10 +40781,12 @@
     "focus_mode",
     "step"
    ],
+   "scaffolded": true,
    "signals": [
     "scrolling"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "ScrollContainer": {
@@ -40654,11 +40836,17 @@
     "tile_scroll_hint",
     "vertical_scroll_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "scroll_ended",
     "scroll_started"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "ensure_control_visible",
+    "get_h_scroll_bar",
+    "get_v_scroll_bar"
+   ],
    "subsystem": "scene"
   },
   "SegmentShape2D": {
@@ -40716,8 +40904,10 @@
     "length",
     "slide_on_slope"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "SeparationRayShape3D": {
@@ -40734,8 +40924,10 @@
     "length",
     "slide_on_slope"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Separator": {
@@ -40749,8 +40941,10 @@
    "methods": [],
    "name": "Separator",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Shader": {
@@ -40780,8 +40974,17 @@
    "properties": [
     "code"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_default_texture_parameter",
+    "get_mode",
+    "get_shader_uniform_list",
+    "inspect_native_shader_code",
+    "set_default_texture_parameter",
+    "set_include_path"
+   ],
    "subsystem": "scene"
   },
   "ShaderGlobalsOverride": {
@@ -40795,8 +40998,10 @@
    "methods": [],
    "name": "ShaderGlobalsOverride",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "ShaderInclude": {
@@ -40812,8 +41017,10 @@
    "properties": [
     "code"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "ShaderIncludeDB": {
@@ -40831,8 +41038,14 @@
    ],
    "name": "ShaderIncludeDB",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_built_in_include_file",
+    "has_built_in_include_file",
+    "list_built_in_include_files"
+   ],
    "subsystem": "servers"
   },
   "ShaderMaterial": {
@@ -40851,8 +41064,13 @@
    "properties": [
     "shader"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_shader_parameter",
+    "set_shader_parameter"
+   ],
    "subsystem": "scene"
   },
   "Shape2D": {
@@ -40957,8 +41175,28 @@
     "shape",
     "target_position"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_exception",
+    "add_exception_rid",
+    "clear_exceptions",
+    "force_shapecast_update",
+    "get_closest_collision_safe_fraction",
+    "get_closest_collision_unsafe_fraction",
+    "get_collider",
+    "get_collider_rid",
+    "get_collider_shape",
+    "get_collision_count",
+    "get_collision_mask_value",
+    "get_collision_normal",
+    "get_collision_point",
+    "is_colliding",
+    "remove_exception",
+    "remove_exception_rid",
+    "set_collision_mask_value"
+   ],
    "subsystem": "scene"
   },
   "ShapeCast3D": {
@@ -41024,8 +41262,14 @@
    "properties": [
     "events"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_as_text",
+    "has_valid_event",
+    "matches_event"
+   ],
    "subsystem": "core"
   },
   "Signal": {
@@ -41050,8 +41294,21 @@
    ],
    "name": "Signal",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "connect",
+    "disconnect",
+    "emit",
+    "get_connections",
+    "get_name",
+    "get_object",
+    "get_object_id",
+    "has_connections",
+    "is_connected",
+    "is_null"
+   ],
    "subsystem": "core"
   },
   "Skeleton2D": {
@@ -41074,10 +41331,21 @@
    ],
    "name": "Skeleton2D",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "bone_setup_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "execute_modifications",
+    "get_bone",
+    "get_bone_count",
+    "get_bone_local_pose_override",
+    "get_modification_stack",
+    "get_skeleton",
+    "set_bone_local_pose_override",
+    "set_modification_stack"
+   ],
    "subsystem": "scene"
   },
   "Skeleton3D": {
@@ -41152,6 +41420,7 @@
     "motion_scale",
     "show_rest_only"
    ],
+   "scaffolded": true,
    "signals": [
     "bone_enabled_changed",
     "bone_list_changed",
@@ -41161,6 +41430,58 @@
     "skeleton_updated"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_bone",
+    "advance",
+    "clear_bones",
+    "clear_bones_global_pose_override",
+    "create_skin_from_rest_transforms",
+    "find_bone",
+    "force_update_all_bone_transforms",
+    "force_update_bone_child_transform",
+    "get_bone_children",
+    "get_bone_count",
+    "get_bone_global_pose",
+    "get_bone_global_pose_no_override",
+    "get_bone_global_pose_override",
+    "get_bone_global_rest",
+    "get_bone_meta",
+    "get_bone_meta_list",
+    "get_bone_name",
+    "get_bone_parent",
+    "get_bone_pose",
+    "get_bone_pose_position",
+    "get_bone_pose_rotation",
+    "get_bone_pose_scale",
+    "get_bone_rest",
+    "get_bone_skin_scale",
+    "get_concatenated_bone_names",
+    "get_parentless_bones",
+    "get_version",
+    "has_bone_meta",
+    "is_bone_enabled",
+    "localize_rests",
+    "physical_bones_add_collision_exception",
+    "physical_bones_remove_collision_exception",
+    "physical_bones_start_simulation",
+    "physical_bones_stop_simulation",
+    "register_skin",
+    "reset_bone_pose",
+    "reset_bone_poses",
+    "set_bone_enabled",
+    "set_bone_global_pose",
+    "set_bone_global_pose_override",
+    "set_bone_meta",
+    "set_bone_name",
+    "set_bone_parent",
+    "set_bone_pose",
+    "set_bone_pose_position",
+    "set_bone_pose_rotation",
+    "set_bone_pose_scale",
+    "set_bone_rest",
+    "set_bone_skin_scale",
+    "unparent_bone_and_rest"
+   ],
    "subsystem": "scene"
   },
   "SkeletonIK3D": {
@@ -41190,8 +41511,15 @@
     "tip_bone",
     "use_magnet"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_parent_skeleton",
+    "is_running",
+    "start",
+    "stop"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModification2D": {
