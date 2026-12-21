@@ -180,6 +180,86 @@ fn reg(name: &str, parent: &str, rows: &[Row]) {
     register_class(builder).expect("bag class");
 }
 
+fn bag_default() -> BagState {
+    let mut state = BagState::default();
+    let keys: &[(&str, Variant)] = &[
+        ("data", Variant::Nil),
+        ("text", Variant::String(GString::from_utf8(""))),
+        ("error_line", Variant::Int(0)),
+        ("error_message", Variant::String(GString::from_utf8(""))),
+        ("config", Variant::Dictionary(Dictionary::new())),
+        ("actions", Variant::Dictionary(Dictionary::new())),
+        ("monitors", Variant::Dictionary(Dictionary::new())),
+        ("singletons", Variant::Dictionary(Dictionary::new())),
+        ("frames_drawn", Variant::Int(0)),
+        ("physics_frames", Variant::Int(0)),
+        ("process_frames", Variant::Int(0)),
+        ("settings", Variant::Dictionary(Dictionary::new())),
+        ("changed", Variant::Array(Array::new())),
+        ("property_info", Variant::Array(Array::new())),
+        ("order", Variant::Dictionary(Dictionary::new())),
+        ("flags", Variant::Dictionary(Dictionary::new())),
+        ("domains", Variant::Dictionary(Dictionary::new())),
+        ("locale", Variant::String(GString::from_utf8("en"))),
+        ("translations", Variant::Array(Array::new())),
+        ("uids", Variant::Dictionary(Dictionary::new())),
+        ("hash_type", Variant::Int(2)),
+        ("hash_buffer", Variant::Array(Array::new())),
+        ("dir", Variant::String(GString::from_utf8(""))),
+        ("dir_list", Variant::Array(Array::new())),
+        ("dir_index", Variant::Int(0)),
+        ("open_error", Variant::Int(0)),
+        ("sync_id", Variant::Int(0)),
+        ("tasks", Variant::Dictionary(Dictionary::new())),
+        ("group_elements", Variant::Dictionary(Dictionary::new())),
+        ("next_task", Variant::Int(0)),
+        ("next_group", Variant::Int(0)),
+        ("undo", Variant::Array(Array::new())),
+        ("redo", Variant::Array(Array::new())),
+        ("action", Variant::Dictionary(Dictionary::new())),
+        ("committing", Variant::Bool(false)),
+        ("version", Variant::Int(0)),
+        ("merge_ends", Variant::Bool(false)),
+        ("locale_override", Variant::String(GString::from_utf8(""))),
+        ("handle", Variant::Int(0)),
+        ("path", Variant::String(GString::from_utf8(""))),
+        ("error", Variant::Int(0)),
+        ("eof", Variant::Bool(false)),
+        ("big_endian", Variant::Bool(false)),
+    ];
+    for (key, value) in keys {
+        state.values.insert((*key).to_string(), value.clone());
+    }
+    state
+}
+
+fn reg_rows(name: &str, parent: &str, rows: &[Row]) {
+    if class_db().class_exists(name) {
+        return;
+    }
+    let mut builder = BagState::register(ClassInfo::new(name, Some(parent))).constructor(|| Box::new(bag_default()) as Box<dyn std::any::Any + Send + Sync>);
+    for (method_name, args, return_type, handler) in rows {
+        builder = builder.method(method_with_defaults(
+            method_name,
+            args,
+            &vec![Variant::Nil; args.len()],
+            *return_type,
+            *handler,
+        ));
+    }
+    register_class(builder).expect("bag class");
+}
+
+fn reg_os() {
+    if class_db().class_exists("OS") {
+        return;
+    }
+    let mut rows: Vec<Row> = Vec::new();
+    rows.extend_from_slice(OS_ROWS);
+    rows.extend_from_slice(OS_ROWS_B);
+    reg_rows("OS", "Object", &rows);
+}
+
 /// Registers a class with metadata-only properties (no accessors yet).
 fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
     if class_db().class_exists(name) {
@@ -278,7 +358,7 @@ pub fn init_bag_classes() {
     reg("TranslationDomain", "RefCounted", TRANSLATION_DOMAIN_ROWS);
     reg("ResourceSaver", "Object", RESOURCE_SAVER_ROWS);
     reg("ResourceLoader", "Object", RESOURCE_LOADER_ROWS);
-    reg("OS", "Object", OS_ROWS);
+    reg_os();
     reg("Geometry2D", "Object", GEOMETRY2D_ROWS);
     reg("Geometry3D", "Object", GEOMETRY3D_ROWS);
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
@@ -2630,7 +2710,11 @@ fn m_hash_finish(object: &mut Object, _args: &[Variant]) -> Result<Variant, Stri
         _ => 2,
     };
     let buffer = hash_buffer(object);
-    let digest = if hash_type == 2 { sha256(&buffer) } else { Vec::new() };
+    let digest = match hash_type {
+        0 => md5(&buffer),
+        2 => sha256(&buffer),
+        _ => Vec::new(),
+    };
     Ok(packed_bytes(&digest))
 }
 
@@ -3647,8 +3731,19 @@ fn m_fa_get_sha256(object: &mut Object, _args: &[Variant]) -> Result<Variant, St
     }
 }
 
-fn m_fa_get_md5(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(gs(""))
+fn m_fa_get_md5(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let path = text(&bg(object, "path"));
+    match std::fs::read(&path) {
+        Ok(bytes) => {
+            use std::fmt::Write as _;
+            let mut hex = String::new();
+            for byte in md5(&bytes) {
+                let _ = write!(hex, "{byte:02x}");
+            }
+            Ok(gs(&hex))
+        }
+        Err(_) => Ok(gs("")),
+    }
 }
 
 fn file_time(object: &Object, access: bool) -> Result<Variant, String> {
@@ -3800,9 +3895,35 @@ fn m_fa_set_unix_permissions(object: &mut Object, args: &[Variant]) -> Result<Va
     }
 }
 
-fn m_fa_attr(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(Variant::Bool(false))
+fn m_fa_hidden(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let name = arg_str(args, 0, "");
+    let hidden = std::path::Path::new(&name)
+        .file_name()
+        .map(|part| part.to_string_lossy().starts_with('.'))
+        .unwrap_or(false);
+    Ok(Variant::Bool(hidden))
 }
+
+fn m_fa_read_only(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    use std::os::unix::fs::PermissionsExt;
+    let readonly = std::fs::metadata(arg_str(args, 0, ""))
+        .map(|meta| meta.permissions().mode() & 0o200 == 0)
+        .unwrap_or(false);
+    Ok(Variant::Bool(readonly))
+}
+
+fn m_fa_set_read_only(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    use std::os::unix::fs::PermissionsExt;
+    let path = arg_str(args, 0, "");
+    let readonly = crate::arg_b(args, 1, false);
+    if let Ok(meta) = std::fs::metadata(&path) {
+        let mode = meta.permissions().mode();
+        let next = if readonly { mode & !0o222 } else { mode | 0o200 };
+        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(next));
+    }
+    Ok(Variant::Nil)
+}
+
 
 fn m_fa_attr_string(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     Ok(gs(""))
@@ -3884,7 +4005,7 @@ const FILEACCESS_ROWS: &[Row] = &[
     ("get_file_as_string", &[("path", VariantType::String)], VariantType::String, m_fa_file_as_string),
     ("get_float", &[], VariantType::Float, m_fa_get_float),
     ("get_half", &[], VariantType::Float, m_fa_get_half),
-    ("get_hidden_attribute", &[("file", VariantType::String)], VariantType::Bool, m_fa_attr),
+    ("get_hidden_attribute", &[("file", VariantType::String)], VariantType::Bool, m_fa_hidden),
     ("get_length", &[], VariantType::Int, m_fa_length),
     ("get_line", &[], VariantType::String, m_fa_get_line),
     ("get_md5", &[("path", VariantType::String)], VariantType::String, m_fa_get_md5),
@@ -3894,7 +4015,7 @@ const FILEACCESS_ROWS: &[Row] = &[
     ("get_path", &[], VariantType::String, m_fa_path),
     ("get_path_absolute", &[], VariantType::String, m_fa_path_absolute),
     ("get_position", &[], VariantType::Int, m_fa_position),
-    ("get_read_only_attribute", &[("file", VariantType::String)], VariantType::Bool, m_fa_attr),
+    ("get_read_only_attribute", &[("file", VariantType::String)], VariantType::Bool, m_fa_read_only),
     ("get_real", &[], VariantType::Float, m_fa_get_float),
     ("get_sha256", &[("path", VariantType::String)], VariantType::String, m_fa_get_sha256),
     ("get_size", &[], VariantType::Int, m_fa_size),
@@ -3912,7 +4033,7 @@ const FILEACCESS_ROWS: &[Row] = &[
     ("set_extended_attribute", &[("attribute_name", VariantType::String), ("attribute_value", VariantType::Nil)], VariantType::Nil, m_fa_nil),
     ("set_extended_attribute_string", &[("attribute_name", VariantType::String), ("attribute_value", VariantType::String)], VariantType::Nil, m_fa_nil),
     ("set_hidden_attribute", &[("file", VariantType::String), ("hidden", VariantType::Bool)], VariantType::Nil, m_fa_nil),
-    ("set_read_only_attribute", &[("file", VariantType::String), ("ro", VariantType::Bool)], VariantType::Nil, m_fa_nil),
+    ("set_read_only_attribute", &[("file", VariantType::String), ("ro", VariantType::Bool)], VariantType::Nil, m_fa_set_read_only),
     ("set_unix_permissions", &[("file", VariantType::String), ("permissions", VariantType::Int)], VariantType::Int, m_fa_set_unix_permissions),
     ("store_16", &[("value", VariantType::Int)], VariantType::Nil, m_fa_store_u16),
     ("store_32", &[("value", VariantType::Int)], VariantType::Nil, m_fa_store_u32),
@@ -5430,5 +5551,282 @@ mod geometry_tests {
             Variant::Vector3(point) => assert!((point.z as f64).abs() < 1e-6),
             other => panic!("unexpected {other:?}"),
         }
+    }
+}
+
+// --------------------------------------------------------- OS (slice 2 and 3)
+
+fn m_os_memory(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let info = Dictionary::new();
+    let mut total: i64 = 0;
+    if let Ok(text) = std::fs::read_to_string("/proc/meminfo") {
+        if let Some(line) = text.lines().find(|line| line.starts_with("MemTotal:")) {
+            total = line
+                .split_whitespace()
+                .nth(1)
+                .and_then(|value| value.parse::<i64>().ok())
+                .unwrap_or(0)
+                * 1024;
+        }
+    }
+    info.insert(gs("physical"), Variant::Int(total));
+    info.insert(gs("free"), Variant::Int(0));
+    info.insert(gs("available"), Variant::Int(0));
+    info.insert(gs("stack"), Variant::Int(0));
+    Ok(Variant::Dictionary(info))
+}
+
+fn m_os_processor_name(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let name = std::fs::read_to_string("/proc/cpuinfo")
+        .ok()
+        .and_then(|text| {
+            text.lines()
+                .find(|line| line.starts_with("model name"))
+                .map(|line| line.split(':').nth(1).unwrap_or("").trim().to_string())
+        })
+        .unwrap_or_default();
+    Ok(gs(&name))
+}
+
+fn m_os_processor_count(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let count = std::thread::available_parallelism()
+        .map(|value| value.get() as i64)
+        .unwrap_or(1);
+    Ok(Variant::Int(count))
+}
+
+fn m_os_temp_dir(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&std::env::temp_dir().to_string_lossy()))
+}
+
+fn m_os_user_data_dir(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&format!("{}/.local/share/bodot", os_env("HOME", "/tmp"))))
+}
+
+fn m_os_system_dir(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs("/usr/share"))
+}
+
+fn m_os_process_id(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(std::process::id() as i64))
+}
+
+fn m_os_unique_id(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let host = os_env("HOSTNAME", "bodot");
+    let mut hash: i64 = 1469598103934665603;
+    for byte in host.as_bytes() {
+        hash ^= *byte as i64;
+        hash = hash.wrapping_mul(1099511628211);
+    }
+    Ok(Variant::Int(hash & 0x7fff_ffff_ffff))
+}
+
+fn m_os_version(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs("4.8.stable"))
+}
+
+fn m_os_version_alias(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs("4.8"))
+}
+
+fn m_os_has_env(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(std::env::var_os(arg_str(args, 0, "")).is_some()))
+}
+
+fn m_os_set_env(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    std::env::set_var(arg_str(args, 0, ""), arg_str(args, 1, ""));
+    Ok(Variant::Nil)
+}
+
+fn m_os_unset_env(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    std::env::remove_var(arg_str(args, 0, ""));
+    Ok(Variant::Nil)
+}
+
+fn m_os_has_feature(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let feature = arg_str(args, 0, "");
+    let known = matches!(
+        feature.as_str(),
+        "Linux" | "X11" | "PC" | "DEBUG_ENABLED" | "threads" | "template"
+    );
+    Ok(Variant::Bool(known))
+}
+
+fn m_os_debug(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(cfg!(debug_assertions)))
+}
+
+fn m_os_process_running(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let pid = crate::arg_i(args, 0, 0);
+    Ok(Variant::Bool(
+        std::path::Path::new(&format!("/proc/{pid}")).exists(),
+    ))
+}
+
+fn m_os_kill(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let pid = crate::arg_i(args, 0, 0);
+    let status = std::process::Command::new("kill")
+        .arg(pid.to_string())
+        .status();
+    Ok(Variant::Int(match status {
+        Ok(status) if status.success() => 0,
+        _ => 7,
+    }))
+}
+
+fn m_os_shell_open(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let status = std::process::Command::new("xdg-open")
+        .arg(arg_str(args, 0, ""))
+        .status();
+    Ok(Variant::Int(match status {
+        Ok(status) if status.success() => 0,
+        _ => 7,
+    }))
+}
+
+fn m_os_true(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(true))
+}
+
+fn m_os_false(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+fn m_os_zero(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(0))
+}
+
+fn m_os_two(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(2))
+}
+
+fn m_os_empty_string(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(""))
+}
+
+const OS_ROWS_B: &[Row] = &[
+    ("get_memory_info", &[], VariantType::Dictionary, m_os_memory),
+    ("get_model_name", &[], VariantType::String, m_os_distribution),
+    ("get_name", &[], VariantType::String, m_os_distribution),
+    ("get_preferred_locales", &[], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_process_exit_code", &[], VariantType::Int, m_os_zero),
+    ("get_process_id", &[], VariantType::Int, m_os_process_id),
+    ("get_processor_count", &[], VariantType::Int, m_os_processor_count),
+    ("get_processor_name", &[], VariantType::String, m_os_processor_name),
+    ("get_restart_on_exit_arguments", &[], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_static_memory_peak_usage", &[], VariantType::Int, m_os_zero),
+    ("get_static_memory_usage", &[], VariantType::Int, m_os_zero),
+    ("get_stderr_type", &[], VariantType::Int, m_os_two),
+    ("get_stdin_type", &[], VariantType::Int, m_os_two),
+    ("get_stdout_type", &[], VariantType::Int, m_os_two),
+    ("get_system_ca_certificates", &[], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_system_dir", &[("dir", VariantType::Int)], VariantType::String, m_os_system_dir),
+    ("get_system_font_path", &[("font_name", VariantType::String), ("weight", VariantType::Int), ("stretch", VariantType::Int), ("italic", VariantType::Bool)], VariantType::String, m_os_empty_string),
+    ("get_system_font_path_for_text", &[("font_name", VariantType::String), ("text", VariantType::String), ("locale", VariantType::String), ("script", VariantType::String), ("weight", VariantType::Int), ("stretch", VariantType::Int), ("italic", VariantType::Bool)], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_system_fonts", &[], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_temp_dir", &[], VariantType::String, m_os_temp_dir),
+    ("get_thread_caller_id", &[], VariantType::Int, m_os_main_thread),
+    ("get_unique_id", &[], VariantType::String, m_os_unique_id),
+    ("get_user_data_dir", &[], VariantType::String, m_os_user_data_dir),
+    ("get_version", &[], VariantType::String, m_os_version),
+    ("get_version_alias", &[], VariantType::String, m_os_version_alias),
+    ("get_video_adapter_driver_info", &[], VariantType::PackedStringArray, m_rl_empty_array),
+    ("has_environment", &[("variable", VariantType::String)], VariantType::Bool, m_os_has_env),
+    ("has_feature", &[("tag_name", VariantType::String)], VariantType::Bool, m_os_has_feature),
+    ("is_debug_build", &[], VariantType::Bool, m_os_debug),
+    ("is_keycode_unicode", &[("code", VariantType::Int)], VariantType::Bool, m_os_true),
+    ("is_process_running", &[("pid", VariantType::Int)], VariantType::Bool, m_os_process_running),
+    ("is_restart_on_exit_set", &[], VariantType::Bool, m_os_false),
+    ("is_sandboxed", &[], VariantType::Bool, m_os_false),
+    ("is_stdout_verbose", &[], VariantType::Bool, m_os_false),
+    ("is_userfs_persistent", &[], VariantType::Bool, m_os_true),
+    ("kill", &[("pid", VariantType::Int)], VariantType::Int, m_os_kill),
+    ("move_to_trash", &[("path", VariantType::String)], VariantType::Int, m_os_zero),
+    ("open_midi_inputs", &[], VariantType::Nil, m_wtp_nil),
+    ("open_with_program", &[("program_path", VariantType::String), ("paths", VariantType::PackedStringArray), ("open_console", VariantType::Bool)], VariantType::Int, m_wtp_minus_one),
+    ("read_buffer_from_stdin", &[("buffer_size", VariantType::Int)], VariantType::PackedByteArray, m_crypto_empty),
+    ("read_string_from_stdin", &[], VariantType::String, m_os_empty_string),
+    ("remove_logger", &[("logger", VariantType::Object)], VariantType::Nil, m_wtp_nil),
+    ("request_permission", &[("name", VariantType::String)], VariantType::Bool, m_os_true),
+    ("request_permissions", &[], VariantType::Bool, m_os_true),
+    ("revoke_granted_permissions", &[], VariantType::Nil, m_wtp_nil),
+    ("set_environment", &[("variable", VariantType::String), ("value", VariantType::String)], VariantType::Nil, m_os_set_env),
+    ("set_restart_on_exit", &[("restart", VariantType::Bool), ("arguments", VariantType::PackedStringArray)], VariantType::Nil, m_wtp_nil),
+    ("set_thread_name", &[("name", VariantType::String)], VariantType::Nil, m_wtp_nil),
+    ("set_use_file_access_save_and_swap", &[("enabled", VariantType::Bool)], VariantType::Nil, m_wtp_nil),
+    ("shell_open", &[("uri", VariantType::String)], VariantType::Int, m_os_shell_open),
+    ("shell_show_in_file_manager", &[("file_or_dir_path", VariantType::String), ("open_folder", VariantType::Bool)], VariantType::Nil, m_wtp_nil),
+    ("unset_environment", &[("variable", VariantType::String)], VariantType::Nil, m_os_unset_env),
+];
+
+// ---------------------------------------------------------------------- MD5
+
+const MD5_S: [u32; 64] = [
+    7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9,
+    14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15,
+    21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+];
+
+fn md5(data: &[u8]) -> Vec<u8> {
+    let mut message = data.to_vec();
+    let bit_len = (data.len() as u64).wrapping_mul(8);
+    message.push(0x80);
+    while message.len() % 64 != 56 {
+        message.push(0);
+    }
+    message.extend_from_slice(&bit_len.to_le_bytes());
+    let mut state: [u32; 4] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
+    for block in message.chunks(64) {
+        let mut m = [0u32; 16];
+        for index in 0..16 {
+            m[index] = u32::from_le_bytes([
+                block[index * 4],
+                block[index * 4 + 1],
+                block[index * 4 + 2],
+                block[index * 4 + 3],
+            ]);
+        }
+        let (mut a, mut b, mut c, mut d) = (state[0], state[1], state[2], state[3]);
+        for (index, shift) in MD5_S.iter().enumerate() {
+            let (f, g) = match index / 16 {
+                0 => ((b & c) | (!b & d), index),
+                1 => ((d & b) | (!d & c), (5 * index + 1) % 16),
+                2 => (b ^ c ^ d, (3 * index + 5) % 16),
+                _ => (c ^ (b | !d), (7 * index) % 16),
+            };
+            let temp = d;
+            d = c;
+            c = b;
+            let rotated = a
+                .wrapping_add(f)
+                .wrapping_add(m[g])
+                .wrapping_add(((index as f64 + 1.0).sin()).abs().mul_add(4294967296.0, 0.0) as u32);
+            b = b.wrapping_add(rotated.rotate_left(*shift));
+            a = temp;
+        }
+        state[0] = state[0].wrapping_add(a);
+        state[1] = state[1].wrapping_add(b);
+        state[2] = state[2].wrapping_add(c);
+        state[3] = state[3].wrapping_add(d);
+    }
+    state.iter().flat_map(|word| word.to_le_bytes()).collect()
+}
+
+#[cfg(test)]
+mod md5_tests {
+    use super::*;
+
+    #[test]
+    fn md5_vectors() {
+        let hex = |bytes: Vec<u8>| {
+            use std::fmt::Write as _;
+            let mut out = String::new();
+            for byte in bytes {
+                let _ = write!(out, "{byte:02x}");
+            }
+            out
+        };
+        assert_eq!(hex(md5(b"")), "d41d8cd98f00b204e9800998ecf8427e");
+        assert_eq!(hex(md5(b"abc")), "900150983cd24fb0d6963f7d28e17f72");
     }
 }

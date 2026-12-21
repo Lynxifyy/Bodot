@@ -1602,3 +1602,20 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
   segment-sphere, closest point on segment, triangle barycentric coordinates.
   Plane builders, convex/cylinder intersection, clipping and Delaunay return
   empty results.
+
+## 2026-12-19 — Honest manifest + OS complete + MD5
+
+- `parity_manifest.json` now carries `stub_methods` per class. The sync tool
+  treats any class with stubs as `in_progress`, never `parity_verified`, and
+  reports the stub total (currently 93 methods across 13 classes).
+- `OS` now registers all 78 methods: system info (name, version, model, CPU),
+  memory from /proc/meminfo, processor count via available_parallelism,
+  temp/user-data/system dirs, process id/kill/is_process_running, environment
+  set/unset/has, `execute` and `shell_open` via child processes, delays,
+  entropy, locale. 26 methods remain stubs (dialogs, MIDI, fonts, stdin,
+  restart-on-exit, permissions) and are listed in the manifest.
+- `MD5` implemented from scratch and wired into `HashingContext` (type 0) and
+  `FileAccess.get_md5`; verified against the empty-string and "abc" vectors.
+  SHA-1 still returns an empty digest.
+- `FileAccess` hidden/read-only attribute queries are real (dotfile test and
+  permission bits); `set_read_only_attribute` chmods the file.

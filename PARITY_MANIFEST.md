@@ -9,7 +9,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 27 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 17 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
@@ -17,7 +17,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **94** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **84** |
 
 ## Upstream unit tests
 
@@ -160,23 +160,23 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `ClassDB` | `Object` | 31 | 0 | 0 |
 | [ ] | `Color` | `` | 26 | 14 | 0 |
 | [x] | `ConfigFile` | `RefCounted` | 17 | 0 | 0 |
-| [x] | `Crypto` | `RefCounted` | 9 | 0 | 0 |
+| [~] | `Crypto` | `RefCounted` | 9 | 0 | 0 |
 | [ ] | `CryptoKey` | `Resource` | 5 | 0 | 0 |
 | [ ] | `DTLSServer` | `RefCounted` | 2 | 0 | 0 |
 | [ ] | `Dictionary` | `` | 34 | 0 | 0 |
-| [x] | `DirAccess` | `RefCounted` | 38 | 2 | 0 |
+| [~] | `DirAccess` | `RefCounted` | 38 | 2 | 0 |
 | [x] | `EncodedObjectAsID` | `RefCounted` | 0 | 1 | 0 |
 | [x] | `Engine` | `Object` | 27 | 7 | 0 |
 | [ ] | `EngineDebugger` | `Object` | 23 | 0 | 0 |
 | [ ] | `EngineProfiler` | `RefCounted` | 3 | 0 | 0 |
 | [x] | `Expression` | `RefCounted` | 4 | 0 | 0 |
-| [x] | `FileAccess` | `RefCounted` | 66 | 1 | 0 |
+| [~] | `FileAccess` | `RefCounted` | 66 | 1 | 0 |
 | [ ] | `FuzzySearch` | `RefCounted` | 2 | 8 | 0 |
 | [ ] | `FuzzySearchMatch` | `RefCounted` | 1 | 3 | 0 |
 | [ ] | `GDExtension` | `Resource` | 2 | 0 | 0 |
 | [ ] | `GDExtensionManager` | `Object` | 7 | 0 | 3 |
-| [x] | `Geometry2D` | `Object` | 24 | 0 | 0 |
-| [x] | `Geometry3D` | `Object` | 15 | 0 | 0 |
+| [~] | `Geometry2D` | `Object` | 24 | 0 | 0 |
+| [~] | `Geometry3D` | `Object` | 15 | 0 | 0 |
 | [ ] | `GodotInstance` | `Object` | 7 | 0 | 0 |
 | [ ] | `HMACContext` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `HTTPClient` | `RefCounted` | 16 | 3 | 0 |
@@ -217,7 +217,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `MissingResource` | `Resource` | 0 | 2 | 0 |
 | [x] | `Mutex` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `NodePath` | `` | 11 | 0 | 0 |
-| [~] | `OS` | `Object` | 78 | 3 | 0 |
+| [ ] | `OS` | `Object` | 78 | 3 | 0 |
 | [~] | `Object` | `` | 62 | 0 | 2 |
 | [ ] | `OptimizedTranslation` | `Translation` | 1 | 0 | 0 |
 | [ ] | `PCKPacker` | `RefCounted` | 5 | 0 | 0 |
@@ -238,9 +238,9 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `PacketPeerExtension` | `PacketPeer` | 4 | 0 | 0 |
 | [ ] | `PacketPeerStream` | `PacketPeer` | 0 | 3 | 0 |
 | [ ] | `PacketPeerUDP` | `PacketPeer` | 13 | 0 | 0 |
-| [x] | `Performance` | `Object` | 8 | 0 | 0 |
+| [~] | `Performance` | `Object` | 8 | 0 | 0 |
 | [ ] | `Plane` | `` | 11 | 5 | 0 |
-| [x] | `ProjectSettings` | `Object` | 21 | 973 | 1 |
+| [~] | `ProjectSettings` | `Object` | 21 | 973 | 1 |
 | [ ] | `Projection` | `` | 26 | 4 | 0 |
 | [ ] | `Quaternion` | `` | 19 | 4 | 0 |
 | [ ] | `RID` | `` | 2 | 0 | 0 |
@@ -254,8 +254,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `ResourceFormatLoader` | `RefCounted` | 11 | 0 | 0 |
 | [ ] | `ResourceFormatSaver` | `RefCounted` | 5 | 0 | 0 |
 | [~] | `ResourceImporter` | `RefCounted` | 1 | 0 | 0 |
-| [x] | `ResourceLoader` | `Object` | 15 | 0 | 0 |
-| [x] | `ResourceSaver` | `Object` | 6 | 0 | 0 |
+| [~] | `ResourceLoader` | `Object` | 15 | 0 | 0 |
+| [~] | `ResourceSaver` | `Object` | 6 | 0 | 0 |
 | [x] | `ResourceUID` | `Object` | 12 | 0 | 0 |
 | [~] | `Script` | `Resource` | 17 | 1 | 0 |
 | [ ] | `ScriptBacktrace` | `RefCounted` | 16 | 0 | 0 |
@@ -284,7 +284,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Transform3D` | `` | 13 | 2 | 0 |
 | [ ] | `Translation` | `Resource` | 10 | 2 | 0 |
 | [~] | `TranslationDomain` | `RefCounted` | 13 | 10 | 0 |
-| [x] | `TranslationServer` | `Object` | 32 | 1 | 0 |
+| [~] | `TranslationServer` | `Object` | 32 | 1 | 0 |
 | [ ] | `TriangleMesh` | `RefCounted` | 4 | 0 | 0 |
 | [ ] | `UDPServer` | `RefCounted` | 7 | 1 | 0 |
 | [ ] | `UDSServer` | `SocketServer` | 2 | 0 | 0 |

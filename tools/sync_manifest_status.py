@@ -186,7 +186,12 @@ def derive_status(
     missing_methods = sorted(methods - impl["methods"])
     missing_properties = sorted(properties - impl["properties"])
     complete = not missing_methods and not missing_properties
-    status = "parity_verified" if complete and class_name in tested else "in_progress"
+    stubs = sorted(set(entry.get("stub_methods", [])))
+    status = (
+        "parity_verified"
+        if complete and class_name in tested and not stubs
+        else "in_progress"
+    )
     stats = {
         "implemented_methods": len(done_methods),
         "implemented_properties": len(properties) - len(missing_properties),
@@ -195,6 +200,9 @@ def derive_status(
         stats["missing_methods"] = missing_methods
     if missing_properties:
         stats["missing_properties"] = missing_properties
+    if stubs:
+        stats["stub_methods"] = len(stubs)
+        stats["faithful_methods"] = max(0, len(done_methods) - len(stubs))
     return status, stats
 
 
@@ -260,11 +268,15 @@ def main() -> int:
             entry["status"] = status
         entry["implemented"] = stats
 
+    stubbed = sum(
+        len(entry.get("stub_methods", [])) for entry in manifest["classes"].values()
+    )
     summary = (
         f"registered classes: {len(registered)}  "
         f"not started: {counts['not_started']}  "
         f"in progress: {counts['in_progress']}  "
-        f"verified: {counts['parity_verified']}"
+        f"verified: {counts['parity_verified']}  "
+        f"stub methods: {stubbed}"
     )
     if args.check:
         markdown_text = markdown_path.read_text(encoding="utf-8")

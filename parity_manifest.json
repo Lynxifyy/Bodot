@@ -8367,8 +8367,10 @@
    "brief": "",
    "constants": [],
    "implemented": {
+    "faithful_methods": 3,
     "implemented_methods": 9,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "stub_methods": 6
    },
    "inherits": "RefCounted",
    "methods": [
@@ -8385,7 +8387,15 @@
    "name": "Crypto",
    "properties": [],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "encrypt",
+    "decrypt",
+    "generate_rsa",
+    "generate_self_signed_certificate",
+    "sign",
+    "verify"
+   ],
    "subsystem": "core"
   },
   "CryptoKey": {
@@ -8833,8 +8843,10 @@
    "brief": "",
    "constants": [],
    "implemented": {
+    "faithful_methods": 31,
     "implemented_methods": 38,
-    "implemented_properties": 2
+    "implemented_properties": 2,
+    "stub_methods": 7
    },
    "inherits": "RefCounted",
    "methods": [
@@ -8883,7 +8895,16 @@
     "include_navigational"
    ],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "get_space_left",
+    "get_filesystem_type",
+    "get_drive_label",
+    "get_drive_name",
+    "get_drive_count",
+    "get_current_drive",
+    "is_bundle"
+   ],
    "subsystem": "core"
   },
   "DirectionalLight2D": {
@@ -13248,8 +13269,10 @@
     "WRITE_READ"
    ],
    "implemented": {
+    "faithful_methods": 56,
     "implemented_methods": 66,
-    "implemented_properties": 1
+    "implemented_properties": 1,
+    "stub_methods": 10
    },
    "inherits": "RefCounted",
    "methods": [
@@ -13325,7 +13348,19 @@
     "big_endian"
    ],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "set_hidden_attribute",
+    "open_encrypted",
+    "open_encrypted_with_pass",
+    "open_compressed",
+    "get_extended_attribute",
+    "set_extended_attribute",
+    "get_extended_attribute_string",
+    "set_extended_attribute_string",
+    "remove_extended_attribute",
+    "get_extended_attributes_list"
+   ],
    "subsystem": "core"
   },
   "FileDialog": {
@@ -15238,8 +15273,10 @@
     "OPERATION_XOR"
    ],
    "implemented": {
+    "faithful_methods": 9,
     "implemented_methods": 24,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "stub_methods": 15
    },
    "inherits": "Object",
    "methods": [
@@ -15271,15 +15308,34 @@
    "name": "Geometry2D",
    "properties": [],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "clip_polygons",
+    "clip_polyline_with_polygon",
+    "decompose_polygon_in_convex",
+    "exclude_polygons",
+    "intersect_polygons",
+    "intersect_polyline_with_polygon",
+    "merge_polygons",
+    "offset_polygon",
+    "offset_polyline",
+    "make_atlas",
+    "triangulate_polygon",
+    "triangulate_delaunay",
+    "line_intersects_line",
+    "get_closest_points_between_segments",
+    "segment_intersects_circle"
+   ],
    "subsystem": "core"
   },
   "Geometry3D": {
    "brief": "",
    "constants": [],
    "implemented": {
+    "faithful_methods": 6,
     "implemented_methods": 15,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "stub_methods": 9
    },
    "inherits": "Object",
    "methods": [
@@ -15302,7 +15358,18 @@
    "name": "Geometry3D",
    "properties": [],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "build_box_planes",
+    "build_capsule_planes",
+    "build_cylinder_planes",
+    "clip_polygon",
+    "compute_convex_mesh_points",
+    "get_closest_points_between_segments",
+    "segment_intersects_convex",
+    "segment_intersects_cylinder",
+    "tetrahedralize_delaunay"
+   ],
    "subsystem": "core"
   },
   "GeometryInstance3D": {
@@ -21350,67 +21417,8 @@
     "SYSTEM_DIR_RINGTONES"
    ],
    "implemented": {
-    "implemented_methods": 26,
-    "implemented_properties": 0,
-    "missing_methods": [
-     "get_memory_info",
-     "get_model_name",
-     "get_name",
-     "get_preferred_locales",
-     "get_process_exit_code",
-     "get_process_id",
-     "get_processor_count",
-     "get_processor_name",
-     "get_restart_on_exit_arguments",
-     "get_static_memory_peak_usage",
-     "get_static_memory_usage",
-     "get_stderr_type",
-     "get_stdin_type",
-     "get_stdout_type",
-     "get_system_ca_certificates",
-     "get_system_dir",
-     "get_system_font_path",
-     "get_system_font_path_for_text",
-     "get_system_fonts",
-     "get_temp_dir",
-     "get_thread_caller_id",
-     "get_unique_id",
-     "get_user_data_dir",
-     "get_version",
-     "get_version_alias",
-     "get_video_adapter_driver_info",
-     "has_environment",
-     "has_feature",
-     "is_debug_build",
-     "is_keycode_unicode",
-     "is_process_running",
-     "is_restart_on_exit_set",
-     "is_sandboxed",
-     "is_stdout_verbose",
-     "is_userfs_persistent",
-     "kill",
-     "move_to_trash",
-     "open_midi_inputs",
-     "open_with_program",
-     "read_buffer_from_stdin",
-     "read_string_from_stdin",
-     "remove_logger",
-     "request_permission",
-     "request_permissions",
-     "revoke_granted_permissions",
-     "set_environment",
-     "set_restart_on_exit",
-     "set_thread_name",
-     "set_use_file_access_save_and_swap",
-     "shell_open",
-     "shell_show_in_file_manager",
-     "unset_environment"
-    ],
-    "missing_properties": [
-     "delta_smoothing",
-     "low_processor_usage_mode",
-     "low_processor_usage_mode_sleep_usec"
-    ]
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "Object",
    "methods": [
@@ -21500,7 +21508,35 @@
     "low_processor_usage_mode_sleep_usec"
    ],
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
+   "stub_methods": [
+    "add_logger",
+    "alert",
+    "close_midi_inputs",
+    "crash",
+    "create_instance",
+    "create_process",
+    "find_keycode_from_string",
+    "get_keycode_string",
+    "get_model_name",
+    "get_static_memory_peak_usage",
+    "get_static_memory_usage",
+    "get_system_ca_certificates",
+    "get_system_font_path",
+    "get_system_font_path_for_text",
+    "get_system_fonts",
+    "get_video_adapter_driver_info",
+    "move_to_trash",
+    "open_midi_inputs",
+    "open_with_program",
+    "read_buffer_from_stdin",
+    "read_string_from_stdin",
+    "remove_logger",
+    "request_permission",
+    "request_permissions",
+    "set_restart_on_exit",
+    "shell_show_in_file_manager"
+   ],
    "subsystem": "core"
   },
   "Object": {
@@ -24721,8 +24757,10 @@
     "TIME_PROCESS"
    ],
    "implemented": {
+    "faithful_methods": 7,
     "implemented_methods": 8,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "stub_methods": 1
    },
    "inherits": "Object",
    "methods": [
@@ -24738,7 +24776,10 @@
    "name": "Performance",
    "properties": [],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "get_monitor"
+   ],
    "subsystem": "core"
   },
   "PhysicalBone2D": {
@@ -27576,8 +27617,10 @@
    "brief": "",
    "constants": [],
    "implemented": {
+    "faithful_methods": 20,
     "implemented_methods": 21,
-    "implemented_properties": 973
+    "implemented_properties": 973,
+    "stub_methods": 1
    },
    "inherits": "Object",
    "methods": [
@@ -28582,7 +28625,10 @@
    "signals": [
     "settings_changed"
    ],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "load_resource_pack"
+   ],
    "subsystem": "core"
   },
   "Projection": {
@@ -32303,8 +32349,10 @@
     "THREAD_LOAD_LOADED"
    ],
    "implemented": {
+    "faithful_methods": 3,
     "implemented_methods": 15,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "stub_methods": 12
    },
    "inherits": "Object",
    "methods": [
@@ -32327,7 +32375,21 @@
    "name": "ResourceLoader",
    "properties": [],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "add_resource_format_loader",
+    "remove_resource_format_loader",
+    "set_abort_on_missing_resources",
+    "load",
+    "load_threaded_get",
+    "load_threaded_request",
+    "load_threaded_get_status",
+    "get_cached_ref",
+    "has_cached",
+    "get_dependencies",
+    "list_directory",
+    "get_resource_type"
+   ],
    "subsystem": "core"
   },
   "ResourcePreloader": {
@@ -32365,8 +32427,10 @@
     "FLAG_SAVE_BIG_ENDIAN"
    ],
    "implemented": {
+    "faithful_methods": 2,
     "implemented_methods": 6,
-    "implemented_properties": 0
+    "implemented_properties": 0,
+    "stub_methods": 4
    },
    "inherits": "Object",
    "methods": [
@@ -32380,7 +32444,13 @@
    "name": "ResourceSaver",
    "properties": [],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "add_resource_format_saver",
+    "remove_resource_format_saver",
+    "set_uid",
+    "save"
+   ],
    "subsystem": "core"
   },
   "ResourceUID": {
@@ -38880,6 +38950,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
+    "faithful_methods": 12,
     "implemented_methods": 13,
     "implemented_properties": 0,
     "missing_properties": [
@@ -38893,7 +38964,8 @@
      "pseudolocalization_prefix",
      "pseudolocalization_skip_placeholders_enabled",
      "pseudolocalization_suffix"
-    ]
+    ],
+    "stub_methods": 1
    },
    "inherits": "RefCounted",
    "methods": [
@@ -38926,14 +38998,19 @@
    ],
    "signals": [],
    "status": "in_progress",
+   "stub_methods": [
+    "find_translations"
+   ],
    "subsystem": "core"
   },
   "TranslationServer": {
    "brief": "",
    "constants": [],
    "implemented": {
+    "faithful_methods": 31,
     "implemented_methods": 32,
-    "implemented_properties": 1
+    "implemented_properties": 1,
+    "stub_methods": 1
    },
    "inherits": "Object",
    "methods": [
@@ -38975,7 +39052,10 @@
     "pseudolocalization_enabled"
    ],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "find_translations"
+   ],
    "subsystem": "core"
   },
   "Tree": {
