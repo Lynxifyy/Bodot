@@ -721,6 +721,193 @@ const SCAFFOLD_83_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_84_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_85_ROWS: &[Row] = &[
+    ("get_bpm", &[], VariantType::Nil, nil_stub),
+    ("get_list_stream", &[], VariantType::Nil, nil_stub),
+    ("set_list_stream", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_86_ROWS: &[Row] = &[
+];
+const SCAFFOLD_87_ROWS: &[Row] = &[
+    ("get_sync_stream", &[], VariantType::Nil, nil_stub),
+    ("get_sync_stream_volume", &[], VariantType::Nil, nil_stub),
+    ("set_sync_stream", &[], VariantType::Nil, nil_stub),
+    ("set_sync_stream_volume", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_88_ROWS: &[Row] = &[
+    ("set_timeout", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_89_ROWS: &[Row] = &[
+];
+const SCAFFOLD_90_ROWS: &[Row] = &[
+    ("_pressed", &[], VariantType::Nil, nil_stub),
+    ("_toggled", &[], VariantType::Nil, nil_stub),
+    ("get_draw_mode", &[], VariantType::Nil, nil_stub),
+    ("is_hovered", &[], VariantType::Nil, nil_stub),
+    ("press", &[], VariantType::Nil, nil_stub),
+    ("set_pressed_no_signal", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_91_ROWS: &[Row] = &[
+    ("get_feature", &[], VariantType::Nil, nil_stub),
+    ("get_flag", &[], VariantType::Nil, nil_stub),
+    ("get_texture", &[], VariantType::Nil, nil_stub),
+    ("set_feature", &[], VariantType::Nil, nil_stub),
+    ("set_flag", &[], VariantType::Nil, nil_stub),
+    ("set_texture", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_92_ROWS: &[Row] = &[
+    ("determinant", &[], VariantType::Nil, nil_stub),
+    ("from_euler", &[], VariantType::Nil, nil_stub),
+    ("from_scale", &[], VariantType::Nil, nil_stub),
+    ("get_euler", &[], VariantType::Nil, nil_stub),
+    ("get_rotation_quaternion", &[], VariantType::Nil, nil_stub),
+    ("get_scale", &[], VariantType::Nil, nil_stub),
+    ("inverse", &[], VariantType::Nil, nil_stub),
+    ("is_conformal", &[], VariantType::Nil, nil_stub),
+    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
+    ("is_finite", &[], VariantType::Nil, nil_stub),
+    ("is_orthonormal", &[], VariantType::Nil, nil_stub),
+    ("looking_at", &[], VariantType::Nil, nil_stub),
+    ("orthonormalized", &[], VariantType::Nil, nil_stub),
+    ("rotated", &[], VariantType::Nil, nil_stub),
+    ("scaled", &[], VariantType::Nil, nil_stub),
+    ("scaled_local", &[], VariantType::Nil, nil_stub),
+    ("slerp", &[], VariantType::Nil, nil_stub),
+    ("tdotx", &[], VariantType::Nil, nil_stub),
+    ("tdoty", &[], VariantType::Nil, nil_stub),
+    ("tdotz", &[], VariantType::Nil, nil_stub),
+    ("transposed", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_93_ROWS: &[Row] = &[
+    ("convert_to_image", &[], VariantType::Nil, nil_stub),
+    ("create", &[], VariantType::Nil, nil_stub),
+    ("create_from_image_alpha", &[], VariantType::Nil, nil_stub),
+    ("get_bit", &[], VariantType::Nil, nil_stub),
+    ("get_bitv", &[], VariantType::Nil, nil_stub),
+    ("get_size", &[], VariantType::Nil, nil_stub),
+    ("get_true_bit_count", &[], VariantType::Nil, nil_stub),
+    ("grow_mask", &[], VariantType::Nil, nil_stub),
+    ("opaque_to_polygons", &[], VariantType::Nil, nil_stub),
+    ("resize", &[], VariantType::Nil, nil_stub),
+    ("set_bit", &[], VariantType::Nil, nil_stub),
+    ("set_bit_rect", &[], VariantType::Nil, nil_stub),
+    ("set_bitv", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_94_ROWS: &[Row] = &[
+];
+const SCAFFOLD_95_ROWS: &[Row] = &[
+    ("apply_rest", &[], VariantType::Nil, nil_stub),
+    ("get_autocalculate_length_and_angle", &[], VariantType::Nil, nil_stub),
+    ("get_bone_angle", &[], VariantType::Nil, nil_stub),
+    ("get_index_in_skeleton", &[], VariantType::Nil, nil_stub),
+    ("get_length", &[], VariantType::Nil, nil_stub),
+    ("get_skeleton_rest", &[], VariantType::Nil, nil_stub),
+    ("set_autocalculate_length_and_angle", &[], VariantType::Nil, nil_stub),
+    ("set_bone_angle", &[], VariantType::Nil, nil_stub),
+    ("set_length", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_96_ROWS: &[Row] = &[
+    ("get_skeleton", &[], VariantType::Nil, nil_stub),
+    ("on_skeleton_update", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_97_ROWS: &[Row] = &[
+    ("clear_setting", &[], VariantType::Nil, nil_stub),
+    ("get_amount", &[], VariantType::Nil, nil_stub),
+    ("get_apply_bone", &[], VariantType::Nil, nil_stub),
+    ("get_apply_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_reference_bone", &[], VariantType::Nil, nil_stub),
+    ("get_reference_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_reference_node", &[], VariantType::Nil, nil_stub),
+    ("get_reference_type", &[], VariantType::Nil, nil_stub),
+    ("get_setting_count", &[], VariantType::Nil, nil_stub),
+    ("set_amount", &[], VariantType::Nil, nil_stub),
+    ("set_apply_bone", &[], VariantType::Nil, nil_stub),
+    ("set_apply_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_reference_bone", &[], VariantType::Nil, nil_stub),
+    ("set_reference_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_reference_node", &[], VariantType::Nil, nil_stub),
+    ("set_reference_type", &[], VariantType::Nil, nil_stub),
+    ("set_setting_count", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_98_ROWS: &[Row] = &[
+    ("find_profile_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_skeleton_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_skeleton_bone_name", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_99_ROWS: &[Row] = &[
+    ("clear_setting", &[], VariantType::Nil, nil_stub),
+    ("get_bone", &[], VariantType::Nil, nil_stub),
+    ("get_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_bone_scale", &[], VariantType::Nil, nil_stub),
+    ("is_using_bone_skin_scale", &[], VariantType::Nil, nil_stub),
+    ("set_bone", &[], VariantType::Nil, nil_stub),
+    ("set_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_bone_scale", &[], VariantType::Nil, nil_stub),
+    ("set_use_bone_skin_scale", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_100_ROWS: &[Row] = &[
+    ("clear_settings", &[], VariantType::Nil, nil_stub),
+    ("get_damping_curve", &[], VariantType::Nil, nil_stub),
+    ("get_disperse_mode", &[], VariantType::Nil, nil_stub),
+    ("get_end_bone", &[], VariantType::Nil, nil_stub),
+    ("get_end_bone_direction", &[], VariantType::Nil, nil_stub),
+    ("get_end_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_joint_bone", &[], VariantType::Nil, nil_stub),
+    ("get_joint_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_joint_count", &[], VariantType::Nil, nil_stub),
+    ("get_joint_twist_amount", &[], VariantType::Nil, nil_stub),
+    ("get_reference_bone", &[], VariantType::Nil, nil_stub),
+    ("get_reference_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_root_bone", &[], VariantType::Nil, nil_stub),
+    ("get_root_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_twist_from", &[], VariantType::Nil, nil_stub),
+    ("get_weight_position", &[], VariantType::Nil, nil_stub),
+    ("is_end_bone_extended", &[], VariantType::Nil, nil_stub),
+    ("is_twist_from_rest", &[], VariantType::Nil, nil_stub),
+    ("set_damping_curve", &[], VariantType::Nil, nil_stub),
+    ("set_disperse_mode", &[], VariantType::Nil, nil_stub),
+    ("set_end_bone", &[], VariantType::Nil, nil_stub),
+    ("set_end_bone_direction", &[], VariantType::Nil, nil_stub),
+    ("set_end_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_extend_end_bone", &[], VariantType::Nil, nil_stub),
+    ("set_joint_twist_amount", &[], VariantType::Nil, nil_stub),
+    ("set_root_bone", &[], VariantType::Nil, nil_stub),
+    ("set_root_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_twist_from", &[], VariantType::Nil, nil_stub),
+    ("set_twist_from_rest", &[], VariantType::Nil, nil_stub),
+    ("set_weight_position", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_101_ROWS: &[Row] = &[
+];
+const SCAFFOLD_102_ROWS: &[Row] = &[
+];
+const SCAFFOLD_103_ROWS: &[Row] = &[
+];
+const SCAFFOLD_104_ROWS: &[Row] = &[
+    ("get_buttons", &[], VariantType::Nil, nil_stub),
+    ("get_pressed_button", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_105_ROWS: &[Row] = &[
+];
+const SCAFFOLD_106_ROWS: &[Row] = &[
+    ("convert_from_particles", &[], VariantType::Nil, nil_stub),
+    ("get_param_curve", &[], VariantType::Nil, nil_stub),
+    ("get_param_max", &[], VariantType::Nil, nil_stub),
+    ("get_param_min", &[], VariantType::Nil, nil_stub),
+    ("get_particle_flag", &[], VariantType::Nil, nil_stub),
+    ("request_particles_process", &[], VariantType::Nil, nil_stub),
+    ("restart", &[], VariantType::Nil, nil_stub),
+    ("set_param_curve", &[], VariantType::Nil, nil_stub),
+    ("set_param_max", &[], VariantType::Nil, nil_stub),
+    ("set_param_min", &[], VariantType::Nil, nil_stub),
+    ("set_particle_flag", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_107_ROWS: &[Row] = &[
+];
+const SCAFFOLD_108_ROWS: &[Row] = &[
+];
+const SCAFFOLD_109_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -808,4 +995,29 @@ pub(crate) fn register_all() {
     reg("AudioStreamPlaybackOggVorbis", "Object", SCAFFOLD_82_ROWS);
     reg("AudioStreamPlaybackPlaylist", "Object", SCAFFOLD_83_ROWS);
     reg("AudioStreamPlaybackSynchronized", "Object", SCAFFOLD_84_ROWS);
+    reg("AudioStreamPlaylist", "Object", SCAFFOLD_85_ROWS);
+    reg("AudioStreamPolyphonic", "Object", SCAFFOLD_86_ROWS);
+    reg("AudioStreamSynchronized", "Object", SCAFFOLD_87_ROWS);
+    reg("AwaitTweener", "Object", SCAFFOLD_88_ROWS);
+    reg("BackBufferCopy", "Object", SCAFFOLD_89_ROWS);
+    reg("BaseButton", "Object", SCAFFOLD_90_ROWS);
+    reg("BaseMaterial3D", "Object", SCAFFOLD_91_ROWS);
+    reg("Basis", "Object", SCAFFOLD_92_ROWS);
+    reg("BitMap", "Object", SCAFFOLD_93_ROWS);
+    reg("BlitMaterial", "Object", SCAFFOLD_94_ROWS);
+    reg("Bone2D", "Object", SCAFFOLD_95_ROWS);
+    reg("BoneAttachment3D", "Object", SCAFFOLD_96_ROWS);
+    reg("BoneConstraint3D", "Object", SCAFFOLD_97_ROWS);
+    reg("BoneMap", "Object", SCAFFOLD_98_ROWS);
+    reg("BoneSpaceAdjuster3D", "Object", SCAFFOLD_99_ROWS);
+    reg("BoneTwistDisperser3D", "Object", SCAFFOLD_100_ROWS);
+    reg("BoxOccluder3D", "Object", SCAFFOLD_101_ROWS);
+    reg("BoxShape3D", "Object", SCAFFOLD_102_ROWS);
+    reg("Button", "Object", SCAFFOLD_103_ROWS);
+    reg("ButtonGroup", "Object", SCAFFOLD_104_ROWS);
+    reg("CCDIK3D", "Object", SCAFFOLD_105_ROWS);
+    reg("CPUParticles2D", "Object", SCAFFOLD_106_ROWS);
+    reg("CSGBox3D", "Object", SCAFFOLD_107_ROWS);
+    reg("CSGCombiner3D", "Object", SCAFFOLD_108_ROWS);
+    reg("CSGCylinder3D", "Object", SCAFFOLD_109_ROWS);
 }

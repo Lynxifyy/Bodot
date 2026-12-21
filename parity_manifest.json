@@ -4894,8 +4894,14 @@
     "shuffle",
     "stream_count"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_bpm",
+    "get_list_stream",
+    "set_list_stream"
+   ],
    "subsystem": "modules"
   },
   "AudioStreamPolyphonic": {
@@ -4911,8 +4917,10 @@
    "properties": [
     "polyphony"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AudioStreamRandomizer": {
@@ -4974,8 +4982,15 @@
    "properties": [
     "stream_count"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_sync_stream",
+    "get_sync_stream_volume",
+    "set_sync_stream",
+    "set_sync_stream_volume"
+   ],
    "subsystem": "modules"
   },
   "AudioStreamWAV": {
@@ -5028,8 +5043,12 @@
    ],
    "name": "AwaitTweener",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "set_timeout"
+   ],
    "subsystem": "scene"
   },
   "BackBufferCopy": {
@@ -5050,8 +5069,10 @@
     "copy_mode",
     "rect"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "BaseButton": {
@@ -5092,6 +5113,7 @@
     "shortcut_in_tooltip",
     "toggle_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "button_down",
     "button_up",
@@ -5099,6 +5121,14 @@
     "toggled"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_pressed",
+    "_toggled",
+    "get_draw_mode",
+    "is_hovered",
+    "press",
+    "set_pressed_no_signal"
+   ],
    "subsystem": "scene"
   },
   "BaseMaterial3D": {
@@ -5385,8 +5415,17 @@
     "vertex_color_use_as_albedo",
     "z_clip_scale"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_feature",
+    "get_flag",
+    "get_texture",
+    "set_feature",
+    "set_flag",
+    "set_texture"
+   ],
    "subsystem": "scene"
   },
   "Basis": {
@@ -5431,8 +5470,32 @@
     "y",
     "z"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "determinant",
+    "from_euler",
+    "from_scale",
+    "get_euler",
+    "get_rotation_quaternion",
+    "get_scale",
+    "inverse",
+    "is_conformal",
+    "is_equal_approx",
+    "is_finite",
+    "is_orthonormal",
+    "looking_at",
+    "orthonormalized",
+    "rotated",
+    "scaled",
+    "scaled_local",
+    "slerp",
+    "tdotx",
+    "tdoty",
+    "tdotz",
+    "transposed"
+   ],
    "subsystem": "core"
   },
   "BitMap": {
@@ -5460,8 +5523,24 @@
    ],
    "name": "BitMap",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "convert_to_image",
+    "create",
+    "create_from_image_alpha",
+    "get_bit",
+    "get_bitv",
+    "get_size",
+    "get_true_bit_count",
+    "grow_mask",
+    "opaque_to_polygons",
+    "resize",
+    "set_bit",
+    "set_bit_rect",
+    "set_bitv"
+   ],
    "subsystem": "scene"
   },
   "BlitMaterial": {
@@ -5484,8 +5563,10 @@
    "properties": [
     "blend_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Bone2D": {
@@ -5511,8 +5592,20 @@
    "properties": [
     "rest"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "apply_rest",
+    "get_autocalculate_length_and_angle",
+    "get_bone_angle",
+    "get_index_in_skeleton",
+    "get_length",
+    "get_skeleton_rest",
+    "set_autocalculate_length_and_angle",
+    "set_bone_angle",
+    "set_length"
+   ],
    "subsystem": "scene"
   },
   "BoneAttachment3D": {
@@ -5536,8 +5629,13 @@
     "physics_interpolation_mode",
     "use_external_skeleton"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_skeleton",
+    "on_skeleton_update"
+   ],
    "subsystem": "scene"
   },
   "BoneConstraint3D": {
@@ -5572,8 +5670,28 @@
    ],
    "name": "BoneConstraint3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_setting",
+    "get_amount",
+    "get_apply_bone",
+    "get_apply_bone_name",
+    "get_reference_bone",
+    "get_reference_bone_name",
+    "get_reference_node",
+    "get_reference_type",
+    "get_setting_count",
+    "set_amount",
+    "set_apply_bone",
+    "set_apply_bone_name",
+    "set_reference_bone",
+    "set_reference_bone_name",
+    "set_reference_node",
+    "set_reference_type",
+    "set_setting_count"
+   ],
    "subsystem": "scene"
   },
   "BoneMap": {
@@ -5593,11 +5711,17 @@
    "properties": [
     "profile"
    ],
+   "scaffolded": true,
    "signals": [
     "bone_map_updated",
     "profile_updated"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "find_profile_bone_name",
+    "get_skeleton_bone_name",
+    "set_skeleton_bone_name"
+   ],
    "subsystem": "scene"
   },
   "BoneSpaceAdjuster3D": {
@@ -5624,8 +5748,20 @@
     "setting_size",
     "use_bone_skin_scale_for_all_bones"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_setting",
+    "get_bone",
+    "get_bone_name",
+    "get_bone_scale",
+    "is_using_bone_skin_scale",
+    "set_bone",
+    "set_bone_name",
+    "set_bone_scale",
+    "set_use_bone_skin_scale"
+   ],
    "subsystem": "scene"
   },
   "BoneTwistDisperser3D": {
@@ -5677,8 +5813,41 @@
     "mutable_bone_axes",
     "setting_count"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_settings",
+    "get_damping_curve",
+    "get_disperse_mode",
+    "get_end_bone",
+    "get_end_bone_direction",
+    "get_end_bone_name",
+    "get_joint_bone",
+    "get_joint_bone_name",
+    "get_joint_count",
+    "get_joint_twist_amount",
+    "get_reference_bone",
+    "get_reference_bone_name",
+    "get_root_bone",
+    "get_root_bone_name",
+    "get_twist_from",
+    "get_weight_position",
+    "is_end_bone_extended",
+    "is_twist_from_rest",
+    "set_damping_curve",
+    "set_disperse_mode",
+    "set_end_bone",
+    "set_end_bone_direction",
+    "set_end_bone_name",
+    "set_extend_end_bone",
+    "set_joint_twist_amount",
+    "set_root_bone",
+    "set_root_bone_name",
+    "set_twist_from",
+    "set_twist_from_rest",
+    "set_weight_position"
+   ],
    "subsystem": "scene"
   },
   "BoxContainer": {
@@ -5745,8 +5914,10 @@
    "properties": [
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "BoxShape3D": {
@@ -5762,8 +5933,10 @@
    "properties": [
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Button": {
@@ -5791,8 +5964,10 @@
     "text_overrun_behavior",
     "vertical_icon_alignment"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "ButtonGroup": {
@@ -5812,10 +5987,15 @@
     "allow_unpress",
     "resource_local_to_scene"
    ],
+   "scaffolded": true,
    "signals": [
     "pressed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_buttons",
+    "get_pressed_button"
+   ],
    "subsystem": "scene"
   },
   "CCDIK3D": {
@@ -5829,8 +6009,10 @@
    "methods": [],
    "name": "CCDIK3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CPUParticles2D": {
@@ -5955,10 +6137,24 @@
     "texture",
     "use_fixed_seed"
    ],
+   "scaffolded": true,
    "signals": [
     "finished"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "convert_from_particles",
+    "get_param_curve",
+    "get_param_max",
+    "get_param_min",
+    "get_particle_flag",
+    "request_particles_process",
+    "restart",
+    "set_param_curve",
+    "set_param_max",
+    "set_param_min",
+    "set_particle_flag"
+   ],
    "subsystem": "scene"
   },
   "CPUParticles3D": {
@@ -6112,8 +6308,10 @@
     "material",
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "CSGCombiner3D": {
@@ -6127,8 +6325,10 @@
    "methods": [],
    "name": "CSGCombiner3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "CSGCylinder3D": {
@@ -6149,8 +6349,10 @@
     "sides",
     "smooth_faces"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "CSGMesh3D": {
