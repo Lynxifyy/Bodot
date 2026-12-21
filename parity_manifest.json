@@ -6369,8 +6369,10 @@
     "material",
     "mesh"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "CSGPolygon3D": {
@@ -6411,8 +6413,10 @@
     "spin_degrees",
     "spin_sides"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "CSGPrimitive3D": {
@@ -6428,8 +6432,10 @@
    "properties": [
     "flip_faces"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "CSGShape3D": {
@@ -6466,8 +6472,19 @@
     "snap",
     "use_collision"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "bake_collision_shape",
+    "bake_static_mesh",
+    "get_collision_layer_value",
+    "get_collision_mask_value",
+    "get_meshes",
+    "is_root_shape",
+    "set_collision_layer_value",
+    "set_collision_mask_value"
+   ],
    "subsystem": "modules"
   },
   "CSGSphere3D": {
@@ -6487,8 +6504,10 @@
     "rings",
     "smooth_faces"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "CSGTorus3D": {
@@ -6509,8 +6528,10 @@
     "sides",
     "smooth_faces"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "CSharpScript": {
@@ -6526,8 +6547,12 @@
    ],
    "name": "CSharpScript",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "new"
+   ],
    "subsystem": "modules"
   },
   "Callable": {
@@ -6563,8 +6588,32 @@
    ],
    "name": "Callable",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "bind",
+    "bindv",
+    "call",
+    "call_deferred",
+    "callv",
+    "create",
+    "get_argument_count",
+    "get_bound_arguments",
+    "get_bound_arguments_count",
+    "get_method",
+    "get_object",
+    "get_object_id",
+    "get_unbound_arguments_count",
+    "hash",
+    "is_custom",
+    "is_null",
+    "is_standard",
+    "is_valid",
+    "rpc",
+    "rpc_id",
+    "unbind"
+   ],
    "subsystem": "core"
   },
   "CallbackTweener": {
@@ -6738,8 +6787,10 @@
     "exposure_multiplier",
     "exposure_sensitivity"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CameraAttributesPhysical": {
@@ -6764,8 +6815,12 @@
     "frustum_focus_distance",
     "frustum_near"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_fov"
+   ],
    "subsystem": "scene"
   },
   "CameraAttributesPractical": {
@@ -6789,8 +6844,10 @@
     "dof_blur_near_enabled",
     "dof_blur_near_transition"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CameraFeed": {
@@ -6834,11 +6891,30 @@
     "feed_transform",
     "formats"
    ],
+   "scaffolded": true,
    "signals": [
     "format_changed",
     "frame_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_activate_feed",
+    "_deactivate_feed",
+    "_get_formats",
+    "_set_format",
+    "get_datatype",
+    "get_id",
+    "get_name",
+    "get_position",
+    "get_texture_tex_id",
+    "set_external",
+    "set_format",
+    "set_name",
+    "set_position",
+    "set_rgb_image",
+    "set_ycbcr_image",
+    "set_ycbcr_images"
+   ],
    "subsystem": "servers"
   },
   "CameraServer": {
@@ -6865,12 +6941,20 @@
    "properties": [
     "monitoring_feeds"
    ],
+   "scaffolded": true,
    "signals": [
     "camera_feed_added",
     "camera_feed_removed",
     "camera_feeds_updated"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_feed",
+    "feeds",
+    "get_feed",
+    "get_feed_count",
+    "remove_feed"
+   ],
    "subsystem": "servers"
   },
   "CameraTexture": {
@@ -6889,8 +6973,10 @@
     "resource_local_to_scene",
     "which_feed"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CanvasGroup": {
@@ -6908,8 +6994,10 @@
     "fit_margin",
     "use_mipmaps"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CanvasItem": {
@@ -7119,8 +7207,10 @@
     "particles_anim_v_frames",
     "particles_animation"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CanvasLayer": {
@@ -7198,8 +7288,10 @@
     "texture_filter",
     "texture_repeat"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CapsuleMesh": {
@@ -7259,8 +7351,10 @@
     "mid_height",
     "radius"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CenterContainer": {
@@ -7309,8 +7403,28 @@
    ],
    "name": "ChainIK3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_end_bone",
+    "get_end_bone_direction",
+    "get_end_bone_length",
+    "get_end_bone_name",
+    "get_joint_bone",
+    "get_joint_bone_name",
+    "get_joint_count",
+    "get_root_bone",
+    "get_root_bone_name",
+    "is_end_bone_extended",
+    "set_end_bone",
+    "set_end_bone_direction",
+    "set_end_bone_length",
+    "set_end_bone_name",
+    "set_extend_end_bone",
+    "set_root_bone",
+    "set_root_bone_name"
+   ],
    "subsystem": "scene"
   },
   "CharFXTransform": {
@@ -7338,8 +7452,10 @@
     "transform",
     "visible"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CharacterBody2D": {
@@ -7528,8 +7644,10 @@
     "alignment",
     "toggle_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CheckButton": {
@@ -7546,8 +7664,10 @@
     "alignment",
     "toggle_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CircleShape2D": {
@@ -7746,6 +7866,7 @@
     "symbol_tooltip_on_hover",
     "text_direction"
    ],
+   "scaffolded": true,
    "signals": [
     "breakpoint_toggled",
     "code_completion_requested",
@@ -7754,6 +7875,81 @@
     "symbol_validate"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_confirm_code_completion",
+    "_filter_code_completion_candidates",
+    "_request_code_completion",
+    "add_auto_brace_completion_pair",
+    "add_code_completion_option",
+    "add_comment_delimiter",
+    "add_string_delimiter",
+    "can_fold_line",
+    "cancel_code_completion",
+    "clear_bookmarked_lines",
+    "clear_breakpointed_lines",
+    "clear_comment_delimiters",
+    "clear_executing_lines",
+    "clear_string_delimiters",
+    "confirm_code_completion",
+    "convert_indent",
+    "create_code_region",
+    "delete_lines",
+    "do_indent",
+    "duplicate_lines",
+    "duplicate_selection",
+    "fold_all_lines",
+    "fold_line",
+    "get_auto_brace_completion_close_key",
+    "get_bookmarked_lines",
+    "get_breakpointed_lines",
+    "get_code_completion_option",
+    "get_code_completion_options",
+    "get_code_completion_selected_index",
+    "get_code_region_end_tag",
+    "get_code_region_start_tag",
+    "get_delimiter_end_key",
+    "get_delimiter_end_position",
+    "get_delimiter_start_key",
+    "get_delimiter_start_position",
+    "get_executing_lines",
+    "get_folded_lines",
+    "get_text_for_code_completion",
+    "get_text_for_symbol_lookup",
+    "get_text_with_cursor_char",
+    "has_auto_brace_completion_close_key",
+    "has_auto_brace_completion_open_key",
+    "has_comment_delimiter",
+    "has_string_delimiter",
+    "indent_lines",
+    "is_in_comment",
+    "is_in_string",
+    "is_line_bookmarked",
+    "is_line_breakpointed",
+    "is_line_code_region_end",
+    "is_line_code_region_start",
+    "is_line_executing",
+    "is_line_folded",
+    "join_lines",
+    "move_lines_down",
+    "move_lines_up",
+    "remove_comment_delimiter",
+    "remove_string_delimiter",
+    "request_code_completion",
+    "set_code_completion_selected_index",
+    "set_code_hint",
+    "set_code_hint_draw_below",
+    "set_code_region_tags",
+    "set_line_as_bookmarked",
+    "set_line_as_breakpoint",
+    "set_line_as_executing",
+    "set_symbol_lookup_word_as_valid",
+    "toggle_foldable_line",
+    "toggle_foldable_lines_at_carets",
+    "unfold_all_lines",
+    "unfold_line",
+    "unindent_lines",
+    "update_code_completion_options"
+   ],
    "subsystem": "scene"
   },
   "CodeHighlighter": {
@@ -7790,8 +7986,25 @@
     "number_color",
     "symbol_color"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_color_region",
+    "add_keyword_color",
+    "add_member_keyword_color",
+    "clear_color_regions",
+    "clear_keyword_colors",
+    "clear_member_keyword_colors",
+    "get_keyword_color",
+    "get_member_keyword_color",
+    "has_color_region",
+    "has_keyword_color",
+    "has_member_keyword_color",
+    "remove_color_region",
+    "remove_keyword_color",
+    "remove_member_keyword_color"
+   ],
    "subsystem": "scene"
   },
   "CollisionObject2D": {
@@ -8026,8 +8239,10 @@
     "margin",
     "polygon"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CollisionShape2D": {

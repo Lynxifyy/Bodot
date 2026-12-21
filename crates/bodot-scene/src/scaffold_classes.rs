@@ -908,6 +908,212 @@ const SCAFFOLD_108_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_109_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_110_ROWS: &[Row] = &[
+];
+const SCAFFOLD_111_ROWS: &[Row] = &[
+];
+const SCAFFOLD_112_ROWS: &[Row] = &[
+];
+const SCAFFOLD_113_ROWS: &[Row] = &[
+    ("bake_collision_shape", &[], VariantType::Nil, nil_stub),
+    ("bake_static_mesh", &[], VariantType::Nil, nil_stub),
+    ("get_collision_layer_value", &[], VariantType::Nil, nil_stub),
+    ("get_collision_mask_value", &[], VariantType::Nil, nil_stub),
+    ("get_meshes", &[], VariantType::Nil, nil_stub),
+    ("is_root_shape", &[], VariantType::Nil, nil_stub),
+    ("set_collision_layer_value", &[], VariantType::Nil, nil_stub),
+    ("set_collision_mask_value", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_114_ROWS: &[Row] = &[
+];
+const SCAFFOLD_115_ROWS: &[Row] = &[
+];
+const SCAFFOLD_116_ROWS: &[Row] = &[
+    ("new", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_117_ROWS: &[Row] = &[
+    ("bind", &[], VariantType::Nil, nil_stub),
+    ("bindv", &[], VariantType::Nil, nil_stub),
+    ("call", &[], VariantType::Nil, nil_stub),
+    ("call_deferred", &[], VariantType::Nil, nil_stub),
+    ("callv", &[], VariantType::Nil, nil_stub),
+    ("create", &[], VariantType::Nil, nil_stub),
+    ("get_argument_count", &[], VariantType::Nil, nil_stub),
+    ("get_bound_arguments", &[], VariantType::Nil, nil_stub),
+    ("get_bound_arguments_count", &[], VariantType::Nil, nil_stub),
+    ("get_method", &[], VariantType::Nil, nil_stub),
+    ("get_object", &[], VariantType::Nil, nil_stub),
+    ("get_object_id", &[], VariantType::Nil, nil_stub),
+    ("get_unbound_arguments_count", &[], VariantType::Nil, nil_stub),
+    ("hash", &[], VariantType::Nil, nil_stub),
+    ("is_custom", &[], VariantType::Nil, nil_stub),
+    ("is_null", &[], VariantType::Nil, nil_stub),
+    ("is_standard", &[], VariantType::Nil, nil_stub),
+    ("is_valid", &[], VariantType::Nil, nil_stub),
+    ("rpc", &[], VariantType::Nil, nil_stub),
+    ("rpc_id", &[], VariantType::Nil, nil_stub),
+    ("unbind", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_118_ROWS: &[Row] = &[
+];
+const SCAFFOLD_119_ROWS: &[Row] = &[
+    ("get_fov", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_120_ROWS: &[Row] = &[
+];
+const SCAFFOLD_121_ROWS: &[Row] = &[
+    ("_activate_feed", &[], VariantType::Nil, nil_stub),
+    ("_deactivate_feed", &[], VariantType::Nil, nil_stub),
+    ("_get_formats", &[], VariantType::Nil, nil_stub),
+    ("_set_format", &[], VariantType::Nil, nil_stub),
+    ("get_datatype", &[], VariantType::Nil, nil_stub),
+    ("get_id", &[], VariantType::Nil, nil_stub),
+    ("get_name", &[], VariantType::Nil, nil_stub),
+    ("get_position", &[], VariantType::Nil, nil_stub),
+    ("get_texture_tex_id", &[], VariantType::Nil, nil_stub),
+    ("set_external", &[], VariantType::Nil, nil_stub),
+    ("set_format", &[], VariantType::Nil, nil_stub),
+    ("set_name", &[], VariantType::Nil, nil_stub),
+    ("set_position", &[], VariantType::Nil, nil_stub),
+    ("set_rgb_image", &[], VariantType::Nil, nil_stub),
+    ("set_ycbcr_image", &[], VariantType::Nil, nil_stub),
+    ("set_ycbcr_images", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_122_ROWS: &[Row] = &[
+    ("add_feed", &[], VariantType::Nil, nil_stub),
+    ("feeds", &[], VariantType::Nil, nil_stub),
+    ("get_feed", &[], VariantType::Nil, nil_stub),
+    ("get_feed_count", &[], VariantType::Nil, nil_stub),
+    ("remove_feed", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_123_ROWS: &[Row] = &[
+];
+const SCAFFOLD_124_ROWS: &[Row] = &[
+];
+const SCAFFOLD_125_ROWS: &[Row] = &[
+];
+const SCAFFOLD_126_ROWS: &[Row] = &[
+];
+const SCAFFOLD_127_ROWS: &[Row] = &[
+];
+const SCAFFOLD_128_ROWS: &[Row] = &[
+    ("get_end_bone", &[], VariantType::Nil, nil_stub),
+    ("get_end_bone_direction", &[], VariantType::Nil, nil_stub),
+    ("get_end_bone_length", &[], VariantType::Nil, nil_stub),
+    ("get_end_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_joint_bone", &[], VariantType::Nil, nil_stub),
+    ("get_joint_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_joint_count", &[], VariantType::Nil, nil_stub),
+    ("get_root_bone", &[], VariantType::Nil, nil_stub),
+    ("get_root_bone_name", &[], VariantType::Nil, nil_stub),
+    ("is_end_bone_extended", &[], VariantType::Nil, nil_stub),
+    ("set_end_bone", &[], VariantType::Nil, nil_stub),
+    ("set_end_bone_direction", &[], VariantType::Nil, nil_stub),
+    ("set_end_bone_length", &[], VariantType::Nil, nil_stub),
+    ("set_end_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_extend_end_bone", &[], VariantType::Nil, nil_stub),
+    ("set_root_bone", &[], VariantType::Nil, nil_stub),
+    ("set_root_bone_name", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_129_ROWS: &[Row] = &[
+];
+const SCAFFOLD_130_ROWS: &[Row] = &[
+];
+const SCAFFOLD_131_ROWS: &[Row] = &[
+];
+const SCAFFOLD_132_ROWS: &[Row] = &[
+    ("_confirm_code_completion", &[], VariantType::Nil, nil_stub),
+    ("_filter_code_completion_candidates", &[], VariantType::Nil, nil_stub),
+    ("_request_code_completion", &[], VariantType::Nil, nil_stub),
+    ("add_auto_brace_completion_pair", &[], VariantType::Nil, nil_stub),
+    ("add_code_completion_option", &[], VariantType::Nil, nil_stub),
+    ("add_comment_delimiter", &[], VariantType::Nil, nil_stub),
+    ("add_string_delimiter", &[], VariantType::Nil, nil_stub),
+    ("can_fold_line", &[], VariantType::Nil, nil_stub),
+    ("cancel_code_completion", &[], VariantType::Nil, nil_stub),
+    ("clear_bookmarked_lines", &[], VariantType::Nil, nil_stub),
+    ("clear_breakpointed_lines", &[], VariantType::Nil, nil_stub),
+    ("clear_comment_delimiters", &[], VariantType::Nil, nil_stub),
+    ("clear_executing_lines", &[], VariantType::Nil, nil_stub),
+    ("clear_string_delimiters", &[], VariantType::Nil, nil_stub),
+    ("confirm_code_completion", &[], VariantType::Nil, nil_stub),
+    ("convert_indent", &[], VariantType::Nil, nil_stub),
+    ("create_code_region", &[], VariantType::Nil, nil_stub),
+    ("delete_lines", &[], VariantType::Nil, nil_stub),
+    ("do_indent", &[], VariantType::Nil, nil_stub),
+    ("duplicate_lines", &[], VariantType::Nil, nil_stub),
+    ("duplicate_selection", &[], VariantType::Nil, nil_stub),
+    ("fold_all_lines", &[], VariantType::Nil, nil_stub),
+    ("fold_line", &[], VariantType::Nil, nil_stub),
+    ("get_auto_brace_completion_close_key", &[], VariantType::Nil, nil_stub),
+    ("get_bookmarked_lines", &[], VariantType::Nil, nil_stub),
+    ("get_breakpointed_lines", &[], VariantType::Nil, nil_stub),
+    ("get_code_completion_option", &[], VariantType::Nil, nil_stub),
+    ("get_code_completion_options", &[], VariantType::Nil, nil_stub),
+    ("get_code_completion_selected_index", &[], VariantType::Nil, nil_stub),
+    ("get_code_region_end_tag", &[], VariantType::Nil, nil_stub),
+    ("get_code_region_start_tag", &[], VariantType::Nil, nil_stub),
+    ("get_delimiter_end_key", &[], VariantType::Nil, nil_stub),
+    ("get_delimiter_end_position", &[], VariantType::Nil, nil_stub),
+    ("get_delimiter_start_key", &[], VariantType::Nil, nil_stub),
+    ("get_delimiter_start_position", &[], VariantType::Nil, nil_stub),
+    ("get_executing_lines", &[], VariantType::Nil, nil_stub),
+    ("get_folded_lines", &[], VariantType::Nil, nil_stub),
+    ("get_text_for_code_completion", &[], VariantType::Nil, nil_stub),
+    ("get_text_for_symbol_lookup", &[], VariantType::Nil, nil_stub),
+    ("get_text_with_cursor_char", &[], VariantType::Nil, nil_stub),
+    ("has_auto_brace_completion_close_key", &[], VariantType::Nil, nil_stub),
+    ("has_auto_brace_completion_open_key", &[], VariantType::Nil, nil_stub),
+    ("has_comment_delimiter", &[], VariantType::Nil, nil_stub),
+    ("has_string_delimiter", &[], VariantType::Nil, nil_stub),
+    ("indent_lines", &[], VariantType::Nil, nil_stub),
+    ("is_in_comment", &[], VariantType::Nil, nil_stub),
+    ("is_in_string", &[], VariantType::Nil, nil_stub),
+    ("is_line_bookmarked", &[], VariantType::Nil, nil_stub),
+    ("is_line_breakpointed", &[], VariantType::Nil, nil_stub),
+    ("is_line_code_region_end", &[], VariantType::Nil, nil_stub),
+    ("is_line_code_region_start", &[], VariantType::Nil, nil_stub),
+    ("is_line_executing", &[], VariantType::Nil, nil_stub),
+    ("is_line_folded", &[], VariantType::Nil, nil_stub),
+    ("join_lines", &[], VariantType::Nil, nil_stub),
+    ("move_lines_down", &[], VariantType::Nil, nil_stub),
+    ("move_lines_up", &[], VariantType::Nil, nil_stub),
+    ("remove_comment_delimiter", &[], VariantType::Nil, nil_stub),
+    ("remove_string_delimiter", &[], VariantType::Nil, nil_stub),
+    ("request_code_completion", &[], VariantType::Nil, nil_stub),
+    ("set_code_completion_selected_index", &[], VariantType::Nil, nil_stub),
+    ("set_code_hint", &[], VariantType::Nil, nil_stub),
+    ("set_code_hint_draw_below", &[], VariantType::Nil, nil_stub),
+    ("set_code_region_tags", &[], VariantType::Nil, nil_stub),
+    ("set_line_as_bookmarked", &[], VariantType::Nil, nil_stub),
+    ("set_line_as_breakpoint", &[], VariantType::Nil, nil_stub),
+    ("set_line_as_executing", &[], VariantType::Nil, nil_stub),
+    ("set_symbol_lookup_word_as_valid", &[], VariantType::Nil, nil_stub),
+    ("toggle_foldable_line", &[], VariantType::Nil, nil_stub),
+    ("toggle_foldable_lines_at_carets", &[], VariantType::Nil, nil_stub),
+    ("unfold_all_lines", &[], VariantType::Nil, nil_stub),
+    ("unfold_line", &[], VariantType::Nil, nil_stub),
+    ("unindent_lines", &[], VariantType::Nil, nil_stub),
+    ("update_code_completion_options", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_133_ROWS: &[Row] = &[
+    ("add_color_region", &[], VariantType::Nil, nil_stub),
+    ("add_keyword_color", &[], VariantType::Nil, nil_stub),
+    ("add_member_keyword_color", &[], VariantType::Nil, nil_stub),
+    ("clear_color_regions", &[], VariantType::Nil, nil_stub),
+    ("clear_keyword_colors", &[], VariantType::Nil, nil_stub),
+    ("clear_member_keyword_colors", &[], VariantType::Nil, nil_stub),
+    ("get_keyword_color", &[], VariantType::Nil, nil_stub),
+    ("get_member_keyword_color", &[], VariantType::Nil, nil_stub),
+    ("has_color_region", &[], VariantType::Nil, nil_stub),
+    ("has_keyword_color", &[], VariantType::Nil, nil_stub),
+    ("has_member_keyword_color", &[], VariantType::Nil, nil_stub),
+    ("remove_color_region", &[], VariantType::Nil, nil_stub),
+    ("remove_keyword_color", &[], VariantType::Nil, nil_stub),
+    ("remove_member_keyword_color", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_134_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -1020,4 +1226,29 @@ pub(crate) fn register_all() {
     reg("CSGBox3D", "Object", SCAFFOLD_107_ROWS);
     reg("CSGCombiner3D", "Object", SCAFFOLD_108_ROWS);
     reg("CSGCylinder3D", "Object", SCAFFOLD_109_ROWS);
+    reg("CSGMesh3D", "Object", SCAFFOLD_110_ROWS);
+    reg("CSGPolygon3D", "Object", SCAFFOLD_111_ROWS);
+    reg("CSGPrimitive3D", "Object", SCAFFOLD_112_ROWS);
+    reg("CSGShape3D", "Object", SCAFFOLD_113_ROWS);
+    reg("CSGSphere3D", "Object", SCAFFOLD_114_ROWS);
+    reg("CSGTorus3D", "Object", SCAFFOLD_115_ROWS);
+    reg("CSharpScript", "Object", SCAFFOLD_116_ROWS);
+    reg("Callable", "Object", SCAFFOLD_117_ROWS);
+    reg("CameraAttributes", "Object", SCAFFOLD_118_ROWS);
+    reg("CameraAttributesPhysical", "Object", SCAFFOLD_119_ROWS);
+    reg("CameraAttributesPractical", "Object", SCAFFOLD_120_ROWS);
+    reg("CameraFeed", "Object", SCAFFOLD_121_ROWS);
+    reg("CameraServer", "Object", SCAFFOLD_122_ROWS);
+    reg("CameraTexture", "Object", SCAFFOLD_123_ROWS);
+    reg("CanvasGroup", "Object", SCAFFOLD_124_ROWS);
+    reg("CanvasItemMaterial", "Object", SCAFFOLD_125_ROWS);
+    reg("CanvasTexture", "Object", SCAFFOLD_126_ROWS);
+    reg("CapsuleShape3D", "Object", SCAFFOLD_127_ROWS);
+    reg("ChainIK3D", "Object", SCAFFOLD_128_ROWS);
+    reg("CharFXTransform", "Object", SCAFFOLD_129_ROWS);
+    reg("CheckBox", "Object", SCAFFOLD_130_ROWS);
+    reg("CheckButton", "Object", SCAFFOLD_131_ROWS);
+    reg("CodeEdit", "Object", SCAFFOLD_132_ROWS);
+    reg("CodeHighlighter", "Object", SCAFFOLD_133_ROWS);
+    reg("CollisionPolygon3D", "Object", SCAFFOLD_134_ROWS);
 }
