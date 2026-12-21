@@ -52557,8 +52557,10 @@
    "methods": [],
    "name": "VisualShaderNodeScreenNormalWorldSpace",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeScreenUVToSDF": {
@@ -52572,8 +52574,10 @@
    "methods": [],
    "name": "VisualShaderNodeScreenUVToSDF",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeSmoothStep": {
@@ -52598,8 +52602,10 @@
    "properties": [
     "op_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeStep": {
@@ -52624,8 +52630,10 @@
    "properties": [
     "op_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeSwitch": {
@@ -52651,8 +52659,10 @@
    "properties": [
     "op_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTexture": {
@@ -52684,8 +52694,10 @@
     "texture",
     "texture_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTexture2DArray": {
@@ -52701,8 +52713,10 @@
    "properties": [
     "texture_array"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTexture2DArrayParameter": {
@@ -52716,8 +52730,10 @@
    "methods": [],
    "name": "VisualShaderNodeTexture2DArrayParameter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTexture2DParameter": {
@@ -52731,8 +52747,10 @@
    "methods": [],
    "name": "VisualShaderNodeTexture2DParameter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTexture3D": {
@@ -52748,8 +52766,10 @@
    "properties": [
     "texture"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTexture3DParameter": {
@@ -52763,8 +52783,10 @@
    "methods": [],
    "name": "VisualShaderNodeTexture3DParameter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTextureParameter": {
@@ -52811,8 +52833,10 @@
     "texture_source",
     "texture_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTextureParameterTriplanar": {
@@ -52826,8 +52850,10 @@
    "methods": [],
    "name": "VisualShaderNodeTextureParameterTriplanar",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTextureSDF": {
@@ -52841,8 +52867,10 @@
    "methods": [],
    "name": "VisualShaderNodeTextureSDF",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTextureSDFNormal": {
@@ -52856,8 +52884,10 @@
    "methods": [],
    "name": "VisualShaderNodeTextureSDFNormal",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTransformCompose": {
@@ -52871,8 +52901,10 @@
    "methods": [],
    "name": "VisualShaderNodeTransformCompose",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTransformConstant": {
@@ -52888,8 +52920,10 @@
    "properties": [
     "constant"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTransformDecompose": {
@@ -52903,8 +52937,10 @@
    "methods": [],
    "name": "VisualShaderNodeTransformDecompose",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTransformFunc": {
@@ -52924,8 +52960,10 @@
    "properties": [
     "function"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTransformOp": {
@@ -52952,8 +52990,10 @@
    "properties": [
     "operator"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTransformParameter": {
@@ -52970,8 +53010,10 @@
     "default_value",
     "default_value_enabled"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeTransformVecMult": {
@@ -52993,8 +53035,10 @@
    "properties": [
     "operator"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeUIntConstant": {
@@ -53010,8 +53054,10 @@
    "properties": [
     "constant"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeUIntFunc": {
@@ -53031,8 +53077,10 @@
    "properties": [
     "function"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeUIntOp": {
@@ -53062,8 +53110,10 @@
    "properties": [
     "operator"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeUIntParameter": {

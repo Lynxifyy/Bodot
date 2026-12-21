@@ -9670,6 +9670,56 @@ const SCAFFOLD_833_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_834_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_835_ROWS: &[Row] = &[
+];
+const SCAFFOLD_836_ROWS: &[Row] = &[
+];
+const SCAFFOLD_837_ROWS: &[Row] = &[
+];
+const SCAFFOLD_838_ROWS: &[Row] = &[
+];
+const SCAFFOLD_839_ROWS: &[Row] = &[
+];
+const SCAFFOLD_840_ROWS: &[Row] = &[
+];
+const SCAFFOLD_841_ROWS: &[Row] = &[
+];
+const SCAFFOLD_842_ROWS: &[Row] = &[
+];
+const SCAFFOLD_843_ROWS: &[Row] = &[
+];
+const SCAFFOLD_844_ROWS: &[Row] = &[
+];
+const SCAFFOLD_845_ROWS: &[Row] = &[
+];
+const SCAFFOLD_846_ROWS: &[Row] = &[
+];
+const SCAFFOLD_847_ROWS: &[Row] = &[
+];
+const SCAFFOLD_848_ROWS: &[Row] = &[
+];
+const SCAFFOLD_849_ROWS: &[Row] = &[
+];
+const SCAFFOLD_850_ROWS: &[Row] = &[
+];
+const SCAFFOLD_851_ROWS: &[Row] = &[
+];
+const SCAFFOLD_852_ROWS: &[Row] = &[
+];
+const SCAFFOLD_853_ROWS: &[Row] = &[
+];
+const SCAFFOLD_854_ROWS: &[Row] = &[
+];
+const SCAFFOLD_855_ROWS: &[Row] = &[
+];
+const SCAFFOLD_856_ROWS: &[Row] = &[
+];
+const SCAFFOLD_857_ROWS: &[Row] = &[
+];
+const SCAFFOLD_858_ROWS: &[Row] = &[
+];
+const SCAFFOLD_859_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -10507,4 +10557,29 @@ pub(crate) fn register_all() {
     reg("VisualShaderNodeSDFRaymarch", "Object", SCAFFOLD_832_ROWS);
     reg("VisualShaderNodeSDFToScreenUV", "Object", SCAFFOLD_833_ROWS);
     reg("VisualShaderNodeSample3D", "Object", SCAFFOLD_834_ROWS);
+    reg("VisualShaderNodeScreenNormalWorldSpace", "Object", SCAFFOLD_835_ROWS);
+    reg("VisualShaderNodeScreenUVToSDF", "Object", SCAFFOLD_836_ROWS);
+    reg("VisualShaderNodeSmoothStep", "Object", SCAFFOLD_837_ROWS);
+    reg("VisualShaderNodeStep", "Object", SCAFFOLD_838_ROWS);
+    reg("VisualShaderNodeSwitch", "Object", SCAFFOLD_839_ROWS);
+    reg("VisualShaderNodeTexture", "Object", SCAFFOLD_840_ROWS);
+    reg("VisualShaderNodeTexture2DArray", "Object", SCAFFOLD_841_ROWS);
+    reg("VisualShaderNodeTexture2DArrayParameter", "Object", SCAFFOLD_842_ROWS);
+    reg("VisualShaderNodeTexture2DParameter", "Object", SCAFFOLD_843_ROWS);
+    reg("VisualShaderNodeTexture3D", "Object", SCAFFOLD_844_ROWS);
+    reg("VisualShaderNodeTexture3DParameter", "Object", SCAFFOLD_845_ROWS);
+    reg("VisualShaderNodeTextureParameter", "Object", SCAFFOLD_846_ROWS);
+    reg("VisualShaderNodeTextureParameterTriplanar", "Object", SCAFFOLD_847_ROWS);
+    reg("VisualShaderNodeTextureSDF", "Object", SCAFFOLD_848_ROWS);
+    reg("VisualShaderNodeTextureSDFNormal", "Object", SCAFFOLD_849_ROWS);
+    reg("VisualShaderNodeTransformCompose", "Object", SCAFFOLD_850_ROWS);
+    reg("VisualShaderNodeTransformConstant", "Object", SCAFFOLD_851_ROWS);
+    reg("VisualShaderNodeTransformDecompose", "Object", SCAFFOLD_852_ROWS);
+    reg("VisualShaderNodeTransformFunc", "Object", SCAFFOLD_853_ROWS);
+    reg("VisualShaderNodeTransformOp", "Object", SCAFFOLD_854_ROWS);
+    reg("VisualShaderNodeTransformParameter", "Object", SCAFFOLD_855_ROWS);
+    reg("VisualShaderNodeTransformVecMult", "Object", SCAFFOLD_856_ROWS);
+    reg("VisualShaderNodeUIntConstant", "Object", SCAFFOLD_857_ROWS);
+    reg("VisualShaderNodeUIntFunc", "Object", SCAFFOLD_858_ROWS);
+    reg("VisualShaderNodeUIntOp", "Object", SCAFFOLD_859_ROWS);
 }
