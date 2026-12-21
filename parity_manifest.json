@@ -41546,8 +41546,20 @@
     "enabled",
     "execution_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_draw_editor_gizmo",
+    "_execute",
+    "_setup_modification",
+    "clamp_angle",
+    "get_editor_draw_gizmo",
+    "get_is_setup",
+    "get_modification_stack",
+    "set_editor_draw_gizmo",
+    "set_is_setup"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModification2DCCDIK": {
@@ -41580,8 +41592,25 @@
     "target_nodepath",
     "tip_nodepath"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_ccdik_joint_bone2d_node",
+    "get_ccdik_joint_bone_index",
+    "get_ccdik_joint_constraint_angle_invert",
+    "get_ccdik_joint_constraint_angle_max",
+    "get_ccdik_joint_constraint_angle_min",
+    "get_ccdik_joint_enable_constraint",
+    "get_ccdik_joint_rotate_from_joint",
+    "set_ccdik_joint_bone2d_node",
+    "set_ccdik_joint_bone_index",
+    "set_ccdik_joint_constraint_angle_invert",
+    "set_ccdik_joint_constraint_angle_max",
+    "set_ccdik_joint_constraint_angle_min",
+    "set_ccdik_joint_enable_constraint",
+    "set_ccdik_joint_rotate_from_joint"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModification2DFABRIK": {
@@ -41607,8 +41636,19 @@
     "fabrik_data_chain_length",
     "target_nodepath"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_fabrik_joint_bone2d_node",
+    "get_fabrik_joint_bone_index",
+    "get_fabrik_joint_magnet_position",
+    "get_fabrik_joint_use_target_rotation",
+    "set_fabrik_joint_bone2d_node",
+    "set_fabrik_joint_bone_index",
+    "set_fabrik_joint_magnet_position",
+    "set_fabrik_joint_use_target_rotation"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModification2DJiggle": {
@@ -41652,8 +41692,32 @@
     "target_nodepath",
     "use_gravity"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_collision_mask",
+    "get_jiggle_joint_bone2d_node",
+    "get_jiggle_joint_bone_index",
+    "get_jiggle_joint_damping",
+    "get_jiggle_joint_gravity",
+    "get_jiggle_joint_mass",
+    "get_jiggle_joint_override",
+    "get_jiggle_joint_stiffness",
+    "get_jiggle_joint_use_gravity",
+    "get_use_colliders",
+    "reset",
+    "set_collision_mask",
+    "set_jiggle_joint_bone2d_node",
+    "set_jiggle_joint_bone_index",
+    "set_jiggle_joint_damping",
+    "set_jiggle_joint_gravity",
+    "set_jiggle_joint_mass",
+    "set_jiggle_joint_override",
+    "set_jiggle_joint_stiffness",
+    "set_jiggle_joint_use_gravity",
+    "set_use_colliders"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModification2DLookAt": {
@@ -41682,8 +41746,21 @@
     "bone_index",
     "target_nodepath"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_additional_rotation",
+    "get_constraint_angle_invert",
+    "get_constraint_angle_max",
+    "get_constraint_angle_min",
+    "get_enable_constraint",
+    "set_additional_rotation",
+    "set_constraint_angle_invert",
+    "set_constraint_angle_max",
+    "set_constraint_angle_min",
+    "set_enable_constraint"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModification2DPhysicalBones": {
@@ -41705,8 +41782,16 @@
    "properties": [
     "physical_bone_chain_length"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "fetch_physical_bones",
+    "get_physical_bone_node",
+    "set_physical_bone_node",
+    "start_simulation",
+    "stop_simulation"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModification2DStackHolder": {
@@ -41723,8 +41808,13 @@
    ],
    "name": "SkeletonModification2DStackHolder",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_held_modification_stack",
+    "set_held_modification_stack"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModification2DTwoBoneIK": {
@@ -41752,8 +41842,19 @@
     "target_minimum_distance",
     "target_nodepath"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_joint_one_bone2d_node",
+    "get_joint_one_bone_idx",
+    "get_joint_two_bone2d_node",
+    "get_joint_two_bone_idx",
+    "set_joint_one_bone2d_node",
+    "set_joint_one_bone_idx",
+    "set_joint_two_bone2d_node",
+    "set_joint_two_bone_idx"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModificationStack2D": {
@@ -41781,8 +41882,20 @@
     "modification_count",
     "strength"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_modification",
+    "delete_modification",
+    "enable_all_modifications",
+    "execute",
+    "get_is_setup",
+    "get_modification",
+    "get_skeleton",
+    "set_modification",
+    "setup"
+   ],
    "subsystem": "scene"
   },
   "SkeletonModifier3D": {
@@ -41832,10 +41945,18 @@
     "active",
     "influence"
    ],
+   "scaffolded": true,
    "signals": [
     "modification_processed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_process_modification",
+    "_process_modification_with_delta",
+    "_skeleton_changed",
+    "_validate_bone_names",
+    "get_skeleton"
+   ],
    "subsystem": "scene"
   },
   "SkeletonProfile": {
@@ -41880,10 +42001,34 @@
     "root_bone",
     "scale_base_bone"
    ],
+   "scaffolded": true,
    "signals": [
     "profile_updated"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "find_bone",
+    "get_bone_name",
+    "get_bone_parent",
+    "get_bone_tail",
+    "get_group",
+    "get_group_name",
+    "get_handle_offset",
+    "get_reference_pose",
+    "get_tail_direction",
+    "get_texture",
+    "is_required",
+    "set_bone_name",
+    "set_bone_parent",
+    "set_bone_tail",
+    "set_group",
+    "set_group_name",
+    "set_handle_offset",
+    "set_reference_pose",
+    "set_required",
+    "set_tail_direction",
+    "set_texture"
+   ],
    "subsystem": "scene"
   },
   "SkeletonProfileHumanoid": {
@@ -41902,8 +42047,10 @@
     "root_bone",
     "scale_base_bone"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Skin": {
@@ -41929,8 +42076,22 @@
    ],
    "name": "Skin",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_bind",
+    "add_named_bind",
+    "clear_binds",
+    "get_bind_bone",
+    "get_bind_count",
+    "get_bind_name",
+    "get_bind_pose",
+    "set_bind_bone",
+    "set_bind_count",
+    "set_bind_name",
+    "set_bind_pose"
+   ],
    "subsystem": "scene"
   },
   "SkinReference": {
@@ -41947,8 +42108,13 @@
    ],
    "name": "SkinReference",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_skeleton",
+    "get_skin"
+   ],
    "subsystem": "scene"
   },
   "Sky": {
@@ -41979,8 +42145,10 @@
     "radiance_size",
     "sky_material"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Slider": {
@@ -42007,11 +42175,13 @@
     "ticks_on_borders",
     "ticks_position"
    ],
+   "scaffolded": true,
    "signals": [
     "drag_ended",
     "drag_started"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "SliderJoint3D": {
@@ -42123,8 +42293,15 @@
    ],
    "name": "SocketServer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "is_connection_available",
+    "is_listening",
+    "stop",
+    "take_socket_connection"
+   ],
    "subsystem": "core"
   },
   "SoftBody3D": {
@@ -42209,8 +42386,10 @@
    "properties": [
     "radius"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "SphereShape3D": {
@@ -42226,8 +42405,10 @@
    "properties": [
     "radius"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "SpinBox": {
@@ -42258,8 +42439,13 @@
     "suffix",
     "update_on_text_changed"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "apply",
+    "get_line_edit"
+   ],
    "subsystem": "scene"
   },
   "SplineIK3D": {
@@ -42284,8 +42470,19 @@
    "properties": [
     "setting_count"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_path_3d",
+    "get_tilt_fade_in",
+    "get_tilt_fade_out",
+    "is_tilt_enabled",
+    "set_path_3d",
+    "set_tilt_enabled",
+    "set_tilt_fade_in",
+    "set_tilt_fade_out"
+   ],
    "subsystem": "scene"
   },
   "SplitContainer": {
@@ -42320,12 +42517,18 @@
     "touch_dragger_enabled",
     "vertical"
    ],
+   "scaffolded": true,
    "signals": [
     "drag_ended",
     "drag_started",
     "dragged"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "clamp_split_offset",
+    "get_drag_area_control",
+    "get_drag_area_controls"
+   ],
    "subsystem": "scene"
   },
   "SpotLight3D": {
@@ -42395,8 +42598,12 @@
     "position_offset",
     "rotation_offset"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_skeleton"
+   ],
    "subsystem": "scene"
   },
   "SpringBoneCollisionCapsule3D": {
@@ -42415,8 +42622,10 @@
     "mid_height",
     "radius"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "SpringBoneCollisionPlane3D": {
@@ -42430,8 +42639,10 @@
    "methods": [],
    "name": "SpringBoneCollisionPlane3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "SpringBoneCollisionSphere3D": {

@@ -6971,6 +6971,199 @@ const SCAFFOLD_634_ROWS: &[Row] = &[
     ("start", &[], VariantType::Nil, nil_stub),
     ("stop", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_635_ROWS: &[Row] = &[
+    ("_draw_editor_gizmo", &[], VariantType::Nil, nil_stub),
+    ("_execute", &[], VariantType::Nil, nil_stub),
+    ("_setup_modification", &[], VariantType::Nil, nil_stub),
+    ("clamp_angle", &[], VariantType::Nil, nil_stub),
+    ("get_editor_draw_gizmo", &[], VariantType::Nil, nil_stub),
+    ("get_is_setup", &[], VariantType::Nil, nil_stub),
+    ("get_modification_stack", &[], VariantType::Nil, nil_stub),
+    ("set_editor_draw_gizmo", &[], VariantType::Nil, nil_stub),
+    ("set_is_setup", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_636_ROWS: &[Row] = &[
+    ("get_ccdik_joint_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("get_ccdik_joint_bone_index", &[], VariantType::Nil, nil_stub),
+    ("get_ccdik_joint_constraint_angle_invert", &[], VariantType::Nil, nil_stub),
+    ("get_ccdik_joint_constraint_angle_max", &[], VariantType::Nil, nil_stub),
+    ("get_ccdik_joint_constraint_angle_min", &[], VariantType::Nil, nil_stub),
+    ("get_ccdik_joint_enable_constraint", &[], VariantType::Nil, nil_stub),
+    ("get_ccdik_joint_rotate_from_joint", &[], VariantType::Nil, nil_stub),
+    ("set_ccdik_joint_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("set_ccdik_joint_bone_index", &[], VariantType::Nil, nil_stub),
+    ("set_ccdik_joint_constraint_angle_invert", &[], VariantType::Nil, nil_stub),
+    ("set_ccdik_joint_constraint_angle_max", &[], VariantType::Nil, nil_stub),
+    ("set_ccdik_joint_constraint_angle_min", &[], VariantType::Nil, nil_stub),
+    ("set_ccdik_joint_enable_constraint", &[], VariantType::Nil, nil_stub),
+    ("set_ccdik_joint_rotate_from_joint", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_637_ROWS: &[Row] = &[
+    ("get_fabrik_joint_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("get_fabrik_joint_bone_index", &[], VariantType::Nil, nil_stub),
+    ("get_fabrik_joint_magnet_position", &[], VariantType::Nil, nil_stub),
+    ("get_fabrik_joint_use_target_rotation", &[], VariantType::Nil, nil_stub),
+    ("set_fabrik_joint_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("set_fabrik_joint_bone_index", &[], VariantType::Nil, nil_stub),
+    ("set_fabrik_joint_magnet_position", &[], VariantType::Nil, nil_stub),
+    ("set_fabrik_joint_use_target_rotation", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_638_ROWS: &[Row] = &[
+    ("get_collision_mask", &[], VariantType::Nil, nil_stub),
+    ("get_jiggle_joint_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("get_jiggle_joint_bone_index", &[], VariantType::Nil, nil_stub),
+    ("get_jiggle_joint_damping", &[], VariantType::Nil, nil_stub),
+    ("get_jiggle_joint_gravity", &[], VariantType::Nil, nil_stub),
+    ("get_jiggle_joint_mass", &[], VariantType::Nil, nil_stub),
+    ("get_jiggle_joint_override", &[], VariantType::Nil, nil_stub),
+    ("get_jiggle_joint_stiffness", &[], VariantType::Nil, nil_stub),
+    ("get_jiggle_joint_use_gravity", &[], VariantType::Nil, nil_stub),
+    ("get_use_colliders", &[], VariantType::Nil, nil_stub),
+    ("reset", &[], VariantType::Nil, nil_stub),
+    ("set_collision_mask", &[], VariantType::Nil, nil_stub),
+    ("set_jiggle_joint_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("set_jiggle_joint_bone_index", &[], VariantType::Nil, nil_stub),
+    ("set_jiggle_joint_damping", &[], VariantType::Nil, nil_stub),
+    ("set_jiggle_joint_gravity", &[], VariantType::Nil, nil_stub),
+    ("set_jiggle_joint_mass", &[], VariantType::Nil, nil_stub),
+    ("set_jiggle_joint_override", &[], VariantType::Nil, nil_stub),
+    ("set_jiggle_joint_stiffness", &[], VariantType::Nil, nil_stub),
+    ("set_jiggle_joint_use_gravity", &[], VariantType::Nil, nil_stub),
+    ("set_use_colliders", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_639_ROWS: &[Row] = &[
+    ("get_additional_rotation", &[], VariantType::Nil, nil_stub),
+    ("get_constraint_angle_invert", &[], VariantType::Nil, nil_stub),
+    ("get_constraint_angle_max", &[], VariantType::Nil, nil_stub),
+    ("get_constraint_angle_min", &[], VariantType::Nil, nil_stub),
+    ("get_enable_constraint", &[], VariantType::Nil, nil_stub),
+    ("set_additional_rotation", &[], VariantType::Nil, nil_stub),
+    ("set_constraint_angle_invert", &[], VariantType::Nil, nil_stub),
+    ("set_constraint_angle_max", &[], VariantType::Nil, nil_stub),
+    ("set_constraint_angle_min", &[], VariantType::Nil, nil_stub),
+    ("set_enable_constraint", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_640_ROWS: &[Row] = &[
+    ("fetch_physical_bones", &[], VariantType::Nil, nil_stub),
+    ("get_physical_bone_node", &[], VariantType::Nil, nil_stub),
+    ("set_physical_bone_node", &[], VariantType::Nil, nil_stub),
+    ("start_simulation", &[], VariantType::Nil, nil_stub),
+    ("stop_simulation", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_641_ROWS: &[Row] = &[
+    ("get_held_modification_stack", &[], VariantType::Nil, nil_stub),
+    ("set_held_modification_stack", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_642_ROWS: &[Row] = &[
+    ("get_joint_one_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("get_joint_one_bone_idx", &[], VariantType::Nil, nil_stub),
+    ("get_joint_two_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("get_joint_two_bone_idx", &[], VariantType::Nil, nil_stub),
+    ("set_joint_one_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("set_joint_one_bone_idx", &[], VariantType::Nil, nil_stub),
+    ("set_joint_two_bone2d_node", &[], VariantType::Nil, nil_stub),
+    ("set_joint_two_bone_idx", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_643_ROWS: &[Row] = &[
+    ("add_modification", &[], VariantType::Nil, nil_stub),
+    ("delete_modification", &[], VariantType::Nil, nil_stub),
+    ("enable_all_modifications", &[], VariantType::Nil, nil_stub),
+    ("execute", &[], VariantType::Nil, nil_stub),
+    ("get_is_setup", &[], VariantType::Nil, nil_stub),
+    ("get_modification", &[], VariantType::Nil, nil_stub),
+    ("get_skeleton", &[], VariantType::Nil, nil_stub),
+    ("set_modification", &[], VariantType::Nil, nil_stub),
+    ("setup", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_644_ROWS: &[Row] = &[
+    ("_process_modification", &[], VariantType::Nil, nil_stub),
+    ("_process_modification_with_delta", &[], VariantType::Nil, nil_stub),
+    ("_skeleton_changed", &[], VariantType::Nil, nil_stub),
+    ("_validate_bone_names", &[], VariantType::Nil, nil_stub),
+    ("get_skeleton", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_645_ROWS: &[Row] = &[
+    ("find_bone", &[], VariantType::Nil, nil_stub),
+    ("get_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_bone_parent", &[], VariantType::Nil, nil_stub),
+    ("get_bone_tail", &[], VariantType::Nil, nil_stub),
+    ("get_group", &[], VariantType::Nil, nil_stub),
+    ("get_group_name", &[], VariantType::Nil, nil_stub),
+    ("get_handle_offset", &[], VariantType::Nil, nil_stub),
+    ("get_reference_pose", &[], VariantType::Nil, nil_stub),
+    ("get_tail_direction", &[], VariantType::Nil, nil_stub),
+    ("get_texture", &[], VariantType::Nil, nil_stub),
+    ("is_required", &[], VariantType::Nil, nil_stub),
+    ("set_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_bone_parent", &[], VariantType::Nil, nil_stub),
+    ("set_bone_tail", &[], VariantType::Nil, nil_stub),
+    ("set_group", &[], VariantType::Nil, nil_stub),
+    ("set_group_name", &[], VariantType::Nil, nil_stub),
+    ("set_handle_offset", &[], VariantType::Nil, nil_stub),
+    ("set_reference_pose", &[], VariantType::Nil, nil_stub),
+    ("set_required", &[], VariantType::Nil, nil_stub),
+    ("set_tail_direction", &[], VariantType::Nil, nil_stub),
+    ("set_texture", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_646_ROWS: &[Row] = &[
+];
+const SCAFFOLD_647_ROWS: &[Row] = &[
+    ("add_bind", &[], VariantType::Nil, nil_stub),
+    ("add_named_bind", &[], VariantType::Nil, nil_stub),
+    ("clear_binds", &[], VariantType::Nil, nil_stub),
+    ("get_bind_bone", &[], VariantType::Nil, nil_stub),
+    ("get_bind_count", &[], VariantType::Nil, nil_stub),
+    ("get_bind_name", &[], VariantType::Nil, nil_stub),
+    ("get_bind_pose", &[], VariantType::Nil, nil_stub),
+    ("set_bind_bone", &[], VariantType::Nil, nil_stub),
+    ("set_bind_count", &[], VariantType::Nil, nil_stub),
+    ("set_bind_name", &[], VariantType::Nil, nil_stub),
+    ("set_bind_pose", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_648_ROWS: &[Row] = &[
+    ("get_skeleton", &[], VariantType::Nil, nil_stub),
+    ("get_skin", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_649_ROWS: &[Row] = &[
+];
+const SCAFFOLD_650_ROWS: &[Row] = &[
+];
+const SCAFFOLD_651_ROWS: &[Row] = &[
+    ("is_connection_available", &[], VariantType::Nil, nil_stub),
+    ("is_listening", &[], VariantType::Nil, nil_stub),
+    ("stop", &[], VariantType::Nil, nil_stub),
+    ("take_socket_connection", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_652_ROWS: &[Row] = &[
+];
+const SCAFFOLD_653_ROWS: &[Row] = &[
+];
+const SCAFFOLD_654_ROWS: &[Row] = &[
+    ("apply", &[], VariantType::Nil, nil_stub),
+    ("get_line_edit", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_655_ROWS: &[Row] = &[
+    ("get_path_3d", &[], VariantType::Nil, nil_stub),
+    ("get_tilt_fade_in", &[], VariantType::Nil, nil_stub),
+    ("get_tilt_fade_out", &[], VariantType::Nil, nil_stub),
+    ("is_tilt_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_path_3d", &[], VariantType::Nil, nil_stub),
+    ("set_tilt_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_tilt_fade_in", &[], VariantType::Nil, nil_stub),
+    ("set_tilt_fade_out", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_656_ROWS: &[Row] = &[
+    ("clamp_split_offset", &[], VariantType::Nil, nil_stub),
+    ("get_drag_area_control", &[], VariantType::Nil, nil_stub),
+    ("get_drag_area_controls", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_657_ROWS: &[Row] = &[
+    ("get_skeleton", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_658_ROWS: &[Row] = &[
+];
+const SCAFFOLD_659_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -7608,4 +7801,29 @@ pub(crate) fn register_all() {
     reg("Skeleton2D", "Object", SCAFFOLD_632_ROWS);
     reg("Skeleton3D", "Object", SCAFFOLD_633_ROWS);
     reg("SkeletonIK3D", "Object", SCAFFOLD_634_ROWS);
+    reg("SkeletonModification2D", "Object", SCAFFOLD_635_ROWS);
+    reg("SkeletonModification2DCCDIK", "Object", SCAFFOLD_636_ROWS);
+    reg("SkeletonModification2DFABRIK", "Object", SCAFFOLD_637_ROWS);
+    reg("SkeletonModification2DJiggle", "Object", SCAFFOLD_638_ROWS);
+    reg("SkeletonModification2DLookAt", "Object", SCAFFOLD_639_ROWS);
+    reg("SkeletonModification2DPhysicalBones", "Object", SCAFFOLD_640_ROWS);
+    reg("SkeletonModification2DStackHolder", "Object", SCAFFOLD_641_ROWS);
+    reg("SkeletonModification2DTwoBoneIK", "Object", SCAFFOLD_642_ROWS);
+    reg("SkeletonModificationStack2D", "Object", SCAFFOLD_643_ROWS);
+    reg("SkeletonModifier3D", "Object", SCAFFOLD_644_ROWS);
+    reg("SkeletonProfile", "Object", SCAFFOLD_645_ROWS);
+    reg("SkeletonProfileHumanoid", "Object", SCAFFOLD_646_ROWS);
+    reg("Skin", "Object", SCAFFOLD_647_ROWS);
+    reg("SkinReference", "Object", SCAFFOLD_648_ROWS);
+    reg("Sky", "Object", SCAFFOLD_649_ROWS);
+    reg("Slider", "Object", SCAFFOLD_650_ROWS);
+    reg("SocketServer", "Object", SCAFFOLD_651_ROWS);
+    reg("SphereOccluder3D", "Object", SCAFFOLD_652_ROWS);
+    reg("SphereShape3D", "Object", SCAFFOLD_653_ROWS);
+    reg("SpinBox", "Object", SCAFFOLD_654_ROWS);
+    reg("SplineIK3D", "Object", SCAFFOLD_655_ROWS);
+    reg("SplitContainer", "Object", SCAFFOLD_656_ROWS);
+    reg("SpringBoneCollision3D", "Object", SCAFFOLD_657_ROWS);
+    reg("SpringBoneCollisionCapsule3D", "Object", SCAFFOLD_658_ROWS);
+    reg("SpringBoneCollisionPlane3D", "Object", SCAFFOLD_659_ROWS);
 }
