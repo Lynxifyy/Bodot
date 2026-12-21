@@ -26638,8 +26638,62 @@
    ],
    "name": "OpenXRExtensionWrapper",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_camera_offsets",
+    "_get_camera_projections",
+    "_get_composition_layer",
+    "_get_composition_layer_count",
+    "_get_composition_layer_order",
+    "_get_requested_extensions",
+    "_get_suggested_tracker_names",
+    "_get_viewport_composition_layer_extension_properties",
+    "_get_viewport_composition_layer_extension_property_defaults",
+    "_on_before_instance_created",
+    "_on_event_polled",
+    "_on_instance_created",
+    "_on_instance_destroyed",
+    "_on_main_swapchains_created",
+    "_on_post_draw_viewport",
+    "_on_pre_draw_viewport",
+    "_on_pre_render",
+    "_on_process",
+    "_on_register_metadata",
+    "_on_session_created",
+    "_on_session_destroyed",
+    "_on_state_exiting",
+    "_on_state_focused",
+    "_on_state_idle",
+    "_on_state_loss_pending",
+    "_on_state_ready",
+    "_on_state_stopping",
+    "_on_state_synchronized",
+    "_on_state_visible",
+    "_on_sync_actions",
+    "_on_viewport_composition_layer_destroyed",
+    "_prepare_view_configuration",
+    "_print_view_configuration_info",
+    "_set_android_surface_swapchain_create_info_and_get_next_pointer",
+    "_set_frame_end_info_and_get_next_pointer",
+    "_set_frame_wait_info_and_get_next_pointer",
+    "_set_hand_joint_locations_and_get_next_pointer",
+    "_set_instance_create_info_and_get_next_pointer",
+    "_set_projection_layer_and_get_next_pointer",
+    "_set_projection_views_and_get_next_pointer",
+    "_set_reference_space_create_info_and_get_next_pointer",
+    "_set_session_create_and_get_next_pointer",
+    "_set_spatial_container_create_info_and_get_next_pointer",
+    "_set_spatial_container_views_locate_info_and_get_next_pointer",
+    "_set_swapchain_create_info_and_get_next_pointer",
+    "_set_system_properties_and_get_next_pointer",
+    "_set_view_configuration_and_get_next_pointer",
+    "_set_view_locate_info_and_get_next_pointer",
+    "_set_viewport_composition_layer_and_get_next_pointer",
+    "get_openxr_api",
+    "register_extension_wrapper"
+   ],
    "subsystem": "modules"
   },
   "OpenXRExtensionWrapperExtension": {
@@ -26653,8 +26707,10 @@
    "methods": [],
    "name": "OpenXRExtensionWrapperExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRFoveatedInsetViewport": {
@@ -26674,8 +26730,13 @@
     "process_priority",
     "render_target_update_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_xr_camera3d",
+    "get_xr_origin3d"
+   ],
    "subsystem": "modules"
   },
   "OpenXRFrameSynthesisExtension": {
@@ -26695,8 +26756,13 @@
     "enabled",
     "relax_frame_interval"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "is_available",
+    "skip_next_frame"
+   ],
    "subsystem": "modules"
   },
   "OpenXRFutureExtension": {
@@ -26714,8 +26780,14 @@
    ],
    "name": "OpenXRFutureExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "cancel_future",
+    "is_active",
+    "register_future"
+   ],
    "subsystem": "modules"
   },
   "OpenXRFutureResult": {
@@ -26739,10 +26811,18 @@
    ],
    "name": "OpenXRFutureResult",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "completed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "cancel_future",
+    "get_future",
+    "get_result_value",
+    "get_status",
+    "set_result_value"
+   ],
    "subsystem": "modules"
   },
   "OpenXRHand": {
@@ -26775,8 +26855,10 @@
     "motion_range",
     "skeleton_rig"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRHapticBase": {
@@ -26790,8 +26872,10 @@
    "methods": [],
    "name": "OpenXRHapticBase",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRHapticVibration": {
@@ -26809,8 +26893,10 @@
     "duration",
     "frequency"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRIPBinding": {
@@ -26836,8 +26922,17 @@
     "binding_path",
     "paths"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_path",
+    "get_binding_modifier",
+    "get_binding_modifier_count",
+    "get_path_count",
+    "has_path",
+    "remove_path"
+   ],
    "subsystem": "modules"
   },
   "OpenXRIPBindingModifier": {
@@ -26851,8 +26946,10 @@
    "methods": [],
    "name": "OpenXRIPBindingModifier",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRInteractionProfile": {
@@ -26875,8 +26972,15 @@
     "bindings",
     "interaction_profile_path"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_binding",
+    "get_binding_count",
+    "get_binding_modifier",
+    "get_binding_modifier_count"
+   ],
    "subsystem": "modules"
   },
   "OpenXRInteractionProfileEditor": {
@@ -26890,8 +26994,10 @@
    "methods": [],
    "name": "OpenXRInteractionProfileEditor",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRInteractionProfileEditorBase": {
@@ -26907,8 +27013,12 @@
    ],
    "name": "OpenXRInteractionProfileEditorBase",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "setup"
+   ],
    "subsystem": "modules"
   },
   "OpenXRInteractionProfileMetadata": {
@@ -26928,8 +27038,16 @@
    ],
    "name": "OpenXRInteractionProfileMetadata",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "register_interaction_profile",
+    "register_io_path",
+    "register_path_rename",
+    "register_profile_rename",
+    "register_top_level_path"
+   ],
    "subsystem": "modules"
   },
   "OpenXRInterface": {
@@ -27045,6 +27163,7 @@
     "vrs_min_radius",
     "vrs_strength"
    ],
+   "scaffolded": true,
    "signals": [
     "cpu_level_changed",
     "gpu_level_changed",
@@ -27060,6 +27179,32 @@
     "user_presence_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_action_sets",
+    "get_active_view_configuration",
+    "get_available_display_refresh_rates",
+    "get_hand_joint_angular_velocity",
+    "get_hand_joint_flags",
+    "get_hand_joint_linear_velocity",
+    "get_hand_joint_position",
+    "get_hand_joint_radius",
+    "get_hand_joint_rotation",
+    "get_hand_tracking_source",
+    "get_motion_range",
+    "get_recommended_target_size",
+    "get_session_state",
+    "is_action_set_active",
+    "is_eye_gaze_interaction_supported",
+    "is_foveation_supported",
+    "is_hand_interaction_supported",
+    "is_hand_tracking_supported",
+    "is_user_presence_supported",
+    "is_user_present",
+    "set_action_set_active",
+    "set_cpu_level",
+    "set_gpu_level",
+    "set_motion_range"
+   ],
    "subsystem": "modules"
   },
   "OpenXRMarkerTracker": {
@@ -27080,8 +27225,13 @@
     "marker_id",
     "marker_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_marker_data",
+    "set_marker_data"
+   ],
    "subsystem": "modules"
   },
   "OpenXRPlaneTracker": {
@@ -27107,10 +27257,20 @@
     "plane_alignment",
     "plane_label"
    ],
+   "scaffolded": true,
    "signals": [
     "mesh_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "clear_mesh_data",
+    "get_indices",
+    "get_mesh",
+    "get_mesh_offset",
+    "get_shape",
+    "get_vertices",
+    "set_mesh_data"
+   ],
    "subsystem": "modules"
   },
   "OpenXRRenderModel": {
@@ -27128,10 +27288,14 @@
    "properties": [
     "render_model"
    ],
+   "scaffolded": true,
    "signals": [
     "render_model_top_level_path_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_top_level_path"
+   ],
    "subsystem": "modules"
   },
   "OpenXRRenderModelExtension": {
@@ -27159,12 +27323,28 @@
    ],
    "name": "OpenXRRenderModelExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "render_model_added",
     "render_model_removed",
     "render_model_top_level_path_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "is_active",
+    "render_model_create",
+    "render_model_destroy",
+    "render_model_get_all",
+    "render_model_get_animatable_node_count",
+    "render_model_get_animatable_node_name",
+    "render_model_get_animatable_node_transform",
+    "render_model_get_confidence",
+    "render_model_get_root_transform",
+    "render_model_get_subaction_paths",
+    "render_model_get_top_level_path",
+    "render_model_is_animatable_node_visible",
+    "render_model_new_scene_instance"
+   ],
    "subsystem": "modules"
   },
   "OpenXRRenderModelManager": {
@@ -27186,11 +27366,13 @@
     "make_local_to_pose",
     "tracker"
    ],
+   "scaffolded": true,
    "signals": [
     "render_model_added",
     "render_model_removed"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRSpatialAnchorCapability": {
@@ -27221,8 +27403,24 @@
    ],
    "name": "OpenXRSpatialAnchorCapability",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_default_persistence_context",
+    "create_new_anchor",
+    "create_persistence_context",
+    "do_entity_update",
+    "free_persistence_context",
+    "get_persistence_context_handle",
+    "is_persistence_scope_supported",
+    "is_spatial_anchor_supported",
+    "is_spatial_persistence_supported",
+    "persist_anchor",
+    "remove_anchor",
+    "start_entity_discovery",
+    "unpersist_anchor"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialCapabilityConfigurationAnchor": {
@@ -27238,8 +27436,12 @@
    ],
    "name": "OpenXRSpatialCapabilityConfigurationAnchor",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_enabled_components"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialCapabilityConfigurationAprilTag": {
@@ -27262,8 +27464,12 @@
    "properties": [
     "april_dict"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_enabled_components"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialCapabilityConfigurationAruco": {
@@ -27298,8 +27504,12 @@
    "properties": [
     "aruco_dict"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_enabled_components"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialCapabilityConfigurationBaseHeader": {

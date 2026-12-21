@@ -4085,6 +4085,198 @@ const SCAFFOLD_408_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_409_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_410_ROWS: &[Row] = &[
+    ("_get_camera_offsets", &[], VariantType::Nil, nil_stub),
+    ("_get_camera_projections", &[], VariantType::Nil, nil_stub),
+    ("_get_composition_layer", &[], VariantType::Nil, nil_stub),
+    ("_get_composition_layer_count", &[], VariantType::Nil, nil_stub),
+    ("_get_composition_layer_order", &[], VariantType::Nil, nil_stub),
+    ("_get_requested_extensions", &[], VariantType::Nil, nil_stub),
+    ("_get_suggested_tracker_names", &[], VariantType::Nil, nil_stub),
+    ("_get_viewport_composition_layer_extension_properties", &[], VariantType::Nil, nil_stub),
+    ("_get_viewport_composition_layer_extension_property_defaults", &[], VariantType::Nil, nil_stub),
+    ("_on_before_instance_created", &[], VariantType::Nil, nil_stub),
+    ("_on_event_polled", &[], VariantType::Nil, nil_stub),
+    ("_on_instance_created", &[], VariantType::Nil, nil_stub),
+    ("_on_instance_destroyed", &[], VariantType::Nil, nil_stub),
+    ("_on_main_swapchains_created", &[], VariantType::Nil, nil_stub),
+    ("_on_post_draw_viewport", &[], VariantType::Nil, nil_stub),
+    ("_on_pre_draw_viewport", &[], VariantType::Nil, nil_stub),
+    ("_on_pre_render", &[], VariantType::Nil, nil_stub),
+    ("_on_process", &[], VariantType::Nil, nil_stub),
+    ("_on_register_metadata", &[], VariantType::Nil, nil_stub),
+    ("_on_session_created", &[], VariantType::Nil, nil_stub),
+    ("_on_session_destroyed", &[], VariantType::Nil, nil_stub),
+    ("_on_state_exiting", &[], VariantType::Nil, nil_stub),
+    ("_on_state_focused", &[], VariantType::Nil, nil_stub),
+    ("_on_state_idle", &[], VariantType::Nil, nil_stub),
+    ("_on_state_loss_pending", &[], VariantType::Nil, nil_stub),
+    ("_on_state_ready", &[], VariantType::Nil, nil_stub),
+    ("_on_state_stopping", &[], VariantType::Nil, nil_stub),
+    ("_on_state_synchronized", &[], VariantType::Nil, nil_stub),
+    ("_on_state_visible", &[], VariantType::Nil, nil_stub),
+    ("_on_sync_actions", &[], VariantType::Nil, nil_stub),
+    ("_on_viewport_composition_layer_destroyed", &[], VariantType::Nil, nil_stub),
+    ("_prepare_view_configuration", &[], VariantType::Nil, nil_stub),
+    ("_print_view_configuration_info", &[], VariantType::Nil, nil_stub),
+    ("_set_android_surface_swapchain_create_info_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_frame_end_info_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_frame_wait_info_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_hand_joint_locations_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_instance_create_info_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_projection_layer_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_projection_views_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_reference_space_create_info_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_session_create_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_spatial_container_create_info_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_spatial_container_views_locate_info_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_swapchain_create_info_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_system_properties_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_view_configuration_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_view_locate_info_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("_set_viewport_composition_layer_and_get_next_pointer", &[], VariantType::Nil, nil_stub),
+    ("get_openxr_api", &[], VariantType::Nil, nil_stub),
+    ("register_extension_wrapper", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_411_ROWS: &[Row] = &[
+];
+const SCAFFOLD_412_ROWS: &[Row] = &[
+    ("get_xr_camera3d", &[], VariantType::Nil, nil_stub),
+    ("get_xr_origin3d", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_413_ROWS: &[Row] = &[
+    ("is_available", &[], VariantType::Nil, nil_stub),
+    ("skip_next_frame", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_414_ROWS: &[Row] = &[
+    ("cancel_future", &[], VariantType::Nil, nil_stub),
+    ("is_active", &[], VariantType::Nil, nil_stub),
+    ("register_future", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_415_ROWS: &[Row] = &[
+    ("cancel_future", &[], VariantType::Nil, nil_stub),
+    ("get_future", &[], VariantType::Nil, nil_stub),
+    ("get_result_value", &[], VariantType::Nil, nil_stub),
+    ("get_status", &[], VariantType::Nil, nil_stub),
+    ("set_result_value", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_416_ROWS: &[Row] = &[
+];
+const SCAFFOLD_417_ROWS: &[Row] = &[
+];
+const SCAFFOLD_418_ROWS: &[Row] = &[
+];
+const SCAFFOLD_419_ROWS: &[Row] = &[
+    ("add_path", &[], VariantType::Nil, nil_stub),
+    ("get_binding_modifier", &[], VariantType::Nil, nil_stub),
+    ("get_binding_modifier_count", &[], VariantType::Nil, nil_stub),
+    ("get_path_count", &[], VariantType::Nil, nil_stub),
+    ("has_path", &[], VariantType::Nil, nil_stub),
+    ("remove_path", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_420_ROWS: &[Row] = &[
+];
+const SCAFFOLD_421_ROWS: &[Row] = &[
+    ("get_binding", &[], VariantType::Nil, nil_stub),
+    ("get_binding_count", &[], VariantType::Nil, nil_stub),
+    ("get_binding_modifier", &[], VariantType::Nil, nil_stub),
+    ("get_binding_modifier_count", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_422_ROWS: &[Row] = &[
+];
+const SCAFFOLD_423_ROWS: &[Row] = &[
+    ("setup", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_424_ROWS: &[Row] = &[
+    ("register_interaction_profile", &[], VariantType::Nil, nil_stub),
+    ("register_io_path", &[], VariantType::Nil, nil_stub),
+    ("register_path_rename", &[], VariantType::Nil, nil_stub),
+    ("register_profile_rename", &[], VariantType::Nil, nil_stub),
+    ("register_top_level_path", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_425_ROWS: &[Row] = &[
+    ("get_action_sets", &[], VariantType::Nil, nil_stub),
+    ("get_active_view_configuration", &[], VariantType::Nil, nil_stub),
+    ("get_available_display_refresh_rates", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_angular_velocity", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_flags", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_linear_velocity", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_position", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_radius", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_rotation", &[], VariantType::Nil, nil_stub),
+    ("get_hand_tracking_source", &[], VariantType::Nil, nil_stub),
+    ("get_motion_range", &[], VariantType::Nil, nil_stub),
+    ("get_recommended_target_size", &[], VariantType::Nil, nil_stub),
+    ("get_session_state", &[], VariantType::Nil, nil_stub),
+    ("is_action_set_active", &[], VariantType::Nil, nil_stub),
+    ("is_eye_gaze_interaction_supported", &[], VariantType::Nil, nil_stub),
+    ("is_foveation_supported", &[], VariantType::Nil, nil_stub),
+    ("is_hand_interaction_supported", &[], VariantType::Nil, nil_stub),
+    ("is_hand_tracking_supported", &[], VariantType::Nil, nil_stub),
+    ("is_user_presence_supported", &[], VariantType::Nil, nil_stub),
+    ("is_user_present", &[], VariantType::Nil, nil_stub),
+    ("set_action_set_active", &[], VariantType::Nil, nil_stub),
+    ("set_cpu_level", &[], VariantType::Nil, nil_stub),
+    ("set_gpu_level", &[], VariantType::Nil, nil_stub),
+    ("set_motion_range", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_426_ROWS: &[Row] = &[
+    ("get_marker_data", &[], VariantType::Nil, nil_stub),
+    ("set_marker_data", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_427_ROWS: &[Row] = &[
+    ("clear_mesh_data", &[], VariantType::Nil, nil_stub),
+    ("get_indices", &[], VariantType::Nil, nil_stub),
+    ("get_mesh", &[], VariantType::Nil, nil_stub),
+    ("get_mesh_offset", &[], VariantType::Nil, nil_stub),
+    ("get_shape", &[], VariantType::Nil, nil_stub),
+    ("get_vertices", &[], VariantType::Nil, nil_stub),
+    ("set_mesh_data", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_428_ROWS: &[Row] = &[
+    ("get_top_level_path", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_429_ROWS: &[Row] = &[
+    ("is_active", &[], VariantType::Nil, nil_stub),
+    ("render_model_create", &[], VariantType::Nil, nil_stub),
+    ("render_model_destroy", &[], VariantType::Nil, nil_stub),
+    ("render_model_get_all", &[], VariantType::Nil, nil_stub),
+    ("render_model_get_animatable_node_count", &[], VariantType::Nil, nil_stub),
+    ("render_model_get_animatable_node_name", &[], VariantType::Nil, nil_stub),
+    ("render_model_get_animatable_node_transform", &[], VariantType::Nil, nil_stub),
+    ("render_model_get_confidence", &[], VariantType::Nil, nil_stub),
+    ("render_model_get_root_transform", &[], VariantType::Nil, nil_stub),
+    ("render_model_get_subaction_paths", &[], VariantType::Nil, nil_stub),
+    ("render_model_get_top_level_path", &[], VariantType::Nil, nil_stub),
+    ("render_model_is_animatable_node_visible", &[], VariantType::Nil, nil_stub),
+    ("render_model_new_scene_instance", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_430_ROWS: &[Row] = &[
+];
+const SCAFFOLD_431_ROWS: &[Row] = &[
+    ("create_default_persistence_context", &[], VariantType::Nil, nil_stub),
+    ("create_new_anchor", &[], VariantType::Nil, nil_stub),
+    ("create_persistence_context", &[], VariantType::Nil, nil_stub),
+    ("do_entity_update", &[], VariantType::Nil, nil_stub),
+    ("free_persistence_context", &[], VariantType::Nil, nil_stub),
+    ("get_persistence_context_handle", &[], VariantType::Nil, nil_stub),
+    ("is_persistence_scope_supported", &[], VariantType::Nil, nil_stub),
+    ("is_spatial_anchor_supported", &[], VariantType::Nil, nil_stub),
+    ("is_spatial_persistence_supported", &[], VariantType::Nil, nil_stub),
+    ("persist_anchor", &[], VariantType::Nil, nil_stub),
+    ("remove_anchor", &[], VariantType::Nil, nil_stub),
+    ("start_entity_discovery", &[], VariantType::Nil, nil_stub),
+    ("unpersist_anchor", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_432_ROWS: &[Row] = &[
+    ("get_enabled_components", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_433_ROWS: &[Row] = &[
+    ("get_enabled_components", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_434_ROWS: &[Row] = &[
+    ("get_enabled_components", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -4497,4 +4689,29 @@ pub(crate) fn register_all() {
     reg("OpenXRCompositionLayerEquirect", "Object", SCAFFOLD_407_ROWS);
     reg("OpenXRCompositionLayerQuad", "Object", SCAFFOLD_408_ROWS);
     reg("OpenXRDpadBindingModifier", "Object", SCAFFOLD_409_ROWS);
+    reg("OpenXRExtensionWrapper", "Object", SCAFFOLD_410_ROWS);
+    reg("OpenXRExtensionWrapperExtension", "Object", SCAFFOLD_411_ROWS);
+    reg("OpenXRFoveatedInsetViewport", "Object", SCAFFOLD_412_ROWS);
+    reg("OpenXRFrameSynthesisExtension", "Object", SCAFFOLD_413_ROWS);
+    reg("OpenXRFutureExtension", "Object", SCAFFOLD_414_ROWS);
+    reg("OpenXRFutureResult", "Object", SCAFFOLD_415_ROWS);
+    reg("OpenXRHand", "Object", SCAFFOLD_416_ROWS);
+    reg("OpenXRHapticBase", "Object", SCAFFOLD_417_ROWS);
+    reg("OpenXRHapticVibration", "Object", SCAFFOLD_418_ROWS);
+    reg("OpenXRIPBinding", "Object", SCAFFOLD_419_ROWS);
+    reg("OpenXRIPBindingModifier", "Object", SCAFFOLD_420_ROWS);
+    reg("OpenXRInteractionProfile", "Object", SCAFFOLD_421_ROWS);
+    reg("OpenXRInteractionProfileEditor", "Object", SCAFFOLD_422_ROWS);
+    reg("OpenXRInteractionProfileEditorBase", "Object", SCAFFOLD_423_ROWS);
+    reg("OpenXRInteractionProfileMetadata", "Object", SCAFFOLD_424_ROWS);
+    reg("OpenXRInterface", "Object", SCAFFOLD_425_ROWS);
+    reg("OpenXRMarkerTracker", "Object", SCAFFOLD_426_ROWS);
+    reg("OpenXRPlaneTracker", "Object", SCAFFOLD_427_ROWS);
+    reg("OpenXRRenderModel", "Object", SCAFFOLD_428_ROWS);
+    reg("OpenXRRenderModelExtension", "Object", SCAFFOLD_429_ROWS);
+    reg("OpenXRRenderModelManager", "Object", SCAFFOLD_430_ROWS);
+    reg("OpenXRSpatialAnchorCapability", "Object", SCAFFOLD_431_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationAnchor", "Object", SCAFFOLD_432_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationAprilTag", "Object", SCAFFOLD_433_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationAruco", "Object", SCAFFOLD_434_ROWS);
 }
