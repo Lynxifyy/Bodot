@@ -15273,10 +15273,10 @@
     "OPERATION_XOR"
    ],
    "implemented": {
-    "faithful_methods": 9,
+    "faithful_methods": 14,
     "implemented_methods": 24,
     "implemented_properties": 0,
-    "stub_methods": 15
+    "stub_methods": 10
    },
    "inherits": "Object",
    "methods": [
@@ -15310,21 +15310,16 @@
    "signals": [],
    "status": "in_progress",
    "stub_methods": [
-    "clip_polygons",
-    "clip_polyline_with_polygon",
     "decompose_polygon_in_convex",
     "exclude_polygons",
     "intersect_polygons",
     "intersect_polyline_with_polygon",
+    "clip_polyline_with_polygon",
     "merge_polygons",
     "offset_polygon",
     "offset_polyline",
     "make_atlas",
-    "triangulate_polygon",
-    "triangulate_delaunay",
-    "line_intersects_line",
-    "get_closest_points_between_segments",
-    "segment_intersects_circle"
+    "triangulate_delaunay"
    ],
    "subsystem": "core"
   },
@@ -32356,10 +32351,10 @@
     "THREAD_LOAD_LOADED"
    ],
    "implemented": {
-    "faithful_methods": 3,
+    "faithful_methods": 6,
     "implemented_methods": 15,
     "implemented_properties": 0,
-    "stub_methods": 12
+    "stub_methods": 9
    },
    "inherits": "Object",
    "methods": [
@@ -32387,15 +32382,12 @@
     "add_resource_format_loader",
     "remove_resource_format_loader",
     "set_abort_on_missing_resources",
-    "load",
     "load_threaded_get",
     "load_threaded_request",
     "load_threaded_get_status",
     "get_cached_ref",
     "has_cached",
-    "get_dependencies",
-    "list_directory",
-    "get_resource_type"
+    "list_directory"
    ],
    "subsystem": "core"
   },

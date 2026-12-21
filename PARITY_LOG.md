@@ -1619,3 +1619,15 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
   SHA-1 still returns an empty digest.
 - `FileAccess` hidden/read-only attribute queries are real (dotfile test and
   permission bits); `set_read_only_attribute` chmods the file.
+
+## 2026-12-19 — Geometry2D ops, ResourceLoader parser (debt repayment)
+
+- `Geometry2D`: real `line_intersects_line`, `segment_intersects_circle`,
+  `get_closest_points_between_segments`, `clip_polygons` (Sutherland-Hodgman
+  against a convex clip polygon) and `triangulate_polygon` (ear clipping with
+  containment guard). Stubs down from 15 to 10: merge/intersect/exclude,
+  polyline clip, offsets, atlas packing and Delaunay remain.
+- `ResourceLoader`: `get_resource_type` reads the `[gd_resource type=...]` /
+  `[gd_scene type=...]` header, `get_dependencies` collects `[ext_resource]`
+  paths, `load` instantiates the declared class when it exists in ClassDB.
+  Stubs down from 12 to 9: format loader registration, threaded load, cache.
