@@ -10857,6 +10857,7 @@
     "TANGENT_MODE_COUNT"
    ],
    "implemented": {
+    "faithful_methods": 18,
     "implemented_methods": 20,
     "implemented_properties": 0,
     "missing_properties": [
@@ -10871,7 +10872,8 @@
      "point_{index}/position",
      "point_{index}/right_mode",
      "point_{index}/right_tangent"
-    ]
+    ],
+    "stub_methods": 2
    },
    "inherits": "Resource",
    "methods": [
@@ -10915,6 +10917,10 @@
     "range_changed"
    ],
    "status": "in_progress",
+   "stub_methods": [
+    "set_point_left_mode",
+    "set_point_right_mode"
+   ],
    "subsystem": "scene"
   },
   "Curve2D": {
@@ -10993,8 +10999,10 @@
    "brief": "",
    "constants": [],
    "implemented": {
+    "faithful_methods": 23,
     "implemented_methods": 24,
-    "implemented_properties": 8
+    "implemented_properties": 8,
+    "stub_methods": 1
    },
    "inherits": "Resource",
    "methods": [
@@ -11035,7 +11043,10 @@
     "up_vector_enabled"
    ],
    "signals": [],
-   "status": "parity_verified",
+   "status": "in_progress",
+   "stub_methods": [
+    "sample_baked_with_rotation"
+   ],
    "subsystem": "scene"
   },
   "CurveTexture": {

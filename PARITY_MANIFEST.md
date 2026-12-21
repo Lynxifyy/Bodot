@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 21 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 60 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **88** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **87** |
 
 ## Upstream unit tests
 
@@ -590,7 +590,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `CubemapArray` | `ImageTextureLayered` | 1 | 0 | 0 |
 | [~] | `Curve` | `Resource` | 20 | 11 | 2 |
 | [~] | `Curve2D` | `Resource` | 19 | 5 | 0 |
-| [x] | `Curve3D` | `Resource` | 24 | 8 | 0 |
+| [~] | `Curve3D` | `Resource` | 24 | 8 | 0 |
 | [~] | `CurveTexture` | `Texture2D` | 0 | 4 | 0 |
 | [~] | `CurveXYZTexture` | `Texture2D` | 0 | 5 | 0 |
 | [x] | `CylinderMesh` | `PrimitiveMesh` | 0 | 7 | 0 |
