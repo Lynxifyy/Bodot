@@ -4317,50 +4317,18 @@ fn wtp_counter(object: &mut Object, key: &str) -> i64 {
     next
 }
 
-fn wtp_mark(object: &mut Object, id: i64, elements: i64) {
-    let tasks = match bg(object, "tasks") {
-        Variant::Dictionary(dict) => dict,
-        _ => Dictionary::new(),
-    };
-    tasks.insert(Variant::Int(id), Variant::Bool(true));
-    bs(object, "tasks", Variant::Dictionary(tasks));
-    if elements > 0 {
-        let counts = match bg(object, "group_elements") {
-            Variant::Dictionary(dict) => dict,
-            _ => Dictionary::new(),
-        };
-        counts.insert(Variant::Int(id), Variant::Int(elements));
-        bs(object, "group_elements", Variant::Dictionary(counts));
-    }
-}
 
-fn m_wtp_add_task(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let id = wtp_counter(object, "next_task");
-    if let Variant::Callable(callable) = args.first().cloned().unwrap_or(Variant::Nil) {
-        let _ = callable.call(&[]);
-    }
-    wtp_mark(object, id, 0);
-    Ok(Variant::Int(id))
-}
 
-fn m_wtp_add_group(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let id = wtp_counter(object, "next_group");
-    let elements = crate::arg_i(args, 1, 0);
-    if let Variant::Callable(callable) = args.first().cloned().unwrap_or(Variant::Nil) {
-        for _ in 0..elements {
-            let _ = callable.call(&[]);
-        }
-    }
-    wtp_mark(object, id, elements);
-    Ok(Variant::Int(id))
-}
 
-fn m_wtp_task_done(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+fn m_wtp_task_done(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let id = crate::arg_i(args, 0, 0);
-    let done = match bg(object, "tasks") {
-        Variant::Dictionary(dict) => dict.get(&Variant::Int(id)).is_some(),
-        _ => false,
-    };
+    let done = WTP_TASKS.with(|tasks| {
+        tasks
+            .borrow()
+            .get(&id)
+            .map(|(flag, _)| flag.load(std::sync::atomic::Ordering::SeqCst))
+            .unwrap_or(false)
+    });
     Ok(Variant::Bool(done))
 }
 
@@ -4372,25 +4340,17 @@ fn m_wtp_minus_one(_object: &mut Object, _args: &[Variant]) -> Result<Variant, S
     Ok(Variant::Int(-1))
 }
 
-fn m_wtp_processed(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let id = crate::arg_i(args, 0, 0);
-    let count = match bg(object, "group_elements") {
-        Variant::Dictionary(dict) => dict.get(&Variant::Int(id)).map(|v| v.as_int()).unwrap_or(0),
-        _ => 0,
-    };
-    Ok(Variant::Int(count))
-}
 
 const WTP_ROWS: &[Row] = &[
-    ("add_group_task", &[("action", VariantType::Callable), ("elements", VariantType::Int), ("tasks_needed", VariantType::Int), ("high_priority", VariantType::Bool), ("description", VariantType::String)], VariantType::Int, m_wtp_add_group),
-    ("add_task", &[("action", VariantType::Callable), ("high_priority", VariantType::Bool), ("description", VariantType::String)], VariantType::Int, m_wtp_add_task),
+    ("add_group_task", &[("action", VariantType::Callable), ("elements", VariantType::Int), ("tasks_needed", VariantType::Int), ("high_priority", VariantType::Bool), ("description", VariantType::String)], VariantType::Int, m_wtp_add_group_async),
+    ("add_task", &[("action", VariantType::Callable), ("high_priority", VariantType::Bool), ("description", VariantType::String)], VariantType::Int, m_wtp_add_task_async),
     ("get_caller_group_id", &[], VariantType::Int, m_wtp_minus_one),
     ("get_caller_task_id", &[], VariantType::Int, m_wtp_minus_one),
-    ("get_group_processed_element_count", &[("group_id", VariantType::Int)], VariantType::Int, m_wtp_processed),
+    ("get_group_processed_element_count", &[("group_id", VariantType::Int)], VariantType::Int, m_wtp_processed_count),
     ("is_group_task_completed", &[("group_id", VariantType::Int)], VariantType::Bool, m_wtp_task_done),
     ("is_task_completed", &[("task_id", VariantType::Int)], VariantType::Bool, m_wtp_task_done),
-    ("wait_for_group_task_completion", &[("group_id", VariantType::Int)], VariantType::Nil, m_wtp_nil),
-    ("wait_for_task_completion", &[("task_id", VariantType::Int)], VariantType::Nil, m_wtp_nil),
+    ("wait_for_group_task_completion", &[("group_id", VariantType::Int)], VariantType::Nil, m_wtp_wait_task),
+    ("wait_for_task_completion", &[("task_id", VariantType::Int)], VariantType::Nil, m_wtp_wait_task),
 ];
 
 // -------------------------------------------------------------------- Crypto
@@ -6119,5 +6079,181 @@ mod ops_tests {
             other => panic!("unexpected {other:?}"),
         }
         let _ = std::fs::remove_file(&path);
+    }
+}
+
+// ------------------------------------------------- WorkerThreadPool: real pool
+
+struct WtpJob {
+    callable: bodot_core::variant::Callable,
+    elements: usize,
+    done: Arc<AtomicBool>,
+    processed: Arc<std::sync::atomic::AtomicUsize>,
+}
+
+type WtpHandle = (Arc<AtomicBool>, Arc<std::sync::atomic::AtomicUsize>);
+
+struct WtpPool {
+    queue: StdMutex<Vec<WtpJob>>,
+    cond: Condvar,
+}
+
+thread_local! {
+    static WTP_POOL: std::cell::OnceCell<Arc<WtpPool>> = const { std::cell::OnceCell::new() };
+    static WTP_TASKS: RefCell<FileMap<i64, WtpHandle>> = RefCell::new(FileMap::new());
+}
+
+fn wtp_pool() -> Arc<WtpPool> {
+    WTP_POOL.with(|cell| {
+        cell.get_or_init(|| {
+            let pool = Arc::new(WtpPool {
+                queue: StdMutex::new(Vec::new()),
+                cond: Condvar::new(),
+            });
+            let workers = std::thread::available_parallelism()
+                .map(|value| value.get())
+                .unwrap_or(2)
+                .clamp(1, 4);
+            for _ in 0..workers {
+                let shared = pool.clone();
+                std::thread::spawn(move || loop {
+                    let job = {
+                        let mut queue = shared.queue.lock().unwrap();
+                        loop {
+                            if let Some(job) = queue.pop() {
+                                break Some(job);
+                            }
+                            queue = shared.cond.wait(queue).unwrap();
+                        }
+                    };
+                    let Some(job) = job else { break };
+                    for _ in 0..job.elements.max(1) {
+                        let _ = job.callable.call(&[]);
+                        job.processed
+                            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    }
+                    job.done.store(true, std::sync::atomic::Ordering::SeqCst);
+                });
+            }
+            pool
+        })
+        .clone()
+    })
+}
+
+fn wtp_submit(object: &mut Object, args: &[Variant], elements: usize) -> i64 {
+    let id = wtp_counter(object, if elements > 1 { "next_group" } else { "next_task" });
+    let done = Arc::new(AtomicBool::new(false));
+    let processed = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    if let Variant::Callable(callable) = args.first().cloned().unwrap_or(Variant::Nil) {
+        let pool = wtp_pool();
+        pool.queue.lock().unwrap().push(WtpJob {
+            callable,
+            elements,
+            done: done.clone(),
+            processed: processed.clone(),
+        });
+        pool.cond.notify_one();
+    } else {
+        done.store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+    WTP_TASKS.with(|tasks| tasks.borrow_mut().insert(id, (done, processed)));
+    id
+}
+
+fn wtp_wait(id: i64) {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        let done = WTP_TASKS.with(|tasks| {
+            tasks
+                .borrow()
+                .get(&id)
+                .map(|(flag, _)| flag.load(std::sync::atomic::Ordering::SeqCst))
+                .unwrap_or(true)
+        });
+        if done || std::time::Instant::now() > deadline {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+}
+
+fn m_wtp_add_task_async(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(wtp_submit(object, args, 1)))
+}
+
+fn m_wtp_add_group_async(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let elements = crate::arg_i(args, 1, 0).max(1) as usize;
+    Ok(Variant::Int(wtp_submit(object, args, elements)))
+}
+
+fn m_wtp_wait_task(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    wtp_wait(crate::arg_i(args, 0, 0));
+    Ok(Variant::Nil)
+}
+
+fn m_wtp_processed_count(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let id = crate::arg_i(args, 0, 0);
+    let processed = WTP_TASKS.with(|tasks| {
+        tasks
+            .borrow()
+            .get(&id)
+            .map(|(_, count)| count.load(std::sync::atomic::Ordering::SeqCst) as i64)
+            .unwrap_or(0)
+    });
+    Ok(Variant::Int(processed))
+}
+
+#[cfg(test)]
+mod wtp_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+
+    #[test]
+    fn worker_pool_runs_tasks() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let pool = Object::new("WorkerThreadPool").unwrap();
+        let mut pool = pool.lock().unwrap();
+        let flag = Arc::new(AtomicBool::new(false));
+        let worker = flag.clone();
+        let callable = bodot_core::variant::Callable::Custom(Arc::new(move |_args: &[Variant]| {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            worker.store(true, Ordering::SeqCst);
+            Variant::Nil
+        }));
+        let id = match pool
+            .call("add_task", &[Variant::Callable(callable.clone())])
+            .unwrap()
+        {
+            Variant::Int(id) => id,
+            other => panic!("unexpected {other:?}"),
+        };
+        pool.call("wait_for_task_completion", &[Variant::Int(id)]).unwrap();
+        assert!(flag.load(Ordering::SeqCst));
+        assert_eq!(
+            pool.call("is_task_completed", &[Variant::Int(id)]).unwrap(),
+            Variant::Bool(true)
+        );
+
+        let group = match pool
+            .call(
+                "add_group_task",
+                &[Variant::Callable(callable), Variant::Int(4)],
+            )
+            .unwrap()
+        {
+            Variant::Int(id) => id,
+            other => panic!("unexpected {other:?}"),
+        };
+        pool.call("wait_for_group_task_completion", &[Variant::Int(group)])
+            .unwrap();
+        assert_eq!(
+            pool.call("get_group_processed_element_count", &[Variant::Int(group)])
+                .unwrap(),
+            Variant::Int(4)
+        );
     }
 }

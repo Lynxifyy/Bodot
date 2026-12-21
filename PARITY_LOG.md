@@ -1631,3 +1631,14 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
   `[gd_scene type=...]` header, `get_dependencies` collects `[ext_resource]`
   paths, `load` instantiates the declared class when it exists in ClassDB.
   Stubs down from 12 to 9: format loader registration, threaded load, cache.
+
+## 2026-12-19 — WorkerThreadPool: real pool
+
+- Tasks are queued and executed by 1-4 worker threads (`available_parallelism`,
+  capped at 4). `add_task` returns immediately; `is_task_completed` reads an
+  atomic flag; `wait_for_*_completion` polls with a 30 s bound.
+- Group tasks run the callable once per element and report progress through
+  `get_group_processed_element_count`.
+- Removes the synchronous-execution deviation; the class is now
+  `parity_verified` with no stubs. `get_caller_task_id`/`get_caller_group_id`
+  still return -1 because worker threads do not expose their job id.
