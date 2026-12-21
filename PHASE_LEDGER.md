@@ -7,10 +7,14 @@ phases** (tier B/C).
 
 ## Tier S — hard, self-contained, verifiable here
 
+> Correction (2026-12-19): S1 and S2 were listed as unstarted. They are not —
+> the module already ships a tokenizer, parser, analyzer, compiler, bytecode and
+> VM with 165 passing tests. The frontier is S3 onward.
+
 | # | Phase | Entry | Exit test |
 |---|---|---|---|
-| S1 | GDScript: lexer, parser, bytecode compiler | none | compile and run a 50-line script (classes, signals, for/while, match, arrays, lambdas); golden stdout |
-| S2 | GDScript: VM + object binding | S1 | same script runs against a Node tree; signal emit reaches a connected Callable |
+| S1 | ~~GDScript: lexer, parser, bytecode compiler~~ **already present** (`tokenizer/parser/analyzer/compiler/bytecode`, 165 tests) | verify exit test | compile and run a 50-line script (classes, signals, for/while, match, arrays, lambdas); golden stdout |
+| S2 | ~~GDScript: VM + object binding~~ **already present** (`vm.rs`, 2359 lines; match, lambdas, signals, await, super) | verify exit test | same script runs against a Node tree; signal emit reaches a connected Callable |
 | S3 | Physics 3D: broadphase, solver, constraints | none | 100 boxes settle on a plane; positions match golden within 1e-3; no tunnelling at 60 Hz |
 | S4 | Physics 2D: broadphase, solver | S3 patterns | 100 circles settle; deterministic across two runs |
 | S5 | Image: RGBA8 buffer + PNG encode/decode | none | encode a gradient, decode it, byte-identical pixels; 1x1, 1024x1024, alpha |
