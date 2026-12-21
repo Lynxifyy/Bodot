@@ -14401,8 +14401,22 @@
    ],
    "name": "EditorScenePostImportPlugin",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_import_options",
+    "_get_internal_import_options",
+    "_get_internal_option_update_view_required",
+    "_get_internal_option_visibility",
+    "_get_option_visibility",
+    "_internal_process",
+    "_post_process",
+    "_pre_process",
+    "add_import_option",
+    "add_import_option_advanced",
+    "get_option_value"
+   ],
    "subsystem": "editor"
   },
   "EditorScript": {
@@ -14421,8 +14435,15 @@
    ],
    "name": "EditorScript",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_run",
+    "add_root_node",
+    "get_editor_interface",
+    "get_scene"
+   ],
    "subsystem": "editor"
   },
   "EditorScriptPicker": {
@@ -14438,8 +14459,10 @@
    "properties": [
     "script_owner"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "EditorSelection": {
@@ -14460,10 +14483,19 @@
    ],
    "name": "EditorSelection",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "selection_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_node",
+    "clear",
+    "get_selected_nodes",
+    "get_top_selected_nodes",
+    "get_transformable_selected_nodes",
+    "remove_node"
+   ],
    "subsystem": "editor"
   },
   "EditorSettings": {
@@ -14983,10 +15015,35 @@
     "version_control/ssh_public_key_path",
     "version_control/username"
    ],
+   "scaffolded": true,
    "signals": [
     "settings_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_property_info",
+    "add_shortcut",
+    "check_changed_settings_in_group",
+    "erase",
+    "get_changed_settings",
+    "get_favorites",
+    "get_project_metadata",
+    "get_recent_dirs",
+    "get_setting",
+    "get_shortcut",
+    "get_shortcut_list",
+    "has_setting",
+    "has_shortcut",
+    "is_shortcut",
+    "mark_setting_changed",
+    "remove_shortcut",
+    "set_builtin_action_override",
+    "set_favorites",
+    "set_initial_value",
+    "set_project_metadata",
+    "set_recent_dirs",
+    "set_setting"
+   ],
    "subsystem": "editor"
   },
   "EditorSpinSlider": {
@@ -15016,6 +15073,7 @@
     "step",
     "suffix"
    ],
+   "scaffolded": true,
    "signals": [
     "grabbed",
     "ungrabbed",
@@ -15024,6 +15082,7 @@
     "value_focus_exited"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "EditorSyntaxHighlighter": {
@@ -15041,8 +15100,14 @@
    ],
    "name": "EditorSyntaxHighlighter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_create",
+    "_get_name",
+    "_get_supported_languages"
+   ],
    "subsystem": "editor"
   },
   "EditorToaster": {
@@ -15062,8 +15127,12 @@
    ],
    "name": "EditorToaster",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "push_toast"
+   ],
    "subsystem": "editor"
   },
   "EditorTranslationParserPlugin": {
@@ -15081,8 +15150,14 @@
    ],
    "name": "EditorTranslationParserPlugin",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_customize_strings",
+    "_get_recognized_extensions",
+    "_parse_file"
+   ],
    "subsystem": "editor"
   },
   "EditorUndoRedoManager": {
@@ -15114,11 +15189,27 @@
    ],
    "name": "EditorUndoRedoManager",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "history_changed",
     "version_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_do_method",
+    "add_do_property",
+    "add_do_reference",
+    "add_undo_method",
+    "add_undo_property",
+    "add_undo_reference",
+    "clear_history",
+    "commit_action",
+    "create_action",
+    "force_fixed_history",
+    "get_history_undo_redo",
+    "get_object_history_id",
+    "is_committing_action"
+   ],
    "subsystem": "editor"
   },
   "EditorVCSInterface": {
@@ -15175,8 +15266,43 @@
    ],
    "name": "EditorVCSInterface",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_allow_amends",
+    "_checkout_branch",
+    "_commit",
+    "_create_branch",
+    "_create_remote",
+    "_discard_file",
+    "_fetch",
+    "_get_branch_list",
+    "_get_current_branch_name",
+    "_get_diff",
+    "_get_line_diff",
+    "_get_modified_files_data",
+    "_get_previous_commits",
+    "_get_remotes",
+    "_get_vcs_name",
+    "_initialize",
+    "_pull",
+    "_push",
+    "_remove_branch",
+    "_remove_remote",
+    "_set_credentials",
+    "_shut_down",
+    "_stage_file",
+    "_unstage_file",
+    "add_diff_hunks_into_diff_file",
+    "add_line_diffs_into_diff_hunk",
+    "create_commit",
+    "create_diff_file",
+    "create_diff_hunk",
+    "create_diff_line",
+    "create_status_file",
+    "popup_error"
+   ],
    "subsystem": "editor"
   },
   "EncodedObjectAsID": {
@@ -15282,8 +15408,34 @@
    ],
    "name": "EngineDebugger",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_breakpoints",
+    "debug",
+    "get_depth",
+    "get_lines_left",
+    "has_capture",
+    "has_profiler",
+    "insert_breakpoint",
+    "is_active",
+    "is_breakpoint",
+    "is_profiling",
+    "is_skipping_breakpoints",
+    "line_poll",
+    "profiler_add_frame_data",
+    "profiler_enable",
+    "register_message_capture",
+    "register_profiler",
+    "remove_breakpoint",
+    "script_debug",
+    "send_message",
+    "set_depth",
+    "set_lines_left",
+    "unregister_message_capture",
+    "unregister_profiler"
+   ],
    "subsystem": "core"
   },
   "EngineProfiler": {
@@ -15301,8 +15453,14 @@
    ],
    "name": "EngineProfiler",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_add_frame",
+    "_tick",
+    "_toggle"
+   ],
    "subsystem": "core"
   },
   "Environment": {
@@ -15491,8 +15649,13 @@
     "resource_local_to_scene",
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_external_texture_id",
+    "set_external_buffer_id"
+   ],
    "subsystem": "scene"
   },
   "FABRIK3D": {
@@ -15506,8 +15669,10 @@
    "methods": [],
    "name": "FABRIK3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "FBXDocument": {
@@ -15521,8 +15686,10 @@
    "methods": [],
    "name": "FBXDocument",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "FBXState": {
@@ -15538,8 +15705,10 @@
    "properties": [
     "allow_geometry_helper_nodes"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "FastNoiseLite": {
@@ -15603,8 +15772,10 @@
     "offset",
     "seed"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "FileAccess": {
@@ -15817,6 +15988,7 @@
     "size",
     "use_native_dialog"
    ],
+   "scaffolded": true,
    "signals": [
     "dir_selected",
     "file_selected",
@@ -15824,6 +15996,32 @@
     "files_selected"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_filter",
+    "add_option",
+    "clear_filename_filter",
+    "clear_filters",
+    "deselect_all",
+    "get_favorite_list",
+    "get_line_edit",
+    "get_option_default",
+    "get_option_name",
+    "get_option_values",
+    "get_recent_list",
+    "get_selected_options",
+    "get_vbox",
+    "invalidate",
+    "is_customization_flag_enabled",
+    "popup_file_dialog",
+    "set_customization_flag_enabled",
+    "set_favorite_list",
+    "set_get_icon_callback",
+    "set_get_thumbnail_callback",
+    "set_option_default",
+    "set_option_name",
+    "set_option_values",
+    "set_recent_list"
+   ],
    "subsystem": "scene"
   },
   "FileSystemDock": {
@@ -15841,6 +16039,7 @@
    ],
    "name": "FileSystemDock",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "display_mode_changed",
     "file_removed",
@@ -15854,6 +16053,11 @@
     "selection_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_resource_tooltip_plugin",
+    "navigate_to_path",
+    "remove_resource_tooltip_plugin"
+   ],
    "subsystem": "editor"
   },
   "FlowContainer": {
@@ -15882,8 +16086,12 @@
     "reverse_fill",
     "vertical"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_line_count"
+   ],
    "subsystem": "scene"
   },
   "FogMaterial": {
@@ -15904,8 +16112,10 @@
     "emission",
     "height_falloff"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "FogVolume": {
@@ -15959,10 +16169,19 @@
     "title_text_direction",
     "title_text_overrun_behavior"
    ],
+   "scaffolded": true,
    "signals": [
     "folding_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_title_bar_control",
+    "expand",
+    "fold",
+    "get_title_bar_control",
+    "get_title_bar_control_count",
+    "remove_title_bar_control"
+   ],
    "subsystem": "scene"
   },
   "FoldableGroup": {
@@ -15982,10 +16201,15 @@
     "allow_folding_all",
     "resource_local_to_scene"
    ],
+   "scaffolded": true,
    "signals": [
     "expanded"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_containers",
+    "get_expanded_container"
+   ],
    "subsystem": "scene"
   },
   "Font": {
@@ -16037,8 +16261,46 @@
    "properties": [
     "fallbacks"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "draw_char",
+    "draw_char_outline",
+    "draw_multiline_string",
+    "draw_multiline_string_outline",
+    "draw_string",
+    "draw_string_outline",
+    "find_variation",
+    "get_ascent",
+    "get_char_size",
+    "get_descent",
+    "get_face_count",
+    "get_font_name",
+    "get_font_stretch",
+    "get_font_style",
+    "get_font_style_name",
+    "get_font_weight",
+    "get_height",
+    "get_multiline_string_size",
+    "get_opentype_features",
+    "get_ot_name_strings",
+    "get_palette_colors",
+    "get_palette_count",
+    "get_palette_name",
+    "get_rids",
+    "get_spacing",
+    "get_string_size",
+    "get_supported_chars",
+    "get_supported_feature_list",
+    "get_supported_variation_list",
+    "get_underline_position",
+    "get_underline_thickness",
+    "has_char",
+    "is_language_supported",
+    "is_script_supported",
+    "set_cache_capacity"
+   ],
    "subsystem": "scene"
   },
   "FontFile": {

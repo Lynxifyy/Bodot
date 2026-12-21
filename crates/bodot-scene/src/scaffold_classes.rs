@@ -2245,6 +2245,250 @@ const SCAFFOLD_209_ROWS: &[Row] = &[
     ("_post_import", &[], VariantType::Nil, nil_stub),
     ("get_source_file", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_210_ROWS: &[Row] = &[
+    ("_get_import_options", &[], VariantType::Nil, nil_stub),
+    ("_get_internal_import_options", &[], VariantType::Nil, nil_stub),
+    ("_get_internal_option_update_view_required", &[], VariantType::Nil, nil_stub),
+    ("_get_internal_option_visibility", &[], VariantType::Nil, nil_stub),
+    ("_get_option_visibility", &[], VariantType::Nil, nil_stub),
+    ("_internal_process", &[], VariantType::Nil, nil_stub),
+    ("_post_process", &[], VariantType::Nil, nil_stub),
+    ("_pre_process", &[], VariantType::Nil, nil_stub),
+    ("add_import_option", &[], VariantType::Nil, nil_stub),
+    ("add_import_option_advanced", &[], VariantType::Nil, nil_stub),
+    ("get_option_value", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_211_ROWS: &[Row] = &[
+    ("_run", &[], VariantType::Nil, nil_stub),
+    ("add_root_node", &[], VariantType::Nil, nil_stub),
+    ("get_editor_interface", &[], VariantType::Nil, nil_stub),
+    ("get_scene", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_212_ROWS: &[Row] = &[
+];
+const SCAFFOLD_213_ROWS: &[Row] = &[
+    ("add_node", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("get_selected_nodes", &[], VariantType::Nil, nil_stub),
+    ("get_top_selected_nodes", &[], VariantType::Nil, nil_stub),
+    ("get_transformable_selected_nodes", &[], VariantType::Nil, nil_stub),
+    ("remove_node", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_214_ROWS: &[Row] = &[
+    ("add_property_info", &[], VariantType::Nil, nil_stub),
+    ("add_shortcut", &[], VariantType::Nil, nil_stub),
+    ("check_changed_settings_in_group", &[], VariantType::Nil, nil_stub),
+    ("erase", &[], VariantType::Nil, nil_stub),
+    ("get_changed_settings", &[], VariantType::Nil, nil_stub),
+    ("get_favorites", &[], VariantType::Nil, nil_stub),
+    ("get_project_metadata", &[], VariantType::Nil, nil_stub),
+    ("get_recent_dirs", &[], VariantType::Nil, nil_stub),
+    ("get_setting", &[], VariantType::Nil, nil_stub),
+    ("get_shortcut", &[], VariantType::Nil, nil_stub),
+    ("get_shortcut_list", &[], VariantType::Nil, nil_stub),
+    ("has_setting", &[], VariantType::Nil, nil_stub),
+    ("has_shortcut", &[], VariantType::Nil, nil_stub),
+    ("is_shortcut", &[], VariantType::Nil, nil_stub),
+    ("mark_setting_changed", &[], VariantType::Nil, nil_stub),
+    ("remove_shortcut", &[], VariantType::Nil, nil_stub),
+    ("set_builtin_action_override", &[], VariantType::Nil, nil_stub),
+    ("set_favorites", &[], VariantType::Nil, nil_stub),
+    ("set_initial_value", &[], VariantType::Nil, nil_stub),
+    ("set_project_metadata", &[], VariantType::Nil, nil_stub),
+    ("set_recent_dirs", &[], VariantType::Nil, nil_stub),
+    ("set_setting", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_215_ROWS: &[Row] = &[
+];
+const SCAFFOLD_216_ROWS: &[Row] = &[
+    ("_create", &[], VariantType::Nil, nil_stub),
+    ("_get_name", &[], VariantType::Nil, nil_stub),
+    ("_get_supported_languages", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_217_ROWS: &[Row] = &[
+    ("push_toast", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_218_ROWS: &[Row] = &[
+    ("_customize_strings", &[], VariantType::Nil, nil_stub),
+    ("_get_recognized_extensions", &[], VariantType::Nil, nil_stub),
+    ("_parse_file", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_219_ROWS: &[Row] = &[
+    ("add_do_method", &[], VariantType::Nil, nil_stub),
+    ("add_do_property", &[], VariantType::Nil, nil_stub),
+    ("add_do_reference", &[], VariantType::Nil, nil_stub),
+    ("add_undo_method", &[], VariantType::Nil, nil_stub),
+    ("add_undo_property", &[], VariantType::Nil, nil_stub),
+    ("add_undo_reference", &[], VariantType::Nil, nil_stub),
+    ("clear_history", &[], VariantType::Nil, nil_stub),
+    ("commit_action", &[], VariantType::Nil, nil_stub),
+    ("create_action", &[], VariantType::Nil, nil_stub),
+    ("force_fixed_history", &[], VariantType::Nil, nil_stub),
+    ("get_history_undo_redo", &[], VariantType::Nil, nil_stub),
+    ("get_object_history_id", &[], VariantType::Nil, nil_stub),
+    ("is_committing_action", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_220_ROWS: &[Row] = &[
+    ("_allow_amends", &[], VariantType::Nil, nil_stub),
+    ("_checkout_branch", &[], VariantType::Nil, nil_stub),
+    ("_commit", &[], VariantType::Nil, nil_stub),
+    ("_create_branch", &[], VariantType::Nil, nil_stub),
+    ("_create_remote", &[], VariantType::Nil, nil_stub),
+    ("_discard_file", &[], VariantType::Nil, nil_stub),
+    ("_fetch", &[], VariantType::Nil, nil_stub),
+    ("_get_branch_list", &[], VariantType::Nil, nil_stub),
+    ("_get_current_branch_name", &[], VariantType::Nil, nil_stub),
+    ("_get_diff", &[], VariantType::Nil, nil_stub),
+    ("_get_line_diff", &[], VariantType::Nil, nil_stub),
+    ("_get_modified_files_data", &[], VariantType::Nil, nil_stub),
+    ("_get_previous_commits", &[], VariantType::Nil, nil_stub),
+    ("_get_remotes", &[], VariantType::Nil, nil_stub),
+    ("_get_vcs_name", &[], VariantType::Nil, nil_stub),
+    ("_initialize", &[], VariantType::Nil, nil_stub),
+    ("_pull", &[], VariantType::Nil, nil_stub),
+    ("_push", &[], VariantType::Nil, nil_stub),
+    ("_remove_branch", &[], VariantType::Nil, nil_stub),
+    ("_remove_remote", &[], VariantType::Nil, nil_stub),
+    ("_set_credentials", &[], VariantType::Nil, nil_stub),
+    ("_shut_down", &[], VariantType::Nil, nil_stub),
+    ("_stage_file", &[], VariantType::Nil, nil_stub),
+    ("_unstage_file", &[], VariantType::Nil, nil_stub),
+    ("add_diff_hunks_into_diff_file", &[], VariantType::Nil, nil_stub),
+    ("add_line_diffs_into_diff_hunk", &[], VariantType::Nil, nil_stub),
+    ("create_commit", &[], VariantType::Nil, nil_stub),
+    ("create_diff_file", &[], VariantType::Nil, nil_stub),
+    ("create_diff_hunk", &[], VariantType::Nil, nil_stub),
+    ("create_diff_line", &[], VariantType::Nil, nil_stub),
+    ("create_status_file", &[], VariantType::Nil, nil_stub),
+    ("popup_error", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_221_ROWS: &[Row] = &[
+    ("clear_breakpoints", &[], VariantType::Nil, nil_stub),
+    ("debug", &[], VariantType::Nil, nil_stub),
+    ("get_depth", &[], VariantType::Nil, nil_stub),
+    ("get_lines_left", &[], VariantType::Nil, nil_stub),
+    ("has_capture", &[], VariantType::Nil, nil_stub),
+    ("has_profiler", &[], VariantType::Nil, nil_stub),
+    ("insert_breakpoint", &[], VariantType::Nil, nil_stub),
+    ("is_active", &[], VariantType::Nil, nil_stub),
+    ("is_breakpoint", &[], VariantType::Nil, nil_stub),
+    ("is_profiling", &[], VariantType::Nil, nil_stub),
+    ("is_skipping_breakpoints", &[], VariantType::Nil, nil_stub),
+    ("line_poll", &[], VariantType::Nil, nil_stub),
+    ("profiler_add_frame_data", &[], VariantType::Nil, nil_stub),
+    ("profiler_enable", &[], VariantType::Nil, nil_stub),
+    ("register_message_capture", &[], VariantType::Nil, nil_stub),
+    ("register_profiler", &[], VariantType::Nil, nil_stub),
+    ("remove_breakpoint", &[], VariantType::Nil, nil_stub),
+    ("script_debug", &[], VariantType::Nil, nil_stub),
+    ("send_message", &[], VariantType::Nil, nil_stub),
+    ("set_depth", &[], VariantType::Nil, nil_stub),
+    ("set_lines_left", &[], VariantType::Nil, nil_stub),
+    ("unregister_message_capture", &[], VariantType::Nil, nil_stub),
+    ("unregister_profiler", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_222_ROWS: &[Row] = &[
+    ("_add_frame", &[], VariantType::Nil, nil_stub),
+    ("_tick", &[], VariantType::Nil, nil_stub),
+    ("_toggle", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_223_ROWS: &[Row] = &[
+    ("get_external_texture_id", &[], VariantType::Nil, nil_stub),
+    ("set_external_buffer_id", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_224_ROWS: &[Row] = &[
+];
+const SCAFFOLD_225_ROWS: &[Row] = &[
+];
+const SCAFFOLD_226_ROWS: &[Row] = &[
+];
+const SCAFFOLD_227_ROWS: &[Row] = &[
+];
+const SCAFFOLD_228_ROWS: &[Row] = &[
+    ("add_filter", &[], VariantType::Nil, nil_stub),
+    ("add_option", &[], VariantType::Nil, nil_stub),
+    ("clear_filename_filter", &[], VariantType::Nil, nil_stub),
+    ("clear_filters", &[], VariantType::Nil, nil_stub),
+    ("deselect_all", &[], VariantType::Nil, nil_stub),
+    ("get_favorite_list", &[], VariantType::Nil, nil_stub),
+    ("get_line_edit", &[], VariantType::Nil, nil_stub),
+    ("get_option_default", &[], VariantType::Nil, nil_stub),
+    ("get_option_name", &[], VariantType::Nil, nil_stub),
+    ("get_option_values", &[], VariantType::Nil, nil_stub),
+    ("get_recent_list", &[], VariantType::Nil, nil_stub),
+    ("get_selected_options", &[], VariantType::Nil, nil_stub),
+    ("get_vbox", &[], VariantType::Nil, nil_stub),
+    ("invalidate", &[], VariantType::Nil, nil_stub),
+    ("is_customization_flag_enabled", &[], VariantType::Nil, nil_stub),
+    ("popup_file_dialog", &[], VariantType::Nil, nil_stub),
+    ("set_customization_flag_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_favorite_list", &[], VariantType::Nil, nil_stub),
+    ("set_get_icon_callback", &[], VariantType::Nil, nil_stub),
+    ("set_get_thumbnail_callback", &[], VariantType::Nil, nil_stub),
+    ("set_option_default", &[], VariantType::Nil, nil_stub),
+    ("set_option_name", &[], VariantType::Nil, nil_stub),
+    ("set_option_values", &[], VariantType::Nil, nil_stub),
+    ("set_recent_list", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_229_ROWS: &[Row] = &[
+    ("add_resource_tooltip_plugin", &[], VariantType::Nil, nil_stub),
+    ("navigate_to_path", &[], VariantType::Nil, nil_stub),
+    ("remove_resource_tooltip_plugin", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_230_ROWS: &[Row] = &[
+    ("get_line_count", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_231_ROWS: &[Row] = &[
+];
+const SCAFFOLD_232_ROWS: &[Row] = &[
+    ("add_title_bar_control", &[], VariantType::Nil, nil_stub),
+    ("expand", &[], VariantType::Nil, nil_stub),
+    ("fold", &[], VariantType::Nil, nil_stub),
+    ("get_title_bar_control", &[], VariantType::Nil, nil_stub),
+    ("get_title_bar_control_count", &[], VariantType::Nil, nil_stub),
+    ("remove_title_bar_control", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_233_ROWS: &[Row] = &[
+    ("get_containers", &[], VariantType::Nil, nil_stub),
+    ("get_expanded_container", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_234_ROWS: &[Row] = &[
+    ("draw_char", &[], VariantType::Nil, nil_stub),
+    ("draw_char_outline", &[], VariantType::Nil, nil_stub),
+    ("draw_multiline_string", &[], VariantType::Nil, nil_stub),
+    ("draw_multiline_string_outline", &[], VariantType::Nil, nil_stub),
+    ("draw_string", &[], VariantType::Nil, nil_stub),
+    ("draw_string_outline", &[], VariantType::Nil, nil_stub),
+    ("find_variation", &[], VariantType::Nil, nil_stub),
+    ("get_ascent", &[], VariantType::Nil, nil_stub),
+    ("get_char_size", &[], VariantType::Nil, nil_stub),
+    ("get_descent", &[], VariantType::Nil, nil_stub),
+    ("get_face_count", &[], VariantType::Nil, nil_stub),
+    ("get_font_name", &[], VariantType::Nil, nil_stub),
+    ("get_font_stretch", &[], VariantType::Nil, nil_stub),
+    ("get_font_style", &[], VariantType::Nil, nil_stub),
+    ("get_font_style_name", &[], VariantType::Nil, nil_stub),
+    ("get_font_weight", &[], VariantType::Nil, nil_stub),
+    ("get_height", &[], VariantType::Nil, nil_stub),
+    ("get_multiline_string_size", &[], VariantType::Nil, nil_stub),
+    ("get_opentype_features", &[], VariantType::Nil, nil_stub),
+    ("get_ot_name_strings", &[], VariantType::Nil, nil_stub),
+    ("get_palette_colors", &[], VariantType::Nil, nil_stub),
+    ("get_palette_count", &[], VariantType::Nil, nil_stub),
+    ("get_palette_name", &[], VariantType::Nil, nil_stub),
+    ("get_rids", &[], VariantType::Nil, nil_stub),
+    ("get_spacing", &[], VariantType::Nil, nil_stub),
+    ("get_string_size", &[], VariantType::Nil, nil_stub),
+    ("get_supported_chars", &[], VariantType::Nil, nil_stub),
+    ("get_supported_feature_list", &[], VariantType::Nil, nil_stub),
+    ("get_supported_variation_list", &[], VariantType::Nil, nil_stub),
+    ("get_underline_position", &[], VariantType::Nil, nil_stub),
+    ("get_underline_thickness", &[], VariantType::Nil, nil_stub),
+    ("has_char", &[], VariantType::Nil, nil_stub),
+    ("is_language_supported", &[], VariantType::Nil, nil_stub),
+    ("is_script_supported", &[], VariantType::Nil, nil_stub),
+    ("set_cache_capacity", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -2457,4 +2701,29 @@ pub(crate) fn register_all() {
     reg("EditorSceneFormatImporterGLTF", "Object", SCAFFOLD_207_ROWS);
     reg("EditorSceneFormatImporterUFBX", "Object", SCAFFOLD_208_ROWS);
     reg("EditorScenePostImport", "Object", SCAFFOLD_209_ROWS);
+    reg("EditorScenePostImportPlugin", "Object", SCAFFOLD_210_ROWS);
+    reg("EditorScript", "Object", SCAFFOLD_211_ROWS);
+    reg("EditorScriptPicker", "Object", SCAFFOLD_212_ROWS);
+    reg("EditorSelection", "Object", SCAFFOLD_213_ROWS);
+    reg("EditorSettings", "Object", SCAFFOLD_214_ROWS);
+    reg("EditorSpinSlider", "Object", SCAFFOLD_215_ROWS);
+    reg("EditorSyntaxHighlighter", "Object", SCAFFOLD_216_ROWS);
+    reg("EditorToaster", "Object", SCAFFOLD_217_ROWS);
+    reg("EditorTranslationParserPlugin", "Object", SCAFFOLD_218_ROWS);
+    reg("EditorUndoRedoManager", "Object", SCAFFOLD_219_ROWS);
+    reg("EditorVCSInterface", "Object", SCAFFOLD_220_ROWS);
+    reg("EngineDebugger", "Object", SCAFFOLD_221_ROWS);
+    reg("EngineProfiler", "Object", SCAFFOLD_222_ROWS);
+    reg("ExternalTexture", "Object", SCAFFOLD_223_ROWS);
+    reg("FABRIK3D", "Object", SCAFFOLD_224_ROWS);
+    reg("FBXDocument", "Object", SCAFFOLD_225_ROWS);
+    reg("FBXState", "Object", SCAFFOLD_226_ROWS);
+    reg("FastNoiseLite", "Object", SCAFFOLD_227_ROWS);
+    reg("FileDialog", "Object", SCAFFOLD_228_ROWS);
+    reg("FileSystemDock", "Object", SCAFFOLD_229_ROWS);
+    reg("FlowContainer", "Object", SCAFFOLD_230_ROWS);
+    reg("FogMaterial", "Object", SCAFFOLD_231_ROWS);
+    reg("FoldableContainer", "Object", SCAFFOLD_232_ROWS);
+    reg("FoldableGroup", "Object", SCAFFOLD_233_ROWS);
+    reg("Font", "Object", SCAFFOLD_234_ROWS);
 }
