@@ -53778,8 +53778,19 @@
    ],
    "name": "WebRTCMultiplayerPeer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_peer",
+    "create_client",
+    "create_mesh",
+    "create_server",
+    "get_peer",
+    "get_peers",
+    "has_peer",
+    "remove_peer"
+   ],
    "subsystem": "modules"
   },
   "WebRTCPeerConnection": {
@@ -53822,12 +53833,27 @@
    ],
    "name": "WebRTCPeerConnection",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "data_channel_received",
     "ice_candidate_created",
     "session_description_created"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_ice_candidate",
+    "close",
+    "create_data_channel",
+    "create_offer",
+    "get_connection_state",
+    "get_gathering_state",
+    "get_signaling_state",
+    "initialize",
+    "poll",
+    "set_default_extension",
+    "set_local_description",
+    "set_remote_description"
+   ],
    "subsystem": "core"
   },
   "WebRTCPeerConnectionExtension": {
@@ -53853,8 +53879,22 @@
    ],
    "name": "WebRTCPeerConnectionExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_add_ice_candidate",
+    "_close",
+    "_create_data_channel",
+    "_create_offer",
+    "_get_connection_state",
+    "_get_gathering_state",
+    "_get_signaling_state",
+    "_initialize",
+    "_poll",
+    "_set_local_description",
+    "_set_remote_description"
+   ],
    "subsystem": "modules"
   },
   "WebSocketMultiplayerPeer": {
@@ -53881,8 +53921,16 @@
     "outbound_buffer_size",
     "supported_protocols"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_client",
+    "create_server",
+    "get_peer",
+    "get_peer_address",
+    "get_peer_port"
+   ],
    "subsystem": "modules"
   },
   "WebSocketPeer": {
@@ -53927,8 +53975,27 @@
     "outbound_buffer_size",
     "supported_protocols"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "accept_stream",
+    "close",
+    "connect_to_url",
+    "get_close_code",
+    "get_close_reason",
+    "get_connected_host",
+    "get_connected_port",
+    "get_current_outbound_buffered_amount",
+    "get_ready_state",
+    "get_requested_url",
+    "get_selected_protocol",
+    "poll",
+    "send",
+    "send_text",
+    "set_no_delay",
+    "was_string_packet"
+   ],
    "subsystem": "modules"
   },
   "WebXRInterface": {
@@ -53964,6 +54031,7 @@
     "session_mode",
     "visibility_state"
    ],
+   "scaffolded": true,
    "signals": [
     "display_refresh_rate_changed",
     "reference_space_reset",
@@ -53980,6 +54048,15 @@
     "visibility_state_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_available_display_refresh_rates",
+    "get_display_refresh_rate",
+    "get_input_source_target_ray_mode",
+    "get_input_source_tracker",
+    "is_input_source_active",
+    "is_session_supported",
+    "set_display_refresh_rate"
+   ],
    "subsystem": "modules"
   },
   "Window": {
@@ -54362,8 +54439,10 @@
     "navigation_map",
     "space"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "World3D": {
@@ -54385,8 +54464,10 @@
     "scenario",
     "space"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "WorldBoundaryShape2D": {
@@ -54420,8 +54501,10 @@
    "properties": [
     "plane"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "WorldEnvironment": {
@@ -54459,8 +54542,15 @@
    ],
    "name": "X509Certificate",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "load",
+    "load_from_string",
+    "save",
+    "save_to_string"
+   ],
    "subsystem": "core"
   },
   "XMLParser": {
@@ -54518,8 +54608,13 @@
    ],
    "name": "XRAnchor3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_plane",
+    "get_size"
+   ],
    "subsystem": "scene"
   },
   "XRBodyModifier3D": {
@@ -54544,8 +54639,10 @@
     "body_update",
     "bone_update"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "XRBodyTracker": {
@@ -54664,8 +54761,15 @@
     "has_tracking_data",
     "type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_joint_flags",
+    "get_joint_transform",
+    "set_joint_flags",
+    "set_joint_transform"
+   ],
    "subsystem": "servers"
   },
   "XRCamera3D": {
@@ -54683,8 +54787,10 @@
     "process_mode",
     "tracker"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "XRController3D": {
@@ -54704,6 +54810,7 @@
    ],
    "name": "XRController3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "button_pressed",
     "button_released",
@@ -54712,6 +54819,13 @@
     "profile_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_float",
+    "get_input",
+    "get_tracker_hand",
+    "get_vector2",
+    "is_button_pressed"
+   ],
    "subsystem": "scene"
   },
   "XRControllerTracker": {
@@ -54727,8 +54841,10 @@
    "properties": [
     "type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "XRFaceModifier3D": {
@@ -54745,8 +54861,10 @@
     "face_tracker",
     "target"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "XRFaceTracker": {
@@ -54911,8 +55029,13 @@
     "blend_shapes",
     "type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_blend_shape",
+    "set_blend_shape"
+   ],
    "subsystem": "servers"
   },
   "XRHandModifier3D": {
@@ -54933,8 +55056,10 @@
     "bone_update",
     "hand_tracker"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "XRHandTracker": {
@@ -55003,8 +55128,21 @@
     "has_tracking_data",
     "type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_hand_joint_angular_velocity",
+    "get_hand_joint_flags",
+    "get_hand_joint_linear_velocity",
+    "get_hand_joint_radius",
+    "get_hand_joint_transform",
+    "set_hand_joint_angular_velocity",
+    "set_hand_joint_flags",
+    "set_hand_joint_linear_velocity",
+    "set_hand_joint_radius",
+    "set_hand_joint_transform"
+   ],
    "subsystem": "servers"
   },
   "XRInterface": {
@@ -55074,10 +55212,37 @@
     "interface_is_primary",
     "xr_play_area_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "play_area_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_camera_feed_id",
+    "get_camera_offsets",
+    "get_camera_projections",
+    "get_capabilities",
+    "get_name",
+    "get_play_area",
+    "get_projection_for_view",
+    "get_render_target_size",
+    "get_supported_environment_blend_modes",
+    "get_system_info",
+    "get_tracking_status",
+    "get_transform_for_view",
+    "get_view_count",
+    "initialize",
+    "is_initialized",
+    "is_passthrough_enabled",
+    "is_passthrough_supported",
+    "set_environment_blend_mode",
+    "set_play_area_mode",
+    "start_passthrough",
+    "stop_passthrough",
+    "supports_play_area_mode",
+    "trigger_haptic_pulse",
+    "uninitialize"
+   ],
    "subsystem": "servers"
   },
   "XRInterfaceExtension": {
@@ -55131,8 +55296,50 @@
    ],
    "name": "XRInterfaceExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_end_frame",
+    "_get_anchor_detection_is_enabled",
+    "_get_camera_feed_id",
+    "_get_camera_offsets",
+    "_get_camera_projections",
+    "_get_camera_transform",
+    "_get_capabilities",
+    "_get_color_texture",
+    "_get_depth_texture",
+    "_get_name",
+    "_get_play_area",
+    "_get_play_area_mode",
+    "_get_projection_for_view",
+    "_get_render_target_size",
+    "_get_suggested_pose_names",
+    "_get_suggested_tracker_names",
+    "_get_system_info",
+    "_get_tracking_status",
+    "_get_transform_for_view",
+    "_get_velocity_texture",
+    "_get_view_count",
+    "_get_vrs_texture",
+    "_get_vrs_texture_format",
+    "_initialize",
+    "_is_initialized",
+    "_post_draw_viewport",
+    "_pre_draw_viewport",
+    "_pre_render",
+    "_process",
+    "_set_anchor_detection_is_enabled",
+    "_set_play_area_mode",
+    "_supports_play_area_mode",
+    "_trigger_haptic_pulse",
+    "_uninitialize",
+    "add_blit",
+    "get_color_texture",
+    "get_depth_texture",
+    "get_render_target_texture",
+    "get_velocity_texture"
+   ],
    "subsystem": "servers"
   },
   "XRNode3D": {
@@ -55156,10 +55363,17 @@
     "show_when_tracked",
     "tracker"
    ],
+   "scaffolded": true,
    "signals": [
     "tracking_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_has_tracking_data",
+    "get_is_active",
+    "get_pose",
+    "trigger_haptic_pulse"
+   ],
    "subsystem": "scene"
   },
   "XROrigin3D": {
@@ -55176,8 +55390,10 @@
     "current",
     "world_scale"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "XRPose": {
@@ -55204,8 +55420,12 @@
     "tracking_confidence",
     "transform"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_adjusted_transform"
+   ],
    "subsystem": "servers"
   },
   "XRPositionalTracker": {

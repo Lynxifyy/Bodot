@@ -9808,6 +9808,210 @@ const SCAFFOLD_884_ROWS: &[Row] = &[
     ("_set_write_mode", &[], VariantType::Nil, nil_stub),
     ("_was_string_packet", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_885_ROWS: &[Row] = &[
+    ("add_peer", &[], VariantType::Nil, nil_stub),
+    ("create_client", &[], VariantType::Nil, nil_stub),
+    ("create_mesh", &[], VariantType::Nil, nil_stub),
+    ("create_server", &[], VariantType::Nil, nil_stub),
+    ("get_peer", &[], VariantType::Nil, nil_stub),
+    ("get_peers", &[], VariantType::Nil, nil_stub),
+    ("has_peer", &[], VariantType::Nil, nil_stub),
+    ("remove_peer", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_886_ROWS: &[Row] = &[
+    ("add_ice_candidate", &[], VariantType::Nil, nil_stub),
+    ("close", &[], VariantType::Nil, nil_stub),
+    ("create_data_channel", &[], VariantType::Nil, nil_stub),
+    ("create_offer", &[], VariantType::Nil, nil_stub),
+    ("get_connection_state", &[], VariantType::Nil, nil_stub),
+    ("get_gathering_state", &[], VariantType::Nil, nil_stub),
+    ("get_signaling_state", &[], VariantType::Nil, nil_stub),
+    ("initialize", &[], VariantType::Nil, nil_stub),
+    ("poll", &[], VariantType::Nil, nil_stub),
+    ("set_default_extension", &[], VariantType::Nil, nil_stub),
+    ("set_local_description", &[], VariantType::Nil, nil_stub),
+    ("set_remote_description", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_887_ROWS: &[Row] = &[
+    ("_add_ice_candidate", &[], VariantType::Nil, nil_stub),
+    ("_close", &[], VariantType::Nil, nil_stub),
+    ("_create_data_channel", &[], VariantType::Nil, nil_stub),
+    ("_create_offer", &[], VariantType::Nil, nil_stub),
+    ("_get_connection_state", &[], VariantType::Nil, nil_stub),
+    ("_get_gathering_state", &[], VariantType::Nil, nil_stub),
+    ("_get_signaling_state", &[], VariantType::Nil, nil_stub),
+    ("_initialize", &[], VariantType::Nil, nil_stub),
+    ("_poll", &[], VariantType::Nil, nil_stub),
+    ("_set_local_description", &[], VariantType::Nil, nil_stub),
+    ("_set_remote_description", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_888_ROWS: &[Row] = &[
+    ("create_client", &[], VariantType::Nil, nil_stub),
+    ("create_server", &[], VariantType::Nil, nil_stub),
+    ("get_peer", &[], VariantType::Nil, nil_stub),
+    ("get_peer_address", &[], VariantType::Nil, nil_stub),
+    ("get_peer_port", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_889_ROWS: &[Row] = &[
+    ("accept_stream", &[], VariantType::Nil, nil_stub),
+    ("close", &[], VariantType::Nil, nil_stub),
+    ("connect_to_url", &[], VariantType::Nil, nil_stub),
+    ("get_close_code", &[], VariantType::Nil, nil_stub),
+    ("get_close_reason", &[], VariantType::Nil, nil_stub),
+    ("get_connected_host", &[], VariantType::Nil, nil_stub),
+    ("get_connected_port", &[], VariantType::Nil, nil_stub),
+    ("get_current_outbound_buffered_amount", &[], VariantType::Nil, nil_stub),
+    ("get_ready_state", &[], VariantType::Nil, nil_stub),
+    ("get_requested_url", &[], VariantType::Nil, nil_stub),
+    ("get_selected_protocol", &[], VariantType::Nil, nil_stub),
+    ("poll", &[], VariantType::Nil, nil_stub),
+    ("send", &[], VariantType::Nil, nil_stub),
+    ("send_text", &[], VariantType::Nil, nil_stub),
+    ("set_no_delay", &[], VariantType::Nil, nil_stub),
+    ("was_string_packet", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_890_ROWS: &[Row] = &[
+    ("get_available_display_refresh_rates", &[], VariantType::Nil, nil_stub),
+    ("get_display_refresh_rate", &[], VariantType::Nil, nil_stub),
+    ("get_input_source_target_ray_mode", &[], VariantType::Nil, nil_stub),
+    ("get_input_source_tracker", &[], VariantType::Nil, nil_stub),
+    ("is_input_source_active", &[], VariantType::Nil, nil_stub),
+    ("is_session_supported", &[], VariantType::Nil, nil_stub),
+    ("set_display_refresh_rate", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_891_ROWS: &[Row] = &[
+];
+const SCAFFOLD_892_ROWS: &[Row] = &[
+];
+const SCAFFOLD_893_ROWS: &[Row] = &[
+];
+const SCAFFOLD_894_ROWS: &[Row] = &[
+    ("load", &[], VariantType::Nil, nil_stub),
+    ("load_from_string", &[], VariantType::Nil, nil_stub),
+    ("save", &[], VariantType::Nil, nil_stub),
+    ("save_to_string", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_895_ROWS: &[Row] = &[
+    ("get_plane", &[], VariantType::Nil, nil_stub),
+    ("get_size", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_896_ROWS: &[Row] = &[
+];
+const SCAFFOLD_897_ROWS: &[Row] = &[
+    ("get_joint_flags", &[], VariantType::Nil, nil_stub),
+    ("get_joint_transform", &[], VariantType::Nil, nil_stub),
+    ("set_joint_flags", &[], VariantType::Nil, nil_stub),
+    ("set_joint_transform", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_898_ROWS: &[Row] = &[
+];
+const SCAFFOLD_899_ROWS: &[Row] = &[
+    ("get_float", &[], VariantType::Nil, nil_stub),
+    ("get_input", &[], VariantType::Nil, nil_stub),
+    ("get_tracker_hand", &[], VariantType::Nil, nil_stub),
+    ("get_vector2", &[], VariantType::Nil, nil_stub),
+    ("is_button_pressed", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_900_ROWS: &[Row] = &[
+];
+const SCAFFOLD_901_ROWS: &[Row] = &[
+];
+const SCAFFOLD_902_ROWS: &[Row] = &[
+    ("get_blend_shape", &[], VariantType::Nil, nil_stub),
+    ("set_blend_shape", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_903_ROWS: &[Row] = &[
+];
+const SCAFFOLD_904_ROWS: &[Row] = &[
+    ("get_hand_joint_angular_velocity", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_flags", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_linear_velocity", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_radius", &[], VariantType::Nil, nil_stub),
+    ("get_hand_joint_transform", &[], VariantType::Nil, nil_stub),
+    ("set_hand_joint_angular_velocity", &[], VariantType::Nil, nil_stub),
+    ("set_hand_joint_flags", &[], VariantType::Nil, nil_stub),
+    ("set_hand_joint_linear_velocity", &[], VariantType::Nil, nil_stub),
+    ("set_hand_joint_radius", &[], VariantType::Nil, nil_stub),
+    ("set_hand_joint_transform", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_905_ROWS: &[Row] = &[
+    ("get_camera_feed_id", &[], VariantType::Nil, nil_stub),
+    ("get_camera_offsets", &[], VariantType::Nil, nil_stub),
+    ("get_camera_projections", &[], VariantType::Nil, nil_stub),
+    ("get_capabilities", &[], VariantType::Nil, nil_stub),
+    ("get_name", &[], VariantType::Nil, nil_stub),
+    ("get_play_area", &[], VariantType::Nil, nil_stub),
+    ("get_projection_for_view", &[], VariantType::Nil, nil_stub),
+    ("get_render_target_size", &[], VariantType::Nil, nil_stub),
+    ("get_supported_environment_blend_modes", &[], VariantType::Nil, nil_stub),
+    ("get_system_info", &[], VariantType::Nil, nil_stub),
+    ("get_tracking_status", &[], VariantType::Nil, nil_stub),
+    ("get_transform_for_view", &[], VariantType::Nil, nil_stub),
+    ("get_view_count", &[], VariantType::Nil, nil_stub),
+    ("initialize", &[], VariantType::Nil, nil_stub),
+    ("is_initialized", &[], VariantType::Nil, nil_stub),
+    ("is_passthrough_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_passthrough_supported", &[], VariantType::Nil, nil_stub),
+    ("set_environment_blend_mode", &[], VariantType::Nil, nil_stub),
+    ("set_play_area_mode", &[], VariantType::Nil, nil_stub),
+    ("start_passthrough", &[], VariantType::Nil, nil_stub),
+    ("stop_passthrough", &[], VariantType::Nil, nil_stub),
+    ("supports_play_area_mode", &[], VariantType::Nil, nil_stub),
+    ("trigger_haptic_pulse", &[], VariantType::Nil, nil_stub),
+    ("uninitialize", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_906_ROWS: &[Row] = &[
+    ("_end_frame", &[], VariantType::Nil, nil_stub),
+    ("_get_anchor_detection_is_enabled", &[], VariantType::Nil, nil_stub),
+    ("_get_camera_feed_id", &[], VariantType::Nil, nil_stub),
+    ("_get_camera_offsets", &[], VariantType::Nil, nil_stub),
+    ("_get_camera_projections", &[], VariantType::Nil, nil_stub),
+    ("_get_camera_transform", &[], VariantType::Nil, nil_stub),
+    ("_get_capabilities", &[], VariantType::Nil, nil_stub),
+    ("_get_color_texture", &[], VariantType::Nil, nil_stub),
+    ("_get_depth_texture", &[], VariantType::Nil, nil_stub),
+    ("_get_name", &[], VariantType::Nil, nil_stub),
+    ("_get_play_area", &[], VariantType::Nil, nil_stub),
+    ("_get_play_area_mode", &[], VariantType::Nil, nil_stub),
+    ("_get_projection_for_view", &[], VariantType::Nil, nil_stub),
+    ("_get_render_target_size", &[], VariantType::Nil, nil_stub),
+    ("_get_suggested_pose_names", &[], VariantType::Nil, nil_stub),
+    ("_get_suggested_tracker_names", &[], VariantType::Nil, nil_stub),
+    ("_get_system_info", &[], VariantType::Nil, nil_stub),
+    ("_get_tracking_status", &[], VariantType::Nil, nil_stub),
+    ("_get_transform_for_view", &[], VariantType::Nil, nil_stub),
+    ("_get_velocity_texture", &[], VariantType::Nil, nil_stub),
+    ("_get_view_count", &[], VariantType::Nil, nil_stub),
+    ("_get_vrs_texture", &[], VariantType::Nil, nil_stub),
+    ("_get_vrs_texture_format", &[], VariantType::Nil, nil_stub),
+    ("_initialize", &[], VariantType::Nil, nil_stub),
+    ("_is_initialized", &[], VariantType::Nil, nil_stub),
+    ("_post_draw_viewport", &[], VariantType::Nil, nil_stub),
+    ("_pre_draw_viewport", &[], VariantType::Nil, nil_stub),
+    ("_pre_render", &[], VariantType::Nil, nil_stub),
+    ("_process", &[], VariantType::Nil, nil_stub),
+    ("_set_anchor_detection_is_enabled", &[], VariantType::Nil, nil_stub),
+    ("_set_play_area_mode", &[], VariantType::Nil, nil_stub),
+    ("_supports_play_area_mode", &[], VariantType::Nil, nil_stub),
+    ("_trigger_haptic_pulse", &[], VariantType::Nil, nil_stub),
+    ("_uninitialize", &[], VariantType::Nil, nil_stub),
+    ("add_blit", &[], VariantType::Nil, nil_stub),
+    ("get_color_texture", &[], VariantType::Nil, nil_stub),
+    ("get_depth_texture", &[], VariantType::Nil, nil_stub),
+    ("get_render_target_texture", &[], VariantType::Nil, nil_stub),
+    ("get_velocity_texture", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_907_ROWS: &[Row] = &[
+    ("get_has_tracking_data", &[], VariantType::Nil, nil_stub),
+    ("get_is_active", &[], VariantType::Nil, nil_stub),
+    ("get_pose", &[], VariantType::Nil, nil_stub),
+    ("trigger_haptic_pulse", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_908_ROWS: &[Row] = &[
+];
+const SCAFFOLD_909_ROWS: &[Row] = &[
+    ("get_adjusted_transform", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -10695,4 +10899,29 @@ pub(crate) fn register_all() {
     reg("WeakRef", "Object", SCAFFOLD_882_ROWS);
     reg("WebRTCDataChannel", "Object", SCAFFOLD_883_ROWS);
     reg("WebRTCDataChannelExtension", "Object", SCAFFOLD_884_ROWS);
+    reg("WebRTCMultiplayerPeer", "Object", SCAFFOLD_885_ROWS);
+    reg("WebRTCPeerConnection", "Object", SCAFFOLD_886_ROWS);
+    reg("WebRTCPeerConnectionExtension", "Object", SCAFFOLD_887_ROWS);
+    reg("WebSocketMultiplayerPeer", "Object", SCAFFOLD_888_ROWS);
+    reg("WebSocketPeer", "Object", SCAFFOLD_889_ROWS);
+    reg("WebXRInterface", "Object", SCAFFOLD_890_ROWS);
+    reg("World2D", "Object", SCAFFOLD_891_ROWS);
+    reg("World3D", "Object", SCAFFOLD_892_ROWS);
+    reg("WorldBoundaryShape3D", "Object", SCAFFOLD_893_ROWS);
+    reg("X509Certificate", "Object", SCAFFOLD_894_ROWS);
+    reg("XRAnchor3D", "Object", SCAFFOLD_895_ROWS);
+    reg("XRBodyModifier3D", "Object", SCAFFOLD_896_ROWS);
+    reg("XRBodyTracker", "Object", SCAFFOLD_897_ROWS);
+    reg("XRCamera3D", "Object", SCAFFOLD_898_ROWS);
+    reg("XRController3D", "Object", SCAFFOLD_899_ROWS);
+    reg("XRControllerTracker", "Object", SCAFFOLD_900_ROWS);
+    reg("XRFaceModifier3D", "Object", SCAFFOLD_901_ROWS);
+    reg("XRFaceTracker", "Object", SCAFFOLD_902_ROWS);
+    reg("XRHandModifier3D", "Object", SCAFFOLD_903_ROWS);
+    reg("XRHandTracker", "Object", SCAFFOLD_904_ROWS);
+    reg("XRInterface", "Object", SCAFFOLD_905_ROWS);
+    reg("XRInterfaceExtension", "Object", SCAFFOLD_906_ROWS);
+    reg("XRNode3D", "Object", SCAFFOLD_907_ROWS);
+    reg("XROrigin3D", "Object", SCAFFOLD_908_ROWS);
+    reg("XRPose", "Object", SCAFFOLD_909_ROWS);
 }
