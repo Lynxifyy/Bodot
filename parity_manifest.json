@@ -21347,8 +21347,17 @@
     "visible_characters_behavior",
     "visible_ratio"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_character_bounds",
+    "get_line_count",
+    "get_line_height",
+    "get_rendered_font_size",
+    "get_total_character_count",
+    "get_visible_line_count"
+   ],
    "subsystem": "scene"
   },
   "Label3D": {
@@ -21462,8 +21471,27 @@
     "stacked_shadow_{index}/offset",
     "stacked_shadow_{index}/outline_size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_stacked_outline",
+    "add_stacked_shadow",
+    "get_stacked_outline_color",
+    "get_stacked_outline_size",
+    "get_stacked_shadow_color",
+    "get_stacked_shadow_offset",
+    "get_stacked_shadow_outline_size",
+    "move_stacked_outline",
+    "move_stacked_shadow",
+    "remove_stacked_outline",
+    "remove_stacked_shadow",
+    "set_stacked_outline_color",
+    "set_stacked_outline_size",
+    "set_stacked_shadow_color",
+    "set_stacked_shadow_offset",
+    "set_stacked_shadow_outline_size"
+   ],
    "subsystem": "scene"
   },
   "Light2D": {
@@ -21503,8 +21531,13 @@
     "shadow_filter_smooth",
     "shadow_item_cull_mask"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_height",
+    "set_height"
+   ],
    "subsystem": "scene"
   },
   "Light3D": {
@@ -21598,8 +21631,10 @@
     "occluder_light_mask",
     "sdf_collision"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "LightmapGI": {
@@ -21709,8 +21744,10 @@
    "methods": [],
    "name": "LightmapProbe",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Lightmapper": {
@@ -21724,8 +21761,10 @@
    "methods": [],
    "name": "Lightmapper",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "LightmapperRD": {
@@ -21739,8 +21778,10 @@
    "methods": [],
    "name": "LightmapperRD",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "LimitAngularVelocityModifier3D": {
@@ -21770,8 +21811,21 @@
     "joint_count",
     "max_angular_velocity"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_chains",
+    "get_end_bone",
+    "get_end_bone_name",
+    "get_root_bone",
+    "get_root_bone_name",
+    "reset",
+    "set_end_bone",
+    "set_end_bone_name",
+    "set_root_bone",
+    "set_root_bone_name"
+   ],
    "subsystem": "scene"
   },
   "Line2D": {
@@ -21817,8 +21871,17 @@
     "width",
     "width_curve"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_point",
+    "clear_points",
+    "get_point_count",
+    "get_point_position",
+    "remove_point",
+    "set_point_position"
+   ],
    "subsystem": "scene"
   },
   "LineBase3D": {
@@ -21843,8 +21906,10 @@
    "methods": [],
    "name": "LineBase3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "LineEdit": {
@@ -21967,6 +22032,7 @@
     "virtual_keyboard_show_on_focus",
     "virtual_keyboard_type"
    ],
+   "scaffolded": true,
    "signals": [
     "editing_toggled",
     "text_change_rejected",
@@ -21974,6 +22040,33 @@
     "text_submitted"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "apply_ime",
+    "cancel_ime",
+    "clear",
+    "delete_char_at_caret",
+    "delete_text",
+    "deselect",
+    "edit",
+    "get_menu",
+    "get_next_composite_character_column",
+    "get_previous_composite_character_column",
+    "get_scroll_offset",
+    "get_selected_text",
+    "get_selection_from_column",
+    "get_selection_to_column",
+    "has_ime_text",
+    "has_redo",
+    "has_selection",
+    "has_undo",
+    "insert_text_at_caret",
+    "is_editing",
+    "is_menu_visible",
+    "menu_option",
+    "select",
+    "select_all",
+    "unedit"
+   ],
    "subsystem": "scene"
   },
   "LinkButton": {
@@ -22003,8 +22096,10 @@
     "underline",
     "uri"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Logger": {
@@ -22026,8 +22121,13 @@
    ],
    "name": "Logger",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_log_error",
+    "_log_message"
+   ],
    "subsystem": "core"
   },
   "LookAtModifier3D": {
@@ -22081,8 +22181,14 @@
     "use_rest_for_limitation",
     "use_secondary_rotation"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_interpolation_remaining",
+    "is_interpolating",
+    "is_target_within_limitation"
+   ],
    "subsystem": "scene"
   },
   "MainLoop": {
@@ -22221,8 +22327,17 @@
     "next_pass",
     "render_priority"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_can_do_next_pass",
+    "_can_use_render_priority",
+    "_get_shader_mode",
+    "_get_shader_rid",
+    "create_placeholder",
+    "inspect_native_shader_code"
+   ],
    "subsystem": "scene"
   },
   "MenuBar": {
@@ -22257,8 +22372,23 @@
     "switch_on_hover",
     "text_direction"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_menu_count",
+    "get_menu_popup",
+    "get_menu_title",
+    "get_menu_tooltip",
+    "is_menu_disabled",
+    "is_menu_hidden",
+    "is_native_menu",
+    "set_disable_shortcuts",
+    "set_menu_disabled",
+    "set_menu_hidden",
+    "set_menu_title",
+    "set_menu_tooltip"
+   ],
    "subsystem": "scene"
   },
   "MenuButton": {
@@ -22291,10 +22421,16 @@
     "switch_on_hover",
     "toggle_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "about_to_popup"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_popup",
+    "set_disable_shortcuts",
+    "show_popup"
+   ],
    "subsystem": "scene"
   },
   "Mesh": {
@@ -22444,8 +22580,10 @@
     "revolution_axes_clipping_bias",
     "symmetry_planes_clipping_bias"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "MeshDataTool": {
@@ -22498,8 +22636,49 @@
    ],
    "name": "MeshDataTool",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear",
+    "commit_to_surface",
+    "create_from_surface",
+    "get_edge_count",
+    "get_edge_faces",
+    "get_edge_meta",
+    "get_edge_vertex",
+    "get_face_count",
+    "get_face_edge",
+    "get_face_meta",
+    "get_face_normal",
+    "get_face_vertex",
+    "get_format",
+    "get_material",
+    "get_vertex",
+    "get_vertex_bones",
+    "get_vertex_color",
+    "get_vertex_count",
+    "get_vertex_edges",
+    "get_vertex_faces",
+    "get_vertex_meta",
+    "get_vertex_normal",
+    "get_vertex_tangent",
+    "get_vertex_uv",
+    "get_vertex_uv2",
+    "get_vertex_weights",
+    "set_edge_meta",
+    "set_face_meta",
+    "set_material",
+    "set_vertex",
+    "set_vertex_bones",
+    "set_vertex_color",
+    "set_vertex_meta",
+    "set_vertex_normal",
+    "set_vertex_tangent",
+    "set_vertex_uv",
+    "set_vertex_uv2",
+    "set_vertex_weights"
+   ],
    "subsystem": "scene"
   },
   "MeshInstance2D": {
@@ -22516,10 +22695,12 @@
     "mesh",
     "texture"
    ],
+   "scaffolded": true,
    "signals": [
     "texture_changed"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "MeshInstance3D": {
@@ -22627,8 +22808,10 @@
     "mesh",
     "resource_local_to_scene"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "MethodTweener": {
@@ -22671,8 +22854,10 @@
     "recording_properties",
     "recording_signals"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "MissingResource": {
@@ -22689,8 +22874,10 @@
     "original_class",
     "recording_properties"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "MobileVRInterface": {
@@ -22716,8 +22903,10 @@
     "vrs_strength",
     "xr_play_area_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "ModifierBoneTarget3D": {
@@ -22735,8 +22924,10 @@
     "bone_name",
     "physics_interpolation_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "MovieWriter": {

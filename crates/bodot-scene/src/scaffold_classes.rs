@@ -3321,6 +3321,185 @@ const SCAFFOLD_334_ROWS: &[Row] = &[
     ("get_remainder", &[], VariantType::Nil, nil_stub),
     ("get_travel", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_335_ROWS: &[Row] = &[
+    ("get_character_bounds", &[], VariantType::Nil, nil_stub),
+    ("get_line_count", &[], VariantType::Nil, nil_stub),
+    ("get_line_height", &[], VariantType::Nil, nil_stub),
+    ("get_rendered_font_size", &[], VariantType::Nil, nil_stub),
+    ("get_total_character_count", &[], VariantType::Nil, nil_stub),
+    ("get_visible_line_count", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_336_ROWS: &[Row] = &[
+    ("add_stacked_outline", &[], VariantType::Nil, nil_stub),
+    ("add_stacked_shadow", &[], VariantType::Nil, nil_stub),
+    ("get_stacked_outline_color", &[], VariantType::Nil, nil_stub),
+    ("get_stacked_outline_size", &[], VariantType::Nil, nil_stub),
+    ("get_stacked_shadow_color", &[], VariantType::Nil, nil_stub),
+    ("get_stacked_shadow_offset", &[], VariantType::Nil, nil_stub),
+    ("get_stacked_shadow_outline_size", &[], VariantType::Nil, nil_stub),
+    ("move_stacked_outline", &[], VariantType::Nil, nil_stub),
+    ("move_stacked_shadow", &[], VariantType::Nil, nil_stub),
+    ("remove_stacked_outline", &[], VariantType::Nil, nil_stub),
+    ("remove_stacked_shadow", &[], VariantType::Nil, nil_stub),
+    ("set_stacked_outline_color", &[], VariantType::Nil, nil_stub),
+    ("set_stacked_outline_size", &[], VariantType::Nil, nil_stub),
+    ("set_stacked_shadow_color", &[], VariantType::Nil, nil_stub),
+    ("set_stacked_shadow_offset", &[], VariantType::Nil, nil_stub),
+    ("set_stacked_shadow_outline_size", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_337_ROWS: &[Row] = &[
+    ("get_height", &[], VariantType::Nil, nil_stub),
+    ("set_height", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_338_ROWS: &[Row] = &[
+];
+const SCAFFOLD_339_ROWS: &[Row] = &[
+];
+const SCAFFOLD_340_ROWS: &[Row] = &[
+];
+const SCAFFOLD_341_ROWS: &[Row] = &[
+];
+const SCAFFOLD_342_ROWS: &[Row] = &[
+    ("clear_chains", &[], VariantType::Nil, nil_stub),
+    ("get_end_bone", &[], VariantType::Nil, nil_stub),
+    ("get_end_bone_name", &[], VariantType::Nil, nil_stub),
+    ("get_root_bone", &[], VariantType::Nil, nil_stub),
+    ("get_root_bone_name", &[], VariantType::Nil, nil_stub),
+    ("reset", &[], VariantType::Nil, nil_stub),
+    ("set_end_bone", &[], VariantType::Nil, nil_stub),
+    ("set_end_bone_name", &[], VariantType::Nil, nil_stub),
+    ("set_root_bone", &[], VariantType::Nil, nil_stub),
+    ("set_root_bone_name", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_343_ROWS: &[Row] = &[
+    ("add_point", &[], VariantType::Nil, nil_stub),
+    ("clear_points", &[], VariantType::Nil, nil_stub),
+    ("get_point_count", &[], VariantType::Nil, nil_stub),
+    ("get_point_position", &[], VariantType::Nil, nil_stub),
+    ("remove_point", &[], VariantType::Nil, nil_stub),
+    ("set_point_position", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_344_ROWS: &[Row] = &[
+];
+const SCAFFOLD_345_ROWS: &[Row] = &[
+    ("apply_ime", &[], VariantType::Nil, nil_stub),
+    ("cancel_ime", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("delete_char_at_caret", &[], VariantType::Nil, nil_stub),
+    ("delete_text", &[], VariantType::Nil, nil_stub),
+    ("deselect", &[], VariantType::Nil, nil_stub),
+    ("edit", &[], VariantType::Nil, nil_stub),
+    ("get_menu", &[], VariantType::Nil, nil_stub),
+    ("get_next_composite_character_column", &[], VariantType::Nil, nil_stub),
+    ("get_previous_composite_character_column", &[], VariantType::Nil, nil_stub),
+    ("get_scroll_offset", &[], VariantType::Nil, nil_stub),
+    ("get_selected_text", &[], VariantType::Nil, nil_stub),
+    ("get_selection_from_column", &[], VariantType::Nil, nil_stub),
+    ("get_selection_to_column", &[], VariantType::Nil, nil_stub),
+    ("has_ime_text", &[], VariantType::Nil, nil_stub),
+    ("has_redo", &[], VariantType::Nil, nil_stub),
+    ("has_selection", &[], VariantType::Nil, nil_stub),
+    ("has_undo", &[], VariantType::Nil, nil_stub),
+    ("insert_text_at_caret", &[], VariantType::Nil, nil_stub),
+    ("is_editing", &[], VariantType::Nil, nil_stub),
+    ("is_menu_visible", &[], VariantType::Nil, nil_stub),
+    ("menu_option", &[], VariantType::Nil, nil_stub),
+    ("select", &[], VariantType::Nil, nil_stub),
+    ("select_all", &[], VariantType::Nil, nil_stub),
+    ("unedit", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_346_ROWS: &[Row] = &[
+];
+const SCAFFOLD_347_ROWS: &[Row] = &[
+    ("_log_error", &[], VariantType::Nil, nil_stub),
+    ("_log_message", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_348_ROWS: &[Row] = &[
+    ("get_interpolation_remaining", &[], VariantType::Nil, nil_stub),
+    ("is_interpolating", &[], VariantType::Nil, nil_stub),
+    ("is_target_within_limitation", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_349_ROWS: &[Row] = &[
+    ("_can_do_next_pass", &[], VariantType::Nil, nil_stub),
+    ("_can_use_render_priority", &[], VariantType::Nil, nil_stub),
+    ("_get_shader_mode", &[], VariantType::Nil, nil_stub),
+    ("_get_shader_rid", &[], VariantType::Nil, nil_stub),
+    ("create_placeholder", &[], VariantType::Nil, nil_stub),
+    ("inspect_native_shader_code", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_350_ROWS: &[Row] = &[
+    ("get_menu_count", &[], VariantType::Nil, nil_stub),
+    ("get_menu_popup", &[], VariantType::Nil, nil_stub),
+    ("get_menu_title", &[], VariantType::Nil, nil_stub),
+    ("get_menu_tooltip", &[], VariantType::Nil, nil_stub),
+    ("is_menu_disabled", &[], VariantType::Nil, nil_stub),
+    ("is_menu_hidden", &[], VariantType::Nil, nil_stub),
+    ("is_native_menu", &[], VariantType::Nil, nil_stub),
+    ("set_disable_shortcuts", &[], VariantType::Nil, nil_stub),
+    ("set_menu_disabled", &[], VariantType::Nil, nil_stub),
+    ("set_menu_hidden", &[], VariantType::Nil, nil_stub),
+    ("set_menu_title", &[], VariantType::Nil, nil_stub),
+    ("set_menu_tooltip", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_351_ROWS: &[Row] = &[
+    ("get_popup", &[], VariantType::Nil, nil_stub),
+    ("set_disable_shortcuts", &[], VariantType::Nil, nil_stub),
+    ("show_popup", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_352_ROWS: &[Row] = &[
+];
+const SCAFFOLD_353_ROWS: &[Row] = &[
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("commit_to_surface", &[], VariantType::Nil, nil_stub),
+    ("create_from_surface", &[], VariantType::Nil, nil_stub),
+    ("get_edge_count", &[], VariantType::Nil, nil_stub),
+    ("get_edge_faces", &[], VariantType::Nil, nil_stub),
+    ("get_edge_meta", &[], VariantType::Nil, nil_stub),
+    ("get_edge_vertex", &[], VariantType::Nil, nil_stub),
+    ("get_face_count", &[], VariantType::Nil, nil_stub),
+    ("get_face_edge", &[], VariantType::Nil, nil_stub),
+    ("get_face_meta", &[], VariantType::Nil, nil_stub),
+    ("get_face_normal", &[], VariantType::Nil, nil_stub),
+    ("get_face_vertex", &[], VariantType::Nil, nil_stub),
+    ("get_format", &[], VariantType::Nil, nil_stub),
+    ("get_material", &[], VariantType::Nil, nil_stub),
+    ("get_vertex", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_bones", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_color", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_count", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_edges", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_faces", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_meta", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_normal", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_tangent", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_uv", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_uv2", &[], VariantType::Nil, nil_stub),
+    ("get_vertex_weights", &[], VariantType::Nil, nil_stub),
+    ("set_edge_meta", &[], VariantType::Nil, nil_stub),
+    ("set_face_meta", &[], VariantType::Nil, nil_stub),
+    ("set_material", &[], VariantType::Nil, nil_stub),
+    ("set_vertex", &[], VariantType::Nil, nil_stub),
+    ("set_vertex_bones", &[], VariantType::Nil, nil_stub),
+    ("set_vertex_color", &[], VariantType::Nil, nil_stub),
+    ("set_vertex_meta", &[], VariantType::Nil, nil_stub),
+    ("set_vertex_normal", &[], VariantType::Nil, nil_stub),
+    ("set_vertex_tangent", &[], VariantType::Nil, nil_stub),
+    ("set_vertex_uv", &[], VariantType::Nil, nil_stub),
+    ("set_vertex_uv2", &[], VariantType::Nil, nil_stub),
+    ("set_vertex_weights", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_354_ROWS: &[Row] = &[
+];
+const SCAFFOLD_355_ROWS: &[Row] = &[
+];
+const SCAFFOLD_356_ROWS: &[Row] = &[
+];
+const SCAFFOLD_357_ROWS: &[Row] = &[
+];
+const SCAFFOLD_358_ROWS: &[Row] = &[
+];
+const SCAFFOLD_359_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -3658,4 +3837,29 @@ pub(crate) fn register_all() {
     reg("JointLimitationCone3D", "Object", SCAFFOLD_332_ROWS);
     reg("KinematicCollision2D", "Object", SCAFFOLD_333_ROWS);
     reg("KinematicCollision3D", "Object", SCAFFOLD_334_ROWS);
+    reg("Label", "Object", SCAFFOLD_335_ROWS);
+    reg("LabelSettings", "Object", SCAFFOLD_336_ROWS);
+    reg("Light2D", "Object", SCAFFOLD_337_ROWS);
+    reg("LightOccluder2D", "Object", SCAFFOLD_338_ROWS);
+    reg("LightmapProbe", "Object", SCAFFOLD_339_ROWS);
+    reg("Lightmapper", "Object", SCAFFOLD_340_ROWS);
+    reg("LightmapperRD", "Object", SCAFFOLD_341_ROWS);
+    reg("LimitAngularVelocityModifier3D", "Object", SCAFFOLD_342_ROWS);
+    reg("Line2D", "Object", SCAFFOLD_343_ROWS);
+    reg("LineBase3D", "Object", SCAFFOLD_344_ROWS);
+    reg("LineEdit", "Object", SCAFFOLD_345_ROWS);
+    reg("LinkButton", "Object", SCAFFOLD_346_ROWS);
+    reg("Logger", "Object", SCAFFOLD_347_ROWS);
+    reg("LookAtModifier3D", "Object", SCAFFOLD_348_ROWS);
+    reg("Material", "Object", SCAFFOLD_349_ROWS);
+    reg("MenuBar", "Object", SCAFFOLD_350_ROWS);
+    reg("MenuButton", "Object", SCAFFOLD_351_ROWS);
+    reg("MeshConvexDecompositionSettings", "Object", SCAFFOLD_352_ROWS);
+    reg("MeshDataTool", "Object", SCAFFOLD_353_ROWS);
+    reg("MeshInstance2D", "Object", SCAFFOLD_354_ROWS);
+    reg("MeshTexture", "Object", SCAFFOLD_355_ROWS);
+    reg("MissingNode", "Object", SCAFFOLD_356_ROWS);
+    reg("MissingResource", "Object", SCAFFOLD_357_ROWS);
+    reg("MobileVRInterface", "Object", SCAFFOLD_358_ROWS);
+    reg("ModifierBoneTarget3D", "Object", SCAFFOLD_359_ROWS);
 }
