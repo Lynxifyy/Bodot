@@ -13184,8 +13184,22 @@
    ],
    "name": "EditorFeatureProfile",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_feature_name",
+    "is_class_disabled",
+    "is_class_editor_disabled",
+    "is_class_property_disabled",
+    "is_feature_disabled",
+    "load_from_file",
+    "save_to_file",
+    "set_disable_class",
+    "set_disable_class_editor",
+    "set_disable_class_property",
+    "set_disable_feature"
+   ],
    "subsystem": "editor"
   },
   "EditorFileDialog": {
@@ -13203,8 +13217,12 @@
    "properties": [
     "disable_overwrite_warning"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_side_menu"
+   ],
    "subsystem": "editor"
   },
   "EditorFileSystem": {
@@ -13229,6 +13247,7 @@
    ],
    "name": "EditorFileSystem",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "filesystem_changed",
     "resources_reimported",
@@ -13238,6 +13257,18 @@
     "sources_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_file_type",
+    "get_filesystem",
+    "get_filesystem_path",
+    "get_scanning_progress",
+    "is_importing",
+    "is_scanning",
+    "reimport_files",
+    "scan",
+    "scan_sources",
+    "update_file"
+   ],
    "subsystem": "editor"
   },
   "EditorFileSystemDirectory": {
@@ -13266,8 +13297,25 @@
    ],
    "name": "EditorFileSystemDirectory",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "find_dir_index",
+    "find_file_index",
+    "get_file",
+    "get_file_count",
+    "get_file_import_is_valid",
+    "get_file_path",
+    "get_file_script_class_extends",
+    "get_file_script_class_name",
+    "get_file_type",
+    "get_name",
+    "get_parent",
+    "get_path",
+    "get_subdir",
+    "get_subdir_count"
+   ],
    "subsystem": "editor"
   },
   "EditorFileSystemImportFormatSupportQuery": {
@@ -13285,8 +13333,14 @@
    ],
    "name": "EditorFileSystemImportFormatSupportQuery",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_file_extensions",
+    "_is_active",
+    "_query"
+   ],
    "subsystem": "editor"
   },
   "EditorImportPlugin": {
@@ -13316,8 +13370,26 @@
    ],
    "name": "EditorImportPlugin",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_can_import_threaded",
+    "_get_format_version",
+    "_get_import_options",
+    "_get_import_order",
+    "_get_importer_name",
+    "_get_option_visibility",
+    "_get_preset_count",
+    "_get_preset_name",
+    "_get_priority",
+    "_get_recognized_extensions",
+    "_get_resource_type",
+    "_get_save_extension",
+    "_get_visible_name",
+    "_import",
+    "append_import_external_resource"
+   ],
    "subsystem": "editor"
   },
   "EditorInspector": {
@@ -13347,6 +13419,7 @@
     "follow_focus",
     "horizontal_scroll_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "edited_object_changed",
     "object_id_selected",
@@ -13359,6 +13432,18 @@
     "restart_requested"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "collapse_all_folding",
+    "create_default_inspector",
+    "edit",
+    "expand_all_folding",
+    "expand_revertable",
+    "get_edited_object",
+    "get_property_clipboard",
+    "get_selected_path",
+    "instantiate_property_editor",
+    "set_property_clipboard"
+   ],
    "subsystem": "editor"
   },
   "EditorInspectorPlugin": {
@@ -13382,8 +13467,20 @@
    ],
    "name": "EditorInspectorPlugin",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_can_handle",
+    "_parse_begin",
+    "_parse_category",
+    "_parse_end",
+    "_parse_group",
+    "_parse_property",
+    "add_custom_control",
+    "add_property_editor",
+    "add_property_editor_for_multiple_properties"
+   ],
    "subsystem": "editor"
   },
   "EditorInterface": {
@@ -13471,8 +13568,81 @@
     "distraction_free_mode",
     "movie_maker_enabled"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_root_node",
+    "close_scene",
+    "edit_node",
+    "edit_resource",
+    "edit_script",
+    "get_base_control",
+    "get_command_palette",
+    "get_current_directory",
+    "get_current_feature_profile",
+    "get_current_path",
+    "get_dock_by_name",
+    "get_edited_scene_root",
+    "get_editor_language",
+    "get_editor_main_screen",
+    "get_editor_paths",
+    "get_editor_scale",
+    "get_editor_settings",
+    "get_editor_theme",
+    "get_editor_toaster",
+    "get_editor_undo_redo",
+    "get_editor_viewport_2d",
+    "get_editor_viewport_3d",
+    "get_file_system_dock",
+    "get_inspector",
+    "get_node_3d_rotate_snap",
+    "get_node_3d_scale_snap",
+    "get_node_3d_translate_snap",
+    "get_open_scene_roots",
+    "get_open_scenes",
+    "get_playing_scene",
+    "get_resource_filesystem",
+    "get_resource_previewer",
+    "get_scene_paint_2d",
+    "get_script_editor",
+    "get_selected_paths",
+    "get_selection",
+    "get_unsaved_scenes",
+    "inspect_object",
+    "is_exiting",
+    "is_multi_window_enabled",
+    "is_node_3d_snap_enabled",
+    "is_object_edited",
+    "is_playing_scene",
+    "is_plugin_enabled",
+    "make_mesh_previews",
+    "mark_scene_as_unsaved",
+    "open_scene_from_path",
+    "play_current_scene",
+    "play_custom_scene",
+    "play_main_scene",
+    "popup_create_dialog",
+    "popup_dialog",
+    "popup_dialog_centered",
+    "popup_dialog_centered_clamped",
+    "popup_dialog_centered_ratio",
+    "popup_method_selector",
+    "popup_node_selector",
+    "popup_property_selector",
+    "popup_quick_open",
+    "reload_scene_from_path",
+    "restart_editor",
+    "save_all_scenes",
+    "save_scene",
+    "save_scene_as",
+    "select_file",
+    "set_current_feature_profile",
+    "set_main_screen_editor",
+    "set_object_edited",
+    "set_plugin_enabled",
+    "stop_playing_scene"
+   ],
    "subsystem": "editor"
   },
   "EditorNode3DGizmo": {
@@ -13513,8 +13683,37 @@
    ],
    "name": "EditorNode3DGizmo",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_begin_handle_action",
+    "_commit_handle",
+    "_commit_subgizmos",
+    "_get_handle_name",
+    "_get_handle_value",
+    "_get_subgizmo_transform",
+    "_is_handle_highlighted",
+    "_redraw",
+    "_set_handle",
+    "_set_subgizmo_transform",
+    "_subgizmos_intersect_frustum",
+    "_subgizmos_intersect_ray",
+    "add_collision_segments",
+    "add_collision_triangles",
+    "add_handles",
+    "add_lines",
+    "add_mesh",
+    "add_unscaled_billboard",
+    "clear",
+    "get_node_3d",
+    "get_plugin",
+    "get_subgizmo_selection",
+    "is_selected",
+    "is_subgizmo_selected",
+    "set_hidden",
+    "set_node_3d"
+   ],
    "subsystem": "editor"
   },
   "EditorNode3DGizmoPlugin": {
@@ -13553,8 +13752,35 @@
    ],
    "name": "EditorNode3DGizmoPlugin",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_begin_handle_action",
+    "_can_be_hidden",
+    "_can_commit_handle_on_click",
+    "_commit_handle",
+    "_commit_subgizmos",
+    "_create_gizmo",
+    "_get_gizmo_name",
+    "_get_handle_name",
+    "_get_handle_value",
+    "_get_priority",
+    "_get_subgizmo_transform",
+    "_has_gizmo",
+    "_is_handle_highlighted",
+    "_is_selectable_when_hidden",
+    "_redraw",
+    "_set_handle",
+    "_set_subgizmo_transform",
+    "_subgizmos_intersect_frustum",
+    "_subgizmos_intersect_ray",
+    "add_material",
+    "create_handle_material",
+    "create_icon_material",
+    "create_material",
+    "get_material"
+   ],
    "subsystem": "editor"
   },
   "EditorPaths": {
@@ -13575,8 +13801,17 @@
    ],
    "name": "EditorPaths",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_cache_dir",
+    "get_config_dir",
+    "get_data_dir",
+    "get_project_settings_dir",
+    "get_self_contained_file",
+    "is_self_contained"
+   ],
    "subsystem": "editor"
   },
   "EditorPlugin": {
@@ -13694,6 +13929,7 @@
    ],
    "name": "EditorPlugin",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "main_screen_changed",
     "project_settings_changed",
@@ -13703,6 +13939,84 @@
     "scene_saved"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_apply_changes",
+    "_build",
+    "_clear",
+    "_disable_plugin",
+    "_edit",
+    "_enable_plugin",
+    "_forward_3d_draw_over_viewport",
+    "_forward_3d_force_draw_over_viewport",
+    "_forward_3d_gui_input",
+    "_forward_canvas_draw_over_viewport",
+    "_forward_canvas_force_draw_over_viewport",
+    "_forward_canvas_gui_input",
+    "_get_breakpoints",
+    "_get_plugin_icon",
+    "_get_plugin_name",
+    "_get_state",
+    "_get_unsaved_status",
+    "_get_window_layout",
+    "_handles",
+    "_has_main_screen",
+    "_make_visible",
+    "_run_scene",
+    "_save_external_data",
+    "_set_state",
+    "_set_window_layout",
+    "add_autoload_singleton",
+    "add_context_menu_plugin",
+    "add_control_to_bottom_panel",
+    "add_control_to_container",
+    "add_control_to_dock",
+    "add_custom_type",
+    "add_debugger_plugin",
+    "add_dock",
+    "add_export_platform",
+    "add_export_plugin",
+    "add_import_plugin",
+    "add_inspector_plugin",
+    "add_node_3d_gizmo_plugin",
+    "add_resource_conversion_plugin",
+    "add_scene_format_importer_plugin",
+    "add_scene_post_import_plugin",
+    "add_tool_menu_item",
+    "add_tool_submenu_item",
+    "add_translation_parser_plugin",
+    "add_undo_redo_inspector_hook_callback",
+    "get_editor_interface",
+    "get_export_as_menu",
+    "get_plugin_version",
+    "get_script_create_dialog",
+    "get_undo_redo",
+    "hide_bottom_panel",
+    "make_bottom_panel_item_visible",
+    "queue_save_layout",
+    "remove_autoload_singleton",
+    "remove_context_menu_plugin",
+    "remove_control_from_bottom_panel",
+    "remove_control_from_container",
+    "remove_control_from_docks",
+    "remove_custom_type",
+    "remove_debugger_plugin",
+    "remove_dock",
+    "remove_export_platform",
+    "remove_export_plugin",
+    "remove_import_plugin",
+    "remove_inspector_plugin",
+    "remove_node_3d_gizmo_plugin",
+    "remove_resource_conversion_plugin",
+    "remove_scene_format_importer_plugin",
+    "remove_scene_post_import_plugin",
+    "remove_tool_menu_item",
+    "remove_translation_parser_plugin",
+    "remove_undo_redo_inspector_hook_callback",
+    "set_dock_tab_icon",
+    "set_force_draw_over_forwarding_enabled",
+    "set_input_event_forwarding_always_enabled",
+    "update_overlays"
+   ],
    "subsystem": "editor"
   },
   "EditorProperty": {
@@ -13744,6 +14058,7 @@
     "selectable",
     "use_folding"
    ],
+   "scaffolded": true,
    "signals": [
     "multiple_properties_changed",
     "object_id_selected",
@@ -13760,6 +14075,21 @@
     "selected"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_set_read_only",
+    "_update_property",
+    "add_focusable",
+    "deselect",
+    "emit_changed",
+    "get_edited_object",
+    "get_edited_property",
+    "is_selected",
+    "select",
+    "set_bottom_editor",
+    "set_label_reference",
+    "set_object_and_property",
+    "update_property"
+   ],
    "subsystem": "editor"
   },
   "EditorResourceConversionPlugin": {
@@ -13777,8 +14107,14 @@
    ],
    "name": "EditorResourceConversionPlugin",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_convert",
+    "_converts_to",
+    "_handles"
+   ],
    "subsystem": "editor"
   },
   "EditorResourcePicker": {
@@ -13802,11 +14138,18 @@
     "edited_resource",
     "toggle_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "resource_changed",
     "resource_selected"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_handle_menu_selected",
+    "_set_create_options",
+    "get_allowed_types",
+    "set_toggle_pressed"
+   ],
    "subsystem": "editor"
   },
   "EditorResourcePreview": {
@@ -13826,10 +14169,18 @@
    ],
    "name": "EditorResourcePreview",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "preview_invalidated"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_preview_generator",
+    "check_for_invalidation",
+    "queue_edited_resource_preview",
+    "queue_resource_preview",
+    "remove_preview_generator"
+   ],
    "subsystem": "editor"
   },
   "EditorResourcePreviewGenerator": {
@@ -13850,8 +14201,17 @@
    ],
    "name": "EditorResourcePreviewGenerator",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_can_generate_small_preview",
+    "_generate",
+    "_generate_from_path",
+    "_generate_small_preview_automatically",
+    "_handles",
+    "request_draw_and_wait"
+   ],
    "subsystem": "editor"
   },
   "EditorResourceTooltipPlugin": {
@@ -13869,8 +14229,14 @@
    ],
    "name": "EditorResourceTooltipPlugin",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_handles",
+    "_make_tooltip_for_path",
+    "request_thumbnail"
+   ],
    "subsystem": "editor"
   },
   "EditorSceneFormatImporter": {
@@ -13899,8 +14265,17 @@
    ],
    "name": "EditorSceneFormatImporter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_extensions",
+    "_get_import_options",
+    "_get_option_visibility",
+    "_import_scene",
+    "add_import_option",
+    "add_import_option_advanced"
+   ],
    "subsystem": "editor"
   },
   "EditorSceneFormatImporterBlend": {
@@ -13914,8 +14289,10 @@
    "methods": [],
    "name": "EditorSceneFormatImporterBlend",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "EditorSceneFormatImporterFBX2GLTF": {
@@ -13929,8 +14306,10 @@
    "methods": [],
    "name": "EditorSceneFormatImporterFBX2GLTF",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "EditorSceneFormatImporterGLTF": {
@@ -13944,8 +14323,10 @@
    "methods": [],
    "name": "EditorSceneFormatImporterGLTF",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "EditorSceneFormatImporterUFBX": {
@@ -13959,8 +14340,10 @@
    "methods": [],
    "name": "EditorSceneFormatImporterUFBX",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "EditorScenePostImport": {
@@ -13977,8 +14360,13 @@
    ],
    "name": "EditorScenePostImport",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_post_import",
+    "get_source_file"
+   ],
    "subsystem": "editor"
   },
   "EditorScenePostImportPlugin": {
