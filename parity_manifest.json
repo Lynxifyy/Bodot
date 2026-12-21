@@ -1574,8 +1574,10 @@
    "properties": [
     "sync_to_physics"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimatableBody3D": {
@@ -1591,8 +1593,10 @@
    "properties": [
     "sync_to_physics"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimatedSprite2D": {
@@ -1625,6 +1629,7 @@
     "speed_scale",
     "sprite_frames"
    ],
+   "scaffolded": true,
    "signals": [
     "animation_changed",
     "animation_finished",
@@ -1633,6 +1638,15 @@
     "sprite_frames_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_playing_speed",
+    "is_playing",
+    "pause",
+    "play",
+    "play_backwards",
+    "set_frame_and_progress",
+    "stop"
+   ],
    "subsystem": "scene"
   },
   "AnimatedSprite3D": {
@@ -1696,8 +1710,15 @@
     "resource_local_to_scene",
     "speed_scale"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_frame_duration",
+    "get_frame_texture",
+    "set_frame_duration",
+    "set_frame_texture"
+   ],
    "subsystem": "scene"
   },
   "Animation": {
@@ -2078,6 +2099,7 @@
    "properties": [
     "filter_enabled"
    ],
+   "scaffolded": true,
    "signals": [
     "animation_node_removed",
     "animation_node_renamed",
@@ -2085,6 +2107,31 @@
     "tree_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_get_caption",
+    "_get_child_by_name",
+    "_get_child_nodes",
+    "_get_parameter_default_value",
+    "_get_parameter_list",
+    "_has_filter",
+    "_is_parameter_read_only",
+    "_process",
+    "add_input",
+    "blend_animation",
+    "blend_input",
+    "blend_node",
+    "find_input",
+    "get_input_count",
+    "get_input_name",
+    "get_parameter",
+    "get_processing_animation_tree_instance_id",
+    "is_path_filtered",
+    "is_process_testing",
+    "remove_input",
+    "set_filter_path",
+    "set_input_name",
+    "set_parameter"
+   ],
    "subsystem": "scene"
   },
   "AnimationNodeAdd2": {
@@ -2098,8 +2145,10 @@
    "methods": [],
    "name": "AnimationNodeAdd2",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeAdd3": {
@@ -2113,8 +2162,10 @@
    "methods": [],
    "name": "AnimationNodeAdd3",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeAnimation": {
@@ -2140,8 +2191,10 @@
     "timeline_length",
     "use_custom_timeline"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeBlend2": {
@@ -2155,8 +2208,10 @@
    "methods": [],
    "name": "AnimationNodeBlend2",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeBlend3": {
@@ -2170,8 +2225,10 @@
    "methods": [],
    "name": "AnimationNodeBlend3",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeBlendSpace1D": {
@@ -2214,8 +2271,22 @@
     "sync_mode",
     "value_label"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_blend_point",
+    "find_blend_point_by_name",
+    "get_blend_point_count",
+    "get_blend_point_name",
+    "get_blend_point_node",
+    "get_blend_point_position",
+    "remove_blend_point",
+    "reorder_blend_point",
+    "set_blend_point_name",
+    "set_blend_point_node",
+    "set_blend_point_position"
+   ],
    "subsystem": "scene"
   },
   "AnimationNodeBlendSpace2D": {
@@ -2264,10 +2335,28 @@
     "x_label",
     "y_label"
    ],
+   "scaffolded": true,
    "signals": [
     "triangles_updated"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_blend_point",
+    "add_triangle",
+    "find_blend_point_by_name",
+    "get_blend_point_count",
+    "get_blend_point_name",
+    "get_blend_point_node",
+    "get_blend_point_position",
+    "get_triangle_count",
+    "get_triangle_point",
+    "remove_blend_point",
+    "remove_triangle",
+    "reorder_blend_point",
+    "set_blend_point_name",
+    "set_blend_point_node",
+    "set_blend_point_position"
+   ],
    "subsystem": "scene"
   },
   "AnimationNodeBlendTree": {
@@ -2301,10 +2390,23 @@
    "properties": [
     "graph_offset"
    ],
+   "scaffolded": true,
    "signals": [
     "node_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_node",
+    "connect_node",
+    "disconnect_node",
+    "get_node",
+    "get_node_list",
+    "get_node_position",
+    "has_node",
+    "remove_node",
+    "rename_node",
+    "set_node_position"
+   ],
    "subsystem": "scene"
   },
   "AnimationNodeExtension": {
@@ -2322,8 +2424,14 @@
    ],
    "name": "AnimationNodeExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_process_animation_node",
+    "get_remaining_time",
+    "is_looping"
+   ],
    "subsystem": "scene"
   },
   "AnimationNodeObserver": {
@@ -2354,10 +2462,12 @@
    "methods": [],
    "name": "AnimationNodeObserverBlendSpace",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "closest_point_changed"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeObserverOneShot": {
@@ -2371,6 +2481,7 @@
    "methods": [],
    "name": "AnimationNodeObserverOneShot",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "fade_in_finished",
     "fade_out_started",
@@ -2378,6 +2489,7 @@
     "started"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeObserverTransition": {
@@ -2391,11 +2503,13 @@
    "methods": [],
    "name": "AnimationNodeObserverTransition",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "state_finished",
     "state_started"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeOneShot": {
@@ -2427,8 +2541,10 @@
     "fadeout_time",
     "mix_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeOutput": {
@@ -2442,8 +2558,10 @@
    "methods": [],
    "name": "AnimationNodeOutput",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeStateMachine": {
@@ -2486,8 +2604,31 @@
     "reset_ends",
     "state_machine_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_node",
+    "add_transition",
+    "get_graph_offset",
+    "get_node",
+    "get_node_list",
+    "get_node_name",
+    "get_node_position",
+    "get_transition",
+    "get_transition_count",
+    "get_transition_from",
+    "get_transition_to",
+    "has_node",
+    "has_transition",
+    "remove_node",
+    "remove_transition",
+    "remove_transition_by_index",
+    "rename_node",
+    "replace_node",
+    "set_graph_offset",
+    "set_node_position"
+   ],
    "subsystem": "scene"
   },
   "AnimationNodeStateMachinePlayback": {
@@ -2518,11 +2659,28 @@
    "properties": [
     "resource_local_to_scene"
    ],
+   "scaffolded": true,
    "signals": [
     "state_finished",
     "state_started"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_current_length",
+    "get_current_node",
+    "get_current_play_position",
+    "get_fading_from_length",
+    "get_fading_from_node",
+    "get_fading_from_play_position",
+    "get_fading_length",
+    "get_fading_position",
+    "get_travel_path",
+    "is_playing",
+    "next",
+    "start",
+    "stop",
+    "travel"
+   ],
    "subsystem": "scene"
   },
   "AnimationNodeStateMachineTransition": {
@@ -2553,10 +2711,12 @@
     "xfade_curve",
     "xfade_time"
    ],
+   "scaffolded": true,
    "signals": [
     "advance_condition_changed"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeSub2": {
@@ -2570,8 +2730,10 @@
    "methods": [],
    "name": "AnimationNodeSub2",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeSync": {
@@ -2587,8 +2749,10 @@
    "properties": [
     "sync"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeTimeScale": {
@@ -2602,8 +2766,10 @@
    "methods": [],
    "name": "AnimationNodeTimeScale",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeTimeSeek": {

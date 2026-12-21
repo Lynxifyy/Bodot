@@ -344,6 +344,163 @@ const SCAFFOLD_9_ROWS: &[Row] = &[
     ("set_use_euler", &[], VariantType::Nil, nil_stub),
     ("set_use_secondary_rotation", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_10_ROWS: &[Row] = &[
+];
+const SCAFFOLD_11_ROWS: &[Row] = &[
+];
+const SCAFFOLD_12_ROWS: &[Row] = &[
+    ("get_playing_speed", &[], VariantType::Nil, nil_stub),
+    ("is_playing", &[], VariantType::Nil, nil_stub),
+    ("pause", &[], VariantType::Nil, nil_stub),
+    ("play", &[], VariantType::Nil, nil_stub),
+    ("play_backwards", &[], VariantType::Nil, nil_stub),
+    ("set_frame_and_progress", &[], VariantType::Nil, nil_stub),
+    ("stop", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_13_ROWS: &[Row] = &[
+    ("get_frame_duration", &[], VariantType::Nil, nil_stub),
+    ("get_frame_texture", &[], VariantType::Nil, nil_stub),
+    ("set_frame_duration", &[], VariantType::Nil, nil_stub),
+    ("set_frame_texture", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_14_ROWS: &[Row] = &[
+    ("_get_caption", &[], VariantType::Nil, nil_stub),
+    ("_get_child_by_name", &[], VariantType::Nil, nil_stub),
+    ("_get_child_nodes", &[], VariantType::Nil, nil_stub),
+    ("_get_parameter_default_value", &[], VariantType::Nil, nil_stub),
+    ("_get_parameter_list", &[], VariantType::Nil, nil_stub),
+    ("_has_filter", &[], VariantType::Nil, nil_stub),
+    ("_is_parameter_read_only", &[], VariantType::Nil, nil_stub),
+    ("_process", &[], VariantType::Nil, nil_stub),
+    ("add_input", &[], VariantType::Nil, nil_stub),
+    ("blend_animation", &[], VariantType::Nil, nil_stub),
+    ("blend_input", &[], VariantType::Nil, nil_stub),
+    ("blend_node", &[], VariantType::Nil, nil_stub),
+    ("find_input", &[], VariantType::Nil, nil_stub),
+    ("get_input_count", &[], VariantType::Nil, nil_stub),
+    ("get_input_name", &[], VariantType::Nil, nil_stub),
+    ("get_parameter", &[], VariantType::Nil, nil_stub),
+    ("get_processing_animation_tree_instance_id", &[], VariantType::Nil, nil_stub),
+    ("is_path_filtered", &[], VariantType::Nil, nil_stub),
+    ("is_process_testing", &[], VariantType::Nil, nil_stub),
+    ("remove_input", &[], VariantType::Nil, nil_stub),
+    ("set_filter_path", &[], VariantType::Nil, nil_stub),
+    ("set_input_name", &[], VariantType::Nil, nil_stub),
+    ("set_parameter", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_15_ROWS: &[Row] = &[
+];
+const SCAFFOLD_16_ROWS: &[Row] = &[
+];
+const SCAFFOLD_17_ROWS: &[Row] = &[
+];
+const SCAFFOLD_18_ROWS: &[Row] = &[
+];
+const SCAFFOLD_19_ROWS: &[Row] = &[
+];
+const SCAFFOLD_20_ROWS: &[Row] = &[
+    ("add_blend_point", &[], VariantType::Nil, nil_stub),
+    ("find_blend_point_by_name", &[], VariantType::Nil, nil_stub),
+    ("get_blend_point_count", &[], VariantType::Nil, nil_stub),
+    ("get_blend_point_name", &[], VariantType::Nil, nil_stub),
+    ("get_blend_point_node", &[], VariantType::Nil, nil_stub),
+    ("get_blend_point_position", &[], VariantType::Nil, nil_stub),
+    ("remove_blend_point", &[], VariantType::Nil, nil_stub),
+    ("reorder_blend_point", &[], VariantType::Nil, nil_stub),
+    ("set_blend_point_name", &[], VariantType::Nil, nil_stub),
+    ("set_blend_point_node", &[], VariantType::Nil, nil_stub),
+    ("set_blend_point_position", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_21_ROWS: &[Row] = &[
+    ("add_blend_point", &[], VariantType::Nil, nil_stub),
+    ("add_triangle", &[], VariantType::Nil, nil_stub),
+    ("find_blend_point_by_name", &[], VariantType::Nil, nil_stub),
+    ("get_blend_point_count", &[], VariantType::Nil, nil_stub),
+    ("get_blend_point_name", &[], VariantType::Nil, nil_stub),
+    ("get_blend_point_node", &[], VariantType::Nil, nil_stub),
+    ("get_blend_point_position", &[], VariantType::Nil, nil_stub),
+    ("get_triangle_count", &[], VariantType::Nil, nil_stub),
+    ("get_triangle_point", &[], VariantType::Nil, nil_stub),
+    ("remove_blend_point", &[], VariantType::Nil, nil_stub),
+    ("remove_triangle", &[], VariantType::Nil, nil_stub),
+    ("reorder_blend_point", &[], VariantType::Nil, nil_stub),
+    ("set_blend_point_name", &[], VariantType::Nil, nil_stub),
+    ("set_blend_point_node", &[], VariantType::Nil, nil_stub),
+    ("set_blend_point_position", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_22_ROWS: &[Row] = &[
+    ("add_node", &[], VariantType::Nil, nil_stub),
+    ("connect_node", &[], VariantType::Nil, nil_stub),
+    ("disconnect_node", &[], VariantType::Nil, nil_stub),
+    ("get_node", &[], VariantType::Nil, nil_stub),
+    ("get_node_list", &[], VariantType::Nil, nil_stub),
+    ("get_node_position", &[], VariantType::Nil, nil_stub),
+    ("has_node", &[], VariantType::Nil, nil_stub),
+    ("remove_node", &[], VariantType::Nil, nil_stub),
+    ("rename_node", &[], VariantType::Nil, nil_stub),
+    ("set_node_position", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_23_ROWS: &[Row] = &[
+    ("_process_animation_node", &[], VariantType::Nil, nil_stub),
+    ("get_remaining_time", &[], VariantType::Nil, nil_stub),
+    ("is_looping", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_24_ROWS: &[Row] = &[
+];
+const SCAFFOLD_25_ROWS: &[Row] = &[
+];
+const SCAFFOLD_26_ROWS: &[Row] = &[
+];
+const SCAFFOLD_27_ROWS: &[Row] = &[
+];
+const SCAFFOLD_28_ROWS: &[Row] = &[
+];
+const SCAFFOLD_29_ROWS: &[Row] = &[
+    ("add_node", &[], VariantType::Nil, nil_stub),
+    ("add_transition", &[], VariantType::Nil, nil_stub),
+    ("get_graph_offset", &[], VariantType::Nil, nil_stub),
+    ("get_node", &[], VariantType::Nil, nil_stub),
+    ("get_node_list", &[], VariantType::Nil, nil_stub),
+    ("get_node_name", &[], VariantType::Nil, nil_stub),
+    ("get_node_position", &[], VariantType::Nil, nil_stub),
+    ("get_transition", &[], VariantType::Nil, nil_stub),
+    ("get_transition_count", &[], VariantType::Nil, nil_stub),
+    ("get_transition_from", &[], VariantType::Nil, nil_stub),
+    ("get_transition_to", &[], VariantType::Nil, nil_stub),
+    ("has_node", &[], VariantType::Nil, nil_stub),
+    ("has_transition", &[], VariantType::Nil, nil_stub),
+    ("remove_node", &[], VariantType::Nil, nil_stub),
+    ("remove_transition", &[], VariantType::Nil, nil_stub),
+    ("remove_transition_by_index", &[], VariantType::Nil, nil_stub),
+    ("rename_node", &[], VariantType::Nil, nil_stub),
+    ("replace_node", &[], VariantType::Nil, nil_stub),
+    ("set_graph_offset", &[], VariantType::Nil, nil_stub),
+    ("set_node_position", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_30_ROWS: &[Row] = &[
+    ("get_current_length", &[], VariantType::Nil, nil_stub),
+    ("get_current_node", &[], VariantType::Nil, nil_stub),
+    ("get_current_play_position", &[], VariantType::Nil, nil_stub),
+    ("get_fading_from_length", &[], VariantType::Nil, nil_stub),
+    ("get_fading_from_node", &[], VariantType::Nil, nil_stub),
+    ("get_fading_from_play_position", &[], VariantType::Nil, nil_stub),
+    ("get_fading_length", &[], VariantType::Nil, nil_stub),
+    ("get_fading_position", &[], VariantType::Nil, nil_stub),
+    ("get_travel_path", &[], VariantType::Nil, nil_stub),
+    ("is_playing", &[], VariantType::Nil, nil_stub),
+    ("next", &[], VariantType::Nil, nil_stub),
+    ("start", &[], VariantType::Nil, nil_stub),
+    ("stop", &[], VariantType::Nil, nil_stub),
+    ("travel", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_31_ROWS: &[Row] = &[
+];
+const SCAFFOLD_32_ROWS: &[Row] = &[
+];
+const SCAFFOLD_33_ROWS: &[Row] = &[
+];
+const SCAFFOLD_34_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -356,4 +513,29 @@ pub(crate) fn register_all() {
     reg("AcceptDialog", "Object", SCAFFOLD_7_ROWS);
     reg("AccessibilityServer", "Object", SCAFFOLD_8_ROWS);
     reg("AimModifier3D", "Object", SCAFFOLD_9_ROWS);
+    reg("AnimatableBody2D", "Object", SCAFFOLD_10_ROWS);
+    reg("AnimatableBody3D", "Object", SCAFFOLD_11_ROWS);
+    reg("AnimatedSprite2D", "Object", SCAFFOLD_12_ROWS);
+    reg("AnimatedTexture", "Object", SCAFFOLD_13_ROWS);
+    reg("AnimationNode", "Object", SCAFFOLD_14_ROWS);
+    reg("AnimationNodeAdd2", "Object", SCAFFOLD_15_ROWS);
+    reg("AnimationNodeAdd3", "Object", SCAFFOLD_16_ROWS);
+    reg("AnimationNodeAnimation", "Object", SCAFFOLD_17_ROWS);
+    reg("AnimationNodeBlend2", "Object", SCAFFOLD_18_ROWS);
+    reg("AnimationNodeBlend3", "Object", SCAFFOLD_19_ROWS);
+    reg("AnimationNodeBlendSpace1D", "Object", SCAFFOLD_20_ROWS);
+    reg("AnimationNodeBlendSpace2D", "Object", SCAFFOLD_21_ROWS);
+    reg("AnimationNodeBlendTree", "Object", SCAFFOLD_22_ROWS);
+    reg("AnimationNodeExtension", "Object", SCAFFOLD_23_ROWS);
+    reg("AnimationNodeObserverBlendSpace", "Object", SCAFFOLD_24_ROWS);
+    reg("AnimationNodeObserverOneShot", "Object", SCAFFOLD_25_ROWS);
+    reg("AnimationNodeObserverTransition", "Object", SCAFFOLD_26_ROWS);
+    reg("AnimationNodeOneShot", "Object", SCAFFOLD_27_ROWS);
+    reg("AnimationNodeOutput", "Object", SCAFFOLD_28_ROWS);
+    reg("AnimationNodeStateMachine", "Object", SCAFFOLD_29_ROWS);
+    reg("AnimationNodeStateMachinePlayback", "Object", SCAFFOLD_30_ROWS);
+    reg("AnimationNodeStateMachineTransition", "Object", SCAFFOLD_31_ROWS);
+    reg("AnimationNodeSub2", "Object", SCAFFOLD_32_ROWS);
+    reg("AnimationNodeSync", "Object", SCAFFOLD_33_ROWS);
+    reg("AnimationNodeTimeScale", "Object", SCAFFOLD_34_ROWS);
 }
