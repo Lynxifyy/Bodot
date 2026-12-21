@@ -9141,6 +9141,279 @@ const SCAFFOLD_734_ROWS: &[Row] = &[
     ("stop", &[], VariantType::Nil, nil_stub),
     ("take_connection", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_735_ROWS: &[Row] = &[
+    ("listen", &[], VariantType::Nil, nil_stub),
+    ("take_connection", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_736_ROWS: &[Row] = &[
+    ("add_device", &[], VariantType::Nil, nil_stub),
+    ("add_port_mapping", &[], VariantType::Nil, nil_stub),
+    ("clear_devices", &[], VariantType::Nil, nil_stub),
+    ("delete_port_mapping", &[], VariantType::Nil, nil_stub),
+    ("discover", &[], VariantType::Nil, nil_stub),
+    ("get_device", &[], VariantType::Nil, nil_stub),
+    ("get_device_count", &[], VariantType::Nil, nil_stub),
+    ("get_gateway", &[], VariantType::Nil, nil_stub),
+    ("query_external_address", &[], VariantType::Nil, nil_stub),
+    ("remove_device", &[], VariantType::Nil, nil_stub),
+    ("set_device", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_737_ROWS: &[Row] = &[
+    ("add_port_mapping", &[], VariantType::Nil, nil_stub),
+    ("delete_port_mapping", &[], VariantType::Nil, nil_stub),
+    ("is_valid_gateway", &[], VariantType::Nil, nil_stub),
+    ("query_external_address", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_738_ROWS: &[Row] = &[
+    ("get_cache", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_739_ROWS: &[Row] = &[
+];
+const SCAFFOLD_740_ROWS: &[Row] = &[
+];
+const SCAFFOLD_741_ROWS: &[Row] = &[
+];
+const SCAFFOLD_742_ROWS: &[Row] = &[
+];
+const SCAFFOLD_743_ROWS: &[Row] = &[
+];
+const SCAFFOLD_744_ROWS: &[Row] = &[
+];
+const SCAFFOLD_745_ROWS: &[Row] = &[
+];
+const SCAFFOLD_746_ROWS: &[Row] = &[
+    ("abs", &[], VariantType::Nil, nil_stub),
+    ("angle", &[], VariantType::Nil, nil_stub),
+    ("angle_to", &[], VariantType::Nil, nil_stub),
+    ("angle_to_point", &[], VariantType::Nil, nil_stub),
+    ("aspect", &[], VariantType::Nil, nil_stub),
+    ("bezier_derivative", &[], VariantType::Nil, nil_stub),
+    ("bezier_interpolate", &[], VariantType::Nil, nil_stub),
+    ("bounce", &[], VariantType::Nil, nil_stub),
+    ("ceil", &[], VariantType::Nil, nil_stub),
+    ("clamp", &[], VariantType::Nil, nil_stub),
+    ("clampf", &[], VariantType::Nil, nil_stub),
+    ("cross", &[], VariantType::Nil, nil_stub),
+    ("cubic_interpolate", &[], VariantType::Nil, nil_stub),
+    ("cubic_interpolate_in_time", &[], VariantType::Nil, nil_stub),
+    ("direction_to", &[], VariantType::Nil, nil_stub),
+    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
+    ("distance_to", &[], VariantType::Nil, nil_stub),
+    ("dot", &[], VariantType::Nil, nil_stub),
+    ("floor", &[], VariantType::Nil, nil_stub),
+    ("from_angle", &[], VariantType::Nil, nil_stub),
+    ("inverse", &[], VariantType::Nil, nil_stub),
+    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
+    ("is_finite", &[], VariantType::Nil, nil_stub),
+    ("is_normalized", &[], VariantType::Nil, nil_stub),
+    ("is_zero_approx", &[], VariantType::Nil, nil_stub),
+    ("length", &[], VariantType::Nil, nil_stub),
+    ("length_squared", &[], VariantType::Nil, nil_stub),
+    ("lerp", &[], VariantType::Nil, nil_stub),
+    ("limit_length", &[], VariantType::Nil, nil_stub),
+    ("max", &[], VariantType::Nil, nil_stub),
+    ("max_axis_index", &[], VariantType::Nil, nil_stub),
+    ("maxf", &[], VariantType::Nil, nil_stub),
+    ("min", &[], VariantType::Nil, nil_stub),
+    ("min_axis_index", &[], VariantType::Nil, nil_stub),
+    ("minf", &[], VariantType::Nil, nil_stub),
+    ("move_toward", &[], VariantType::Nil, nil_stub),
+    ("normalized", &[], VariantType::Nil, nil_stub),
+    ("orthogonal", &[], VariantType::Nil, nil_stub),
+    ("posmod", &[], VariantType::Nil, nil_stub),
+    ("posmodv", &[], VariantType::Nil, nil_stub),
+    ("project", &[], VariantType::Nil, nil_stub),
+    ("reflect", &[], VariantType::Nil, nil_stub),
+    ("rotated", &[], VariantType::Nil, nil_stub),
+    ("round", &[], VariantType::Nil, nil_stub),
+    ("sign", &[], VariantType::Nil, nil_stub),
+    ("slerp", &[], VariantType::Nil, nil_stub),
+    ("slide", &[], VariantType::Nil, nil_stub),
+    ("snapped", &[], VariantType::Nil, nil_stub),
+    ("snappedf", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_747_ROWS: &[Row] = &[
+    ("abs", &[], VariantType::Nil, nil_stub),
+    ("aspect", &[], VariantType::Nil, nil_stub),
+    ("clamp", &[], VariantType::Nil, nil_stub),
+    ("clampi", &[], VariantType::Nil, nil_stub),
+    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
+    ("distance_to", &[], VariantType::Nil, nil_stub),
+    ("length", &[], VariantType::Nil, nil_stub),
+    ("length_squared", &[], VariantType::Nil, nil_stub),
+    ("max", &[], VariantType::Nil, nil_stub),
+    ("max_axis_index", &[], VariantType::Nil, nil_stub),
+    ("maxi", &[], VariantType::Nil, nil_stub),
+    ("min", &[], VariantType::Nil, nil_stub),
+    ("min_axis_index", &[], VariantType::Nil, nil_stub),
+    ("mini", &[], VariantType::Nil, nil_stub),
+    ("sign", &[], VariantType::Nil, nil_stub),
+    ("snapped", &[], VariantType::Nil, nil_stub),
+    ("snappedi", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_748_ROWS: &[Row] = &[
+    ("abs", &[], VariantType::Nil, nil_stub),
+    ("angle_to", &[], VariantType::Nil, nil_stub),
+    ("bezier_derivative", &[], VariantType::Nil, nil_stub),
+    ("bezier_interpolate", &[], VariantType::Nil, nil_stub),
+    ("bounce", &[], VariantType::Nil, nil_stub),
+    ("ceil", &[], VariantType::Nil, nil_stub),
+    ("clamp", &[], VariantType::Nil, nil_stub),
+    ("clampf", &[], VariantType::Nil, nil_stub),
+    ("cross", &[], VariantType::Nil, nil_stub),
+    ("cubic_interpolate", &[], VariantType::Nil, nil_stub),
+    ("cubic_interpolate_in_time", &[], VariantType::Nil, nil_stub),
+    ("direction_to", &[], VariantType::Nil, nil_stub),
+    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
+    ("distance_to", &[], VariantType::Nil, nil_stub),
+    ("dot", &[], VariantType::Nil, nil_stub),
+    ("floor", &[], VariantType::Nil, nil_stub),
+    ("inverse", &[], VariantType::Nil, nil_stub),
+    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
+    ("is_finite", &[], VariantType::Nil, nil_stub),
+    ("is_normalized", &[], VariantType::Nil, nil_stub),
+    ("is_zero_approx", &[], VariantType::Nil, nil_stub),
+    ("length", &[], VariantType::Nil, nil_stub),
+    ("length_squared", &[], VariantType::Nil, nil_stub),
+    ("lerp", &[], VariantType::Nil, nil_stub),
+    ("limit_length", &[], VariantType::Nil, nil_stub),
+    ("max", &[], VariantType::Nil, nil_stub),
+    ("max_axis_index", &[], VariantType::Nil, nil_stub),
+    ("maxf", &[], VariantType::Nil, nil_stub),
+    ("min", &[], VariantType::Nil, nil_stub),
+    ("min_axis_index", &[], VariantType::Nil, nil_stub),
+    ("minf", &[], VariantType::Nil, nil_stub),
+    ("move_toward", &[], VariantType::Nil, nil_stub),
+    ("normalized", &[], VariantType::Nil, nil_stub),
+    ("octahedron_decode", &[], VariantType::Nil, nil_stub),
+    ("octahedron_encode", &[], VariantType::Nil, nil_stub),
+    ("outer", &[], VariantType::Nil, nil_stub),
+    ("posmod", &[], VariantType::Nil, nil_stub),
+    ("posmodv", &[], VariantType::Nil, nil_stub),
+    ("project", &[], VariantType::Nil, nil_stub),
+    ("reflect", &[], VariantType::Nil, nil_stub),
+    ("rotated", &[], VariantType::Nil, nil_stub),
+    ("round", &[], VariantType::Nil, nil_stub),
+    ("sign", &[], VariantType::Nil, nil_stub),
+    ("signed_angle_to", &[], VariantType::Nil, nil_stub),
+    ("slerp", &[], VariantType::Nil, nil_stub),
+    ("slide", &[], VariantType::Nil, nil_stub),
+    ("snapped", &[], VariantType::Nil, nil_stub),
+    ("snappedf", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_749_ROWS: &[Row] = &[
+    ("abs", &[], VariantType::Nil, nil_stub),
+    ("clamp", &[], VariantType::Nil, nil_stub),
+    ("clampi", &[], VariantType::Nil, nil_stub),
+    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
+    ("distance_to", &[], VariantType::Nil, nil_stub),
+    ("length", &[], VariantType::Nil, nil_stub),
+    ("length_squared", &[], VariantType::Nil, nil_stub),
+    ("max", &[], VariantType::Nil, nil_stub),
+    ("max_axis_index", &[], VariantType::Nil, nil_stub),
+    ("maxi", &[], VariantType::Nil, nil_stub),
+    ("min", &[], VariantType::Nil, nil_stub),
+    ("min_axis_index", &[], VariantType::Nil, nil_stub),
+    ("mini", &[], VariantType::Nil, nil_stub),
+    ("sign", &[], VariantType::Nil, nil_stub),
+    ("snapped", &[], VariantType::Nil, nil_stub),
+    ("snappedi", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_750_ROWS: &[Row] = &[
+    ("abs", &[], VariantType::Nil, nil_stub),
+    ("ceil", &[], VariantType::Nil, nil_stub),
+    ("clamp", &[], VariantType::Nil, nil_stub),
+    ("clampf", &[], VariantType::Nil, nil_stub),
+    ("cubic_interpolate", &[], VariantType::Nil, nil_stub),
+    ("cubic_interpolate_in_time", &[], VariantType::Nil, nil_stub),
+    ("direction_to", &[], VariantType::Nil, nil_stub),
+    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
+    ("distance_to", &[], VariantType::Nil, nil_stub),
+    ("dot", &[], VariantType::Nil, nil_stub),
+    ("floor", &[], VariantType::Nil, nil_stub),
+    ("inverse", &[], VariantType::Nil, nil_stub),
+    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
+    ("is_finite", &[], VariantType::Nil, nil_stub),
+    ("is_normalized", &[], VariantType::Nil, nil_stub),
+    ("is_zero_approx", &[], VariantType::Nil, nil_stub),
+    ("length", &[], VariantType::Nil, nil_stub),
+    ("length_squared", &[], VariantType::Nil, nil_stub),
+    ("lerp", &[], VariantType::Nil, nil_stub),
+    ("max", &[], VariantType::Nil, nil_stub),
+    ("max_axis_index", &[], VariantType::Nil, nil_stub),
+    ("maxf", &[], VariantType::Nil, nil_stub),
+    ("min", &[], VariantType::Nil, nil_stub),
+    ("min_axis_index", &[], VariantType::Nil, nil_stub),
+    ("minf", &[], VariantType::Nil, nil_stub),
+    ("normalized", &[], VariantType::Nil, nil_stub),
+    ("posmod", &[], VariantType::Nil, nil_stub),
+    ("posmodv", &[], VariantType::Nil, nil_stub),
+    ("round", &[], VariantType::Nil, nil_stub),
+    ("sign", &[], VariantType::Nil, nil_stub),
+    ("snapped", &[], VariantType::Nil, nil_stub),
+    ("snappedf", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_751_ROWS: &[Row] = &[
+    ("abs", &[], VariantType::Nil, nil_stub),
+    ("clamp", &[], VariantType::Nil, nil_stub),
+    ("clampi", &[], VariantType::Nil, nil_stub),
+    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
+    ("distance_to", &[], VariantType::Nil, nil_stub),
+    ("length", &[], VariantType::Nil, nil_stub),
+    ("length_squared", &[], VariantType::Nil, nil_stub),
+    ("max", &[], VariantType::Nil, nil_stub),
+    ("max_axis_index", &[], VariantType::Nil, nil_stub),
+    ("maxi", &[], VariantType::Nil, nil_stub),
+    ("min", &[], VariantType::Nil, nil_stub),
+    ("min_axis_index", &[], VariantType::Nil, nil_stub),
+    ("mini", &[], VariantType::Nil, nil_stub),
+    ("sign", &[], VariantType::Nil, nil_stub),
+    ("snapped", &[], VariantType::Nil, nil_stub),
+    ("snappedi", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_752_ROWS: &[Row] = &[
+];
+const SCAFFOLD_753_ROWS: &[Row] = &[
+    ("get_contact_body", &[], VariantType::Nil, nil_stub),
+    ("get_contact_normal", &[], VariantType::Nil, nil_stub),
+    ("get_contact_point", &[], VariantType::Nil, nil_stub),
+    ("get_rpm", &[], VariantType::Nil, nil_stub),
+    ("get_skidinfo", &[], VariantType::Nil, nil_stub),
+    ("is_in_contact", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_754_ROWS: &[Row] = &[
+    ("_instantiate_playback", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_755_ROWS: &[Row] = &[
+    ("_get_channels", &[], VariantType::Nil, nil_stub),
+    ("_get_length", &[], VariantType::Nil, nil_stub),
+    ("_get_mix_rate", &[], VariantType::Nil, nil_stub),
+    ("_get_playback_position", &[], VariantType::Nil, nil_stub),
+    ("_get_texture", &[], VariantType::Nil, nil_stub),
+    ("_is_paused", &[], VariantType::Nil, nil_stub),
+    ("_is_playing", &[], VariantType::Nil, nil_stub),
+    ("_play", &[], VariantType::Nil, nil_stub),
+    ("_seek", &[], VariantType::Nil, nil_stub),
+    ("_set_audio_track", &[], VariantType::Nil, nil_stub),
+    ("_set_paused", &[], VariantType::Nil, nil_stub),
+    ("_stop", &[], VariantType::Nil, nil_stub),
+    ("_update", &[], VariantType::Nil, nil_stub),
+    ("mix_audio", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_756_ROWS: &[Row] = &[
+    ("get_stream_length", &[], VariantType::Nil, nil_stub),
+    ("get_stream_name", &[], VariantType::Nil, nil_stub),
+    ("get_video_texture", &[], VariantType::Nil, nil_stub),
+    ("is_playing", &[], VariantType::Nil, nil_stub),
+    ("play", &[], VariantType::Nil, nil_stub),
+    ("stop", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_757_ROWS: &[Row] = &[
+];
+const SCAFFOLD_758_ROWS: &[Row] = &[
+];
+const SCAFFOLD_759_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -9878,4 +10151,29 @@ pub(crate) fn register_all() {
     reg("TubeTrailMesh", "Object", SCAFFOLD_732_ROWS);
     reg("TwoBoneIK3D", "Object", SCAFFOLD_733_ROWS);
     reg("UDPServer", "Object", SCAFFOLD_734_ROWS);
+    reg("UDSServer", "Object", SCAFFOLD_735_ROWS);
+    reg("UPNP", "Object", SCAFFOLD_736_ROWS);
+    reg("UPNPDevice", "Object", SCAFFOLD_737_ROWS);
+    reg("UniformSetCacheRD", "Object", SCAFFOLD_738_ROWS);
+    reg("VBoxContainer", "Object", SCAFFOLD_739_ROWS);
+    reg("VFlowContainer", "Object", SCAFFOLD_740_ROWS);
+    reg("VScrollBar", "Object", SCAFFOLD_741_ROWS);
+    reg("VSeparator", "Object", SCAFFOLD_742_ROWS);
+    reg("VSlider", "Object", SCAFFOLD_743_ROWS);
+    reg("VSplitContainer", "Object", SCAFFOLD_744_ROWS);
+    reg("Variant", "Object", SCAFFOLD_745_ROWS);
+    reg("Vector2", "Object", SCAFFOLD_746_ROWS);
+    reg("Vector2i", "Object", SCAFFOLD_747_ROWS);
+    reg("Vector3", "Object", SCAFFOLD_748_ROWS);
+    reg("Vector3i", "Object", SCAFFOLD_749_ROWS);
+    reg("Vector4", "Object", SCAFFOLD_750_ROWS);
+    reg("Vector4i", "Object", SCAFFOLD_751_ROWS);
+    reg("VehicleBody3D", "Object", SCAFFOLD_752_ROWS);
+    reg("VehicleWheel3D", "Object", SCAFFOLD_753_ROWS);
+    reg("VideoStream", "Object", SCAFFOLD_754_ROWS);
+    reg("VideoStreamPlayback", "Object", SCAFFOLD_755_ROWS);
+    reg("VideoStreamPlayer", "Object", SCAFFOLD_756_ROWS);
+    reg("VideoStreamTheora", "Object", SCAFFOLD_757_ROWS);
+    reg("ViewportTexture", "Object", SCAFFOLD_758_ROWS);
+    reg("VirtualJoystick", "Object", SCAFFOLD_759_ROWS);
 }

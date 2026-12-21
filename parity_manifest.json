@@ -49159,8 +49159,13 @@
    ],
    "name": "UDSServer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "listen",
+    "take_connection"
+   ],
    "subsystem": "core"
   },
   "UPNP": {
@@ -49220,8 +49225,22 @@
     "discover_local_port",
     "discover_multicast_if"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_device",
+    "add_port_mapping",
+    "clear_devices",
+    "delete_port_mapping",
+    "discover",
+    "get_device",
+    "get_device_count",
+    "get_gateway",
+    "query_external_address",
+    "remove_device",
+    "set_device"
+   ],
    "subsystem": "core"
   },
   "UPNPDevice": {
@@ -49258,8 +49277,15 @@
     "igd_status",
     "service_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_port_mapping",
+    "delete_port_mapping",
+    "is_valid_gateway",
+    "query_external_address"
+   ],
    "subsystem": "core"
   },
   "UndoRedo": {
@@ -49323,8 +49349,12 @@
    ],
    "name": "UniformSetCacheRD",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_cache"
+   ],
    "subsystem": "servers"
   },
   "VBoxContainer": {
@@ -49338,8 +49368,10 @@
    "methods": [],
    "name": "VBoxContainer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VFlowContainer": {
@@ -49353,8 +49385,10 @@
    "methods": [],
    "name": "VFlowContainer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VScrollBar": {
@@ -49371,8 +49405,10 @@
     "size_flags_horizontal",
     "size_flags_vertical"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VSeparator": {
@@ -49386,8 +49422,10 @@
    "methods": [],
    "name": "VSeparator",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VSlider": {
@@ -49404,8 +49442,10 @@
     "size_flags_horizontal",
     "size_flags_vertical"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VSplitContainer": {
@@ -49419,8 +49459,10 @@
    "methods": [],
    "name": "VSplitContainer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Variant": {
@@ -49434,8 +49476,10 @@
    "methods": [],
    "name": "Variant",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "Vector2": {
@@ -49512,8 +49556,60 @@
     "x",
     "y"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "abs",
+    "angle",
+    "angle_to",
+    "angle_to_point",
+    "aspect",
+    "bezier_derivative",
+    "bezier_interpolate",
+    "bounce",
+    "ceil",
+    "clamp",
+    "clampf",
+    "cross",
+    "cubic_interpolate",
+    "cubic_interpolate_in_time",
+    "direction_to",
+    "distance_squared_to",
+    "distance_to",
+    "dot",
+    "floor",
+    "from_angle",
+    "inverse",
+    "is_equal_approx",
+    "is_finite",
+    "is_normalized",
+    "is_zero_approx",
+    "length",
+    "length_squared",
+    "lerp",
+    "limit_length",
+    "max",
+    "max_axis_index",
+    "maxf",
+    "min",
+    "min_axis_index",
+    "minf",
+    "move_toward",
+    "normalized",
+    "orthogonal",
+    "posmod",
+    "posmodv",
+    "project",
+    "reflect",
+    "rotated",
+    "round",
+    "sign",
+    "slerp",
+    "slide",
+    "snapped",
+    "snappedf"
+   ],
    "subsystem": "core"
   },
   "Vector2i": {
@@ -49559,8 +49655,28 @@
     "x",
     "y"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "abs",
+    "aspect",
+    "clamp",
+    "clampi",
+    "distance_squared_to",
+    "distance_to",
+    "length",
+    "length_squared",
+    "max",
+    "max_axis_index",
+    "maxi",
+    "min",
+    "min_axis_index",
+    "mini",
+    "sign",
+    "snapped",
+    "snappedi"
+   ],
    "subsystem": "core"
   },
   "Vector3": {
@@ -49646,8 +49762,59 @@
     "y",
     "z"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "abs",
+    "angle_to",
+    "bezier_derivative",
+    "bezier_interpolate",
+    "bounce",
+    "ceil",
+    "clamp",
+    "clampf",
+    "cross",
+    "cubic_interpolate",
+    "cubic_interpolate_in_time",
+    "direction_to",
+    "distance_squared_to",
+    "distance_to",
+    "dot",
+    "floor",
+    "inverse",
+    "is_equal_approx",
+    "is_finite",
+    "is_normalized",
+    "is_zero_approx",
+    "length",
+    "length_squared",
+    "lerp",
+    "limit_length",
+    "max",
+    "max_axis_index",
+    "maxf",
+    "min",
+    "min_axis_index",
+    "minf",
+    "move_toward",
+    "normalized",
+    "octahedron_decode",
+    "octahedron_encode",
+    "outer",
+    "posmod",
+    "posmodv",
+    "project",
+    "reflect",
+    "rotated",
+    "round",
+    "sign",
+    "signed_angle_to",
+    "slerp",
+    "slide",
+    "snapped",
+    "snappedf"
+   ],
    "subsystem": "core"
   },
   "Vector3i": {
@@ -49696,8 +49863,27 @@
     "y",
     "z"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "abs",
+    "clamp",
+    "clampi",
+    "distance_squared_to",
+    "distance_to",
+    "length",
+    "length_squared",
+    "max",
+    "max_axis_index",
+    "maxi",
+    "min",
+    "min_axis_index",
+    "mini",
+    "sign",
+    "snapped",
+    "snappedi"
+   ],
    "subsystem": "core"
   },
   "Vector4": {
@@ -49757,8 +49943,43 @@
     "y",
     "z"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "abs",
+    "ceil",
+    "clamp",
+    "clampf",
+    "cubic_interpolate",
+    "cubic_interpolate_in_time",
+    "direction_to",
+    "distance_squared_to",
+    "distance_to",
+    "dot",
+    "floor",
+    "inverse",
+    "is_equal_approx",
+    "is_finite",
+    "is_normalized",
+    "is_zero_approx",
+    "length",
+    "length_squared",
+    "lerp",
+    "max",
+    "max_axis_index",
+    "maxf",
+    "min",
+    "min_axis_index",
+    "minf",
+    "normalized",
+    "posmod",
+    "posmodv",
+    "round",
+    "sign",
+    "snapped",
+    "snappedf"
+   ],
    "subsystem": "core"
   },
   "Vector4i": {
@@ -49803,8 +50024,27 @@
     "y",
     "z"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "abs",
+    "clamp",
+    "clampi",
+    "distance_squared_to",
+    "distance_to",
+    "length",
+    "length_squared",
+    "max",
+    "max_axis_index",
+    "maxi",
+    "min",
+    "min_axis_index",
+    "mini",
+    "sign",
+    "snapped",
+    "snappedi"
+   ],
    "subsystem": "core"
   },
   "VehicleBody3D": {
@@ -49823,8 +50063,10 @@
     "mass",
     "steering"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VehicleWheel3D": {
@@ -49861,8 +50103,17 @@
     "wheel_rest_length",
     "wheel_roll_influence"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_contact_body",
+    "get_contact_normal",
+    "get_contact_point",
+    "get_rpm",
+    "get_skidinfo",
+    "is_in_contact"
+   ],
    "subsystem": "scene"
   },
   "VideoStream": {
@@ -49880,8 +50131,12 @@
    "properties": [
     "file"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_instantiate_playback"
+   ],
    "subsystem": "scene"
   },
   "VideoStreamPlayback": {
@@ -49910,8 +50165,25 @@
    ],
    "name": "VideoStreamPlayback",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_channels",
+    "_get_length",
+    "_get_mix_rate",
+    "_get_playback_position",
+    "_get_texture",
+    "_is_paused",
+    "_is_playing",
+    "_play",
+    "_seek",
+    "_set_audio_track",
+    "_set_paused",
+    "_stop",
+    "_update",
+    "mix_audio"
+   ],
    "subsystem": "scene"
   },
   "VideoStreamPlayer": {
@@ -49945,10 +50217,19 @@
     "volume",
     "volume_db"
    ],
+   "scaffolded": true,
    "signals": [
     "finished"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_stream_length",
+    "get_stream_name",
+    "get_video_texture",
+    "is_playing",
+    "play",
+    "stop"
+   ],
    "subsystem": "scene"
   },
   "VideoStreamTheora": {
@@ -49962,8 +50243,10 @@
    "methods": [],
    "name": "VideoStreamTheora",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "Viewport": {
@@ -50277,8 +50560,10 @@
    "properties": [
     "viewport_path"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VirtualJoystick": {
@@ -50310,6 +50595,7 @@
     "tip_size",
     "visibility_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "flick_canceled",
     "flicked",
@@ -50318,6 +50604,7 @@
     "tapped"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VisibleOnScreenEnabler2D": {
