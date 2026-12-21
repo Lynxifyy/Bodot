@@ -3871,8 +3871,13 @@
    ],
    "name": "AudioEffectInstance",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_process",
+    "_process_silence"
+   ],
    "subsystem": "servers"
   },
   "AudioEffectLimiter": {
@@ -3891,8 +3896,10 @@
     "soft_clip_ratio",
     "threshold_db"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectLowPassFilter": {
@@ -3906,8 +3913,10 @@
    "methods": [],
    "name": "AudioEffectLowPassFilter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectLowShelfFilter": {
@@ -3921,8 +3930,10 @@
    "methods": [],
    "name": "AudioEffectLowShelfFilter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectNotchFilter": {
@@ -3936,8 +3947,10 @@
    "methods": [],
    "name": "AudioEffectNotchFilter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectPanner": {
@@ -3953,8 +3966,10 @@
    "properties": [
     "pan"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectPhaser": {
@@ -3974,8 +3989,10 @@
     "range_min_hz",
     "rate_hz"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectPitchShift": {
@@ -4000,8 +4017,10 @@
     "oversampling",
     "pitch_scale"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectRecord": {
@@ -4021,8 +4040,14 @@
    "properties": [
     "format"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_recording",
+    "is_recording_active",
+    "set_recording_active"
+   ],
    "subsystem": "servers"
   },
   "AudioEffectReverb": {
@@ -4045,8 +4070,10 @@
     "spread",
     "wet"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectSpectrumAnalyzer": {
@@ -4070,8 +4097,10 @@
     "buffer_length",
     "fft_size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectSpectrumAnalyzerInstance": {
@@ -4090,8 +4119,12 @@
    ],
    "name": "AudioEffectSpectrumAnalyzerInstance",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_magnitude_for_frequency_range"
+   ],
    "subsystem": "servers"
   },
   "AudioEffectStereoEnhance": {
@@ -4109,8 +4142,10 @@
     "surround",
     "time_pullout_ms"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioListener2D": {
@@ -4169,8 +4204,10 @@
    "methods": [],
    "name": "AudioSample",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioSamplePlayback": {
@@ -4184,8 +4221,10 @@
    "methods": [],
    "name": "AudioSamplePlayback",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioServer": {
@@ -4330,8 +4369,10 @@
     "mix_rate",
     "mix_rate_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AudioStreamGeneratorPlayback": {
@@ -4352,8 +4393,17 @@
    ],
    "name": "AudioStreamGeneratorPlayback",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "can_push_buffer",
+    "clear_buffer",
+    "get_frames_available",
+    "get_skips",
+    "push_buffer",
+    "push_frame"
+   ],
    "subsystem": "scene"
   },
   "AudioStreamInteractive": {
@@ -4407,8 +4457,30 @@
     "clip_count",
     "initial_clip"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_transition",
+    "erase_transition",
+    "get_clip_auto_advance",
+    "get_clip_auto_advance_next_clip",
+    "get_clip_name",
+    "get_clip_stream",
+    "get_transition_fade_beats",
+    "get_transition_fade_mode",
+    "get_transition_filler_clip",
+    "get_transition_from_time",
+    "get_transition_list",
+    "get_transition_to_time",
+    "has_transition",
+    "is_transition_holding_previous",
+    "is_transition_using_filler_clip",
+    "set_clip_auto_advance",
+    "set_clip_auto_advance_next_clip",
+    "set_clip_name",
+    "set_clip_stream"
+   ],
    "subsystem": "modules"
   },
   "AudioStreamMP3": {
@@ -4432,8 +4504,13 @@
     "loop",
     "loop_offset"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "load_from_buffer",
+    "load_from_file"
+   ],
    "subsystem": "modules"
   },
   "AudioStreamMicrophone": {
@@ -4447,8 +4524,10 @@
    "methods": [],
    "name": "AudioStreamMicrophone",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AudioStreamOggVorbis": {
@@ -4473,8 +4552,13 @@
     "packet_sequence",
     "tags"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "load_from_buffer",
+    "load_from_file"
+   ],
    "subsystem": "modules"
   },
   "AudioStreamPlayback": {
@@ -4527,8 +4611,14 @@
    ],
    "name": "AudioStreamPlaybackInteractive",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_current_clip_index",
+    "switch_to_clip",
+    "switch_to_clip_by_name"
+   ],
    "subsystem": "modules"
   },
   "AudioStreamPlaybackOggVorbis": {
@@ -4542,8 +4632,10 @@
    "methods": [],
    "name": "AudioStreamPlaybackOggVorbis",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "AudioStreamPlaybackPlaylist": {
@@ -4557,8 +4649,10 @@
    "methods": [],
    "name": "AudioStreamPlaybackPlaylist",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "AudioStreamPlaybackPolyphonic": {
@@ -4614,8 +4708,10 @@
    "methods": [],
    "name": "AudioStreamPlaybackSynchronized",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "AudioStreamPlayer": {

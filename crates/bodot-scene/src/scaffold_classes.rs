@@ -633,6 +633,94 @@ const SCAFFOLD_58_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_59_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_60_ROWS: &[Row] = &[
+    ("_process", &[], VariantType::Nil, nil_stub),
+    ("_process_silence", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_61_ROWS: &[Row] = &[
+];
+const SCAFFOLD_62_ROWS: &[Row] = &[
+];
+const SCAFFOLD_63_ROWS: &[Row] = &[
+];
+const SCAFFOLD_64_ROWS: &[Row] = &[
+];
+const SCAFFOLD_65_ROWS: &[Row] = &[
+];
+const SCAFFOLD_66_ROWS: &[Row] = &[
+];
+const SCAFFOLD_67_ROWS: &[Row] = &[
+];
+const SCAFFOLD_68_ROWS: &[Row] = &[
+    ("get_recording", &[], VariantType::Nil, nil_stub),
+    ("is_recording_active", &[], VariantType::Nil, nil_stub),
+    ("set_recording_active", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_69_ROWS: &[Row] = &[
+];
+const SCAFFOLD_70_ROWS: &[Row] = &[
+];
+const SCAFFOLD_71_ROWS: &[Row] = &[
+    ("get_magnitude_for_frequency_range", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_72_ROWS: &[Row] = &[
+];
+const SCAFFOLD_73_ROWS: &[Row] = &[
+];
+const SCAFFOLD_74_ROWS: &[Row] = &[
+];
+const SCAFFOLD_75_ROWS: &[Row] = &[
+];
+const SCAFFOLD_76_ROWS: &[Row] = &[
+    ("can_push_buffer", &[], VariantType::Nil, nil_stub),
+    ("clear_buffer", &[], VariantType::Nil, nil_stub),
+    ("get_frames_available", &[], VariantType::Nil, nil_stub),
+    ("get_skips", &[], VariantType::Nil, nil_stub),
+    ("push_buffer", &[], VariantType::Nil, nil_stub),
+    ("push_frame", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_77_ROWS: &[Row] = &[
+    ("add_transition", &[], VariantType::Nil, nil_stub),
+    ("erase_transition", &[], VariantType::Nil, nil_stub),
+    ("get_clip_auto_advance", &[], VariantType::Nil, nil_stub),
+    ("get_clip_auto_advance_next_clip", &[], VariantType::Nil, nil_stub),
+    ("get_clip_name", &[], VariantType::Nil, nil_stub),
+    ("get_clip_stream", &[], VariantType::Nil, nil_stub),
+    ("get_transition_fade_beats", &[], VariantType::Nil, nil_stub),
+    ("get_transition_fade_mode", &[], VariantType::Nil, nil_stub),
+    ("get_transition_filler_clip", &[], VariantType::Nil, nil_stub),
+    ("get_transition_from_time", &[], VariantType::Nil, nil_stub),
+    ("get_transition_list", &[], VariantType::Nil, nil_stub),
+    ("get_transition_to_time", &[], VariantType::Nil, nil_stub),
+    ("has_transition", &[], VariantType::Nil, nil_stub),
+    ("is_transition_holding_previous", &[], VariantType::Nil, nil_stub),
+    ("is_transition_using_filler_clip", &[], VariantType::Nil, nil_stub),
+    ("set_clip_auto_advance", &[], VariantType::Nil, nil_stub),
+    ("set_clip_auto_advance_next_clip", &[], VariantType::Nil, nil_stub),
+    ("set_clip_name", &[], VariantType::Nil, nil_stub),
+    ("set_clip_stream", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_78_ROWS: &[Row] = &[
+    ("load_from_buffer", &[], VariantType::Nil, nil_stub),
+    ("load_from_file", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_79_ROWS: &[Row] = &[
+];
+const SCAFFOLD_80_ROWS: &[Row] = &[
+    ("load_from_buffer", &[], VariantType::Nil, nil_stub),
+    ("load_from_file", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_81_ROWS: &[Row] = &[
+    ("get_current_clip_index", &[], VariantType::Nil, nil_stub),
+    ("switch_to_clip", &[], VariantType::Nil, nil_stub),
+    ("switch_to_clip_by_name", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_82_ROWS: &[Row] = &[
+];
+const SCAFFOLD_83_ROWS: &[Row] = &[
+];
+const SCAFFOLD_84_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -695,4 +783,29 @@ pub(crate) fn register_all() {
     reg("AudioEffectHardLimiter", "Object", SCAFFOLD_57_ROWS);
     reg("AudioEffectHighPassFilter", "Object", SCAFFOLD_58_ROWS);
     reg("AudioEffectHighShelfFilter", "Object", SCAFFOLD_59_ROWS);
+    reg("AudioEffectInstance", "Object", SCAFFOLD_60_ROWS);
+    reg("AudioEffectLimiter", "Object", SCAFFOLD_61_ROWS);
+    reg("AudioEffectLowPassFilter", "Object", SCAFFOLD_62_ROWS);
+    reg("AudioEffectLowShelfFilter", "Object", SCAFFOLD_63_ROWS);
+    reg("AudioEffectNotchFilter", "Object", SCAFFOLD_64_ROWS);
+    reg("AudioEffectPanner", "Object", SCAFFOLD_65_ROWS);
+    reg("AudioEffectPhaser", "Object", SCAFFOLD_66_ROWS);
+    reg("AudioEffectPitchShift", "Object", SCAFFOLD_67_ROWS);
+    reg("AudioEffectRecord", "Object", SCAFFOLD_68_ROWS);
+    reg("AudioEffectReverb", "Object", SCAFFOLD_69_ROWS);
+    reg("AudioEffectSpectrumAnalyzer", "Object", SCAFFOLD_70_ROWS);
+    reg("AudioEffectSpectrumAnalyzerInstance", "Object", SCAFFOLD_71_ROWS);
+    reg("AudioEffectStereoEnhance", "Object", SCAFFOLD_72_ROWS);
+    reg("AudioSample", "Object", SCAFFOLD_73_ROWS);
+    reg("AudioSamplePlayback", "Object", SCAFFOLD_74_ROWS);
+    reg("AudioStreamGenerator", "Object", SCAFFOLD_75_ROWS);
+    reg("AudioStreamGeneratorPlayback", "Object", SCAFFOLD_76_ROWS);
+    reg("AudioStreamInteractive", "Object", SCAFFOLD_77_ROWS);
+    reg("AudioStreamMP3", "Object", SCAFFOLD_78_ROWS);
+    reg("AudioStreamMicrophone", "Object", SCAFFOLD_79_ROWS);
+    reg("AudioStreamOggVorbis", "Object", SCAFFOLD_80_ROWS);
+    reg("AudioStreamPlaybackInteractive", "Object", SCAFFOLD_81_ROWS);
+    reg("AudioStreamPlaybackOggVorbis", "Object", SCAFFOLD_82_ROWS);
+    reg("AudioStreamPlaybackPlaylist", "Object", SCAFFOLD_83_ROWS);
+    reg("AudioStreamPlaybackSynchronized", "Object", SCAFFOLD_84_ROWS);
 }
