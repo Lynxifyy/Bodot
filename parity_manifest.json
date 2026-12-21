@@ -50625,8 +50625,10 @@
     "enable_mode",
     "enable_node_path"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VisibleOnScreenEnabler3D": {
@@ -50647,8 +50649,10 @@
     "enable_mode",
     "enable_node_path"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "VisibleOnScreenNotifier2D": {
@@ -50667,11 +50671,15 @@
     "rect",
     "show_rect"
    ],
+   "scaffolded": true,
    "signals": [
     "screen_entered",
     "screen_exited"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "is_on_screen"
+   ],
    "subsystem": "scene"
   },
   "VisibleOnScreenNotifier3D": {
@@ -50689,11 +50697,15 @@
    "properties": [
     "aabb"
    ],
+   "scaffolded": true,
    "signals": [
     "screen_entered",
     "screen_exited"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "is_on_screen"
+   ],
    "subsystem": "scene"
   },
   "VisionOSXRInterface": {
@@ -50719,8 +50731,10 @@
     "upper_limb_visibility",
     "xr_play_area_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "VisualInstance3D": {
@@ -50811,8 +50825,31 @@
    "properties": [
     "graph_offset"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_node",
+    "add_varying",
+    "attach_node_to_frame",
+    "can_connect_nodes",
+    "connect_nodes",
+    "connect_nodes_forced",
+    "detach_node_from_frame",
+    "disconnect_nodes",
+    "get_node",
+    "get_node_connections",
+    "get_node_list",
+    "get_node_position",
+    "get_valid_node_id",
+    "has_varying",
+    "is_node_connection",
+    "remove_node",
+    "remove_varying",
+    "replace_node",
+    "set_mode",
+    "set_node_position"
+   ],
    "subsystem": "modules"
   },
   "VisualShaderGroup": {
@@ -50865,8 +50902,41 @@
     "output_port_{index}/name",
     "output_port_{index}/type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_node",
+    "attach_node_to_frame",
+    "can_connect_nodes",
+    "connect_nodes",
+    "connect_nodes_forced",
+    "detach_node_from_frame",
+    "disconnect_nodes",
+    "get_input_port_name",
+    "get_input_port_type",
+    "get_node",
+    "get_node_connections",
+    "get_node_list",
+    "get_node_position",
+    "get_output_port_name",
+    "get_output_port_type",
+    "get_valid_node_id",
+    "insert_input_port",
+    "insert_output_port",
+    "is_node_connection",
+    "move_input_port",
+    "move_output_port",
+    "remove_input_port",
+    "remove_node",
+    "remove_output_port",
+    "replace_node",
+    "set_input_port_name",
+    "set_input_port_type",
+    "set_node_position",
+    "set_output_port_name",
+    "set_output_port_type"
+   ],
    "subsystem": "modules"
   },
   "VisualShaderNode": {
@@ -50902,8 +50972,18 @@
     "linked_parent_graph_frame",
     "output_port_for_preview"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_default_input_values",
+    "get_default_input_port",
+    "get_default_input_values",
+    "get_input_port_default_value",
+    "remove_input_port_default_value",
+    "set_default_input_values",
+    "set_input_port_default_value"
+   ],
    "subsystem": "modules"
   },
   "VisualShaderNodeBillboard": {
@@ -50926,8 +51006,10 @@
     "billboard_type",
     "keep_scale"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeBooleanConstant": {
@@ -50943,8 +51025,10 @@
    "properties": [
     "constant"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeBooleanParameter": {
@@ -50961,8 +51045,10 @@
     "default_value",
     "default_value_enabled"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeClamp": {
@@ -50986,8 +51072,10 @@
    "properties": [
     "op_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeColorConstant": {
@@ -51003,8 +51091,10 @@
    "properties": [
     "constant"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeColorFunc": {
@@ -51028,8 +51118,10 @@
    "properties": [
     "function"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeColorOp": {
@@ -51056,8 +51148,10 @@
    "properties": [
     "operator"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeColorParameter": {
@@ -51074,8 +51168,10 @@
     "default_value",
     "default_value_enabled"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeComment": {
@@ -51091,8 +51187,10 @@
    "properties": [
     "description"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeCompare": {
@@ -51130,8 +51228,10 @@
     "function",
     "type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeConstant": {
@@ -51145,8 +51245,10 @@
    "methods": [],
    "name": "VisualShaderNodeConstant",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeCubemap": {
@@ -51172,8 +51274,10 @@
     "source",
     "texture_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeCubemapParameter": {
@@ -51187,8 +51291,10 @@
    "methods": [],
    "name": "VisualShaderNodeCubemapParameter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeCurveTexture": {
@@ -51204,8 +51310,10 @@
    "properties": [
     "texture"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeCurveXYZTexture": {
@@ -51221,8 +51329,10 @@
    "properties": [
     "texture"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeCustom": {
@@ -51259,8 +51369,33 @@
    ],
    "name": "VisualShaderNodeCustom",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_category",
+    "_get_code",
+    "_get_default_input_port",
+    "_get_description",
+    "_get_func_code",
+    "_get_global_code",
+    "_get_input_port_count",
+    "_get_input_port_default_value",
+    "_get_input_port_name",
+    "_get_input_port_type",
+    "_get_name",
+    "_get_output_port_count",
+    "_get_output_port_name",
+    "_get_output_port_type",
+    "_get_property_count",
+    "_get_property_default_index",
+    "_get_property_name",
+    "_get_property_options",
+    "_get_return_icon_type",
+    "_is_available",
+    "_is_highend",
+    "get_option_index"
+   ],
    "subsystem": "modules"
   },
   "VisualShaderNodeDerivativeFunc": {
@@ -51292,8 +51427,10 @@
     "op_type",
     "precision"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeDeterminant": {

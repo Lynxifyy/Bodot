@@ -9414,6 +9414,137 @@ const SCAFFOLD_758_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_759_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_760_ROWS: &[Row] = &[
+];
+const SCAFFOLD_761_ROWS: &[Row] = &[
+];
+const SCAFFOLD_762_ROWS: &[Row] = &[
+    ("is_on_screen", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_763_ROWS: &[Row] = &[
+    ("is_on_screen", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_764_ROWS: &[Row] = &[
+];
+const SCAFFOLD_765_ROWS: &[Row] = &[
+    ("add_node", &[], VariantType::Nil, nil_stub),
+    ("add_varying", &[], VariantType::Nil, nil_stub),
+    ("attach_node_to_frame", &[], VariantType::Nil, nil_stub),
+    ("can_connect_nodes", &[], VariantType::Nil, nil_stub),
+    ("connect_nodes", &[], VariantType::Nil, nil_stub),
+    ("connect_nodes_forced", &[], VariantType::Nil, nil_stub),
+    ("detach_node_from_frame", &[], VariantType::Nil, nil_stub),
+    ("disconnect_nodes", &[], VariantType::Nil, nil_stub),
+    ("get_node", &[], VariantType::Nil, nil_stub),
+    ("get_node_connections", &[], VariantType::Nil, nil_stub),
+    ("get_node_list", &[], VariantType::Nil, nil_stub),
+    ("get_node_position", &[], VariantType::Nil, nil_stub),
+    ("get_valid_node_id", &[], VariantType::Nil, nil_stub),
+    ("has_varying", &[], VariantType::Nil, nil_stub),
+    ("is_node_connection", &[], VariantType::Nil, nil_stub),
+    ("remove_node", &[], VariantType::Nil, nil_stub),
+    ("remove_varying", &[], VariantType::Nil, nil_stub),
+    ("replace_node", &[], VariantType::Nil, nil_stub),
+    ("set_mode", &[], VariantType::Nil, nil_stub),
+    ("set_node_position", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_766_ROWS: &[Row] = &[
+    ("add_node", &[], VariantType::Nil, nil_stub),
+    ("attach_node_to_frame", &[], VariantType::Nil, nil_stub),
+    ("can_connect_nodes", &[], VariantType::Nil, nil_stub),
+    ("connect_nodes", &[], VariantType::Nil, nil_stub),
+    ("connect_nodes_forced", &[], VariantType::Nil, nil_stub),
+    ("detach_node_from_frame", &[], VariantType::Nil, nil_stub),
+    ("disconnect_nodes", &[], VariantType::Nil, nil_stub),
+    ("get_input_port_name", &[], VariantType::Nil, nil_stub),
+    ("get_input_port_type", &[], VariantType::Nil, nil_stub),
+    ("get_node", &[], VariantType::Nil, nil_stub),
+    ("get_node_connections", &[], VariantType::Nil, nil_stub),
+    ("get_node_list", &[], VariantType::Nil, nil_stub),
+    ("get_node_position", &[], VariantType::Nil, nil_stub),
+    ("get_output_port_name", &[], VariantType::Nil, nil_stub),
+    ("get_output_port_type", &[], VariantType::Nil, nil_stub),
+    ("get_valid_node_id", &[], VariantType::Nil, nil_stub),
+    ("insert_input_port", &[], VariantType::Nil, nil_stub),
+    ("insert_output_port", &[], VariantType::Nil, nil_stub),
+    ("is_node_connection", &[], VariantType::Nil, nil_stub),
+    ("move_input_port", &[], VariantType::Nil, nil_stub),
+    ("move_output_port", &[], VariantType::Nil, nil_stub),
+    ("remove_input_port", &[], VariantType::Nil, nil_stub),
+    ("remove_node", &[], VariantType::Nil, nil_stub),
+    ("remove_output_port", &[], VariantType::Nil, nil_stub),
+    ("replace_node", &[], VariantType::Nil, nil_stub),
+    ("set_input_port_name", &[], VariantType::Nil, nil_stub),
+    ("set_input_port_type", &[], VariantType::Nil, nil_stub),
+    ("set_node_position", &[], VariantType::Nil, nil_stub),
+    ("set_output_port_name", &[], VariantType::Nil, nil_stub),
+    ("set_output_port_type", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_767_ROWS: &[Row] = &[
+    ("clear_default_input_values", &[], VariantType::Nil, nil_stub),
+    ("get_default_input_port", &[], VariantType::Nil, nil_stub),
+    ("get_default_input_values", &[], VariantType::Nil, nil_stub),
+    ("get_input_port_default_value", &[], VariantType::Nil, nil_stub),
+    ("remove_input_port_default_value", &[], VariantType::Nil, nil_stub),
+    ("set_default_input_values", &[], VariantType::Nil, nil_stub),
+    ("set_input_port_default_value", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_768_ROWS: &[Row] = &[
+];
+const SCAFFOLD_769_ROWS: &[Row] = &[
+];
+const SCAFFOLD_770_ROWS: &[Row] = &[
+];
+const SCAFFOLD_771_ROWS: &[Row] = &[
+];
+const SCAFFOLD_772_ROWS: &[Row] = &[
+];
+const SCAFFOLD_773_ROWS: &[Row] = &[
+];
+const SCAFFOLD_774_ROWS: &[Row] = &[
+];
+const SCAFFOLD_775_ROWS: &[Row] = &[
+];
+const SCAFFOLD_776_ROWS: &[Row] = &[
+];
+const SCAFFOLD_777_ROWS: &[Row] = &[
+];
+const SCAFFOLD_778_ROWS: &[Row] = &[
+];
+const SCAFFOLD_779_ROWS: &[Row] = &[
+];
+const SCAFFOLD_780_ROWS: &[Row] = &[
+];
+const SCAFFOLD_781_ROWS: &[Row] = &[
+];
+const SCAFFOLD_782_ROWS: &[Row] = &[
+];
+const SCAFFOLD_783_ROWS: &[Row] = &[
+    ("_get_category", &[], VariantType::Nil, nil_stub),
+    ("_get_code", &[], VariantType::Nil, nil_stub),
+    ("_get_default_input_port", &[], VariantType::Nil, nil_stub),
+    ("_get_description", &[], VariantType::Nil, nil_stub),
+    ("_get_func_code", &[], VariantType::Nil, nil_stub),
+    ("_get_global_code", &[], VariantType::Nil, nil_stub),
+    ("_get_input_port_count", &[], VariantType::Nil, nil_stub),
+    ("_get_input_port_default_value", &[], VariantType::Nil, nil_stub),
+    ("_get_input_port_name", &[], VariantType::Nil, nil_stub),
+    ("_get_input_port_type", &[], VariantType::Nil, nil_stub),
+    ("_get_name", &[], VariantType::Nil, nil_stub),
+    ("_get_output_port_count", &[], VariantType::Nil, nil_stub),
+    ("_get_output_port_name", &[], VariantType::Nil, nil_stub),
+    ("_get_output_port_type", &[], VariantType::Nil, nil_stub),
+    ("_get_property_count", &[], VariantType::Nil, nil_stub),
+    ("_get_property_default_index", &[], VariantType::Nil, nil_stub),
+    ("_get_property_name", &[], VariantType::Nil, nil_stub),
+    ("_get_property_options", &[], VariantType::Nil, nil_stub),
+    ("_get_return_icon_type", &[], VariantType::Nil, nil_stub),
+    ("_is_available", &[], VariantType::Nil, nil_stub),
+    ("_is_highend", &[], VariantType::Nil, nil_stub),
+    ("get_option_index", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_784_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -10176,4 +10307,29 @@ pub(crate) fn register_all() {
     reg("VideoStreamTheora", "Object", SCAFFOLD_757_ROWS);
     reg("ViewportTexture", "Object", SCAFFOLD_758_ROWS);
     reg("VirtualJoystick", "Object", SCAFFOLD_759_ROWS);
+    reg("VisibleOnScreenEnabler2D", "Object", SCAFFOLD_760_ROWS);
+    reg("VisibleOnScreenEnabler3D", "Object", SCAFFOLD_761_ROWS);
+    reg("VisibleOnScreenNotifier2D", "Object", SCAFFOLD_762_ROWS);
+    reg("VisibleOnScreenNotifier3D", "Object", SCAFFOLD_763_ROWS);
+    reg("VisionOSXRInterface", "Object", SCAFFOLD_764_ROWS);
+    reg("VisualShader", "Object", SCAFFOLD_765_ROWS);
+    reg("VisualShaderGroup", "Object", SCAFFOLD_766_ROWS);
+    reg("VisualShaderNode", "Object", SCAFFOLD_767_ROWS);
+    reg("VisualShaderNodeBillboard", "Object", SCAFFOLD_768_ROWS);
+    reg("VisualShaderNodeBooleanConstant", "Object", SCAFFOLD_769_ROWS);
+    reg("VisualShaderNodeBooleanParameter", "Object", SCAFFOLD_770_ROWS);
+    reg("VisualShaderNodeClamp", "Object", SCAFFOLD_771_ROWS);
+    reg("VisualShaderNodeColorConstant", "Object", SCAFFOLD_772_ROWS);
+    reg("VisualShaderNodeColorFunc", "Object", SCAFFOLD_773_ROWS);
+    reg("VisualShaderNodeColorOp", "Object", SCAFFOLD_774_ROWS);
+    reg("VisualShaderNodeColorParameter", "Object", SCAFFOLD_775_ROWS);
+    reg("VisualShaderNodeComment", "Object", SCAFFOLD_776_ROWS);
+    reg("VisualShaderNodeCompare", "Object", SCAFFOLD_777_ROWS);
+    reg("VisualShaderNodeConstant", "Object", SCAFFOLD_778_ROWS);
+    reg("VisualShaderNodeCubemap", "Object", SCAFFOLD_779_ROWS);
+    reg("VisualShaderNodeCubemapParameter", "Object", SCAFFOLD_780_ROWS);
+    reg("VisualShaderNodeCurveTexture", "Object", SCAFFOLD_781_ROWS);
+    reg("VisualShaderNodeCurveXYZTexture", "Object", SCAFFOLD_782_ROWS);
+    reg("VisualShaderNodeCustom", "Object", SCAFFOLD_783_ROWS);
+    reg("VisualShaderNodeDerivativeFunc", "Object", SCAFFOLD_784_ROWS);
 }
