@@ -22950,8 +22950,19 @@
    ],
    "name": "MovieWriter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_audio_mix_rate",
+    "_get_audio_speaker_mode",
+    "_get_supported_extensions",
+    "_handles_file",
+    "_write_begin",
+    "_write_end",
+    "_write_frame",
+    "add_writer"
+   ],
    "subsystem": "servers"
   },
   "MultiMesh": {
@@ -23015,10 +23026,12 @@
     "multimesh",
     "texture"
    ],
+   "scaffolded": true,
    "signals": [
     "texture_changed"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "MultiMeshInstance3D": {
@@ -23068,6 +23081,7 @@
    "properties": [
     "multiplayer_peer"
    ],
+   "scaffolded": true,
    "signals": [
     "connected_to_server",
     "connection_failed",
@@ -23076,6 +23090,20 @@
     "server_disconnected"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "create_default_interface",
+    "get_default_interface",
+    "get_peers",
+    "get_remote_sender_id",
+    "get_unique_id",
+    "has_multiplayer_peer",
+    "is_server",
+    "object_configuration_add",
+    "object_configuration_remove",
+    "poll",
+    "rpc",
+    "set_default_interface"
+   ],
    "subsystem": "scene"
   },
   "MultiplayerAPIExtension": {
@@ -23099,8 +23127,20 @@
    ],
    "name": "MultiplayerAPIExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_multiplayer_peer",
+    "_get_peer_ids",
+    "_get_remote_sender_id",
+    "_get_unique_id",
+    "_object_configuration_add",
+    "_object_configuration_remove",
+    "_poll",
+    "_rpc",
+    "_set_multiplayer_peer"
+   ],
    "subsystem": "scene"
   },
   "MultiplayerPeer": {
@@ -23139,11 +23179,25 @@
     "transfer_channel",
     "transfer_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "peer_connected",
     "peer_disconnected"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "close",
+    "disconnect_peer",
+    "generate_unique_id",
+    "get_connection_status",
+    "get_packet_channel",
+    "get_packet_mode",
+    "get_packet_peer",
+    "get_unique_id",
+    "is_server_relay_supported",
+    "poll",
+    "set_target_peer"
+   ],
    "subsystem": "scene"
   },
   "MultiplayerPeerExtension": {
@@ -23181,8 +23235,34 @@
    ],
    "name": "MultiplayerPeerExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_close",
+    "_disconnect_peer",
+    "_get_available_packet_count",
+    "_get_connection_status",
+    "_get_max_packet_size",
+    "_get_packet",
+    "_get_packet_channel",
+    "_get_packet_mode",
+    "_get_packet_peer",
+    "_get_packet_script",
+    "_get_transfer_channel",
+    "_get_transfer_mode",
+    "_get_unique_id",
+    "_is_refusing_new_connections",
+    "_is_server",
+    "_is_server_relay_supported",
+    "_poll",
+    "_put_packet",
+    "_put_packet_script",
+    "_set_refuse_new_connections",
+    "_set_target_peer",
+    "_set_transfer_channel",
+    "_set_transfer_mode"
+   ],
    "subsystem": "scene"
   },
   "MultiplayerSpawner": {
@@ -23206,11 +23286,19 @@
     "spawn_limit",
     "spawn_path"
    ],
+   "scaffolded": true,
    "signals": [
     "despawned",
     "spawned"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_spawnable_scene",
+    "clear_spawnable_scenes",
+    "get_spawnable_scene",
+    "get_spawnable_scene_count",
+    "spawn"
+   ],
    "subsystem": "modules"
   },
   "MultiplayerSynchronizer": {
@@ -23241,12 +23329,20 @@
     "root_path",
     "visibility_update_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "delta_synchronized",
     "synchronized",
     "visibility_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_visibility_filter",
+    "get_visibility_for",
+    "remove_visibility_filter",
+    "set_visibility_for",
+    "update_visibility"
+   ],
    "subsystem": "modules"
   },
   "Mutex": {
@@ -23363,8 +23459,82 @@
    ],
    "name": "NativeMenu",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_check_item",
+    "add_icon_check_item",
+    "add_icon_item",
+    "add_icon_radio_check_item",
+    "add_item",
+    "add_multistate_item",
+    "add_radio_check_item",
+    "add_separator",
+    "add_submenu_item",
+    "clear",
+    "create_menu",
+    "find_item_index_with_submenu",
+    "find_item_index_with_tag",
+    "find_item_index_with_text",
+    "free_menu",
+    "get_item_accelerator",
+    "get_item_callback",
+    "get_item_count",
+    "get_item_icon",
+    "get_item_indentation_level",
+    "get_item_key_callback",
+    "get_item_max_states",
+    "get_item_state",
+    "get_item_submenu",
+    "get_item_tag",
+    "get_item_text",
+    "get_item_tooltip",
+    "get_minimum_width",
+    "get_popup_close_callback",
+    "get_popup_open_callback",
+    "get_size",
+    "get_system_menu",
+    "get_system_menu_name",
+    "get_system_menu_text",
+    "has_feature",
+    "has_menu",
+    "has_system_menu",
+    "is_item_checkable",
+    "is_item_checked",
+    "is_item_disabled",
+    "is_item_hidden",
+    "is_item_indeterminate",
+    "is_item_radio_checkable",
+    "is_opened",
+    "is_system_menu",
+    "popup",
+    "remove_item",
+    "set_interface_direction",
+    "set_item_accelerator",
+    "set_item_callback",
+    "set_item_checkable",
+    "set_item_checked",
+    "set_item_disabled",
+    "set_item_hidden",
+    "set_item_hover_callbacks",
+    "set_item_icon",
+    "set_item_indentation_level",
+    "set_item_indeterminate",
+    "set_item_index",
+    "set_item_key_callback",
+    "set_item_max_states",
+    "set_item_radio_checkable",
+    "set_item_state",
+    "set_item_submenu",
+    "set_item_tag",
+    "set_item_text",
+    "set_item_tooltip",
+    "set_minimum_width",
+    "set_popup_close_callback",
+    "set_popup_open_callback",
+    "set_system_menu_text"
+   ],
    "subsystem": "servers"
   },
   "NavigationAgent2D": {
@@ -23430,6 +23600,7 @@
     "time_horizon_obstacles",
     "velocity"
    ],
+   "scaffolded": true,
    "signals": [
     "link_reached",
     "navigation_finished",
@@ -23439,6 +23610,28 @@
     "waypoint_reached"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "distance_to_target",
+    "get_avoidance_layer_value",
+    "get_avoidance_mask_value",
+    "get_current_navigation_path",
+    "get_current_navigation_path_index",
+    "get_current_navigation_result",
+    "get_final_position",
+    "get_navigation_layer_value",
+    "get_navigation_map",
+    "get_next_path_position",
+    "get_path_length",
+    "get_rid",
+    "is_navigation_finished",
+    "is_target_reachable",
+    "is_target_reached",
+    "set_avoidance_layer_value",
+    "set_avoidance_mask_value",
+    "set_navigation_layer_value",
+    "set_navigation_map",
+    "set_velocity_forced"
+   ],
    "subsystem": "scene"
   },
   "NavigationAgent3D": {
@@ -23547,8 +23740,20 @@
     "start_position",
     "travel_cost"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_global_end_position",
+    "get_global_start_position",
+    "get_navigation_layer_value",
+    "get_navigation_map",
+    "get_rid",
+    "set_global_end_position",
+    "set_global_start_position",
+    "set_navigation_layer_value",
+    "set_navigation_map"
+   ],
    "subsystem": "scene"
   },
   "NavigationLink3D": {
@@ -23664,8 +23869,15 @@
    ],
    "name": "NavigationMeshGenerator",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "bake",
+    "bake_from_source_geometry_data",
+    "clear",
+    "parse_source_geometry_data"
+   ],
    "subsystem": "modules"
   },
   "NavigationMeshSourceGeometryData2D": {
@@ -23696,8 +23908,27 @@
    ],
    "name": "NavigationMeshSourceGeometryData2D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_obstruction_outline",
+    "add_projected_obstruction",
+    "add_traversable_outline",
+    "append_obstruction_outlines",
+    "append_traversable_outlines",
+    "clear",
+    "clear_projected_obstructions",
+    "get_bounds",
+    "get_obstruction_outlines",
+    "get_projected_obstructions",
+    "get_traversable_outlines",
+    "has_data",
+    "merge",
+    "set_obstruction_outlines",
+    "set_projected_obstructions",
+    "set_traversable_outlines"
+   ],
    "subsystem": "scene"
   },
   "NavigationMeshSourceGeometryData3D": {
@@ -23728,8 +23959,27 @@
    ],
    "name": "NavigationMeshSourceGeometryData3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_faces",
+    "add_mesh",
+    "add_mesh_array",
+    "add_projected_obstruction",
+    "append_arrays",
+    "clear",
+    "clear_projected_obstructions",
+    "get_bounds",
+    "get_indices",
+    "get_projected_obstructions",
+    "get_vertices",
+    "has_data",
+    "merge",
+    "set_indices",
+    "set_projected_obstructions",
+    "set_vertices"
+   ],
    "subsystem": "scene"
   },
   "NavigationObstacle2D": {
@@ -23757,8 +24007,16 @@
     "velocity",
     "vertices"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_avoidance_layer_value",
+    "get_navigation_map",
+    "get_rid",
+    "set_avoidance_layer_value",
+    "set_navigation_map"
+   ],
    "subsystem": "scene"
   },
   "NavigationObstacle3D": {
@@ -23829,8 +24087,10 @@
     "start_position",
     "target_position"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "NavigationPathQueryParameters3D": {
@@ -23896,8 +24156,12 @@
     "path_rids",
     "path_types"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "reset"
+   ],
    "subsystem": "servers"
   },
   "NavigationPathQueryResult3D": {
@@ -23979,8 +24243,29 @@
     "source_geometry_group_name",
     "source_geometry_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_outline",
+    "add_outline_at_index",
+    "add_polygon",
+    "clear",
+    "clear_outlines",
+    "clear_polygons",
+    "get_navigation_mesh",
+    "get_outline",
+    "get_outline_count",
+    "get_parsed_collision_mask_value",
+    "get_polygon",
+    "get_polygon_count",
+    "get_vertices",
+    "make_polygons_from_outlines",
+    "remove_outline",
+    "set_outline",
+    "set_parsed_collision_mask_value",
+    "set_vertices"
+   ],
    "subsystem": "scene"
   },
   "NavigationRegion2D": {
@@ -24011,11 +24296,23 @@
     "travel_cost",
     "use_edge_connections"
    ],
+   "scaffolded": true,
    "signals": [
     "bake_finished",
     "navigation_polygon_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "bake_navigation_polygon",
+    "get_bounds",
+    "get_navigation_layer_value",
+    "get_navigation_map",
+    "get_region_rid",
+    "get_rid",
+    "is_baking",
+    "set_navigation_layer_value",
+    "set_navigation_map"
+   ],
    "subsystem": "scene"
   },
   "NavigationRegion3D": {
@@ -24213,12 +24510,152 @@
    ],
    "name": "NavigationServer2D",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "avoidance_debug_changed",
     "map_changed",
     "navigation_debug_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "agent_create",
+    "agent_get_avoidance_enabled",
+    "agent_get_avoidance_layers",
+    "agent_get_avoidance_mask",
+    "agent_get_avoidance_priority",
+    "agent_get_map",
+    "agent_get_max_neighbors",
+    "agent_get_max_speed",
+    "agent_get_neighbor_distance",
+    "agent_get_paused",
+    "agent_get_position",
+    "agent_get_radius",
+    "agent_get_time_horizon_agents",
+    "agent_get_time_horizon_obstacles",
+    "agent_get_velocity",
+    "agent_has_avoidance_callback",
+    "agent_is_map_changed",
+    "agent_set_avoidance_callback",
+    "agent_set_avoidance_enabled",
+    "agent_set_avoidance_layers",
+    "agent_set_avoidance_mask",
+    "agent_set_avoidance_priority",
+    "agent_set_map",
+    "agent_set_max_neighbors",
+    "agent_set_max_speed",
+    "agent_set_neighbor_distance",
+    "agent_set_paused",
+    "agent_set_position",
+    "agent_set_radius",
+    "agent_set_time_horizon_agents",
+    "agent_set_time_horizon_obstacles",
+    "agent_set_velocity",
+    "agent_set_velocity_forced",
+    "bake_from_source_geometry_data",
+    "bake_from_source_geometry_data_async",
+    "free_rid",
+    "get_debug_enabled",
+    "get_maps",
+    "get_process_info",
+    "is_baking_navigation_polygon",
+    "link_create",
+    "link_get_enabled",
+    "link_get_end_position",
+    "link_get_enter_cost",
+    "link_get_iteration_id",
+    "link_get_map",
+    "link_get_navigation_layers",
+    "link_get_owner_id",
+    "link_get_start_position",
+    "link_get_travel_cost",
+    "link_is_bidirectional",
+    "link_set_bidirectional",
+    "link_set_enabled",
+    "link_set_end_position",
+    "link_set_enter_cost",
+    "link_set_map",
+    "link_set_navigation_layers",
+    "link_set_owner_id",
+    "link_set_start_position",
+    "link_set_travel_cost",
+    "map_create",
+    "map_force_update",
+    "map_get_agents",
+    "map_get_cell_size",
+    "map_get_closest_point",
+    "map_get_closest_point_owner",
+    "map_get_edge_connection_margin",
+    "map_get_iteration_id",
+    "map_get_link_connection_radius",
+    "map_get_links",
+    "map_get_merge_rasterizer_cell_scale",
+    "map_get_obstacles",
+    "map_get_path",
+    "map_get_random_point",
+    "map_get_regions",
+    "map_get_use_async_iterations",
+    "map_get_use_edge_connections",
+    "map_is_active",
+    "map_set_active",
+    "map_set_cell_size",
+    "map_set_edge_connection_margin",
+    "map_set_link_connection_radius",
+    "map_set_merge_rasterizer_cell_scale",
+    "map_set_use_async_iterations",
+    "map_set_use_edge_connections",
+    "obstacle_create",
+    "obstacle_get_avoidance_enabled",
+    "obstacle_get_avoidance_layers",
+    "obstacle_get_map",
+    "obstacle_get_paused",
+    "obstacle_get_position",
+    "obstacle_get_radius",
+    "obstacle_get_velocity",
+    "obstacle_get_vertices",
+    "obstacle_set_avoidance_enabled",
+    "obstacle_set_avoidance_layers",
+    "obstacle_set_map",
+    "obstacle_set_paused",
+    "obstacle_set_position",
+    "obstacle_set_radius",
+    "obstacle_set_velocity",
+    "obstacle_set_vertices",
+    "parse_source_geometry_data",
+    "query_path",
+    "region_create",
+    "region_get_bounds",
+    "region_get_closest_point",
+    "region_get_connection_pathway_end",
+    "region_get_connection_pathway_start",
+    "region_get_connections_count",
+    "region_get_enabled",
+    "region_get_enter_cost",
+    "region_get_iteration_id",
+    "region_get_map",
+    "region_get_navigation_layers",
+    "region_get_owner_id",
+    "region_get_random_point",
+    "region_get_transform",
+    "region_get_travel_cost",
+    "region_get_use_async_iterations",
+    "region_get_use_edge_connections",
+    "region_owns_point",
+    "region_set_enabled",
+    "region_set_enter_cost",
+    "region_set_map",
+    "region_set_navigation_layers",
+    "region_set_navigation_polygon",
+    "region_set_owner_id",
+    "region_set_transform",
+    "region_set_travel_cost",
+    "region_set_use_async_iterations",
+    "region_set_use_edge_connections",
+    "set_active",
+    "set_debug_enabled",
+    "simplify_path",
+    "source_geometry_parser_create",
+    "source_geometry_parser_set_callback"
+   ],
    "subsystem": "servers"
   },
   "NavigationServer2DManager": {
@@ -24235,8 +24672,13 @@
    ],
    "name": "NavigationServer2DManager",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "register_server",
+    "set_default_server"
+   ],
    "subsystem": "servers"
   },
   "NavigationServer3D": {
@@ -24438,8 +24880,13 @@
    ],
    "name": "NavigationServer3DManager",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "register_server",
+    "set_default_server"
+   ],
    "subsystem": "servers"
   },
   "NinePatchRect": {
@@ -24471,10 +24918,15 @@
     "region_rect",
     "texture"
    ],
+   "scaffolded": true,
    "signals": [
     "texture_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_patch_margin",
+    "set_patch_margin"
+   ],
    "subsystem": "scene"
   },
   "Node": {
@@ -24975,8 +25427,10 @@
    "methods": [],
    "name": "Node3DGizmo",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "NodePath": {
@@ -25002,8 +25456,22 @@
    ],
    "name": "NodePath",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_as_property_path",
+    "get_concatenated_names",
+    "get_concatenated_subnames",
+    "get_name",
+    "get_name_count",
+    "get_subname",
+    "get_subname_count",
+    "hash",
+    "is_absolute",
+    "is_empty",
+    "slice"
+   ],
    "subsystem": "core"
   },
   "Noise": {
