@@ -2923,6 +2923,229 @@ const SCAFFOLD_283_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_284_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_285_ROWS: &[Row] = &[
+];
+const SCAFFOLD_286_ROWS: &[Row] = &[
+    ("finish", &[], VariantType::Nil, nil_stub),
+    ("start", &[], VariantType::Nil, nil_stub),
+    ("update", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_287_ROWS: &[Row] = &[
+];
+const SCAFFOLD_288_ROWS: &[Row] = &[
+];
+const SCAFFOLD_289_ROWS: &[Row] = &[
+];
+const SCAFFOLD_290_ROWS: &[Row] = &[
+];
+const SCAFFOLD_291_ROWS: &[Row] = &[
+    ("close", &[], VariantType::Nil, nil_stub),
+    ("connect_to_host", &[], VariantType::Nil, nil_stub),
+    ("get_response_body_length", &[], VariantType::Nil, nil_stub),
+    ("get_response_code", &[], VariantType::Nil, nil_stub),
+    ("get_response_headers", &[], VariantType::Nil, nil_stub),
+    ("get_response_headers_as_dictionary", &[], VariantType::Nil, nil_stub),
+    ("get_status", &[], VariantType::Nil, nil_stub),
+    ("has_response", &[], VariantType::Nil, nil_stub),
+    ("is_response_chunked", &[], VariantType::Nil, nil_stub),
+    ("poll", &[], VariantType::Nil, nil_stub),
+    ("query_string_from_dict", &[], VariantType::Nil, nil_stub),
+    ("read_response_body_chunk", &[], VariantType::Nil, nil_stub),
+    ("request", &[], VariantType::Nil, nil_stub),
+    ("request_raw", &[], VariantType::Nil, nil_stub),
+    ("set_http_proxy", &[], VariantType::Nil, nil_stub),
+    ("set_https_proxy", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_292_ROWS: &[Row] = &[
+    ("cancel_request", &[], VariantType::Nil, nil_stub),
+    ("get_body_size", &[], VariantType::Nil, nil_stub),
+    ("get_downloaded_bytes", &[], VariantType::Nil, nil_stub),
+    ("get_http_client_status", &[], VariantType::Nil, nil_stub),
+    ("request", &[], VariantType::Nil, nil_stub),
+    ("request_raw", &[], VariantType::Nil, nil_stub),
+    ("set_http_proxy", &[], VariantType::Nil, nil_stub),
+    ("set_https_proxy", &[], VariantType::Nil, nil_stub),
+    ("set_tls_options", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_293_ROWS: &[Row] = &[
+    ("get_max_height", &[], VariantType::Nil, nil_stub),
+    ("get_min_height", &[], VariantType::Nil, nil_stub),
+    ("update_map_data_from_image", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_294_ROWS: &[Row] = &[
+    ("clear_settings", &[], VariantType::Nil, nil_stub),
+    ("get_setting_count", &[], VariantType::Nil, nil_stub),
+    ("reset", &[], VariantType::Nil, nil_stub),
+    ("set_setting_count", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_295_ROWS: &[Row] = &[
+    ("clear_cache", &[], VariantType::Nil, nil_stub),
+    ("erase_resolve_item", &[], VariantType::Nil, nil_stub),
+    ("get_local_addresses", &[], VariantType::Nil, nil_stub),
+    ("get_local_interfaces", &[], VariantType::Nil, nil_stub),
+    ("get_resolve_item_address", &[], VariantType::Nil, nil_stub),
+    ("get_resolve_item_addresses", &[], VariantType::Nil, nil_stub),
+    ("get_resolve_item_status", &[], VariantType::Nil, nil_stub),
+    ("resolve_hostname", &[], VariantType::Nil, nil_stub),
+    ("resolve_hostname_addresses", &[], VariantType::Nil, nil_stub),
+    ("resolve_hostname_queue_item", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_296_ROWS: &[Row] = &[
+];
+const SCAFFOLD_297_ROWS: &[Row] = &[
+    ("_get_recognized_extensions", &[], VariantType::Nil, nil_stub),
+    ("_load_image", &[], VariantType::Nil, nil_stub),
+    ("add_format_loader", &[], VariantType::Nil, nil_stub),
+    ("remove_format_loader", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_298_ROWS: &[Row] = &[
+    ("create", &[], VariantType::Nil, nil_stub),
+    ("update", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_299_ROWS: &[Row] = &[
+    ("create_from_images", &[], VariantType::Nil, nil_stub),
+    ("update_layer", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_300_ROWS: &[Row] = &[
+    ("add_blend_shape", &[], VariantType::Nil, nil_stub),
+    ("add_surface", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("from_mesh", &[], VariantType::Nil, nil_stub),
+    ("generate_lods", &[], VariantType::Nil, nil_stub),
+    ("get_blend_shape_count", &[], VariantType::Nil, nil_stub),
+    ("get_blend_shape_mode", &[], VariantType::Nil, nil_stub),
+    ("get_blend_shape_name", &[], VariantType::Nil, nil_stub),
+    ("get_lightmap_size_hint", &[], VariantType::Nil, nil_stub),
+    ("get_mesh", &[], VariantType::Nil, nil_stub),
+    ("get_surface_arrays", &[], VariantType::Nil, nil_stub),
+    ("get_surface_blend_shape_arrays", &[], VariantType::Nil, nil_stub),
+    ("get_surface_count", &[], VariantType::Nil, nil_stub),
+    ("get_surface_format", &[], VariantType::Nil, nil_stub),
+    ("get_surface_lod_count", &[], VariantType::Nil, nil_stub),
+    ("get_surface_lod_indices", &[], VariantType::Nil, nil_stub),
+    ("get_surface_lod_size", &[], VariantType::Nil, nil_stub),
+    ("get_surface_material", &[], VariantType::Nil, nil_stub),
+    ("get_surface_name", &[], VariantType::Nil, nil_stub),
+    ("get_surface_primitive_type", &[], VariantType::Nil, nil_stub),
+    ("merge_importer_meshes", &[], VariantType::Nil, nil_stub),
+    ("set_blend_shape_mode", &[], VariantType::Nil, nil_stub),
+    ("set_lightmap_size_hint", &[], VariantType::Nil, nil_stub),
+    ("set_surface_material", &[], VariantType::Nil, nil_stub),
+    ("set_surface_name", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_301_ROWS: &[Row] = &[
+];
+const SCAFFOLD_302_ROWS: &[Row] = &[
+    ("action_press", &[], VariantType::Nil, nil_stub),
+    ("action_release", &[], VariantType::Nil, nil_stub),
+    ("add_joy_mapping", &[], VariantType::Nil, nil_stub),
+    ("clear_joy_motion_sensors_calibration", &[], VariantType::Nil, nil_stub),
+    ("flush_buffered_events", &[], VariantType::Nil, nil_stub),
+    ("get_accelerometer", &[], VariantType::Nil, nil_stub),
+    ("get_action_raw_strength", &[], VariantType::Nil, nil_stub),
+    ("get_action_strength", &[], VariantType::Nil, nil_stub),
+    ("get_axis", &[], VariantType::Nil, nil_stub),
+    ("get_connected_joypads", &[], VariantType::Nil, nil_stub),
+    ("get_current_cursor_shape", &[], VariantType::Nil, nil_stub),
+    ("get_device_orientation", &[], VariantType::Nil, nil_stub),
+    ("get_gravity", &[], VariantType::Nil, nil_stub),
+    ("get_gyroscope", &[], VariantType::Nil, nil_stub),
+    ("get_joy_accelerometer", &[], VariantType::Nil, nil_stub),
+    ("get_joy_axis", &[], VariantType::Nil, nil_stub),
+    ("get_joy_gravity", &[], VariantType::Nil, nil_stub),
+    ("get_joy_guid", &[], VariantType::Nil, nil_stub),
+    ("get_joy_gyroscope", &[], VariantType::Nil, nil_stub),
+    ("get_joy_info", &[], VariantType::Nil, nil_stub),
+    ("get_joy_motion_sensors_calibration", &[], VariantType::Nil, nil_stub),
+    ("get_joy_motion_sensors_rate", &[], VariantType::Nil, nil_stub),
+    ("get_joy_name", &[], VariantType::Nil, nil_stub),
+    ("get_joy_num_touchpads", &[], VariantType::Nil, nil_stub),
+    ("get_joy_touchpad_finger_position", &[], VariantType::Nil, nil_stub),
+    ("get_joy_touchpad_finger_pressure", &[], VariantType::Nil, nil_stub),
+    ("get_joy_touchpad_fingers", &[], VariantType::Nil, nil_stub),
+    ("get_joy_vibration_duration", &[], VariantType::Nil, nil_stub),
+    ("get_joy_vibration_remaining_duration", &[], VariantType::Nil, nil_stub),
+    ("get_joy_vibration_strength", &[], VariantType::Nil, nil_stub),
+    ("get_last_mouse_screen_velocity", &[], VariantType::Nil, nil_stub),
+    ("get_last_mouse_velocity", &[], VariantType::Nil, nil_stub),
+    ("get_magnetometer", &[], VariantType::Nil, nil_stub),
+    ("get_mouse_button_mask", &[], VariantType::Nil, nil_stub),
+    ("get_vector", &[], VariantType::Nil, nil_stub),
+    ("has_joy_light", &[], VariantType::Nil, nil_stub),
+    ("has_joy_motion_sensors", &[], VariantType::Nil, nil_stub),
+    ("has_joy_vibration", &[], VariantType::Nil, nil_stub),
+    ("is_action_just_pressed", &[], VariantType::Nil, nil_stub),
+    ("is_action_just_pressed_by_event", &[], VariantType::Nil, nil_stub),
+    ("is_action_just_released", &[], VariantType::Nil, nil_stub),
+    ("is_action_just_released_by_event", &[], VariantType::Nil, nil_stub),
+    ("is_action_pressed", &[], VariantType::Nil, nil_stub),
+    ("is_anything_pressed", &[], VariantType::Nil, nil_stub),
+    ("is_joy_button_pressed", &[], VariantType::Nil, nil_stub),
+    ("is_joy_known", &[], VariantType::Nil, nil_stub),
+    ("is_joy_motion_sensors_auto_calibration_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_joy_motion_sensors_calibrated", &[], VariantType::Nil, nil_stub),
+    ("is_joy_motion_sensors_calibrating", &[], VariantType::Nil, nil_stub),
+    ("is_joy_motion_sensors_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_joy_vibrating", &[], VariantType::Nil, nil_stub),
+    ("is_key_label_pressed", &[], VariantType::Nil, nil_stub),
+    ("is_key_pressed", &[], VariantType::Nil, nil_stub),
+    ("is_mouse_button_pressed", &[], VariantType::Nil, nil_stub),
+    ("is_physical_key_pressed", &[], VariantType::Nil, nil_stub),
+    ("parse_input_event", &[], VariantType::Nil, nil_stub),
+    ("remove_joy_mapping", &[], VariantType::Nil, nil_stub),
+    ("set_accelerometer", &[], VariantType::Nil, nil_stub),
+    ("set_custom_mouse_cursor", &[], VariantType::Nil, nil_stub),
+    ("set_default_cursor_shape", &[], VariantType::Nil, nil_stub),
+    ("set_device_orientation", &[], VariantType::Nil, nil_stub),
+    ("set_gravity", &[], VariantType::Nil, nil_stub),
+    ("set_gyroscope", &[], VariantType::Nil, nil_stub),
+    ("set_joy_light", &[], VariantType::Nil, nil_stub),
+    ("set_joy_motion_sensors_auto_calibration_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_joy_motion_sensors_calibration", &[], VariantType::Nil, nil_stub),
+    ("set_joy_motion_sensors_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_magnetometer", &[], VariantType::Nil, nil_stub),
+    ("should_ignore_device", &[], VariantType::Nil, nil_stub),
+    ("start_joy_motion_sensors_calibration", &[], VariantType::Nil, nil_stub),
+    ("start_joy_vibration", &[], VariantType::Nil, nil_stub),
+    ("stop_joy_motion_sensors_calibration", &[], VariantType::Nil, nil_stub),
+    ("stop_joy_vibration", &[], VariantType::Nil, nil_stub),
+    ("vibrate_handheld", &[], VariantType::Nil, nil_stub),
+    ("warp_mouse", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_303_ROWS: &[Row] = &[
+    ("accumulate", &[], VariantType::Nil, nil_stub),
+    ("as_text", &[], VariantType::Nil, nil_stub),
+    ("get_action_strength", &[], VariantType::Nil, nil_stub),
+    ("is_action", &[], VariantType::Nil, nil_stub),
+    ("is_action_pressed", &[], VariantType::Nil, nil_stub),
+    ("is_action_released", &[], VariantType::Nil, nil_stub),
+    ("is_action_type", &[], VariantType::Nil, nil_stub),
+    ("is_canceled", &[], VariantType::Nil, nil_stub),
+    ("is_echo", &[], VariantType::Nil, nil_stub),
+    ("is_match", &[], VariantType::Nil, nil_stub),
+    ("is_pressed", &[], VariantType::Nil, nil_stub),
+    ("is_released", &[], VariantType::Nil, nil_stub),
+    ("xformed_by", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_304_ROWS: &[Row] = &[
+];
+const SCAFFOLD_305_ROWS: &[Row] = &[
+];
+const SCAFFOLD_306_ROWS: &[Row] = &[
+];
+const SCAFFOLD_307_ROWS: &[Row] = &[
+];
+const SCAFFOLD_308_ROWS: &[Row] = &[
+];
+const SCAFFOLD_309_ROWS: &[Row] = &[
+    ("as_text_key_label", &[], VariantType::Nil, nil_stub),
+    ("as_text_keycode", &[], VariantType::Nil, nil_stub),
+    ("as_text_location", &[], VariantType::Nil, nil_stub),
+    ("as_text_physical_keycode", &[], VariantType::Nil, nil_stub),
+    ("get_key_label_with_modifiers", &[], VariantType::Nil, nil_stub),
+    ("get_keycode_with_modifiers", &[], VariantType::Nil, nil_stub),
+    ("get_physical_keycode_with_modifiers", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -3210,4 +3433,29 @@ pub(crate) fn register_all() {
     reg("GridMapEditorPlugin", "Object", SCAFFOLD_282_ROWS);
     reg("GrooveJoint2D", "Object", SCAFFOLD_283_ROWS);
     reg("HBoxContainer", "Object", SCAFFOLD_284_ROWS);
+    reg("HFlowContainer", "Object", SCAFFOLD_285_ROWS);
+    reg("HMACContext", "Object", SCAFFOLD_286_ROWS);
+    reg("HScrollBar", "Object", SCAFFOLD_287_ROWS);
+    reg("HSeparator", "Object", SCAFFOLD_288_ROWS);
+    reg("HSlider", "Object", SCAFFOLD_289_ROWS);
+    reg("HSplitContainer", "Object", SCAFFOLD_290_ROWS);
+    reg("HTTPClient", "Object", SCAFFOLD_291_ROWS);
+    reg("HTTPRequest", "Object", SCAFFOLD_292_ROWS);
+    reg("HeightMapShape3D", "Object", SCAFFOLD_293_ROWS);
+    reg("IKModifier3D", "Object", SCAFFOLD_294_ROWS);
+    reg("IP", "Object", SCAFFOLD_295_ROWS);
+    reg("ImageFormatLoader", "Object", SCAFFOLD_296_ROWS);
+    reg("ImageFormatLoaderExtension", "Object", SCAFFOLD_297_ROWS);
+    reg("ImageTexture3D", "Object", SCAFFOLD_298_ROWS);
+    reg("ImageTextureLayered", "Object", SCAFFOLD_299_ROWS);
+    reg("ImporterMesh", "Object", SCAFFOLD_300_ROWS);
+    reg("ImporterMeshInstance3D", "Object", SCAFFOLD_301_ROWS);
+    reg("Input", "Object", SCAFFOLD_302_ROWS);
+    reg("InputEvent", "Object", SCAFFOLD_303_ROWS);
+    reg("InputEventAction", "Object", SCAFFOLD_304_ROWS);
+    reg("InputEventFromWindow", "Object", SCAFFOLD_305_ROWS);
+    reg("InputEventGesture", "Object", SCAFFOLD_306_ROWS);
+    reg("InputEventJoypadButton", "Object", SCAFFOLD_307_ROWS);
+    reg("InputEventJoypadMotion", "Object", SCAFFOLD_308_ROWS);
+    reg("InputEventKey", "Object", SCAFFOLD_309_ROWS);
 }

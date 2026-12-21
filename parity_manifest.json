@@ -19000,8 +19000,10 @@
    "methods": [],
    "name": "HFlowContainer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "HMACContext": {
@@ -19019,8 +19021,14 @@
    ],
    "name": "HMACContext",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "finish",
+    "start",
+    "update"
+   ],
    "subsystem": "core"
   },
   "HScrollBar": {
@@ -19034,8 +19042,10 @@
    "methods": [],
    "name": "HScrollBar",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "HSeparator": {
@@ -19049,8 +19059,10 @@
    "methods": [],
    "name": "HSeparator",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "HSlider": {
@@ -19064,8 +19076,10 @@
    "methods": [],
    "name": "HSlider",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "HSplitContainer": {
@@ -19079,8 +19093,10 @@
    "methods": [],
    "name": "HSplitContainer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "HTTPClient": {
@@ -19197,8 +19213,27 @@
     "connection",
     "read_chunk_size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "close",
+    "connect_to_host",
+    "get_response_body_length",
+    "get_response_code",
+    "get_response_headers",
+    "get_response_headers_as_dictionary",
+    "get_status",
+    "has_response",
+    "is_response_chunked",
+    "poll",
+    "query_string_from_dict",
+    "read_response_body_chunk",
+    "request",
+    "request_raw",
+    "set_http_proxy",
+    "set_https_proxy"
+   ],
    "subsystem": "core"
   },
   "HTTPRequest": {
@@ -19247,10 +19282,22 @@
     "timeout",
     "use_threads"
    ],
+   "scaffolded": true,
    "signals": [
     "request_completed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "cancel_request",
+    "get_body_size",
+    "get_downloaded_bytes",
+    "get_http_client_status",
+    "request",
+    "request_raw",
+    "set_http_proxy",
+    "set_https_proxy",
+    "set_tls_options"
+   ],
    "subsystem": "scene"
   },
   "HashingContext": {
@@ -19295,8 +19342,14 @@
     "map_depth",
     "map_width"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_max_height",
+    "get_min_height",
+    "update_map_data_from_image"
+   ],
    "subsystem": "scene"
   },
   "HingeJoint3D": {
@@ -19379,8 +19432,15 @@
    "properties": [
     "mutable_bone_axes"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_settings",
+    "get_setting_count",
+    "reset",
+    "set_setting_count"
+   ],
    "subsystem": "scene"
   },
   "IP": {
@@ -19416,8 +19476,21 @@
    ],
    "name": "IP",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_cache",
+    "erase_resolve_item",
+    "get_local_addresses",
+    "get_local_interfaces",
+    "get_resolve_item_address",
+    "get_resolve_item_addresses",
+    "get_resolve_item_status",
+    "resolve_hostname",
+    "resolve_hostname_addresses",
+    "resolve_hostname_queue_item"
+   ],
    "subsystem": "core"
   },
   "Image": {
@@ -19669,8 +19742,10 @@
    "methods": [],
    "name": "ImageFormatLoader",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "ImageFormatLoaderExtension": {
@@ -19689,8 +19764,15 @@
    ],
    "name": "ImageFormatLoaderExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_recognized_extensions",
+    "_load_image",
+    "add_format_loader",
+    "remove_format_loader"
+   ],
    "subsystem": "core"
   },
   "ImageTexture": {
@@ -19735,8 +19817,13 @@
    ],
    "name": "ImageTexture3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create",
+    "update"
+   ],
    "subsystem": "scene"
   },
   "ImageTextureLayered": {
@@ -19753,8 +19840,13 @@
    ],
    "name": "ImageTextureLayered",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_from_images",
+    "update_layer"
+   ],
    "subsystem": "scene"
   },
   "ImmediateMesh": {
@@ -19820,8 +19912,36 @@
    ],
    "name": "ImporterMesh",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_blend_shape",
+    "add_surface",
+    "clear",
+    "from_mesh",
+    "generate_lods",
+    "get_blend_shape_count",
+    "get_blend_shape_mode",
+    "get_blend_shape_name",
+    "get_lightmap_size_hint",
+    "get_mesh",
+    "get_surface_arrays",
+    "get_surface_blend_shape_arrays",
+    "get_surface_count",
+    "get_surface_format",
+    "get_surface_lod_count",
+    "get_surface_lod_indices",
+    "get_surface_lod_size",
+    "get_surface_material",
+    "get_surface_name",
+    "get_surface_primitive_type",
+    "merge_importer_meshes",
+    "set_blend_shape_mode",
+    "set_lightmap_size_hint",
+    "set_surface_material",
+    "set_surface_name"
+   ],
    "subsystem": "scene"
   },
   "ImporterMeshInstance3D": {
@@ -19846,8 +19966,10 @@
     "visibility_range_end_margin",
     "visibility_range_fade_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Input": {
@@ -19967,10 +20089,88 @@
     "mouse_mode",
     "use_accumulated_input"
    ],
+   "scaffolded": true,
    "signals": [
     "joy_connection_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "action_press",
+    "action_release",
+    "add_joy_mapping",
+    "clear_joy_motion_sensors_calibration",
+    "flush_buffered_events",
+    "get_accelerometer",
+    "get_action_raw_strength",
+    "get_action_strength",
+    "get_axis",
+    "get_connected_joypads",
+    "get_current_cursor_shape",
+    "get_device_orientation",
+    "get_gravity",
+    "get_gyroscope",
+    "get_joy_accelerometer",
+    "get_joy_axis",
+    "get_joy_gravity",
+    "get_joy_guid",
+    "get_joy_gyroscope",
+    "get_joy_info",
+    "get_joy_motion_sensors_calibration",
+    "get_joy_motion_sensors_rate",
+    "get_joy_name",
+    "get_joy_num_touchpads",
+    "get_joy_touchpad_finger_position",
+    "get_joy_touchpad_finger_pressure",
+    "get_joy_touchpad_fingers",
+    "get_joy_vibration_duration",
+    "get_joy_vibration_remaining_duration",
+    "get_joy_vibration_strength",
+    "get_last_mouse_screen_velocity",
+    "get_last_mouse_velocity",
+    "get_magnetometer",
+    "get_mouse_button_mask",
+    "get_vector",
+    "has_joy_light",
+    "has_joy_motion_sensors",
+    "has_joy_vibration",
+    "is_action_just_pressed",
+    "is_action_just_pressed_by_event",
+    "is_action_just_released",
+    "is_action_just_released_by_event",
+    "is_action_pressed",
+    "is_anything_pressed",
+    "is_joy_button_pressed",
+    "is_joy_known",
+    "is_joy_motion_sensors_auto_calibration_enabled",
+    "is_joy_motion_sensors_calibrated",
+    "is_joy_motion_sensors_calibrating",
+    "is_joy_motion_sensors_enabled",
+    "is_joy_vibrating",
+    "is_key_label_pressed",
+    "is_key_pressed",
+    "is_mouse_button_pressed",
+    "is_physical_key_pressed",
+    "parse_input_event",
+    "remove_joy_mapping",
+    "set_accelerometer",
+    "set_custom_mouse_cursor",
+    "set_default_cursor_shape",
+    "set_device_orientation",
+    "set_gravity",
+    "set_gyroscope",
+    "set_joy_light",
+    "set_joy_motion_sensors_auto_calibration_enabled",
+    "set_joy_motion_sensors_calibration",
+    "set_joy_motion_sensors_enabled",
+    "set_magnetometer",
+    "should_ignore_device",
+    "start_joy_motion_sensors_calibration",
+    "start_joy_vibration",
+    "stop_joy_motion_sensors_calibration",
+    "stop_joy_vibration",
+    "vibrate_handheld",
+    "warp_mouse"
+   ],
    "subsystem": "core"
   },
   "InputEvent": {
@@ -20004,8 +20204,24 @@
    "properties": [
     "device"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "accumulate",
+    "as_text",
+    "get_action_strength",
+    "is_action",
+    "is_action_pressed",
+    "is_action_released",
+    "is_action_type",
+    "is_canceled",
+    "is_echo",
+    "is_match",
+    "is_pressed",
+    "is_released",
+    "xformed_by"
+   ],
    "subsystem": "core"
   },
   "InputEventAction": {
@@ -20024,8 +20240,10 @@
     "pressed",
     "strength"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventFromWindow": {
@@ -20041,8 +20259,10 @@
    "properties": [
     "window_id"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventGesture": {
@@ -20059,8 +20279,10 @@
     "device",
     "position"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventJoypadButton": {
@@ -20078,8 +20300,10 @@
     "pressed",
     "pressure"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventJoypadMotion": {
@@ -20096,8 +20320,10 @@
     "axis",
     "axis_value"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventKey": {
@@ -20127,8 +20353,18 @@
     "pressed",
     "unicode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "as_text_key_label",
+    "as_text_keycode",
+    "as_text_location",
+    "as_text_physical_keycode",
+    "get_key_label_with_modifiers",
+    "get_keycode_with_modifiers",
+    "get_physical_keycode_with_modifiers"
+   ],
    "subsystem": "core"
   },
   "InputEventMIDI": {
