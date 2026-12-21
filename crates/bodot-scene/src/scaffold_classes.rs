@@ -2489,6 +2489,258 @@ const SCAFFOLD_234_ROWS: &[Row] = &[
     ("is_script_supported", &[], VariantType::Nil, nil_stub),
     ("set_cache_capacity", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_235_ROWS: &[Row] = &[
+    ("clear_cache", &[], VariantType::Nil, nil_stub),
+    ("clear_glyphs", &[], VariantType::Nil, nil_stub),
+    ("clear_kerning_map", &[], VariantType::Nil, nil_stub),
+    ("clear_size_cache", &[], VariantType::Nil, nil_stub),
+    ("clear_textures", &[], VariantType::Nil, nil_stub),
+    ("get_cache_ascent", &[], VariantType::Nil, nil_stub),
+    ("get_cache_count", &[], VariantType::Nil, nil_stub),
+    ("get_cache_descent", &[], VariantType::Nil, nil_stub),
+    ("get_cache_scale", &[], VariantType::Nil, nil_stub),
+    ("get_cache_underline_position", &[], VariantType::Nil, nil_stub),
+    ("get_cache_underline_thickness", &[], VariantType::Nil, nil_stub),
+    ("get_char_from_glyph_index", &[], VariantType::Nil, nil_stub),
+    ("get_embolden", &[], VariantType::Nil, nil_stub),
+    ("get_extra_baseline_offset", &[], VariantType::Nil, nil_stub),
+    ("get_extra_spacing", &[], VariantType::Nil, nil_stub),
+    ("get_face_index", &[], VariantType::Nil, nil_stub),
+    ("get_glyph_advance", &[], VariantType::Nil, nil_stub),
+    ("get_glyph_index", &[], VariantType::Nil, nil_stub),
+    ("get_glyph_list", &[], VariantType::Nil, nil_stub),
+    ("get_glyph_offset", &[], VariantType::Nil, nil_stub),
+    ("get_glyph_size", &[], VariantType::Nil, nil_stub),
+    ("get_glyph_texture_idx", &[], VariantType::Nil, nil_stub),
+    ("get_glyph_uv_rect", &[], VariantType::Nil, nil_stub),
+    ("get_kerning", &[], VariantType::Nil, nil_stub),
+    ("get_kerning_list", &[], VariantType::Nil, nil_stub),
+    ("get_language_support_override", &[], VariantType::Nil, nil_stub),
+    ("get_language_support_overrides", &[], VariantType::Nil, nil_stub),
+    ("get_script_support_override", &[], VariantType::Nil, nil_stub),
+    ("get_script_support_overrides", &[], VariantType::Nil, nil_stub),
+    ("get_size_cache_list", &[], VariantType::Nil, nil_stub),
+    ("get_texture_count", &[], VariantType::Nil, nil_stub),
+    ("get_texture_image", &[], VariantType::Nil, nil_stub),
+    ("get_texture_offsets", &[], VariantType::Nil, nil_stub),
+    ("get_transform", &[], VariantType::Nil, nil_stub),
+    ("get_variation_coordinates", &[], VariantType::Nil, nil_stub),
+    ("load_bitmap_font", &[], VariantType::Nil, nil_stub),
+    ("load_dynamic_font", &[], VariantType::Nil, nil_stub),
+    ("remove_cache", &[], VariantType::Nil, nil_stub),
+    ("remove_glyph", &[], VariantType::Nil, nil_stub),
+    ("remove_kerning", &[], VariantType::Nil, nil_stub),
+    ("remove_language_support_override", &[], VariantType::Nil, nil_stub),
+    ("remove_script_support_override", &[], VariantType::Nil, nil_stub),
+    ("remove_size_cache", &[], VariantType::Nil, nil_stub),
+    ("remove_texture", &[], VariantType::Nil, nil_stub),
+    ("render_glyph", &[], VariantType::Nil, nil_stub),
+    ("render_range", &[], VariantType::Nil, nil_stub),
+    ("set_cache_ascent", &[], VariantType::Nil, nil_stub),
+    ("set_cache_descent", &[], VariantType::Nil, nil_stub),
+    ("set_cache_scale", &[], VariantType::Nil, nil_stub),
+    ("set_cache_underline_position", &[], VariantType::Nil, nil_stub),
+    ("set_cache_underline_thickness", &[], VariantType::Nil, nil_stub),
+    ("set_embolden", &[], VariantType::Nil, nil_stub),
+    ("set_extra_baseline_offset", &[], VariantType::Nil, nil_stub),
+    ("set_extra_spacing", &[], VariantType::Nil, nil_stub),
+    ("set_face_index", &[], VariantType::Nil, nil_stub),
+    ("set_glyph_advance", &[], VariantType::Nil, nil_stub),
+    ("set_glyph_offset", &[], VariantType::Nil, nil_stub),
+    ("set_glyph_size", &[], VariantType::Nil, nil_stub),
+    ("set_glyph_texture_idx", &[], VariantType::Nil, nil_stub),
+    ("set_glyph_uv_rect", &[], VariantType::Nil, nil_stub),
+    ("set_kerning", &[], VariantType::Nil, nil_stub),
+    ("set_language_support_override", &[], VariantType::Nil, nil_stub),
+    ("set_script_support_override", &[], VariantType::Nil, nil_stub),
+    ("set_texture_image", &[], VariantType::Nil, nil_stub),
+    ("set_texture_offsets", &[], VariantType::Nil, nil_stub),
+    ("set_transform", &[], VariantType::Nil, nil_stub),
+    ("set_variation_coordinates", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_236_ROWS: &[Row] = &[
+    ("set_spacing", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_237_ROWS: &[Row] = &[
+    ("search", &[], VariantType::Nil, nil_stub),
+    ("search_all", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_238_ROWS: &[Row] = &[
+    ("get_matched_substrings", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_239_ROWS: &[Row] = &[
+    ("get_minimum_library_initialization_level", &[], VariantType::Nil, nil_stub),
+    ("is_library_open", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_240_ROWS: &[Row] = &[
+    ("get_extension", &[], VariantType::Nil, nil_stub),
+    ("get_loaded_extensions", &[], VariantType::Nil, nil_stub),
+    ("is_extension_loaded", &[], VariantType::Nil, nil_stub),
+    ("load_extension", &[], VariantType::Nil, nil_stub),
+    ("load_extension_from_function", &[], VariantType::Nil, nil_stub),
+    ("reload_extension", &[], VariantType::Nil, nil_stub),
+    ("unload_extension", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_241_ROWS: &[Row] = &[
+    ("get_text_document", &[], VariantType::Nil, nil_stub),
+    ("get_workspace", &[], VariantType::Nil, nil_stub),
+    ("initialize", &[], VariantType::Nil, nil_stub),
+    ("initialized", &[], VariantType::Nil, nil_stub),
+    ("is_initialized", &[], VariantType::Nil, nil_stub),
+    ("is_smart_resolve_enabled", &[], VariantType::Nil, nil_stub),
+    ("notify_client", &[], VariantType::Nil, nil_stub),
+    ("on_client_connected", &[], VariantType::Nil, nil_stub),
+    ("on_client_disconnected", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_242_ROWS: &[Row] = &[
+];
+const SCAFFOLD_243_ROWS: &[Row] = &[
+    ("completion", &[], VariantType::Nil, nil_stub),
+    ("declaration", &[], VariantType::Nil, nil_stub),
+    ("definition", &[], VariantType::Nil, nil_stub),
+    ("didChange", &[], VariantType::Nil, nil_stub),
+    ("didClose", &[], VariantType::Nil, nil_stub),
+    ("didOpen", &[], VariantType::Nil, nil_stub),
+    ("didSave", &[], VariantType::Nil, nil_stub),
+    ("documentLink", &[], VariantType::Nil, nil_stub),
+    ("documentSymbol", &[], VariantType::Nil, nil_stub),
+    ("hover", &[], VariantType::Nil, nil_stub),
+    ("nativeSymbol", &[], VariantType::Nil, nil_stub),
+    ("prepareRename", &[], VariantType::Nil, nil_stub),
+    ("references", &[], VariantType::Nil, nil_stub),
+    ("rename", &[], VariantType::Nil, nil_stub),
+    ("resolve", &[], VariantType::Nil, nil_stub),
+    ("show_native_symbol_in_editor", &[], VariantType::Nil, nil_stub),
+    ("signatureHelp", &[], VariantType::Nil, nil_stub),
+    ("willSaveWaitUntil", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_244_ROWS: &[Row] = &[
+    ("apply_new_signal", &[], VariantType::Nil, nil_stub),
+    ("didDeleteFiles", &[], VariantType::Nil, nil_stub),
+    ("generate_script_api", &[], VariantType::Nil, nil_stub),
+    ("get_file_path", &[], VariantType::Nil, nil_stub),
+    ("get_file_uri", &[], VariantType::Nil, nil_stub),
+    ("parse_local_script", &[], VariantType::Nil, nil_stub),
+    ("parse_script", &[], VariantType::Nil, nil_stub),
+    ("publish_diagnostics", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_245_ROWS: &[Row] = &[
+    ("from_dictionary", &[], VariantType::Nil, nil_stub),
+    ("to_dictionary", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_246_ROWS: &[Row] = &[
+    ("get_additional_data", &[], VariantType::Nil, nil_stub),
+    ("set_additional_data", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_247_ROWS: &[Row] = &[
+    ("from_dictionary", &[], VariantType::Nil, nil_stub),
+    ("load_buffer_view_data", &[], VariantType::Nil, nil_stub),
+    ("to_dictionary", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_248_ROWS: &[Row] = &[
+    ("from_dictionary", &[], VariantType::Nil, nil_stub),
+    ("from_node", &[], VariantType::Nil, nil_stub),
+    ("to_dictionary", &[], VariantType::Nil, nil_stub),
+    ("to_node", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_249_ROWS: &[Row] = &[
+    ("append_from_buffer", &[], VariantType::Nil, nil_stub),
+    ("append_from_file", &[], VariantType::Nil, nil_stub),
+    ("append_from_scene", &[], VariantType::Nil, nil_stub),
+    ("export_object_model_property", &[], VariantType::Nil, nil_stub),
+    ("generate_buffer", &[], VariantType::Nil, nil_stub),
+    ("generate_scene", &[], VariantType::Nil, nil_stub),
+    ("get_supported_gltf_extensions", &[], VariantType::Nil, nil_stub),
+    ("import_object_model_property", &[], VariantType::Nil, nil_stub),
+    ("register_gltf_document_extension", &[], VariantType::Nil, nil_stub),
+    ("unregister_gltf_document_extension", &[], VariantType::Nil, nil_stub),
+    ("write_to_filesystem", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_250_ROWS: &[Row] = &[
+    ("_convert_scene_node", &[], VariantType::Nil, nil_stub),
+    ("_export_get_property_list", &[], VariantType::Nil, nil_stub),
+    ("_export_node", &[], VariantType::Nil, nil_stub),
+    ("_export_object_model_property", &[], VariantType::Nil, nil_stub),
+    ("_export_post", &[], VariantType::Nil, nil_stub),
+    ("_export_post_convert", &[], VariantType::Nil, nil_stub),
+    ("_export_preflight", &[], VariantType::Nil, nil_stub),
+    ("_export_preserialize", &[], VariantType::Nil, nil_stub),
+    ("_generate_scene_node", &[], VariantType::Nil, nil_stub),
+    ("_get_image_file_extension", &[], VariantType::Nil, nil_stub),
+    ("_get_saveable_image_formats", &[], VariantType::Nil, nil_stub),
+    ("_get_supported_extensions", &[], VariantType::Nil, nil_stub),
+    ("_import_node", &[], VariantType::Nil, nil_stub),
+    ("_import_object_model_property", &[], VariantType::Nil, nil_stub),
+    ("_import_post", &[], VariantType::Nil, nil_stub),
+    ("_import_post_parse", &[], VariantType::Nil, nil_stub),
+    ("_import_pre_generate", &[], VariantType::Nil, nil_stub),
+    ("_import_preflight", &[], VariantType::Nil, nil_stub),
+    ("_parse_image_data", &[], VariantType::Nil, nil_stub),
+    ("_parse_node_extensions", &[], VariantType::Nil, nil_stub),
+    ("_parse_texture_json", &[], VariantType::Nil, nil_stub),
+    ("_save_image_at_path", &[], VariantType::Nil, nil_stub),
+    ("_serialize_image_to_bytes", &[], VariantType::Nil, nil_stub),
+    ("_serialize_texture_json", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_251_ROWS: &[Row] = &[
+];
+const SCAFFOLD_252_ROWS: &[Row] = &[
+    ("from_dictionary", &[], VariantType::Nil, nil_stub),
+    ("from_node", &[], VariantType::Nil, nil_stub),
+    ("get_additional_data", &[], VariantType::Nil, nil_stub),
+    ("set_additional_data", &[], VariantType::Nil, nil_stub),
+    ("to_dictionary", &[], VariantType::Nil, nil_stub),
+    ("to_node", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_253_ROWS: &[Row] = &[
+    ("get_additional_data", &[], VariantType::Nil, nil_stub),
+    ("set_additional_data", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_254_ROWS: &[Row] = &[
+    ("append_child_index", &[], VariantType::Nil, nil_stub),
+    ("get_additional_data", &[], VariantType::Nil, nil_stub),
+    ("get_scene_node_path", &[], VariantType::Nil, nil_stub),
+    ("set_additional_data", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_255_ROWS: &[Row] = &[
+    ("append_node_path", &[], VariantType::Nil, nil_stub),
+    ("append_path_to_property", &[], VariantType::Nil, nil_stub),
+    ("get_accessor_type", &[], VariantType::Nil, nil_stub),
+    ("has_json_pointers", &[], VariantType::Nil, nil_stub),
+    ("has_node_paths", &[], VariantType::Nil, nil_stub),
+    ("set_types", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_256_ROWS: &[Row] = &[
+    ("from_dictionary", &[], VariantType::Nil, nil_stub),
+    ("from_node", &[], VariantType::Nil, nil_stub),
+    ("to_dictionary", &[], VariantType::Nil, nil_stub),
+    ("to_node", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_257_ROWS: &[Row] = &[
+    ("from_dictionary", &[], VariantType::Nil, nil_stub),
+    ("from_node", &[], VariantType::Nil, nil_stub),
+    ("from_resource", &[], VariantType::Nil, nil_stub),
+    ("to_dictionary", &[], VariantType::Nil, nil_stub),
+    ("to_node", &[], VariantType::Nil, nil_stub),
+    ("to_resource", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_258_ROWS: &[Row] = &[
+    ("get_bone_attachment", &[], VariantType::Nil, nil_stub),
+    ("get_bone_attachment_count", &[], VariantType::Nil, nil_stub),
+    ("get_godot_bone_node", &[], VariantType::Nil, nil_stub),
+    ("get_godot_skeleton", &[], VariantType::Nil, nil_stub),
+    ("get_unique_names", &[], VariantType::Nil, nil_stub),
+    ("set_godot_bone_node", &[], VariantType::Nil, nil_stub),
+    ("set_unique_names", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_259_ROWS: &[Row] = &[
+    ("get_inverse_binds", &[], VariantType::Nil, nil_stub),
+    ("get_joint_i_to_bone_i", &[], VariantType::Nil, nil_stub),
+    ("get_joint_i_to_name", &[], VariantType::Nil, nil_stub),
+    ("set_inverse_binds", &[], VariantType::Nil, nil_stub),
+    ("set_joint_i_to_bone_i", &[], VariantType::Nil, nil_stub),
+    ("set_joint_i_to_name", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -2726,4 +2978,29 @@ pub(crate) fn register_all() {
     reg("FoldableContainer", "Object", SCAFFOLD_232_ROWS);
     reg("FoldableGroup", "Object", SCAFFOLD_233_ROWS);
     reg("Font", "Object", SCAFFOLD_234_ROWS);
+    reg("FontFile", "Object", SCAFFOLD_235_ROWS);
+    reg("FontVariation", "Object", SCAFFOLD_236_ROWS);
+    reg("FuzzySearch", "Object", SCAFFOLD_237_ROWS);
+    reg("FuzzySearchMatch", "Object", SCAFFOLD_238_ROWS);
+    reg("GDExtension", "Object", SCAFFOLD_239_ROWS);
+    reg("GDExtensionManager", "Object", SCAFFOLD_240_ROWS);
+    reg("GDScriptLanguageProtocol", "Object", SCAFFOLD_241_ROWS);
+    reg("GDScriptSyntaxHighlighter", "Object", SCAFFOLD_242_ROWS);
+    reg("GDScriptTextDocument", "Object", SCAFFOLD_243_ROWS);
+    reg("GDScriptWorkspace", "Object", SCAFFOLD_244_ROWS);
+    reg("GLTFAccessor", "Object", SCAFFOLD_245_ROWS);
+    reg("GLTFAnimation", "Object", SCAFFOLD_246_ROWS);
+    reg("GLTFBufferView", "Object", SCAFFOLD_247_ROWS);
+    reg("GLTFCamera", "Object", SCAFFOLD_248_ROWS);
+    reg("GLTFDocument", "Object", SCAFFOLD_249_ROWS);
+    reg("GLTFDocumentExtension", "Object", SCAFFOLD_250_ROWS);
+    reg("GLTFDocumentExtensionConvertImporterMesh", "Object", SCAFFOLD_251_ROWS);
+    reg("GLTFLight", "Object", SCAFFOLD_252_ROWS);
+    reg("GLTFMesh", "Object", SCAFFOLD_253_ROWS);
+    reg("GLTFNode", "Object", SCAFFOLD_254_ROWS);
+    reg("GLTFObjectModelProperty", "Object", SCAFFOLD_255_ROWS);
+    reg("GLTFPhysicsBody", "Object", SCAFFOLD_256_ROWS);
+    reg("GLTFPhysicsShape", "Object", SCAFFOLD_257_ROWS);
+    reg("GLTFSkeleton", "Object", SCAFFOLD_258_ROWS);
+    reg("GLTFSkin", "Object", SCAFFOLD_259_ROWS);
 }

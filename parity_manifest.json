@@ -16405,8 +16405,78 @@
     "style_name",
     "subpixel_positioning"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_cache",
+    "clear_glyphs",
+    "clear_kerning_map",
+    "clear_size_cache",
+    "clear_textures",
+    "get_cache_ascent",
+    "get_cache_count",
+    "get_cache_descent",
+    "get_cache_scale",
+    "get_cache_underline_position",
+    "get_cache_underline_thickness",
+    "get_char_from_glyph_index",
+    "get_embolden",
+    "get_extra_baseline_offset",
+    "get_extra_spacing",
+    "get_face_index",
+    "get_glyph_advance",
+    "get_glyph_index",
+    "get_glyph_list",
+    "get_glyph_offset",
+    "get_glyph_size",
+    "get_glyph_texture_idx",
+    "get_glyph_uv_rect",
+    "get_kerning",
+    "get_kerning_list",
+    "get_language_support_override",
+    "get_language_support_overrides",
+    "get_script_support_override",
+    "get_script_support_overrides",
+    "get_size_cache_list",
+    "get_texture_count",
+    "get_texture_image",
+    "get_texture_offsets",
+    "get_transform",
+    "get_variation_coordinates",
+    "load_bitmap_font",
+    "load_dynamic_font",
+    "remove_cache",
+    "remove_glyph",
+    "remove_kerning",
+    "remove_language_support_override",
+    "remove_script_support_override",
+    "remove_size_cache",
+    "remove_texture",
+    "render_glyph",
+    "render_range",
+    "set_cache_ascent",
+    "set_cache_descent",
+    "set_cache_scale",
+    "set_cache_underline_position",
+    "set_cache_underline_thickness",
+    "set_embolden",
+    "set_extra_baseline_offset",
+    "set_extra_spacing",
+    "set_face_index",
+    "set_glyph_advance",
+    "set_glyph_offset",
+    "set_glyph_size",
+    "set_glyph_texture_idx",
+    "set_glyph_uv_rect",
+    "set_kerning",
+    "set_language_support_override",
+    "set_script_support_override",
+    "set_texture_image",
+    "set_texture_offsets",
+    "set_transform",
+    "set_variation_coordinates"
+   ],
    "subsystem": "scene"
   },
   "FontVariation": {
@@ -16436,8 +16506,12 @@
     "variation_opentype",
     "variation_transform"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "set_spacing"
+   ],
    "subsystem": "scene"
   },
   "FramebufferCacheRD": {
@@ -16480,8 +16554,13 @@
     "start_offset",
     "use_exact_tokens"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "search",
+    "search_all"
+   ],
    "subsystem": "core"
   },
   "FuzzySearchMatch": {
@@ -16501,8 +16580,12 @@
     "score",
     "target"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_matched_substrings"
+   ],
    "subsystem": "core"
   },
   "GDExtension": {
@@ -16524,8 +16607,13 @@
    ],
    "name": "GDExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_minimum_library_initialization_level",
+    "is_library_open"
+   ],
    "subsystem": "core"
   },
   "GDExtensionManager": {
@@ -16553,12 +16641,22 @@
    ],
    "name": "GDExtensionManager",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "extension_loaded",
     "extension_unloading",
     "extensions_reloaded"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_extension",
+    "get_loaded_extensions",
+    "is_extension_loaded",
+    "load_extension",
+    "load_extension_from_function",
+    "reload_extension",
+    "unload_extension"
+   ],
    "subsystem": "core"
   },
   "GDScript": {
@@ -16602,8 +16700,20 @@
    ],
    "name": "GDScriptLanguageProtocol",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_text_document",
+    "get_workspace",
+    "initialize",
+    "initialized",
+    "is_initialized",
+    "is_smart_resolve_enabled",
+    "notify_client",
+    "on_client_connected",
+    "on_client_disconnected"
+   ],
    "subsystem": "modules"
   },
   "GDScriptSyntaxHighlighter": {
@@ -16617,8 +16727,10 @@
    "methods": [],
    "name": "GDScriptSyntaxHighlighter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "GDScriptTextDocument": {
@@ -16651,8 +16763,29 @@
    ],
    "name": "GDScriptTextDocument",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "completion",
+    "declaration",
+    "definition",
+    "didChange",
+    "didClose",
+    "didOpen",
+    "didSave",
+    "documentLink",
+    "documentSymbol",
+    "hover",
+    "nativeSymbol",
+    "prepareRename",
+    "references",
+    "rename",
+    "resolve",
+    "show_native_symbol_in_editor",
+    "signatureHelp",
+    "willSaveWaitUntil"
+   ],
    "subsystem": "modules"
   },
   "GDScriptWorkspace": {
@@ -16675,8 +16808,19 @@
    ],
    "name": "GDScriptWorkspace",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "apply_new_signal",
+    "didDeleteFiles",
+    "generate_script_api",
+    "get_file_path",
+    "get_file_uri",
+    "parse_local_script",
+    "parse_script",
+    "publish_diagnostics"
+   ],
    "subsystem": "modules"
   },
   "GLTFAccessor": {
@@ -16729,8 +16873,13 @@
     "sparse_values_byte_offset",
     "type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "from_dictionary",
+    "to_dictionary"
+   ],
    "subsystem": "modules"
   },
   "GLTFAnimation": {
@@ -16750,8 +16899,13 @@
     "loop",
     "original_name"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_additional_data",
+    "set_additional_data"
+   ],
    "subsystem": "modules"
   },
   "GLTFBufferView": {
@@ -16776,8 +16930,14 @@
     "indices",
     "vertex_attributes"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "from_dictionary",
+    "load_buffer_view_data",
+    "to_dictionary"
+   ],
    "subsystem": "modules"
   },
   "GLTFCamera": {
@@ -16802,8 +16962,15 @@
     "perspective",
     "size_mag"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "from_dictionary",
+    "from_node",
+    "to_dictionary",
+    "to_node"
+   ],
    "subsystem": "modules"
   },
   "GLTFDocument": {
@@ -16850,8 +17017,22 @@
     "texture_map_mode",
     "visibility_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "append_from_buffer",
+    "append_from_file",
+    "append_from_scene",
+    "export_object_model_property",
+    "generate_buffer",
+    "generate_scene",
+    "get_supported_gltf_extensions",
+    "import_object_model_property",
+    "register_gltf_document_extension",
+    "unregister_gltf_document_extension",
+    "write_to_filesystem"
+   ],
    "subsystem": "modules"
   },
   "GLTFDocumentExtension": {
@@ -16890,8 +17071,35 @@
    ],
    "name": "GLTFDocumentExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_convert_scene_node",
+    "_export_get_property_list",
+    "_export_node",
+    "_export_object_model_property",
+    "_export_post",
+    "_export_post_convert",
+    "_export_preflight",
+    "_export_preserialize",
+    "_generate_scene_node",
+    "_get_image_file_extension",
+    "_get_saveable_image_formats",
+    "_get_supported_extensions",
+    "_import_node",
+    "_import_object_model_property",
+    "_import_post",
+    "_import_post_parse",
+    "_import_pre_generate",
+    "_import_preflight",
+    "_parse_image_data",
+    "_parse_node_extensions",
+    "_parse_texture_json",
+    "_save_image_at_path",
+    "_serialize_image_to_bytes",
+    "_serialize_texture_json"
+   ],
    "subsystem": "modules"
   },
   "GLTFDocumentExtensionConvertImporterMesh": {
@@ -16905,8 +17113,10 @@
    "methods": [],
    "name": "GLTFDocumentExtensionConvertImporterMesh",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "GLTFLight": {
@@ -16934,8 +17144,17 @@
     "outer_cone_angle",
     "range"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "from_dictionary",
+    "from_node",
+    "get_additional_data",
+    "set_additional_data",
+    "to_dictionary",
+    "to_node"
+   ],
    "subsystem": "modules"
   },
   "GLTFMesh": {
@@ -16957,8 +17176,13 @@
     "mesh",
     "original_name"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_additional_data",
+    "set_additional_data"
+   ],
    "subsystem": "modules"
   },
   "GLTFNode": {
@@ -16992,8 +17216,15 @@
     "visible",
     "xform"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "append_child_index",
+    "get_additional_data",
+    "get_scene_node_path",
+    "set_additional_data"
+   ],
    "subsystem": "modules"
   },
   "GLTFObjectModelProperty": {
@@ -17033,8 +17264,17 @@
     "object_model_type",
     "variant_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "append_node_path",
+    "append_path_to_property",
+    "get_accessor_type",
+    "has_json_pointers",
+    "has_node_paths",
+    "set_types"
+   ],
    "subsystem": "modules"
   },
   "GLTFPhysicsBody": {
@@ -17062,8 +17302,15 @@
     "linear_velocity",
     "mass"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "from_dictionary",
+    "from_node",
+    "to_dictionary",
+    "to_node"
+   ],
    "subsystem": "modules"
   },
   "GLTFPhysicsShape": {
@@ -17092,8 +17339,17 @@
     "shape_type",
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "from_dictionary",
+    "from_node",
+    "from_resource",
+    "to_dictionary",
+    "to_node",
+    "to_resource"
+   ],
    "subsystem": "modules"
   },
   "GLTFSkeleton": {
@@ -17118,8 +17374,18 @@
     "joints",
     "roots"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_bone_attachment",
+    "get_bone_attachment_count",
+    "get_godot_bone_node",
+    "get_godot_skeleton",
+    "get_unique_names",
+    "set_godot_bone_node",
+    "set_unique_names"
+   ],
    "subsystem": "modules"
   },
   "GLTFSkin": {
@@ -17148,8 +17414,17 @@
     "skeleton",
     "skin_root"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_inverse_binds",
+    "get_joint_i_to_bone_i",
+    "get_joint_i_to_name",
+    "set_inverse_binds",
+    "set_joint_i_to_bone_i",
+    "set_joint_i_to_name"
+   ],
    "subsystem": "modules"
   },
   "GLTFSpecGloss": {
