@@ -3946,6 +3946,145 @@ const SCAFFOLD_384_ROWS: &[Row] = &[
     ("is_empty", &[], VariantType::Nil, nil_stub),
     ("slice", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_385_ROWS: &[Row] = &[
+    ("get_image", &[], VariantType::Nil, nil_stub),
+    ("get_image_3d", &[], VariantType::Nil, nil_stub),
+    ("get_noise_1d", &[], VariantType::Nil, nil_stub),
+    ("get_noise_2d", &[], VariantType::Nil, nil_stub),
+    ("get_noise_2dv", &[], VariantType::Nil, nil_stub),
+    ("get_noise_3d", &[], VariantType::Nil, nil_stub),
+    ("get_noise_3dv", &[], VariantType::Nil, nil_stub),
+    ("get_seamless_image", &[], VariantType::Nil, nil_stub),
+    ("get_seamless_image_3d", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_386_ROWS: &[Row] = &[
+];
+const SCAFFOLD_387_ROWS: &[Row] = &[
+];
+const SCAFFOLD_388_ROWS: &[Row] = &[
+];
+const SCAFFOLD_389_ROWS: &[Row] = &[
+    ("get_indices", &[], VariantType::Nil, nil_stub),
+    ("get_vertices", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_390_ROWS: &[Row] = &[
+    ("get_bake_mask_value", &[], VariantType::Nil, nil_stub),
+    ("set_bake_mask_value", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_391_ROWS: &[Row] = &[
+];
+const SCAFFOLD_392_ROWS: &[Row] = &[
+];
+const SCAFFOLD_393_ROWS: &[Row] = &[
+    ("get_length", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_394_ROWS: &[Row] = &[
+];
+const SCAFFOLD_395_ROWS: &[Row] = &[
+    ("action_get_handle", &[], VariantType::Nil, nil_stub),
+    ("begin_debug_label_region", &[], VariantType::Nil, nil_stub),
+    ("can_render", &[], VariantType::Nil, nil_stub),
+    ("end_debug_label_region", &[], VariantType::Nil, nil_stub),
+    ("find_action", &[], VariantType::Nil, nil_stub),
+    ("get_error_string", &[], VariantType::Nil, nil_stub),
+    ("get_hand_tracker", &[], VariantType::Nil, nil_stub),
+    ("get_instance", &[], VariantType::Nil, nil_stub),
+    ("get_instance_proc_addr", &[], VariantType::Nil, nil_stub),
+    ("get_next_frame_time", &[], VariantType::Nil, nil_stub),
+    ("get_openxr_version", &[], VariantType::Nil, nil_stub),
+    ("get_play_space", &[], VariantType::Nil, nil_stub),
+    ("get_predicted_display_time", &[], VariantType::Nil, nil_stub),
+    ("get_primary_view_count", &[], VariantType::Nil, nil_stub),
+    ("get_projection_layer", &[], VariantType::Nil, nil_stub),
+    ("get_render_state_z_far", &[], VariantType::Nil, nil_stub),
+    ("get_render_state_z_near", &[], VariantType::Nil, nil_stub),
+    ("get_session", &[], VariantType::Nil, nil_stub),
+    ("get_supported_swapchain_formats", &[], VariantType::Nil, nil_stub),
+    ("get_swapchain_format_name", &[], VariantType::Nil, nil_stub),
+    ("get_system_id", &[], VariantType::Nil, nil_stub),
+    ("get_view_configuration", &[], VariantType::Nil, nil_stub),
+    ("get_view_count", &[], VariantType::Nil, nil_stub),
+    ("insert_debug_label", &[], VariantType::Nil, nil_stub),
+    ("is_environment_blend_mode_alpha_supported", &[], VariantType::Nil, nil_stub),
+    ("is_initialized", &[], VariantType::Nil, nil_stub),
+    ("is_running", &[], VariantType::Nil, nil_stub),
+    ("openxr_is_enabled", &[], VariantType::Nil, nil_stub),
+    ("openxr_swapchain_acquire", &[], VariantType::Nil, nil_stub),
+    ("openxr_swapchain_create", &[], VariantType::Nil, nil_stub),
+    ("openxr_swapchain_free", &[], VariantType::Nil, nil_stub),
+    ("openxr_swapchain_get_image", &[], VariantType::Nil, nil_stub),
+    ("openxr_swapchain_get_swapchain", &[], VariantType::Nil, nil_stub),
+    ("openxr_swapchain_release", &[], VariantType::Nil, nil_stub),
+    ("register_composition_layer_provider", &[], VariantType::Nil, nil_stub),
+    ("register_frame_info_extension", &[], VariantType::Nil, nil_stub),
+    ("register_projection_layer_extension", &[], VariantType::Nil, nil_stub),
+    ("register_projection_views_extension", &[], VariantType::Nil, nil_stub),
+    ("set_custom_play_space", &[], VariantType::Nil, nil_stub),
+    ("set_emulate_environment_blend_mode_alpha_blend", &[], VariantType::Nil, nil_stub),
+    ("set_object_name", &[], VariantType::Nil, nil_stub),
+    ("set_render_region", &[], VariantType::Nil, nil_stub),
+    ("set_velocity_depth_texture", &[], VariantType::Nil, nil_stub),
+    ("set_velocity_target_size", &[], VariantType::Nil, nil_stub),
+    ("set_velocity_texture", &[], VariantType::Nil, nil_stub),
+    ("transform_from_pose", &[], VariantType::Nil, nil_stub),
+    ("unregister_composition_layer_provider", &[], VariantType::Nil, nil_stub),
+    ("unregister_frame_info_extension", &[], VariantType::Nil, nil_stub),
+    ("unregister_projection_layer_extension", &[], VariantType::Nil, nil_stub),
+    ("unregister_projection_views_extension", &[], VariantType::Nil, nil_stub),
+    ("update_main_swapchain_size", &[], VariantType::Nil, nil_stub),
+    ("xr_result", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_396_ROWS: &[Row] = &[
+];
+const SCAFFOLD_397_ROWS: &[Row] = &[
+];
+const SCAFFOLD_398_ROWS: &[Row] = &[
+    ("add_action_set", &[], VariantType::Nil, nil_stub),
+    ("add_interaction_profile", &[], VariantType::Nil, nil_stub),
+    ("create_default_action_sets", &[], VariantType::Nil, nil_stub),
+    ("find_action_set", &[], VariantType::Nil, nil_stub),
+    ("find_interaction_profile", &[], VariantType::Nil, nil_stub),
+    ("get_action_set", &[], VariantType::Nil, nil_stub),
+    ("get_action_set_count", &[], VariantType::Nil, nil_stub),
+    ("get_interaction_profile", &[], VariantType::Nil, nil_stub),
+    ("get_interaction_profile_count", &[], VariantType::Nil, nil_stub),
+    ("remove_action_set", &[], VariantType::Nil, nil_stub),
+    ("remove_interaction_profile", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_399_ROWS: &[Row] = &[
+    ("add_action", &[], VariantType::Nil, nil_stub),
+    ("get_action_count", &[], VariantType::Nil, nil_stub),
+    ("remove_action", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_400_ROWS: &[Row] = &[
+];
+const SCAFFOLD_401_ROWS: &[Row] = &[
+    ("has_uuid", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_402_ROWS: &[Row] = &[
+    ("set_application_thread_type", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_403_ROWS: &[Row] = &[
+    ("_get_description", &[], VariantType::Nil, nil_stub),
+    ("_get_ip_modification", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_404_ROWS: &[Row] = &[
+    ("get_binding_modifier", &[], VariantType::Nil, nil_stub),
+    ("setup", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_405_ROWS: &[Row] = &[
+    ("get_android_surface", &[], VariantType::Nil, nil_stub),
+    ("intersects_ray", &[], VariantType::Nil, nil_stub),
+    ("is_natively_supported", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_406_ROWS: &[Row] = &[
+];
+const SCAFFOLD_407_ROWS: &[Row] = &[
+];
+const SCAFFOLD_408_ROWS: &[Row] = &[
+];
+const SCAFFOLD_409_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -4333,4 +4472,29 @@ pub(crate) fn register_all() {
     reg("NinePatchRect", "Object", SCAFFOLD_382_ROWS);
     reg("Node3DGizmo", "Object", SCAFFOLD_383_ROWS);
     reg("NodePath", "Object", SCAFFOLD_384_ROWS);
+    reg("Noise", "Object", SCAFFOLD_385_ROWS);
+    reg("NoiseTexture2D", "Object", SCAFFOLD_386_ROWS);
+    reg("NoiseTexture3D", "Object", SCAFFOLD_387_ROWS);
+    reg("ORMMaterial3D", "Object", SCAFFOLD_388_ROWS);
+    reg("Occluder3D", "Object", SCAFFOLD_389_ROWS);
+    reg("OccluderInstance3D", "Object", SCAFFOLD_390_ROWS);
+    reg("OccluderPolygon2D", "Object", SCAFFOLD_391_ROWS);
+    reg("OfflineMultiplayerPeer", "Object", SCAFFOLD_392_ROWS);
+    reg("OggPacketSequence", "Object", SCAFFOLD_393_ROWS);
+    reg("OggPacketSequencePlayback", "Object", SCAFFOLD_394_ROWS);
+    reg("OpenXRAPIExtension", "Object", SCAFFOLD_395_ROWS);
+    reg("OpenXRAction", "Object", SCAFFOLD_396_ROWS);
+    reg("OpenXRActionBindingModifier", "Object", SCAFFOLD_397_ROWS);
+    reg("OpenXRActionMap", "Object", SCAFFOLD_398_ROWS);
+    reg("OpenXRActionSet", "Object", SCAFFOLD_399_ROWS);
+    reg("OpenXRAnalogThresholdModifier", "Object", SCAFFOLD_400_ROWS);
+    reg("OpenXRAnchorTracker", "Object", SCAFFOLD_401_ROWS);
+    reg("OpenXRAndroidThreadSettingsExtension", "Object", SCAFFOLD_402_ROWS);
+    reg("OpenXRBindingModifier", "Object", SCAFFOLD_403_ROWS);
+    reg("OpenXRBindingModifierEditor", "Object", SCAFFOLD_404_ROWS);
+    reg("OpenXRCompositionLayer", "Object", SCAFFOLD_405_ROWS);
+    reg("OpenXRCompositionLayerCylinder", "Object", SCAFFOLD_406_ROWS);
+    reg("OpenXRCompositionLayerEquirect", "Object", SCAFFOLD_407_ROWS);
+    reg("OpenXRCompositionLayerQuad", "Object", SCAFFOLD_408_ROWS);
+    reg("OpenXRDpadBindingModifier", "Object", SCAFFOLD_409_ROWS);
 }

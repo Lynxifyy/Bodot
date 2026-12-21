@@ -25495,8 +25495,20 @@
    ],
    "name": "Noise",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_image",
+    "get_image_3d",
+    "get_noise_1d",
+    "get_noise_2d",
+    "get_noise_2dv",
+    "get_noise_3d",
+    "get_noise_3dv",
+    "get_seamless_image",
+    "get_seamless_image_3d"
+   ],
    "subsystem": "modules"
   },
   "NoiseTexture2D": {
@@ -25524,8 +25536,10 @@
     "seamless_blend_skirt",
     "width"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "NoiseTexture3D": {
@@ -25549,8 +25563,10 @@
     "seamless_blend_skirt",
     "width"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "ORMMaterial3D": {
@@ -25564,8 +25580,10 @@
    "methods": [],
    "name": "ORMMaterial3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "OS": {
@@ -25892,8 +25910,13 @@
    ],
    "name": "Occluder3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_indices",
+    "get_vertices"
+   ],
    "subsystem": "scene"
   },
   "OccluderInstance3D": {
@@ -25914,8 +25937,13 @@
     "bake_simplification_distance",
     "occluder"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_bake_mask_value",
+    "set_bake_mask_value"
+   ],
    "subsystem": "scene"
   },
   "OccluderPolygon2D": {
@@ -25937,8 +25965,10 @@
     "cull_mode",
     "polygon"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "OfflineMultiplayerPeer": {
@@ -25952,8 +25982,10 @@
    "methods": [],
    "name": "OfflineMultiplayerPeer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OggPacketSequence": {
@@ -25973,8 +26005,12 @@
     "packet_data",
     "sampling_rate"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_length"
+   ],
    "subsystem": "modules"
   },
   "OggPacketSequencePlayback": {
@@ -25988,8 +26024,10 @@
    "methods": [],
    "name": "OggPacketSequencePlayback",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OmniLight3D": {
@@ -26084,8 +26122,63 @@
    ],
    "name": "OpenXRAPIExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "action_get_handle",
+    "begin_debug_label_region",
+    "can_render",
+    "end_debug_label_region",
+    "find_action",
+    "get_error_string",
+    "get_hand_tracker",
+    "get_instance",
+    "get_instance_proc_addr",
+    "get_next_frame_time",
+    "get_openxr_version",
+    "get_play_space",
+    "get_predicted_display_time",
+    "get_primary_view_count",
+    "get_projection_layer",
+    "get_render_state_z_far",
+    "get_render_state_z_near",
+    "get_session",
+    "get_supported_swapchain_formats",
+    "get_swapchain_format_name",
+    "get_system_id",
+    "get_view_configuration",
+    "get_view_count",
+    "insert_debug_label",
+    "is_environment_blend_mode_alpha_supported",
+    "is_initialized",
+    "is_running",
+    "openxr_is_enabled",
+    "openxr_swapchain_acquire",
+    "openxr_swapchain_create",
+    "openxr_swapchain_free",
+    "openxr_swapchain_get_image",
+    "openxr_swapchain_get_swapchain",
+    "openxr_swapchain_release",
+    "register_composition_layer_provider",
+    "register_frame_info_extension",
+    "register_projection_layer_extension",
+    "register_projection_views_extension",
+    "set_custom_play_space",
+    "set_emulate_environment_blend_mode_alpha_blend",
+    "set_object_name",
+    "set_render_region",
+    "set_velocity_depth_texture",
+    "set_velocity_target_size",
+    "set_velocity_texture",
+    "transform_from_pose",
+    "unregister_composition_layer_provider",
+    "unregister_frame_info_extension",
+    "unregister_projection_layer_extension",
+    "unregister_projection_views_extension",
+    "update_main_swapchain_size",
+    "xr_result"
+   ],
    "subsystem": "modules"
   },
   "OpenXRAction": {
@@ -26108,8 +26201,10 @@
     "localized_name",
     "toplevel_paths"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRActionBindingModifier": {
@@ -26123,8 +26218,10 @@
    "methods": [],
    "name": "OpenXRActionBindingModifier",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRActionMap": {
@@ -26153,8 +26250,22 @@
     "action_sets",
     "interaction_profiles"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_action_set",
+    "add_interaction_profile",
+    "create_default_action_sets",
+    "find_action_set",
+    "find_interaction_profile",
+    "get_action_set",
+    "get_action_set_count",
+    "get_interaction_profile",
+    "get_interaction_profile_count",
+    "remove_action_set",
+    "remove_interaction_profile"
+   ],
    "subsystem": "modules"
   },
   "OpenXRActionSet": {
@@ -26176,8 +26287,14 @@
     "localized_name",
     "priority"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_action",
+    "get_action_count",
+    "remove_action"
+   ],
    "subsystem": "modules"
   },
   "OpenXRAnalogThresholdModifier": {
@@ -26196,8 +26313,10 @@
     "on_haptic",
     "on_threshold"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRAnchorTracker": {
@@ -26215,10 +26334,14 @@
    "properties": [
     "uuid"
    ],
+   "scaffolded": true,
    "signals": [
     "uuid_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "has_uuid"
+   ],
    "subsystem": "modules"
   },
   "OpenXRAndroidThreadSettingsExtension": {
@@ -26239,8 +26362,12 @@
    ],
    "name": "OpenXRAndroidThreadSettingsExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "set_application_thread_type"
+   ],
    "subsystem": "modules"
   },
   "OpenXRBindingModifier": {
@@ -26257,8 +26384,13 @@
    ],
    "name": "OpenXRBindingModifier",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_description",
+    "_get_ip_modification"
+   ],
    "subsystem": "modules"
   },
   "OpenXRBindingModifierEditor": {
@@ -26275,10 +26407,15 @@
    ],
    "name": "OpenXRBindingModifierEditor",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "binding_modifier_removed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_binding_modifier",
+    "setup"
+   ],
    "subsystem": "modules"
   },
   "OpenXRCompositionLayer": {
@@ -26337,8 +26474,14 @@
     "swapchain_state_vertical_wrap",
     "use_android_surface"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_android_surface",
+    "intersects_ray",
+    "is_natively_supported"
+   ],
    "subsystem": "modules"
   },
   "OpenXRCompositionLayerCylinder": {
@@ -26357,8 +26500,10 @@
     "fallback_segments",
     "radius"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRCompositionLayerEquirect": {
@@ -26378,8 +26523,10 @@
     "radius",
     "upper_vertical_angle"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRCompositionLayerQuad": {
@@ -26395,8 +26542,10 @@
    "properties": [
     "quad_size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRDpadBindingModifier": {
@@ -26420,8 +26569,10 @@
     "threshold_released",
     "wedge_angle"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "OpenXRExtensionWrapper": {
