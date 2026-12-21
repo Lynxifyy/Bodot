@@ -588,7 +588,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CopyTransformModifier3D` | `BoneConstraint3D` | 30 | 1 | 0 |
 | [ ] | `Cubemap` | `ImageTextureLayered` | 1 | 0 | 0 |
 | [ ] | `CubemapArray` | `ImageTextureLayered` | 1 | 0 | 0 |
-| [ ] | `Curve` | `Resource` | 20 | 11 | 2 |
+| [~] | `Curve` | `Resource` | 20 | 11 | 2 |
 | [ ] | `Curve2D` | `Resource` | 19 | 5 | 0 |
 | [x] | `Curve3D` | `Resource` | 24 | 8 | 0 |
 | [ ] | `CurveTexture` | `Texture2D` | 0 | 4 | 0 |
@@ -626,7 +626,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `GPUParticlesCollisionSphere3D` | `GPUParticlesCollision3D` | 0 | 1 | 0 |
 | [~] | `Generic6DOFJoint3D` | `Joint3D` | 16 | 90 | 0 |
 | [x] | `GeometryInstance3D` | `VisualInstance3D` | 2 | 16 | 0 |
-| [ ] | `Gradient` | `Resource` | 9 | 4 | 0 |
+| [~] | `Gradient` | `Resource` | 9 | 4 | 0 |
 | [ ] | `GradientTexture1D` | `Texture2D` | 0 | 4 | 0 |
 | [ ] | `GradientTexture2D` | `Texture2D` | 0 | 9 | 0 |
 | [ ] | `GraphEdit` | `Control` | 29 | 27 | 19 |

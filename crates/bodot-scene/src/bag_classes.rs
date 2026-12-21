@@ -297,6 +297,9 @@ pub fn init_bag_classes() {
     reg("OS", "Object", OS_ALL_ROWS);
     reg("Geometry2D", "Object", GEOMETRY2D_ROWS);
     reg("Geometry3D", "Object", GEOMETRY3D_ROWS);
+    reg("Curve", "Resource", CURVE_ROWS);
+    reg("Gradient", "Resource", GRADIENT_ROWS);
+    scaffold_classes::register_all();
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
 
@@ -4035,6 +4038,9 @@ mod file_tests {
 
 // ------------------------------------------------- Semaphore / Mutex / Thread
 
+#[path = "scaffold_classes.rs"]
+mod scaffold_classes;
+
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Condvar, Mutex as StdMutex};
 
@@ -6397,3 +6403,396 @@ mod atlas_tests {
         }
     }
 }
+
+// ------------------------------------------------------------ Curve, Gradient
+
+fn curve_points(object: &Object) -> Vec<(f64, f64, f64, f64)> {
+    match bg(object, "points") {
+        Variant::Array(array) => (0..array.size())
+            .filter_map(|index| array.get(index))
+            .filter_map(|value| match value {
+                Variant::Dictionary(point) => {
+                    let position = point.get(&gs("position")).map(|v| p2(&v)).unwrap_or((0.0, 0.0));
+                    Some((
+                        position.0,
+                        position.1,
+                        point.get(&gs("left_tangent")).map(|v| v.as_float()).unwrap_or(0.0),
+                        point.get(&gs("right_tangent")).map(|v| v.as_float()).unwrap_or(0.0),
+                    ))
+                }
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn store_curve_points(object: &mut Object, points: &[(f64, f64, f64, f64)]) {
+    let mut array = Array::new();
+    for (x, y, left, right) in points {
+        let mut point = Dictionary::new();
+        point.insert(gs("position"), v2(*x, *y));
+        point.insert(gs("left_tangent"), Variant::Float(*left));
+        point.insert(gs("right_tangent"), Variant::Float(*right));
+        point.insert(gs("left_mode"), Variant::Int(0));
+        point.insert(gs("right_mode"), Variant::Int(0));
+        array.push_back(Variant::Dictionary(point));
+    }
+    bs(object, "points", Variant::Array(array));
+}
+
+fn m_curve_add(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (x, y) = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let mut points = curve_points(object);
+    let entry = (
+        x,
+        y,
+        crate::arg_f(args, 1, 0.0),
+        crate::arg_f(args, 2, 0.0),
+    );
+    let index = points
+        .iter()
+        .position(|point| point.0 > x)
+        .unwrap_or(points.len());
+    points.insert(index, entry);
+    store_curve_points(object, &points);
+    Ok(Variant::Int(index as i64))
+}
+
+fn m_curve_remove(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let mut points = curve_points(object);
+    if index < points.len() {
+        points.remove(index);
+        store_curve_points(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_curve_clear(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    store_curve_points(object, &[]);
+    Ok(Variant::Nil)
+}
+
+fn m_curve_clean(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut points = curve_points(object);
+    points.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-9);
+    store_curve_points(object, &points);
+    Ok(Variant::Nil)
+}
+
+fn m_curve_domain(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let points = curve_points(object);
+    if points.is_empty() {
+        return Ok(v2(0.0, 1.0));
+    }
+    Ok(v2(
+        points.first().map(|p| p.0).unwrap_or(0.0),
+        points.last().map(|p| p.0).unwrap_or(1.0),
+    ))
+}
+
+fn m_curve_value_range(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let points = curve_points(object);
+    if points.is_empty() {
+        return Ok(v2(0.0, 0.0));
+    }
+    let mut min = f64::MAX;
+    let mut max = f64::MIN;
+    for point in &points {
+        min = min.min(point.1);
+        max = max.max(point.1);
+    }
+    Ok(v2(min, max))
+}
+
+fn m_curve_sample(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let offset = crate::arg_f(args, 0, 0.0);
+    let points = curve_points(object);
+    if points.is_empty() {
+        return Ok(Variant::Float(0.0));
+    }
+    if points.len() == 1 || offset <= points[0].0 {
+        return Ok(Variant::Float(points[0].1));
+    }
+    for index in 0..points.len() - 1 {
+        let (x0, y0, _, right) = points[index];
+        let (x1, y1, left, _) = points[index + 1];
+        if offset <= x1 {
+            let span = x1 - x0;
+            if span <= 1e-12 {
+                return Ok(Variant::Float(y1));
+            }
+            let t = (offset - x0) / span;
+            let t2 = t * t;
+            let t3 = t2 * t;
+            let value = (2.0 * t3 - 3.0 * t2 + 1.0) * y0
+                + (t3 - 2.0 * t2 + t) * right * span
+                + (-2.0 * t3 + 3.0 * t2) * y1
+                + (t3 - t2) * left * span;
+            return Ok(Variant::Float(value));
+        }
+    }
+    Ok(Variant::Float(points.last().map(|p| p.1).unwrap_or(0.0)))
+}
+
+fn m_curve_point_get(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let points = curve_points(object);
+    match points.get(index) {
+        Some((x, y, _, _)) => Ok(v2(*x, *y)),
+        None => Ok(Variant::Nil),
+    }
+}
+
+fn m_curve_tangent_get(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let left = crate::arg_i(args, 1, 0) != 0;
+    let points = curve_points(object);
+    match points.get(index) {
+        Some((_, _, l, r)) => Ok(Variant::Float(if left { *l } else { *r })),
+        None => Ok(Variant::Float(0.0)),
+    }
+}
+
+fn m_curve_mode_get(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(0))
+}
+
+fn m_curve_point_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let mut points = curve_points(object);
+    if let Some(point) = points.get_mut(index) {
+        let (x, y) = p2(&args.get(1).cloned().unwrap_or(Variant::Nil));
+        point.0 = x;
+        point.1 = y;
+        store_curve_points(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_curve_tangent_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let left = crate::arg_i(args, 1, 0) != 0;
+    let value = crate::arg_f(args, 2, 0.0);
+    let mut points = curve_points(object);
+    if let Some(point) = points.get_mut(index) {
+        if left {
+            point.2 = value;
+        } else {
+            point.3 = value;
+        }
+        store_curve_points(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_curve_offset_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let mut points = curve_points(object);
+    if let Some(point) = points.get_mut(index) {
+        point.0 = crate::arg_f(args, 1, 0.0);
+        store_curve_points(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_curve_value_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let mut points = curve_points(object);
+    if let Some(point) = points.get_mut(index) {
+        point.1 = crate::arg_f(args, 1, 0.0);
+        store_curve_points(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+const CURVE_ROWS: &[Row] = &[
+    ("add_point", &[("position", VariantType::Vector2), ("left_tangent", VariantType::Float), ("right_tangent", VariantType::Float), ("left_mode", VariantType::Int), ("right_mode", VariantType::Int)], VariantType::Int, m_curve_add),
+    ("bake", &[], VariantType::Nil, m_curve_clear),
+    ("clean_dupes", &[], VariantType::Nil, m_curve_clean),
+    ("clear_points", &[], VariantType::Nil, m_curve_clear),
+    ("get_domain_range", &[], VariantType::Vector2, m_curve_domain),
+    ("get_point_left_mode", &[("index", VariantType::Int)], VariantType::Int, m_curve_mode_get),
+    ("get_point_left_tangent", &[("index", VariantType::Int)], VariantType::Float, m_curve_tangent_get),
+    ("get_point_position", &[("index", VariantType::Int)], VariantType::Vector2, m_curve_point_get),
+    ("get_point_right_mode", &[("index", VariantType::Int)], VariantType::Int, m_curve_mode_get),
+    ("get_point_right_tangent", &[("index", VariantType::Int)], VariantType::Float, m_curve_tangent_get),
+    ("get_value_range", &[], VariantType::Vector2, m_curve_value_range),
+    ("remove_point", &[("index", VariantType::Int)], VariantType::Nil, m_curve_remove),
+    ("sample", &[("offset", VariantType::Float)], VariantType::Float, m_curve_sample),
+    ("sample_baked", &[("offset", VariantType::Float)], VariantType::Float, m_curve_sample),
+    ("set_point_left_mode", &[("index", VariantType::Int), ("mode", VariantType::Int)], VariantType::Nil, m_wtp_nil),
+    ("set_point_left_tangent", &[("index", VariantType::Int), ("tangent", VariantType::Float)], VariantType::Nil, m_curve_tangent_set),
+    ("set_point_offset", &[("index", VariantType::Int), ("offset", VariantType::Float)], VariantType::Nil, m_curve_offset_set),
+    ("set_point_right_mode", &[("index", VariantType::Int), ("mode", VariantType::Int)], VariantType::Nil, m_wtp_nil),
+    ("set_point_right_tangent", &[("index", VariantType::Int), ("tangent", VariantType::Float)], VariantType::Nil, m_curve_tangent_set),
+    ("set_point_value", &[("index", VariantType::Int), ("y", VariantType::Float)], VariantType::Nil, m_curve_value_set),
+];
+
+// ------------------------------------------------------------------- Gradient
+
+fn gradient_points(object: &Object) -> Vec<(f64, Variant)> {
+    match bg(object, "points") {
+        Variant::Array(array) => (0..array.size())
+            .filter_map(|index| array.get(index))
+            .filter_map(|value| match value {
+                Variant::Dictionary(point) => Some((
+                    point.get(&gs("offset")).map(|v| v.as_float()).unwrap_or(0.0),
+                    point.get(&gs("color")).unwrap_or(Variant::Nil),
+                )),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn store_gradient(object: &mut Object, points: &[(f64, Variant)]) {
+    let mut array = Array::new();
+    for (offset, color) in points {
+        let mut point = Dictionary::new();
+        point.insert(gs("offset"), Variant::Float(*offset));
+        point.insert(gs("color"), color.clone());
+        array.push_back(Variant::Dictionary(point));
+    }
+    bs(object, "points", Variant::Array(array));
+}
+
+fn color_of(value: &Variant) -> (f64, f64, f64, f64) {
+    match value {
+        Variant::Color(color) => (
+            color.r as f64,
+            color.g as f64,
+            color.b as f64,
+            color.a as f64,
+        ),
+        _ => (0.0, 0.0, 0.0, 1.0),
+    }
+}
+
+fn make_color(r: f64, g: f64, b: f64, a: f64) -> Variant {
+    Variant::Color(bodot_core::math::Color {
+        r: r as bodot_core::math::real,
+        g: g as bodot_core::math::real,
+        b: b as bodot_core::math::real,
+        a: a as bodot_core::math::real,
+    })
+}
+
+fn m_gradient_add(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let offset = crate::arg_f(args, 0, 0.0);
+    let color = args.get(1).cloned().unwrap_or(Variant::Nil);
+    let mut points = gradient_points(object);
+    let index = points
+        .iter()
+        .position(|point| point.0 > offset)
+        .unwrap_or(points.len());
+    points.insert(index, (offset, color));
+    store_gradient(object, &points);
+    Ok(Variant::Nil)
+}
+
+fn m_gradient_remove(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let mut points = gradient_points(object);
+    if index < points.len() {
+        points.remove(index);
+        store_gradient(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_gradient_get_color(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    Ok(gradient_points(object)
+        .get(index)
+        .map(|point| point.1.clone())
+        .unwrap_or_else(|| make_color(0.0, 0.0, 0.0, 1.0)))
+}
+
+fn m_gradient_set_color(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let color = args.get(1).cloned().unwrap_or(Variant::Nil);
+    let mut points = gradient_points(object);
+    if let Some(point) = points.get_mut(index) {
+        point.1 = color;
+        store_gradient(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_gradient_get_offset(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    Ok(Variant::Float(
+        gradient_points(object)
+            .get(index)
+            .map(|point| point.0)
+            .unwrap_or(0.0),
+    ))
+}
+
+fn m_gradient_set_offset(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let offset = crate::arg_f(args, 1, 0.0);
+    let mut points = gradient_points(object);
+    if let Some(point) = points.get_mut(index) {
+        point.0 = offset;
+        store_gradient(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_gradient_count(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(gradient_points(object).len() as i64))
+}
+
+fn m_gradient_reverse(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut points = gradient_points(object);
+    points.reverse();
+    for point in points.iter_mut() {
+        point.0 = 1.0 - point.0;
+    }
+    store_gradient(object, &points);
+    Ok(Variant::Nil)
+}
+
+fn m_gradient_sample(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let offset = crate::arg_f(args, 0, 0.0);
+    let points = gradient_points(object);
+    if points.is_empty() {
+        return Ok(make_color(0.0, 0.0, 0.0, 1.0));
+    }
+    if offset <= points[0].0 {
+        return Ok(points[0].1.clone());
+    }
+    for index in 0..points.len() - 1 {
+        let (start, start_color) = &points[index];
+        let (end, end_color) = &points[index + 1];
+        if offset <= *end {
+            let span = end - start;
+            let t = if span <= 1e-12 { 0.0 } else { (offset - start) / span };
+            let a = color_of(start_color);
+            let b = color_of(end_color);
+            return Ok(make_color(
+                a.0 + (b.0 - a.0) * t,
+                a.1 + (b.1 - a.1) * t,
+                a.2 + (b.2 - a.2) * t,
+                a.3 + (b.3 - a.3) * t,
+            ));
+        }
+    }
+    Ok(points.last().map(|point| point.1.clone()).unwrap_or(Variant::Nil))
+}
+
+const GRADIENT_ROWS: &[Row] = &[
+    ("add_point", &[("offset", VariantType::Float), ("color", VariantType::Color)], VariantType::Nil, m_gradient_add),
+    ("get_color", &[("point", VariantType::Int)], VariantType::Color, m_gradient_get_color),
+    ("get_offset", &[("point", VariantType::Int)], VariantType::Float, m_gradient_get_offset),
+    ("get_point_count", &[], VariantType::Int, m_gradient_count),
+    ("remove_point", &[("point", VariantType::Int)], VariantType::Nil, m_gradient_remove),
+    ("reverse", &[], VariantType::Nil, m_gradient_reverse),
+    ("sample", &[("offset", VariantType::Float)], VariantType::Color, m_gradient_sample),
+    ("set_color", &[("point", VariantType::Int), ("color", VariantType::Color)], VariantType::Nil, m_gradient_set_color),
+    ("set_offset", &[("point", VariantType::Int), ("offset", VariantType::Float)], VariantType::Nil, m_gradient_set_offset),
+];
