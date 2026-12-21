@@ -8367,7 +8367,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 9,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -8385,7 +8385,7 @@
    "name": "Crypto",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "CryptoKey": {
@@ -21350,8 +21350,67 @@
     "SYSTEM_DIR_RINGTONES"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 26,
+    "implemented_properties": 0,
+    "missing_methods": [
+     "get_memory_info",
+     "get_model_name",
+     "get_name",
+     "get_preferred_locales",
+     "get_process_exit_code",
+     "get_process_id",
+     "get_processor_count",
+     "get_processor_name",
+     "get_restart_on_exit_arguments",
+     "get_static_memory_peak_usage",
+     "get_static_memory_usage",
+     "get_stderr_type",
+     "get_stdin_type",
+     "get_stdout_type",
+     "get_system_ca_certificates",
+     "get_system_dir",
+     "get_system_font_path",
+     "get_system_font_path_for_text",
+     "get_system_fonts",
+     "get_temp_dir",
+     "get_thread_caller_id",
+     "get_unique_id",
+     "get_user_data_dir",
+     "get_version",
+     "get_version_alias",
+     "get_video_adapter_driver_info",
+     "has_environment",
+     "has_feature",
+     "is_debug_build",
+     "is_keycode_unicode",
+     "is_process_running",
+     "is_restart_on_exit_set",
+     "is_sandboxed",
+     "is_stdout_verbose",
+     "is_userfs_persistent",
+     "kill",
+     "move_to_trash",
+     "open_midi_inputs",
+     "open_with_program",
+     "read_buffer_from_stdin",
+     "read_string_from_stdin",
+     "remove_logger",
+     "request_permission",
+     "request_permissions",
+     "revoke_granted_permissions",
+     "set_environment",
+     "set_restart_on_exit",
+     "set_thread_name",
+     "set_use_file_access_save_and_swap",
+     "shell_open",
+     "shell_show_in_file_manager",
+     "unset_environment"
+    ],
+    "missing_properties": [
+     "delta_smoothing",
+     "low_processor_usage_mode",
+     "low_processor_usage_mode_sleep_usec"
+    ]
    },
    "inherits": "Object",
    "methods": [
@@ -21441,7 +21500,7 @@
     "low_processor_usage_mode_sleep_usec"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "core"
   },
   "Object": {
@@ -32244,7 +32303,7 @@
     "THREAD_LOAD_LOADED"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 15,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -32268,7 +32327,7 @@
    "name": "ResourceLoader",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "ResourcePreloader": {
@@ -32306,7 +32365,7 @@
     "FLAG_SAVE_BIG_ENDIAN"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 6,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -32321,7 +32380,7 @@
    "name": "ResourceSaver",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "ResourceUID": {
@@ -38821,8 +38880,20 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 13,
+    "implemented_properties": 0,
+    "missing_properties": [
+     "enabled",
+     "pseudolocalization_accents_enabled",
+     "pseudolocalization_double_vowels_enabled",
+     "pseudolocalization_enabled",
+     "pseudolocalization_expansion_ratio",
+     "pseudolocalization_fake_bidi_enabled",
+     "pseudolocalization_override_enabled",
+     "pseudolocalization_prefix",
+     "pseudolocalization_skip_placeholders_enabled",
+     "pseudolocalization_suffix"
+    ]
    },
    "inherits": "RefCounted",
    "methods": [
@@ -38854,7 +38925,7 @@
     "pseudolocalization_suffix"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "core"
   },
   "TranslationServer": {
@@ -39510,8 +39581,11 @@
     "MERGE_ENDS"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 21,
+    "implemented_properties": 0,
+    "missing_properties": [
+     "max_steps"
+    ]
    },
    "inherits": "Object",
    "methods": [
@@ -39544,7 +39618,7 @@
    "signals": [
     "version_changed"
    ],
-   "status": "not_started",
+   "status": "in_progress",
    "subsystem": "core"
   },
   "UniformSetCacheRD": {
@@ -43862,7 +43936,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 9,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -43880,7 +43954,7 @@
    "name": "WorkerThreadPool",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "World2D": {

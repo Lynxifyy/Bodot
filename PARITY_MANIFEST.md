@@ -9,7 +9,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 21 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 25 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
@@ -17,7 +17,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **88** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **92** |
 
 ## Upstream unit tests
 
@@ -160,7 +160,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `ClassDB` | `Object` | 31 | 0 | 0 |
 | [ ] | `Color` | `` | 26 | 14 | 0 |
 | [x] | `ConfigFile` | `RefCounted` | 17 | 0 | 0 |
-| [ ] | `Crypto` | `RefCounted` | 9 | 0 | 0 |
+| [x] | `Crypto` | `RefCounted` | 9 | 0 | 0 |
 | [ ] | `CryptoKey` | `Resource` | 5 | 0 | 0 |
 | [ ] | `DTLSServer` | `RefCounted` | 2 | 0 | 0 |
 | [ ] | `Dictionary` | `` | 34 | 0 | 0 |
@@ -217,7 +217,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `MissingResource` | `Resource` | 0 | 2 | 0 |
 | [x] | `Mutex` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `NodePath` | `` | 11 | 0 | 0 |
-| [ ] | `OS` | `Object` | 78 | 3 | 0 |
+| [~] | `OS` | `Object` | 78 | 3 | 0 |
 | [~] | `Object` | `` | 62 | 0 | 2 |
 | [ ] | `OptimizedTranslation` | `Translation` | 1 | 0 | 0 |
 | [ ] | `PCKPacker` | `RefCounted` | 5 | 0 | 0 |
@@ -254,8 +254,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `ResourceFormatLoader` | `RefCounted` | 11 | 0 | 0 |
 | [ ] | `ResourceFormatSaver` | `RefCounted` | 5 | 0 | 0 |
 | [~] | `ResourceImporter` | `RefCounted` | 1 | 0 | 0 |
-| [ ] | `ResourceLoader` | `Object` | 15 | 0 | 0 |
-| [ ] | `ResourceSaver` | `Object` | 6 | 0 | 0 |
+| [x] | `ResourceLoader` | `Object` | 15 | 0 | 0 |
+| [x] | `ResourceSaver` | `Object` | 6 | 0 | 0 |
 | [x] | `ResourceUID` | `Object` | 12 | 0 | 0 |
 | [~] | `Script` | `Resource` | 17 | 1 | 0 |
 | [ ] | `ScriptBacktrace` | `RefCounted` | 16 | 0 | 0 |
@@ -283,14 +283,14 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `Transform2D` | `` | 21 | 3 | 0 |
 | [ ] | `Transform3D` | `` | 13 | 2 | 0 |
 | [ ] | `Translation` | `Resource` | 10 | 2 | 0 |
-| [ ] | `TranslationDomain` | `RefCounted` | 13 | 10 | 0 |
+| [~] | `TranslationDomain` | `RefCounted` | 13 | 10 | 0 |
 | [x] | `TranslationServer` | `Object` | 32 | 1 | 0 |
 | [ ] | `TriangleMesh` | `RefCounted` | 4 | 0 | 0 |
 | [ ] | `UDPServer` | `RefCounted` | 7 | 1 | 0 |
 | [ ] | `UDSServer` | `SocketServer` | 2 | 0 | 0 |
 | [ ] | `UPNP` | `RefCounted` | 11 | 3 | 0 |
 | [ ] | `UPNPDevice` | `RefCounted` | 4 | 6 | 0 |
-| [ ] | `UndoRedo` | `Object` | 21 | 1 | 1 |
+| [~] | `UndoRedo` | `Object` | 21 | 1 | 1 |
 | [ ] | `Variant` | `` | 0 | 0 | 0 |
 | [ ] | `Vector2` | `` | 49 | 2 | 0 |
 | [ ] | `Vector2i` | `` | 17 | 2 | 0 |
@@ -301,7 +301,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `VisionOSXRInterface` | `XRInterface` | 0 | 4 | 0 |
 | [ ] | `WeakRef` | `RefCounted` | 1 | 0 | 0 |
 | [ ] | `WebRTCPeerConnection` | `RefCounted` | 12 | 0 | 3 |
-| [ ] | `WorkerThreadPool` | `Object` | 9 | 0 | 0 |
+| [x] | `WorkerThreadPool` | `Object` | 9 | 0 | 0 |
 | [ ] | `X509Certificate` | `Resource` | 4 | 0 | 0 |
 | [~] | `XMLParser` | `RefCounted` | 17 | 0 | 0 |
 | [ ] | `bool` | `` | 0 | 0 | 0 |

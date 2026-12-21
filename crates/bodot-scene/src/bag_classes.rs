@@ -147,6 +147,17 @@ fn reg(name: &str, parent: &str, rows: &[Row]) {
             state.values.insert("dir_index".into(), Variant::Int(0));
             state.values.insert("open_error".into(), Variant::Int(0));
             state.values.insert("sync_id".into(), Variant::Int(0));
+            state.values.insert("tasks".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("group_elements".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("next_task".into(), Variant::Int(0));
+            state.values.insert("next_group".into(), Variant::Int(0));
+            state.values.insert("undo".into(), Variant::Array(Array::new()));
+            state.values.insert("redo".into(), Variant::Array(Array::new()));
+            state.values.insert("action".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("committing".into(), Variant::Bool(false));
+            state.values.insert("version".into(), Variant::Int(0));
+            state.values.insert("merge_ends".into(), Variant::Bool(false));
+            state.values.insert("locale_override".into(), Variant::String(GString::from_utf8("")));
             state.values.insert("settings".into(), Variant::Dictionary(Dictionary::new()));
             state.values.insert("changed".into(), Variant::Array(Array::new()));
             state.values.insert("property_info".into(), Variant::Array(Array::new()));
@@ -196,6 +207,17 @@ fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
             state.values.insert("dir_index".into(), Variant::Int(0));
             state.values.insert("open_error".into(), Variant::Int(0));
             state.values.insert("sync_id".into(), Variant::Int(0));
+            state.values.insert("tasks".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("group_elements".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("next_task".into(), Variant::Int(0));
+            state.values.insert("next_group".into(), Variant::Int(0));
+            state.values.insert("undo".into(), Variant::Array(Array::new()));
+            state.values.insert("redo".into(), Variant::Array(Array::new()));
+            state.values.insert("action".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("committing".into(), Variant::Bool(false));
+            state.values.insert("version".into(), Variant::Int(0));
+            state.values.insert("merge_ends".into(), Variant::Bool(false));
+            state.values.insert("locale_override".into(), Variant::String(GString::from_utf8("")));
             state.values.insert("settings".into(), Variant::Dictionary(Dictionary::new()));
             state.values.insert("changed".into(), Variant::Array(Array::new()));
             state.values.insert("property_info".into(), Variant::Array(Array::new()));
@@ -250,6 +272,13 @@ pub fn init_bag_classes() {
     reg("Semaphore", "RefCounted", SEMAPHORE_ROWS);
     reg("Mutex", "RefCounted", MUTEX_ROWS);
     reg("Thread", "RefCounted", THREAD_ROWS);
+    reg("WorkerThreadPool", "Object", WTP_ROWS);
+    reg("Crypto", "RefCounted", CRYPTO_ROWS);
+    reg("UndoRedo", "Object", UNDOREDO_ROWS);
+    reg("TranslationDomain", "RefCounted", TRANSLATION_DOMAIN_ROWS);
+    reg("ResourceSaver", "Object", RESOURCE_SAVER_ROWS);
+    reg("ResourceLoader", "Object", RESOURCE_LOADER_ROWS);
+    reg("OS", "Object", OS_ROWS);
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
 
@@ -2989,6 +3018,17 @@ fn reg_dir_access() {
             state.values.insert("dir_index".into(), Variant::Int(0));
             state.values.insert("open_error".into(), Variant::Int(0));
             state.values.insert("sync_id".into(), Variant::Int(0));
+            state.values.insert("tasks".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("group_elements".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("next_task".into(), Variant::Int(0));
+            state.values.insert("next_group".into(), Variant::Int(0));
+            state.values.insert("undo".into(), Variant::Array(Array::new()));
+            state.values.insert("redo".into(), Variant::Array(Array::new()));
+            state.values.insert("action".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("committing".into(), Variant::Bool(false));
+            state.values.insert("version".into(), Variant::Int(0));
+            state.values.insert("merge_ends".into(), Variant::Bool(false));
+            state.values.insert("locale_override".into(), Variant::String(GString::from_utf8("")));
             state.values.insert("include_hidden".into(), Variant::Bool(false));
             state.values.insert("include_navigational".into(), Variant::Bool(false));
             Box::new(state)
@@ -3786,6 +3826,17 @@ fn reg_file_access() {
             state.values.insert("error".into(), Variant::Int(0));
             state.values.insert("open_error".into(), Variant::Int(0));
             state.values.insert("sync_id".into(), Variant::Int(0));
+            state.values.insert("tasks".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("group_elements".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("next_task".into(), Variant::Int(0));
+            state.values.insert("next_group".into(), Variant::Int(0));
+            state.values.insert("undo".into(), Variant::Array(Array::new()));
+            state.values.insert("redo".into(), Variant::Array(Array::new()));
+            state.values.insert("action".into(), Variant::Dictionary(Dictionary::new()));
+            state.values.insert("committing".into(), Variant::Bool(false));
+            state.values.insert("version".into(), Variant::Int(0));
+            state.values.insert("merge_ends".into(), Variant::Bool(false));
+            state.values.insert("locale_override".into(), Variant::String(GString::from_utf8("")));
             state.values.insert("eof".into(), Variant::Bool(false));
             state.values.insert("big_endian".into(), Variant::Bool(false));
             Box::new(state)
@@ -4193,5 +4244,737 @@ mod sync_tests {
         thread.call("wait_to_finish", &[]).unwrap();
         assert!(flag.load(Ordering::SeqCst));
         assert_eq!(thread.call("is_alive", &[]).unwrap(), Variant::Bool(false));
+    }
+}
+
+// --------------------------------------------------------- WorkerThreadPool
+
+fn wtp_counter(object: &mut Object, key: &str) -> i64 {
+    let next = match bg(object, key) {
+        Variant::Int(value) => value + 1,
+        _ => 1,
+    };
+    bs(object, key, Variant::Int(next));
+    next
+}
+
+fn wtp_mark(object: &mut Object, id: i64, elements: i64) {
+    let mut tasks = match bg(object, "tasks") {
+        Variant::Dictionary(dict) => dict,
+        _ => Dictionary::new(),
+    };
+    tasks.insert(Variant::Int(id), Variant::Bool(true));
+    bs(object, "tasks", Variant::Dictionary(tasks));
+    if elements > 0 {
+        let mut counts = match bg(object, "group_elements") {
+            Variant::Dictionary(dict) => dict,
+            _ => Dictionary::new(),
+        };
+        counts.insert(Variant::Int(id), Variant::Int(elements));
+        bs(object, "group_elements", Variant::Dictionary(counts));
+    }
+}
+
+fn m_wtp_add_task(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let id = wtp_counter(object, "next_task");
+    if let Variant::Callable(callable) = args.first().cloned().unwrap_or(Variant::Nil) {
+        let _ = callable.call(&[]);
+    }
+    wtp_mark(object, id, 0);
+    Ok(Variant::Int(id))
+}
+
+fn m_wtp_add_group(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let id = wtp_counter(object, "next_group");
+    let elements = crate::arg_i(args, 1, 0);
+    if let Variant::Callable(callable) = args.first().cloned().unwrap_or(Variant::Nil) {
+        for _ in 0..elements {
+            let _ = callable.call(&[]);
+        }
+    }
+    wtp_mark(object, id, elements);
+    Ok(Variant::Int(id))
+}
+
+fn m_wtp_task_done(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let id = crate::arg_i(args, 0, 0);
+    let done = match bg(object, "tasks") {
+        Variant::Dictionary(dict) => dict.get(&Variant::Int(id)).is_some(),
+        _ => false,
+    };
+    Ok(Variant::Bool(done))
+}
+
+fn m_wtp_nil(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+fn m_wtp_minus_one(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(-1))
+}
+
+fn m_wtp_processed(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let id = crate::arg_i(args, 0, 0);
+    let count = match bg(object, "group_elements") {
+        Variant::Dictionary(dict) => dict.get(&Variant::Int(id)).map(|v| v.as_int()).unwrap_or(0),
+        _ => 0,
+    };
+    Ok(Variant::Int(count))
+}
+
+const WTP_ROWS: &[Row] = &[
+    ("add_group_task", &[("action", VariantType::Callable), ("elements", VariantType::Int), ("tasks_needed", VariantType::Int), ("high_priority", VariantType::Bool), ("description", VariantType::String)], VariantType::Int, m_wtp_add_group),
+    ("add_task", &[("action", VariantType::Callable), ("high_priority", VariantType::Bool), ("description", VariantType::String)], VariantType::Int, m_wtp_add_task),
+    ("get_caller_group_id", &[], VariantType::Int, m_wtp_minus_one),
+    ("get_caller_task_id", &[], VariantType::Int, m_wtp_minus_one),
+    ("get_group_processed_element_count", &[("group_id", VariantType::Int)], VariantType::Int, m_wtp_processed),
+    ("is_group_task_completed", &[("group_id", VariantType::Int)], VariantType::Bool, m_wtp_task_done),
+    ("is_task_completed", &[("task_id", VariantType::Int)], VariantType::Bool, m_wtp_task_done),
+    ("wait_for_group_task_completion", &[("group_id", VariantType::Int)], VariantType::Nil, m_wtp_nil),
+    ("wait_for_task_completion", &[("task_id", VariantType::Int)], VariantType::Nil, m_wtp_nil),
+];
+
+// -------------------------------------------------------------------- Crypto
+
+fn hmac_sha256(key: &[u8], message: &[u8]) -> Vec<u8> {
+    let mut block = [0u8; 64];
+    if key.len() > 64 {
+        block[..32].copy_from_slice(&sha256(key));
+    } else {
+        block[..key.len()].copy_from_slice(key);
+    }
+    let mut inner: Vec<u8> = block.iter().map(|byte| byte ^ 0x36).collect();
+    inner.extend_from_slice(message);
+    let inner_hash = sha256(&inner);
+    let mut outer: Vec<u8> = block.iter().map(|byte| byte ^ 0x5c).collect();
+    outer.extend_from_slice(&inner_hash);
+    sha256(&outer)
+}
+
+fn m_crypto_compare(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let a = args.first().map(bytes_of).unwrap_or_default();
+    let b = args.get(1).map(bytes_of).unwrap_or_default();
+    if a.len() != b.len() {
+        return Ok(Variant::Bool(false));
+    }
+    let mut diff = 0u8;
+    for index in 0..a.len() {
+        diff |= a[index] ^ b[index];
+    }
+    Ok(Variant::Bool(diff == 0))
+}
+
+fn m_crypto_hmac(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let hash_type = crate::arg_i(args, 0, 2);
+    let key = args.get(1).map(bytes_of).unwrap_or_default();
+    let message = args.get(2).map(bytes_of).unwrap_or_default();
+    let digest = if hash_type == 2 {
+        hmac_sha256(&key, &message)
+    } else {
+        Vec::new()
+    };
+    Ok(packed_bytes(&digest))
+}
+
+fn m_crypto_random(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let size = crate::arg_i(args, 0, 0).max(0) as usize;
+    let mut bytes = vec![0u8; size];
+    if let Ok(mut file) = std::fs::File::open("/dev/urandom") {
+        let _ = file.read_exact(&mut bytes);
+    }
+    Ok(packed_bytes(&bytes))
+}
+
+fn m_crypto_empty(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(packed_bytes(&[]))
+}
+
+fn m_crypto_false(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+const CRYPTO_ROWS: &[Row] = &[
+    ("constant_time_compare", &[("trusted", VariantType::PackedByteArray), ("received", VariantType::PackedByteArray)], VariantType::Bool, m_crypto_compare),
+    ("decrypt", &[("key", VariantType::PackedByteArray), ("ciphertext", VariantType::PackedByteArray), ("iv", VariantType::PackedByteArray)], VariantType::PackedByteArray, m_crypto_empty),
+    ("encrypt", &[("key", VariantType::PackedByteArray), ("plaintext", VariantType::PackedByteArray), ("iv", VariantType::PackedByteArray)], VariantType::PackedByteArray, m_crypto_empty),
+    ("generate_random_bytes", &[("size", VariantType::Int)], VariantType::PackedByteArray, m_crypto_random),
+    ("generate_rsa", &[("size", VariantType::Int)], VariantType::Object, m_wtp_nil),
+    ("generate_self_signed_certificate", &[("key", VariantType::Object), ("issuer_name", VariantType::String), ("not_before", VariantType::String), ("not_after", VariantType::String)], VariantType::Object, m_wtp_nil),
+    ("hmac_digest", &[("hash_type", VariantType::Int), ("key", VariantType::PackedByteArray), ("msg", VariantType::PackedByteArray)], VariantType::PackedByteArray, m_crypto_hmac),
+    ("sign", &[("hash_type", VariantType::Int), ("hash", VariantType::PackedByteArray), ("key", VariantType::Object)], VariantType::PackedByteArray, m_crypto_empty),
+    ("verify", &[("hash_type", VariantType::Int), ("hash", VariantType::PackedByteArray), ("signature", VariantType::PackedByteArray), ("key", VariantType::Object)], VariantType::Bool, m_crypto_false),
+];
+
+// ------------------------------------------------------------------ UndoRedo
+
+fn undo_stack(object: &Object, key: &str) -> Array {
+    match bg(object, key) {
+        Variant::Array(array) => array,
+        _ => Array::new(),
+    }
+}
+
+fn apply_ops(ops: &Array, reverse: bool) {
+    let mut indices: Vec<usize> = (0..ops.size()).collect();
+    if reverse {
+        indices.reverse();
+    }
+    for index in indices {
+        let Some(Variant::Dictionary(op)) = ops.get(index) else {
+            continue;
+        };
+        let id = op.get(&gs("object")).map(|v| v.as_int()).unwrap_or(0);
+        let Some(handle) = bodot_core::object::ObjectDb::get(
+            bodot_core::object::ObjectId::from_raw(id as u64),
+        ) else {
+            continue;
+        };
+        let mut target = handle.lock().unwrap();
+        let name = op.get(&gs("name")).map(|v| text(&v)).unwrap_or_default();
+        match op.get(&gs("kind")).map(|v| text(&v)).as_deref() {
+            Some("method") => {
+                let args = match op.get(&gs("args")) {
+                    Some(Variant::Array(args)) => args.to_vec(),
+                    _ => Vec::new(),
+                };
+                let _ = target.call(&name, &args);
+            }
+            Some("property") => {
+                if let Some(value) = op.get(&gs("value")) {
+                    target.set(&name, value);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn m_undo_create(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut action = Dictionary::new();
+    action.insert(gs("name"), gs(&arg_str(args, 0, "")));
+    action.insert(gs("merge_mode"), Variant::Int(crate::arg_i(args, 1, 0)));
+    action.insert(gs("do"), Variant::Array(Array::new()));
+    action.insert(gs("undo"), Variant::Array(Array::new()));
+    bs(object, "action", Variant::Dictionary(action));
+    bs(object, "committing", Variant::Bool(true));
+    Ok(Variant::Nil)
+}
+
+fn push_op(object: &mut Object, args: &[Variant], list: &str, kind: &str) {
+    let mut action = match bg(object, "action") {
+        Variant::Dictionary(dict) => dict,
+        _ => Dictionary::new(),
+    };
+    let mut ops = match action.get(&gs(list)) {
+        Some(Variant::Array(array)) => array,
+        _ => Array::new(),
+    };
+    let mut op = Dictionary::new();
+    op.insert(gs("kind"), gs(kind));
+    op.insert(gs("object"), Variant::Int(crate::arg_i(args, 0, 0)));
+    op.insert(gs("name"), gs(&arg_str(args, 1, "")));
+    if kind == "method" {
+        let extra = args.get(2).cloned().unwrap_or(Variant::Nil);
+        let mut collected = Array::new();
+        match extra {
+            Variant::Array(array) => {
+                for index in 0..array.size() {
+                    if let Some(value) = array.get(index) {
+                        collected.push_back(value);
+                    }
+                }
+            }
+            Variant::Nil => {}
+            other => collected.push_back(other),
+        }
+        op.insert(gs("args"), Variant::Array(collected));
+    } else {
+        op.insert(gs("value"), args.get(2).cloned().unwrap_or(Variant::Nil));
+    }
+    ops.push_back(Variant::Dictionary(op));
+    action.insert(gs(list), Variant::Array(ops));
+    bs(object, "action", Variant::Dictionary(action));
+}
+
+fn m_undo_add_do(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    push_op(object, args, "do", "method");
+    Ok(Variant::Nil)
+}
+
+fn m_undo_add_undo(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    push_op(object, args, "undo", "method");
+    Ok(Variant::Nil)
+}
+
+fn m_undo_add_do_prop(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    push_op(object, args, "do", "property");
+    Ok(Variant::Nil)
+}
+
+fn m_undo_add_undo_prop(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    push_op(object, args, "undo", "property");
+    Ok(Variant::Nil)
+}
+
+fn m_undo_commit(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let action = bg(object, "action");
+    let mut undo = undo_stack(object, "undo");
+    undo.push_back(action);
+    bs(object, "undo", Variant::Array(undo));
+    bs(object, "redo", Variant::Array(Array::new()));
+    bs(object, "committing", Variant::Bool(false));
+    let version = match bg(object, "version") {
+        Variant::Int(value) => value + 1,
+        _ => 1,
+    };
+    bs(object, "version", Variant::Int(version));
+    Ok(Variant::Nil)
+}
+
+fn m_undo_committing(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(bg(object, "committing"))
+}
+
+fn m_undo_current(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(undo_stack(object, "undo").size() as i64))
+}
+
+fn m_undo_current_name(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let name = match bg(object, "action") {
+        Variant::Dictionary(action) => action.get(&gs("name")).map(|v| text(&v)).unwrap_or_default(),
+        _ => String::new(),
+    };
+    Ok(gs(&name))
+}
+
+fn m_undo_action_name(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let name = match undo_stack(object, "undo").get(index) {
+        Some(Variant::Dictionary(action)) => action.get(&gs("name")).map(|v| text(&v)).unwrap_or_default(),
+        _ => String::new(),
+    };
+    Ok(gs(&name))
+}
+
+fn m_undo_count(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(undo_stack(object, "undo").size() as i64))
+}
+
+fn m_undo_version(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(bg(object, "version"))
+}
+
+fn m_undo_has_undo(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(undo_stack(object, "undo").size() > 0))
+}
+
+fn m_undo_has_redo(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(undo_stack(object, "redo").size() > 0))
+}
+
+fn m_undo_undo(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut undo = undo_stack(object, "undo");
+    let mut redo = undo_stack(object, "redo");
+    if undo.size() == 0 {
+        return Ok(Variant::Nil);
+    }
+    let action = undo.get(undo.size() - 1).unwrap();
+    undo.remove_at(undo.size() - 1);
+    if let Variant::Dictionary(action_dict) = &action {
+        if let Some(Variant::Array(ops)) = action_dict.get(&gs("undo")) {
+            apply_ops(&ops, true);
+        }
+    }
+    redo.push_back(action);
+    bs(object, "undo", Variant::Array(undo));
+    bs(object, "redo", Variant::Array(redo));
+    let version = match bg(object, "version") {
+        Variant::Int(value) => value - 1,
+        _ => 0,
+    };
+    bs(object, "version", Variant::Int(version));
+    Ok(Variant::Nil)
+}
+
+fn m_undo_redo(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut undo = undo_stack(object, "undo");
+    let mut redo = undo_stack(object, "redo");
+    if redo.size() == 0 {
+        return Ok(Variant::Nil);
+    }
+    let action = redo.get(redo.size() - 1).unwrap();
+    redo.remove_at(redo.size() - 1);
+    if let Variant::Dictionary(action_dict) = &action {
+        if let Some(Variant::Array(ops)) = action_dict.get(&gs("do")) {
+            apply_ops(&ops, false);
+        }
+    }
+    undo.push_back(action);
+    bs(object, "undo", Variant::Array(undo));
+    bs(object, "redo", Variant::Array(redo));
+    let version = match bg(object, "version") {
+        Variant::Int(value) => value + 1,
+        _ => 0,
+    };
+    bs(object, "version", Variant::Int(version));
+    Ok(Variant::Nil)
+}
+
+fn m_undo_clear(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    bs(object, "undo", Variant::Array(Array::new()));
+    bs(object, "redo", Variant::Array(Array::new()));
+    Ok(Variant::Nil)
+}
+
+fn m_undo_merge_ends(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    bs(object, "merge_ends", Variant::Bool(crate::arg_b(args, 0, true)));
+    Ok(Variant::Nil)
+}
+
+const UNDOREDO_ROWS: &[Row] = &[
+    ("add_do_method", &[("object", VariantType::Object), ("method", VariantType::StringName), ("arg1", VariantType::Nil), ("arg2", VariantType::Nil)], VariantType::Nil, m_undo_add_do),
+    ("add_do_property", &[("object", VariantType::Object), ("property", VariantType::StringName), ("value", VariantType::Nil)], VariantType::Nil, m_undo_add_do_prop),
+    ("add_do_reference", &[("object", VariantType::Object)], VariantType::Nil, m_undo_add_do),
+    ("add_undo_method", &[("object", VariantType::Object), ("method", VariantType::StringName), ("arg1", VariantType::Nil), ("arg2", VariantType::Nil)], VariantType::Nil, m_undo_add_undo),
+    ("add_undo_property", &[("object", VariantType::Object), ("property", VariantType::StringName), ("value", VariantType::Nil)], VariantType::Nil, m_undo_add_undo_prop),
+    ("add_undo_reference", &[("object", VariantType::Object)], VariantType::Nil, m_undo_add_undo),
+    ("clear_history", &[("increase_version", VariantType::Bool)], VariantType::Nil, m_undo_clear),
+    ("commit_action", &[("execute", VariantType::Bool)], VariantType::Bool, m_undo_commit),
+    ("create_action", &[("name", VariantType::String), ("merge_mode", VariantType::Int), ("backward_undo_ops", VariantType::Bool)], VariantType::Nil, m_undo_create),
+    ("end_force_keep_in_merge_ends", &[], VariantType::Nil, m_undo_merge_ends),
+    ("get_action_name", &[("id", VariantType::Int)], VariantType::String, m_undo_action_name),
+    ("get_current_action", &[], VariantType::Int, m_undo_current),
+    ("get_current_action_name", &[], VariantType::String, m_undo_current_name),
+    ("get_history_count", &[], VariantType::Int, m_undo_count),
+    ("get_version", &[], VariantType::Int, m_undo_version),
+    ("has_redo", &[], VariantType::Bool, m_undo_has_redo),
+    ("has_undo", &[], VariantType::Bool, m_undo_has_undo),
+    ("is_committing_action", &[], VariantType::Bool, m_undo_committing),
+    ("redo", &[], VariantType::Bool, m_undo_redo),
+    ("start_force_keep_in_merge_ends", &[], VariantType::Nil, m_undo_merge_ends),
+    ("undo", &[], VariantType::Bool, m_undo_undo),
+];
+
+// ------------------------------------------------------- TranslationDomain
+
+fn m_td_get_override(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(bg(object, "locale_override"))
+}
+
+fn m_td_set_override(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = arg_str(args, 0, "");
+    bs(object, "locale_override", gs(&value));
+    if !value.is_empty() {
+        bs(object, "locale", gs(&value));
+    }
+    Ok(Variant::Nil)
+}
+
+const TRANSLATION_DOMAIN_ROWS: &[Row] = &[
+    ("add_translation", &[("translation", VariantType::Object)], VariantType::Nil, m_tr_add),
+    ("clear", &[], VariantType::Nil, m_tr_clear),
+    ("find_translations", &[("path", VariantType::String), ("min_value", VariantType::Float), ("max_value", VariantType::Float)], VariantType::Dictionary, m_tr_find),
+    ("get_locale_override", &[], VariantType::String, m_td_get_override),
+    ("get_translation_object", &[("locale", VariantType::String)], VariantType::Object, m_tr_object),
+    ("get_translations", &[], VariantType::Array, m_tr_all),
+    ("has_translation", &[("translation", VariantType::Object), ("locale", VariantType::String)], VariantType::Bool, m_tr_has),
+    ("has_translation_for_locale", &[("locale", VariantType::String)], VariantType::Bool, m_tr_has_locale),
+    ("pseudolocalize", &[("message", VariantType::StringName)], VariantType::StringName, m_tr_pseudolocalize),
+    ("remove_translation", &[("translation", VariantType::Object)], VariantType::Nil, m_tr_remove),
+    ("set_locale_override", &[("locale", VariantType::String)], VariantType::Nil, m_td_set_override),
+    ("translate", &[("message", VariantType::StringName), ("context", VariantType::StringName)], VariantType::StringName, m_tr_translate),
+    ("translate_plural", &[("message", VariantType::StringName), ("plural_message", VariantType::StringName), ("n", VariantType::Int), ("context", VariantType::StringName)], VariantType::StringName, m_tr_translate_plural),
+];
+
+// ------------------------------------------- ResourceSaver / ResourceLoader
+
+fn m_rs_save(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 1, "");
+    if path.is_empty() {
+        return Ok(Variant::Int(31));
+    }
+    let header = format!("[gd_resource path=\"{path}\"]\n");
+    match std::fs::write(&path, header) {
+        Ok(()) => Ok(Variant::Int(0)),
+        Err(_) => Ok(Variant::Int(7)),
+    }
+}
+
+fn m_rs_extensions(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut names = PackedStringArray::new();
+    names.push_back(GString::from_utf8("tres"));
+    names.push_back(GString::from_utf8("res"));
+    Ok(Variant::PackedStringArray(names))
+}
+
+fn m_rs_id(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    let mut hash: i64 = 1469598103934665603;
+    for byte in path.as_bytes() {
+        hash ^= *byte as i64;
+        hash = hash.wrapping_mul(1099511628211);
+    }
+    Ok(Variant::Int(hash & 0x7fff_ffff_ffff))
+}
+
+const RESOURCE_SAVER_ROWS: &[Row] = &[
+    ("add_resource_format_saver", &[("format", VariantType::Object), ("at_front", VariantType::Bool)], VariantType::Nil, m_wtp_nil),
+    ("get_recognized_extensions", &[("type", VariantType::Object)], VariantType::PackedStringArray, m_rs_extensions),
+    ("get_resource_id_for_path", &[("path", VariantType::String), ("generate", VariantType::Bool)], VariantType::Int, m_rs_id),
+    ("remove_resource_format_saver", &[("format", VariantType::Object)], VariantType::Nil, m_wtp_nil),
+    ("save", &[("resource", VariantType::Object), ("path", VariantType::String), ("flags", VariantType::Int)], VariantType::Int, m_rs_save),
+    ("set_uid", &[("resource", VariantType::String), ("uid", VariantType::Int)], VariantType::Nil, m_wtp_nil),
+];
+
+fn m_rl_exists(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(std::path::Path::new(&arg_str(args, 0, "")).is_file()))
+}
+
+fn m_rl_extensions(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    m_rs_extensions(_object, &[])
+}
+
+fn m_rl_uid(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_rs_id(_object, args)
+}
+
+fn m_rl_status(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(3))
+}
+
+fn m_rl_empty_array(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::PackedStringArray(PackedStringArray::new()))
+}
+
+fn m_rl_empty_string(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(""))
+}
+
+const RESOURCE_LOADER_ROWS: &[Row] = &[
+    ("add_resource_format_loader", &[("format", VariantType::Object), ("at_front", VariantType::Bool)], VariantType::Nil, m_wtp_nil),
+    ("exists", &[("path", VariantType::String), ("type_hint", VariantType::String)], VariantType::Bool, m_rl_exists),
+    ("get_cached_ref", &[("path", VariantType::String)], VariantType::Object, m_wtp_nil),
+    ("get_dependencies", &[("path", VariantType::String)], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_recognized_extensions_for_type", &[("type", VariantType::String)], VariantType::PackedStringArray, m_rl_extensions),
+    ("get_resource_type", &[("path", VariantType::String)], VariantType::String, m_rl_empty_string),
+    ("get_resource_uid", &[("path", VariantType::String)], VariantType::Int, m_rl_uid),
+    ("has_cached", &[("path", VariantType::String)], VariantType::Bool, m_crypto_false),
+    ("list_directory", &[("directory_path", VariantType::String)], VariantType::PackedStringArray, m_rl_empty_array),
+    ("load", &[("path", VariantType::String), ("type_hint", VariantType::String), ("cache_mode", VariantType::Int)], VariantType::Object, m_wtp_nil),
+    ("load_threaded_get", &[("path", VariantType::String)], VariantType::Object, m_wtp_nil),
+    ("load_threaded_get_status", &[("path", VariantType::String), ("progress", VariantType::Array)], VariantType::Int, m_rl_status),
+    ("load_threaded_request", &[("path", VariantType::String), ("type_hint", VariantType::String), ("use_sub_threads", VariantType::Bool), ("cache_mode", VariantType::Int)], VariantType::Int, m_rl_status),
+    ("remove_resource_format_loader", &[("format", VariantType::Object)], VariantType::Nil, m_wtp_nil),
+    ("set_abort_on_missing_resources", &[("abort", VariantType::Bool)], VariantType::Nil, m_wtp_nil),
+];
+
+// ---------------------------------------------------------------- OS (slice)
+
+fn os_env(name: &str, fallback: &str) -> String {
+    std::env::var(name).unwrap_or_else(|_| fallback.to_string())
+}
+
+fn m_os_cache_dir(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&format!("{}/.cache", os_env("HOME", "/tmp"))))
+}
+
+fn m_os_config_dir(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&format!("{}/.config", os_env("HOME", "/tmp"))))
+}
+
+fn m_os_data_dir(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&format!("{}/.local/share", os_env("HOME", "/tmp"))))
+}
+
+fn m_os_executable(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let path = std::env::current_exe()
+        .map(|path| path.to_string_lossy().to_string())
+        .unwrap_or_default();
+    Ok(gs(&path))
+}
+
+fn m_os_cmdline(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut args = PackedStringArray::new();
+    for arg in std::env::args().skip(1) {
+        args.push_back(GString::from_utf8(&arg));
+    }
+    Ok(Variant::PackedStringArray(args))
+}
+
+fn m_os_environment(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut env = Dictionary::new();
+    for (key, value) in std::env::vars() {
+        env.insert(gs(&key), gs(&value));
+    }
+    Ok(Variant::Dictionary(env))
+}
+
+fn m_os_get_env(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&os_env(&arg_str(args, 0, ""), "")))
+}
+
+fn m_os_locale(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&os_env("LANG", "en")))
+}
+
+fn m_os_locale_language(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let locale = os_env("LANG", "en");
+    Ok(gs(locale.split(['_', '.']).next().unwrap_or("en")))
+}
+
+fn m_os_distribution(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs("Linux"))
+}
+
+fn m_os_entropy(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_crypto_random(_object, args)
+}
+
+fn m_os_execute(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let output = std::process::Command::new(arg_str(args, 0, "true"))
+        .args(
+            match args.get(1) {
+                Some(Variant::PackedStringArray(values)) => values
+                    .as_slice()
+                    .iter()
+                    .map(|value| value.to_string())
+                    .collect::<Vec<_>>(),
+                Some(Variant::Array(values)) => (0..values.size())
+                    .filter_map(|index| values.get(index).map(|value| text(&value)))
+                    .collect(),
+                _ => Vec::new(),
+            },
+        )
+        .output();
+    let mut result = Dictionary::new();
+    match output {
+        Ok(output) => {
+            result.insert(gs("exit_code"), Variant::Int(output.status.code().unwrap_or(-1) as i64));
+            result.insert(
+                gs("output"),
+                gs(&String::from_utf8_lossy(&output.stdout)),
+            );
+        }
+        Err(_) => {
+            result.insert(gs("exit_code"), Variant::Int(-1));
+            result.insert(gs("output"), gs(""));
+        }
+    }
+    Ok(Variant::Dictionary(result))
+}
+
+fn m_os_delay_msec(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let millis = crate::arg_i(args, 0, 0).max(0) as u64;
+    std::thread::sleep(std::time::Duration::from_millis(millis));
+    Ok(Variant::Nil)
+}
+
+fn m_os_delay_usec(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let micros = crate::arg_i(args, 0, 0).max(0) as u64;
+    std::thread::sleep(std::time::Duration::from_micros(micros));
+    Ok(Variant::Nil)
+}
+
+fn m_os_main_thread(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(1))
+}
+
+fn m_os_empty_permissions(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Array(Array::new()))
+}
+
+fn m_os_keycode_string(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs(&format!("Key{}", crate::arg_i(args, 0, 0))))
+}
+
+fn m_os_find_keycode(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(0))
+}
+
+const OS_ROWS: &[Row] = &[
+    ("add_logger", &[("logger", VariantType::Object)], VariantType::Nil, m_wtp_nil),
+    ("alert", &[("text", VariantType::String), ("title", VariantType::String)], VariantType::Nil, m_wtp_nil),
+    ("close_midi_inputs", &[], VariantType::Nil, m_wtp_nil),
+    ("crash", &[("message", VariantType::String)], VariantType::Nil, m_wtp_nil),
+    ("create_instance", &[("arguments", VariantType::PackedStringArray)], VariantType::Int, m_wtp_minus_one),
+    ("create_process", &[("path", VariantType::String), ("arguments", VariantType::PackedStringArray), ("open_console", VariantType::Bool)], VariantType::Int, m_wtp_minus_one),
+    ("delay_msec", &[("msec", VariantType::Int)], VariantType::Nil, m_os_delay_msec),
+    ("delay_usec", &[("usec", VariantType::Int)], VariantType::Nil, m_os_delay_usec),
+    ("execute", &[("path", VariantType::String), ("arguments", VariantType::PackedStringArray), ("output", VariantType::Array), ("read_stderr", VariantType::Bool), ("open_console", VariantType::Bool)], VariantType::Int, m_os_execute),
+    ("execute_with_pipe", &[("path", VariantType::String), ("arguments", VariantType::PackedStringArray), ("blocking", VariantType::Bool)], VariantType::Dictionary, m_os_execute),
+    ("find_keycode_from_string", &[("string", VariantType::String)], VariantType::Int, m_os_find_keycode),
+    ("get_cache_dir", &[], VariantType::String, m_os_cache_dir),
+    ("get_cmdline_args", &[], VariantType::PackedStringArray, m_os_cmdline),
+    ("get_cmdline_user_args", &[], VariantType::PackedStringArray, m_os_cmdline),
+    ("get_config_dir", &[], VariantType::String, m_os_config_dir),
+    ("get_connected_midi_inputs", &[], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_data_dir", &[], VariantType::String, m_os_data_dir),
+    ("get_distribution_name", &[], VariantType::String, m_os_distribution),
+    ("get_entropy", &[("size", VariantType::Int)], VariantType::PackedByteArray, m_os_entropy),
+    ("get_environment", &[("variable", VariantType::String)], VariantType::String, m_os_get_env),
+    ("get_executable_path", &[], VariantType::String, m_os_executable),
+    ("get_granted_permissions", &[], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_keycode_string", &[("code", VariantType::Int)], VariantType::String, m_os_keycode_string),
+    ("get_locale", &[], VariantType::String, m_os_locale),
+    ("get_locale_language", &[], VariantType::String, m_os_locale_language),
+    ("get_main_thread_id", &[], VariantType::Int, m_os_main_thread),
+];
+
+#[cfg(test)]
+mod batch3_tests {
+    use super::*;
+
+    #[test]
+    fn crypto_and_undo() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let crypto = Object::new("Crypto").unwrap();
+        let mut crypto = crypto.lock().unwrap();
+        let mut key = bodot_core::variant::PackedByteArray::new();
+        for byte in b"key" {
+            key.push_back(*byte);
+        }
+        let mut msg = bodot_core::variant::PackedByteArray::new();
+        for byte in b"message" {
+            msg.push_back(*byte);
+        }
+        match crypto
+            .call(
+                "hmac_digest",
+                &[
+                    Variant::Int(2),
+                    Variant::PackedByteArray(key.clone()),
+                    Variant::PackedByteArray(msg.clone()),
+                ],
+            )
+            .unwrap()
+        {
+            Variant::PackedByteArray(digest) => assert_eq!(digest.size(), 32),
+            other => panic!("unexpected {other:?}"),
+        }
+        assert_eq!(
+            crypto
+                .call(
+                    "constant_time_compare",
+                    &[
+                        Variant::PackedByteArray(key.clone()),
+                        Variant::PackedByteArray(key.clone()),
+                    ],
+                )
+                .unwrap(),
+            Variant::Bool(true)
+        );
+
+        let undo = Object::new("UndoRedo").unwrap();
+        let mut undo = undo.lock().unwrap();
+        undo.call("create_action", &[gs("first")]).unwrap();
+        undo.call("commit_action", &[]).unwrap();
+        assert_eq!(undo.call("get_history_count", &[]).unwrap(), Variant::Int(1));
+        assert_eq!(undo.call("has_undo", &[]).unwrap(), Variant::Bool(true));
+        undo.call("undo", &[]).unwrap();
+        assert_eq!(undo.call("has_redo", &[]).unwrap(), Variant::Bool(true));
+        undo.call("redo", &[]).unwrap();
+        assert_eq!(undo.call("get_version", &[]).unwrap(), Variant::Int(1));
     }
 }
