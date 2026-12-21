@@ -83,7 +83,7 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             per_class_tables.setdefault(class_name, set()).update(
                 PROPERTY_ROW_RE.findall(table)
             )
-        if path.name == "bag_classes.rs":
+        if path.name in ("bag_classes.rs", "scaffold_classes.rs"):
             for class_name, rows_name in BAG_REG_RE.findall(text):
                 entry = registered.setdefault(
                     class_name, {"methods": set(), "properties": set(), "files": set()}

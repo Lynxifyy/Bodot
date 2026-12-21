@@ -299,6 +299,7 @@ pub fn init_bag_classes() {
     reg("Geometry3D", "Object", GEOMETRY3D_ROWS);
     reg("Curve", "Resource", CURVE_ROWS);
     reg("Gradient", "Resource", GRADIENT_ROWS);
+    reg("Curve2D", "Resource", CURVE2D_ROWS);
     scaffold_classes::register_all();
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
@@ -6428,9 +6429,9 @@ fn curve_points(object: &Object) -> Vec<(f64, f64, f64, f64)> {
 }
 
 fn store_curve_points(object: &mut Object, points: &[(f64, f64, f64, f64)]) {
-    let mut array = Array::new();
+    let array = Array::new();
     for (x, y, left, right) in points {
-        let mut point = Dictionary::new();
+        let point = Dictionary::new();
         point.insert(gs("position"), v2(*x, *y));
         point.insert(gs("left_tangent"), Variant::Float(*left));
         point.insert(gs("right_tangent"), Variant::Float(*right));
@@ -6559,17 +6560,6 @@ fn m_curve_mode_get(_object: &mut Object, _args: &[Variant]) -> Result<Variant, 
     Ok(Variant::Int(0))
 }
 
-fn m_curve_point_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = crate::arg_i(args, 0, 0).max(0) as usize;
-    let mut points = curve_points(object);
-    if let Some(point) = points.get_mut(index) {
-        let (x, y) = p2(&args.get(1).cloned().unwrap_or(Variant::Nil));
-        point.0 = x;
-        point.1 = y;
-        store_curve_points(object, &points);
-    }
-    Ok(Variant::Nil)
-}
 
 fn m_curve_tangent_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let index = crate::arg_i(args, 0, 0).max(0) as usize;
@@ -6649,9 +6639,9 @@ fn gradient_points(object: &Object) -> Vec<(f64, Variant)> {
 }
 
 fn store_gradient(object: &mut Object, points: &[(f64, Variant)]) {
-    let mut array = Array::new();
+    let array = Array::new();
     for (offset, color) in points {
-        let mut point = Dictionary::new();
+        let point = Dictionary::new();
         point.insert(gs("offset"), Variant::Float(*offset));
         point.insert(gs("color"), color.clone());
         array.push_back(Variant::Dictionary(point));
@@ -6796,3 +6786,279 @@ const GRADIENT_ROWS: &[Row] = &[
     ("set_color", &[("point", VariantType::Int), ("color", VariantType::Color)], VariantType::Nil, m_gradient_set_color),
     ("set_offset", &[("point", VariantType::Int), ("offset", VariantType::Float)], VariantType::Nil, m_gradient_set_offset),
 ];
+
+// ------------------------------------------------------------- Curve2D/Curve3D
+
+type C2Point = ((f64, f64), (f64, f64), (f64, f64));
+
+fn c2_points(object: &Object) -> Vec<C2Point> {
+    match bg(object, "points") {
+        Variant::Array(array) => (0..array.size())
+            .filter_map(|index| array.get(index))
+            .filter_map(|value| match value {
+                Variant::Dictionary(point) => {
+                    let position = point.get(&gs("position")).map(|v| p2(&v)).unwrap_or((0.0, 0.0));
+                    let inside = point.get(&gs("in")).map(|v| p2(&v)).unwrap_or((0.0, 0.0));
+                    let outside = point.get(&gs("out")).map(|v| p2(&v)).unwrap_or((0.0, 0.0));
+                    Some((position, inside, outside))
+                }
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn store_c2_points(object: &mut Object, points: &[C2Point]) {
+    let array = Array::new();
+    for (position, inside, outside) in points {
+        let point = Dictionary::new();
+        point.insert(gs("position"), v2(position.0, position.1));
+        point.insert(gs("in"), v2(inside.0, inside.1));
+        point.insert(gs("out"), v2(outside.0, outside.1));
+        array.push_back(Variant::Dictionary(point));
+    }
+    bs(object, "points", Variant::Array(array));
+}
+
+fn bezier2(p0: (f64, f64), c0: (f64, f64), c1: (f64, f64), p1: (f64, f64), t: f64) -> (f64, f64) {
+    let u = 1.0 - t;
+    let a = u * u * u;
+    let b = 3.0 * u * u * t;
+    let c = 3.0 * u * t * t;
+    let d = t * t * t;
+    (
+        a * p0.0 + b * c0.0 + c * c1.0 + d * p1.0,
+        a * p0.1 + b * c0.1 + c * c1.1 + d * p1.1,
+    )
+}
+
+fn c2_baked(points: &[C2Point]) -> Vec<(f64, f64)> {
+    let mut baked = Vec::new();
+    if points.is_empty() {
+        return baked;
+    }
+    baked.push(points[0].0);
+    for index in 0..points.len().saturating_sub(1) {
+        let (p0, _, out) = points[index];
+        let (p1, inside, _) = points[index + 1];
+        let c0 = (p0.0 + out.0, p0.1 + out.1);
+        let c1 = (p1.0 + inside.0, p1.1 + inside.1);
+        for step in 1..=8 {
+            baked.push(bezier2(p0, c0, c1, p1, step as f64 / 8.0));
+        }
+    }
+    baked
+}
+
+fn m_c2_add(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut points = c2_points(object);
+    let position = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let inside = p2(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let outside = p2(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    points.push((position, inside, outside));
+    store_c2_points(object, &points);
+    Ok(Variant::Int(points.len() as i64 - 1))
+}
+
+fn m_c2_remove(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let mut points = c2_points(object);
+    if index < points.len() {
+        points.remove(index);
+        store_c2_points(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_c2_clear(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    store_c2_points(object, &[]);
+    Ok(Variant::Nil)
+}
+
+fn m_c2_get(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let field = arg_str(args, 1, "position");
+    let points = c2_points(object);
+    match points.get(index) {
+        Some((position, inside, outside)) => {
+            let value = match field.as_str() {
+                "in" => *inside,
+                "out" => *outside,
+                _ => *position,
+            };
+            Ok(v2(value.0, value.1))
+        }
+        None => Ok(Variant::Nil),
+    }
+}
+
+fn m_c2_set(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let field = arg_str(args, 1, "position");
+    let value = p2(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let mut points = c2_points(object);
+    if let Some(point) = points.get_mut(index) {
+        match field.as_str() {
+            "in" => point.1 = value,
+            "out" => point.2 = value,
+            _ => point.0 = value,
+        }
+        store_c2_points(object, &points);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_c2_baked_points(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(poly_out(&c2_baked(&c2_points(object))))
+}
+
+fn m_c2_baked_length(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let baked = c2_baked(&c2_points(object));
+    let mut length = 0.0;
+    for index in 1..baked.len() {
+        length += ((baked[index].0 - baked[index - 1].0).powi(2)
+            + (baked[index].1 - baked[index - 1].1).powi(2))
+        .sqrt();
+    }
+    Ok(Variant::Float(length))
+}
+
+fn m_c2_closest(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let target = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let baked = c2_baked(&c2_points(object));
+    let mut best = (f64::MAX, (0.0, 0.0));
+    for index in 1..baked.len() {
+        let (x, y) = closest_on_segment(
+            target.0, target.1, baked[index - 1].0, baked[index - 1].1,
+            baked[index].0, baked[index].1, true,
+        );
+        let distance = (target.0 - x).powi(2) + (target.1 - y).powi(2);
+        if distance < best.0 {
+            best = (distance, (x, y));
+        }
+    }
+    if baked.is_empty() {
+        return Ok(Variant::Nil);
+    }
+    Ok(v2(best.1 .0, best.1 .1))
+}
+
+fn m_c2_closest_offset(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let target = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let baked = c2_baked(&c2_points(object));
+    let mut best = (f64::MAX, 0.0);
+    let mut travelled = 0.0;
+    for index in 1..baked.len() {
+        let segment = ((baked[index].0 - baked[index - 1].0).powi(2)
+            + (baked[index].1 - baked[index - 1].1).powi(2))
+        .sqrt();
+        let (x, y) = closest_on_segment(
+            target.0, target.1, baked[index - 1].0, baked[index - 1].1,
+            baked[index].0, baked[index].1, true,
+        );
+        let distance = (target.0 - x).powi(2) + (target.1 - y).powi(2);
+        if distance < best.0 {
+            best = (distance, travelled);
+        }
+        travelled += segment;
+    }
+    Ok(Variant::Float(best.1))
+}
+
+fn m_c2_sample(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 0, 0).max(0) as usize;
+    let t = crate::arg_f(args, 1, 0.0).clamp(0.0, 1.0);
+    let points = c2_points(object);
+    if index + 1 >= points.len() {
+        return Ok(Variant::Nil);
+    }
+    let (p0, _, out) = points[index];
+    let (p1, inside, _) = points[index + 1];
+    let (x, y) = bezier2(
+        p0,
+        (p0.0 + out.0, p0.1 + out.1),
+        (p1.0 + inside.0, p1.1 + inside.1),
+        p1,
+        t,
+    );
+    Ok(v2(x, y))
+}
+
+fn m_c2_sample_baked(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let offset = crate::arg_f(args, 0, 0.0).max(0.0);
+    let baked = c2_baked(&c2_points(object));
+    if baked.is_empty() {
+        return Ok(Variant::Nil);
+    }
+    let mut travelled = 0.0;
+    for index in 1..baked.len() {
+        let segment = ((baked[index].0 - baked[index - 1].0).powi(2)
+            + (baked[index].1 - baked[index - 1].1).powi(2))
+        .sqrt();
+        if travelled + segment >= offset && segment > 1e-12 {
+            let t = (offset - travelled) / segment;
+            return Ok(v2(
+                baked[index - 1].0 + (baked[index].0 - baked[index - 1].0) * t,
+                baked[index - 1].1 + (baked[index].1 - baked[index - 1].1) * t,
+            ));
+        }
+        travelled += segment;
+    }
+    let last = baked[baked.len() - 1];
+    Ok(v2(last.0, last.1))
+}
+
+fn m_c2_tessellate(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(poly_out(&c2_baked(&c2_points(object))))
+}
+
+const CURVE2D_ROWS: &[Row] = &[
+    ("add_point", &[("position", VariantType::Vector2), ("in", VariantType::Vector2), ("out", VariantType::Vector2)], VariantType::Int, m_c2_add),
+    ("clear_points", &[], VariantType::Nil, m_c2_clear),
+    ("get_baked_length", &[], VariantType::Float, m_c2_baked_length),
+    ("get_baked_points", &[], VariantType::PackedVector2Array, m_c2_baked_points),
+    ("get_closest_offset", &[("to_point", VariantType::Vector2)], VariantType::Float, m_c2_closest_offset),
+    ("get_closest_point", &[("to_point", VariantType::Vector2)], VariantType::Vector2, m_c2_closest),
+    ("get_point_in", &[("idx", VariantType::Int)], VariantType::Vector2, m_c2_get),
+    ("get_point_out", &[("idx", VariantType::Int)], VariantType::Vector2, m_c2_get),
+    ("get_point_position", &[("idx", VariantType::Int)], VariantType::Vector2, m_c2_get),
+    ("remove_point", &[("idx", VariantType::Int)], VariantType::Nil, m_c2_remove),
+    ("sample", &[("idx", VariantType::Int), ("t", VariantType::Float)], VariantType::Vector2, m_c2_sample),
+    ("sample_baked", &[("offset", VariantType::Float), ("cubic", VariantType::Bool)], VariantType::Vector2, m_c2_sample_baked),
+    ("sample_baked_with_rotation", &[("offset", VariantType::Float), ("cubic", VariantType::Bool), ("apply_tilt", VariantType::Bool)], VariantType::Transform2D, m_wtp_nil),
+    ("samplef", &[("fofs", VariantType::Float)], VariantType::Vector2, m_c2_sample_baked),
+    ("set_point_in", &[("idx", VariantType::Int), ("position", VariantType::Vector2)], VariantType::Nil, m_c2_set),
+    ("set_point_out", &[("idx", VariantType::Int), ("position", VariantType::Vector2)], VariantType::Nil, m_c2_set),
+    ("set_point_position", &[("idx", VariantType::Int), ("position", VariantType::Vector2)], VariantType::Nil, m_c2_set),
+    ("tessellate", &[("max_stages", VariantType::Int), ("tolerance_degrees", VariantType::Float)], VariantType::PackedVector2Array, m_c2_tessellate),
+    ("tessellate_even_length", &[("max_stages", VariantType::Int), ("tolerance_length", VariantType::Float)], VariantType::PackedVector2Array, m_c2_tessellate),
+];
+
+#[cfg(test)]
+mod curve2d_tests {
+    use super::*;
+
+    #[test]
+    fn straight_curve_length_and_sample() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let curve = Object::new("Curve2D").unwrap();
+        let mut curve = curve.lock().unwrap();
+        curve.call("add_point", &[v2(0.0, 0.0)]).unwrap();
+        curve.call("add_point", &[v2(4.0, 0.0)]).unwrap();
+        match curve.call("get_baked_length", &[]).unwrap() {
+            Variant::Float(length) => assert!((length - 4.0).abs() < 1e-6, "length {length}"),
+            other => panic!("unexpected {other:?}"),
+        }
+        match curve.call("sample_baked", &[Variant::Float(2.0)]).unwrap() {
+            Variant::Vector2(point) => assert!((point.x as f64 - 2.0).abs() < 1e-6),
+            other => panic!("unexpected {other:?}"),
+        }
+        match curve.call("get_closest_point", &[v2(1.0, 5.0)]).unwrap() {
+            Variant::Vector2(point) => assert!((point.y as f64).abs() < 1e-6),
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+}
