@@ -9720,6 +9720,94 @@ const SCAFFOLD_858_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_859_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_860_ROWS: &[Row] = &[
+];
+const SCAFFOLD_861_ROWS: &[Row] = &[
+];
+const SCAFFOLD_862_ROWS: &[Row] = &[
+];
+const SCAFFOLD_863_ROWS: &[Row] = &[
+];
+const SCAFFOLD_864_ROWS: &[Row] = &[
+];
+const SCAFFOLD_865_ROWS: &[Row] = &[
+];
+const SCAFFOLD_866_ROWS: &[Row] = &[
+];
+const SCAFFOLD_867_ROWS: &[Row] = &[
+];
+const SCAFFOLD_868_ROWS: &[Row] = &[
+];
+const SCAFFOLD_869_ROWS: &[Row] = &[
+];
+const SCAFFOLD_870_ROWS: &[Row] = &[
+];
+const SCAFFOLD_871_ROWS: &[Row] = &[
+];
+const SCAFFOLD_872_ROWS: &[Row] = &[
+];
+const SCAFFOLD_873_ROWS: &[Row] = &[
+];
+const SCAFFOLD_874_ROWS: &[Row] = &[
+];
+const SCAFFOLD_875_ROWS: &[Row] = &[
+];
+const SCAFFOLD_876_ROWS: &[Row] = &[
+];
+const SCAFFOLD_877_ROWS: &[Row] = &[
+];
+const SCAFFOLD_878_ROWS: &[Row] = &[
+];
+const SCAFFOLD_879_ROWS: &[Row] = &[
+];
+const SCAFFOLD_880_ROWS: &[Row] = &[
+];
+const SCAFFOLD_881_ROWS: &[Row] = &[
+    ("allocate", &[], VariantType::Nil, nil_stub),
+    ("get_bounds", &[], VariantType::Nil, nil_stub),
+    ("get_data_cells", &[], VariantType::Nil, nil_stub),
+    ("get_level_counts", &[], VariantType::Nil, nil_stub),
+    ("get_octree_cells", &[], VariantType::Nil, nil_stub),
+    ("get_octree_size", &[], VariantType::Nil, nil_stub),
+    ("get_to_cell_xform", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_882_ROWS: &[Row] = &[
+    ("get_ref", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_883_ROWS: &[Row] = &[
+    ("close", &[], VariantType::Nil, nil_stub),
+    ("get_buffered_amount", &[], VariantType::Nil, nil_stub),
+    ("get_id", &[], VariantType::Nil, nil_stub),
+    ("get_label", &[], VariantType::Nil, nil_stub),
+    ("get_max_packet_life_time", &[], VariantType::Nil, nil_stub),
+    ("get_max_retransmits", &[], VariantType::Nil, nil_stub),
+    ("get_protocol", &[], VariantType::Nil, nil_stub),
+    ("get_ready_state", &[], VariantType::Nil, nil_stub),
+    ("is_negotiated", &[], VariantType::Nil, nil_stub),
+    ("is_ordered", &[], VariantType::Nil, nil_stub),
+    ("poll", &[], VariantType::Nil, nil_stub),
+    ("was_string_packet", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_884_ROWS: &[Row] = &[
+    ("_close", &[], VariantType::Nil, nil_stub),
+    ("_get_available_packet_count", &[], VariantType::Nil, nil_stub),
+    ("_get_buffered_amount", &[], VariantType::Nil, nil_stub),
+    ("_get_id", &[], VariantType::Nil, nil_stub),
+    ("_get_label", &[], VariantType::Nil, nil_stub),
+    ("_get_max_packet_life_time", &[], VariantType::Nil, nil_stub),
+    ("_get_max_packet_size", &[], VariantType::Nil, nil_stub),
+    ("_get_max_retransmits", &[], VariantType::Nil, nil_stub),
+    ("_get_packet", &[], VariantType::Nil, nil_stub),
+    ("_get_protocol", &[], VariantType::Nil, nil_stub),
+    ("_get_ready_state", &[], VariantType::Nil, nil_stub),
+    ("_get_write_mode", &[], VariantType::Nil, nil_stub),
+    ("_is_negotiated", &[], VariantType::Nil, nil_stub),
+    ("_is_ordered", &[], VariantType::Nil, nil_stub),
+    ("_poll", &[], VariantType::Nil, nil_stub),
+    ("_put_packet", &[], VariantType::Nil, nil_stub),
+    ("_set_write_mode", &[], VariantType::Nil, nil_stub),
+    ("_was_string_packet", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -10582,4 +10670,29 @@ pub(crate) fn register_all() {
     reg("VisualShaderNodeUIntConstant", "Object", SCAFFOLD_857_ROWS);
     reg("VisualShaderNodeUIntFunc", "Object", SCAFFOLD_858_ROWS);
     reg("VisualShaderNodeUIntOp", "Object", SCAFFOLD_859_ROWS);
+    reg("VisualShaderNodeUIntParameter", "Object", SCAFFOLD_860_ROWS);
+    reg("VisualShaderNodeUVFunc", "Object", SCAFFOLD_861_ROWS);
+    reg("VisualShaderNodeUVPolarCoord", "Object", SCAFFOLD_862_ROWS);
+    reg("VisualShaderNodeVarying", "Object", SCAFFOLD_863_ROWS);
+    reg("VisualShaderNodeVaryingGetter", "Object", SCAFFOLD_864_ROWS);
+    reg("VisualShaderNodeVaryingSetter", "Object", SCAFFOLD_865_ROWS);
+    reg("VisualShaderNodeVec2Constant", "Object", SCAFFOLD_866_ROWS);
+    reg("VisualShaderNodeVec2Parameter", "Object", SCAFFOLD_867_ROWS);
+    reg("VisualShaderNodeVec3Constant", "Object", SCAFFOLD_868_ROWS);
+    reg("VisualShaderNodeVec3Parameter", "Object", SCAFFOLD_869_ROWS);
+    reg("VisualShaderNodeVec4Constant", "Object", SCAFFOLD_870_ROWS);
+    reg("VisualShaderNodeVec4Parameter", "Object", SCAFFOLD_871_ROWS);
+    reg("VisualShaderNodeVectorBase", "Object", SCAFFOLD_872_ROWS);
+    reg("VisualShaderNodeVectorCompose", "Object", SCAFFOLD_873_ROWS);
+    reg("VisualShaderNodeVectorDecompose", "Object", SCAFFOLD_874_ROWS);
+    reg("VisualShaderNodeVectorDistance", "Object", SCAFFOLD_875_ROWS);
+    reg("VisualShaderNodeVectorFunc", "Object", SCAFFOLD_876_ROWS);
+    reg("VisualShaderNodeVectorLen", "Object", SCAFFOLD_877_ROWS);
+    reg("VisualShaderNodeVectorOp", "Object", SCAFFOLD_878_ROWS);
+    reg("VisualShaderNodeVectorRefract", "Object", SCAFFOLD_879_ROWS);
+    reg("VisualShaderNodeWorldPositionFromDepth", "Object", SCAFFOLD_880_ROWS);
+    reg("VoxelGIData", "Object", SCAFFOLD_881_ROWS);
+    reg("WeakRef", "Object", SCAFFOLD_882_ROWS);
+    reg("WebRTCDataChannel", "Object", SCAFFOLD_883_ROWS);
+    reg("WebRTCDataChannelExtension", "Object", SCAFFOLD_884_ROWS);
 }

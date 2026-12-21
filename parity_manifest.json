@@ -53130,8 +53130,10 @@
     "default_value",
     "default_value_enabled"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeUVFunc": {
@@ -53151,8 +53153,10 @@
    "properties": [
     "function"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeUVPolarCoord": {
@@ -53166,8 +53170,10 @@
    "methods": [],
    "name": "VisualShaderNodeUVPolarCoord",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVarying": {
@@ -53184,8 +53190,10 @@
     "varying_name",
     "varying_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVaryingGetter": {
@@ -53199,8 +53207,10 @@
    "methods": [],
    "name": "VisualShaderNodeVaryingGetter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVaryingSetter": {
@@ -53214,8 +53224,10 @@
    "methods": [],
    "name": "VisualShaderNodeVaryingSetter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVec2Constant": {
@@ -53231,8 +53243,10 @@
    "properties": [
     "constant"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVec2Parameter": {
@@ -53249,8 +53263,10 @@
     "default_value",
     "default_value_enabled"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVec3Constant": {
@@ -53266,8 +53282,10 @@
    "properties": [
     "constant"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVec3Parameter": {
@@ -53284,8 +53302,10 @@
     "default_value",
     "default_value_enabled"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVec4Constant": {
@@ -53301,8 +53321,10 @@
    "properties": [
     "constant"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVec4Parameter": {
@@ -53319,8 +53341,10 @@
     "default_value",
     "default_value_enabled"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVectorBase": {
@@ -53341,8 +53365,10 @@
    "properties": [
     "op_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVectorCompose": {
@@ -53356,8 +53382,10 @@
    "methods": [],
    "name": "VisualShaderNodeVectorCompose",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVectorDecompose": {
@@ -53371,8 +53399,10 @@
    "methods": [],
    "name": "VisualShaderNodeVectorDecompose",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVectorDistance": {
@@ -53386,8 +53416,10 @@
    "methods": [],
    "name": "VisualShaderNodeVectorDistance",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVectorFunc": {
@@ -53438,8 +53470,10 @@
    "properties": [
     "function"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVectorLen": {
@@ -53453,8 +53487,10 @@
    "methods": [],
    "name": "VisualShaderNodeVectorLen",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVectorOp": {
@@ -53484,8 +53520,10 @@
    "properties": [
     "operator"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeVectorRefract": {
@@ -53499,8 +53537,10 @@
    "methods": [],
    "name": "VisualShaderNodeVectorRefract",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeWorldPositionFromDepth": {
@@ -53514,8 +53554,10 @@
    "methods": [],
    "name": "VisualShaderNodeWorldPositionFromDepth",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VoxelGI": {
@@ -53574,8 +53616,18 @@
     "propagation",
     "use_two_bounces"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "allocate",
+    "get_bounds",
+    "get_data_cells",
+    "get_level_counts",
+    "get_octree_cells",
+    "get_octree_size",
+    "get_to_cell_xform"
+   ],
    "subsystem": "scene"
   },
   "WeakRef": {
@@ -53591,8 +53643,12 @@
    ],
    "name": "WeakRef",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_ref"
+   ],
    "subsystem": "core"
   },
   "WebRTCDataChannel": {
@@ -53628,8 +53684,23 @@
    "properties": [
     "write_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "close",
+    "get_buffered_amount",
+    "get_id",
+    "get_label",
+    "get_max_packet_life_time",
+    "get_max_retransmits",
+    "get_protocol",
+    "get_ready_state",
+    "is_negotiated",
+    "is_ordered",
+    "poll",
+    "was_string_packet"
+   ],
    "subsystem": "modules"
   },
   "WebRTCDataChannelExtension": {
@@ -53662,8 +53733,29 @@
    ],
    "name": "WebRTCDataChannelExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_close",
+    "_get_available_packet_count",
+    "_get_buffered_amount",
+    "_get_id",
+    "_get_label",
+    "_get_max_packet_life_time",
+    "_get_max_packet_size",
+    "_get_max_retransmits",
+    "_get_packet",
+    "_get_protocol",
+    "_get_ready_state",
+    "_get_write_mode",
+    "_is_negotiated",
+    "_is_ordered",
+    "_poll",
+    "_put_packet",
+    "_set_write_mode",
+    "_was_string_packet"
+   ],
    "subsystem": "modules"
   },
   "WebRTCMultiplayerPeer": {
