@@ -1114,6 +1114,182 @@ const SCAFFOLD_133_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_134_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_135_ROWS: &[Row] = &[
+    ("blend", &[], VariantType::Nil, nil_stub),
+    ("clamp", &[], VariantType::Nil, nil_stub),
+    ("darkened", &[], VariantType::Nil, nil_stub),
+    ("from_hsv", &[], VariantType::Nil, nil_stub),
+    ("from_ok_hsl", &[], VariantType::Nil, nil_stub),
+    ("from_rgba8", &[], VariantType::Nil, nil_stub),
+    ("from_rgbe9995", &[], VariantType::Nil, nil_stub),
+    ("from_string", &[], VariantType::Nil, nil_stub),
+    ("get_luminance", &[], VariantType::Nil, nil_stub),
+    ("hex", &[], VariantType::Nil, nil_stub),
+    ("hex64", &[], VariantType::Nil, nil_stub),
+    ("html", &[], VariantType::Nil, nil_stub),
+    ("html_is_valid", &[], VariantType::Nil, nil_stub),
+    ("inverted", &[], VariantType::Nil, nil_stub),
+    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
+    ("lerp", &[], VariantType::Nil, nil_stub),
+    ("lightened", &[], VariantType::Nil, nil_stub),
+    ("linear_to_srgb", &[], VariantType::Nil, nil_stub),
+    ("srgb_to_linear", &[], VariantType::Nil, nil_stub),
+    ("to_abgr32", &[], VariantType::Nil, nil_stub),
+    ("to_abgr64", &[], VariantType::Nil, nil_stub),
+    ("to_argb32", &[], VariantType::Nil, nil_stub),
+    ("to_argb64", &[], VariantType::Nil, nil_stub),
+    ("to_html", &[], VariantType::Nil, nil_stub),
+    ("to_rgba32", &[], VariantType::Nil, nil_stub),
+    ("to_rgba64", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_136_ROWS: &[Row] = &[
+    ("add_preset", &[], VariantType::Nil, nil_stub),
+    ("add_recent_preset", &[], VariantType::Nil, nil_stub),
+    ("erase_preset", &[], VariantType::Nil, nil_stub),
+    ("erase_recent_preset", &[], VariantType::Nil, nil_stub),
+    ("get_presets", &[], VariantType::Nil, nil_stub),
+    ("get_recent_presets", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_137_ROWS: &[Row] = &[
+    ("get_picker", &[], VariantType::Nil, nil_stub),
+    ("get_popup", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_138_ROWS: &[Row] = &[
+    ("_render_callback", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_139_ROWS: &[Row] = &[
+];
+const SCAFFOLD_140_ROWS: &[Row] = &[
+];
+const SCAFFOLD_141_ROWS: &[Row] = &[
+    ("load", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_142_ROWS: &[Row] = &[
+];
+const SCAFFOLD_143_ROWS: &[Row] = &[
+    ("load", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_144_ROWS: &[Row] = &[
+    ("load", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_145_ROWS: &[Row] = &[
+    ("get_faces", &[], VariantType::Nil, nil_stub),
+    ("set_faces", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_146_ROWS: &[Row] = &[
+    ("get_cancel_button", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_147_ROWS: &[Row] = &[
+    ("get_apply_axis", &[], VariantType::Nil, nil_stub),
+    ("get_apply_range_max", &[], VariantType::Nil, nil_stub),
+    ("get_apply_range_min", &[], VariantType::Nil, nil_stub),
+    ("get_apply_transform_mode", &[], VariantType::Nil, nil_stub),
+    ("get_reference_axis", &[], VariantType::Nil, nil_stub),
+    ("get_reference_range_max", &[], VariantType::Nil, nil_stub),
+    ("get_reference_range_min", &[], VariantType::Nil, nil_stub),
+    ("get_reference_transform_mode", &[], VariantType::Nil, nil_stub),
+    ("is_additive", &[], VariantType::Nil, nil_stub),
+    ("is_global", &[], VariantType::Nil, nil_stub),
+    ("is_relative", &[], VariantType::Nil, nil_stub),
+    ("set_additive", &[], VariantType::Nil, nil_stub),
+    ("set_apply_axis", &[], VariantType::Nil, nil_stub),
+    ("set_apply_range_max", &[], VariantType::Nil, nil_stub),
+    ("set_apply_range_min", &[], VariantType::Nil, nil_stub),
+    ("set_apply_transform_mode", &[], VariantType::Nil, nil_stub),
+    ("set_global", &[], VariantType::Nil, nil_stub),
+    ("set_reference_axis", &[], VariantType::Nil, nil_stub),
+    ("set_reference_range_max", &[], VariantType::Nil, nil_stub),
+    ("set_reference_range_min", &[], VariantType::Nil, nil_stub),
+    ("set_reference_transform_mode", &[], VariantType::Nil, nil_stub),
+    ("set_relative", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_148_ROWS: &[Row] = &[
+];
+const SCAFFOLD_149_ROWS: &[Row] = &[
+    ("get_axis_flags", &[], VariantType::Nil, nil_stub),
+    ("get_copy_flags", &[], VariantType::Nil, nil_stub),
+    ("get_invert_flags", &[], VariantType::Nil, nil_stub),
+    ("is_additive", &[], VariantType::Nil, nil_stub),
+    ("is_axis_x_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_axis_x_inverted", &[], VariantType::Nil, nil_stub),
+    ("is_axis_y_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_axis_y_inverted", &[], VariantType::Nil, nil_stub),
+    ("is_axis_z_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_axis_z_inverted", &[], VariantType::Nil, nil_stub),
+    ("is_global", &[], VariantType::Nil, nil_stub),
+    ("is_position_copying", &[], VariantType::Nil, nil_stub),
+    ("is_relative", &[], VariantType::Nil, nil_stub),
+    ("is_rotation_copying", &[], VariantType::Nil, nil_stub),
+    ("is_scale_copying", &[], VariantType::Nil, nil_stub),
+    ("set_additive", &[], VariantType::Nil, nil_stub),
+    ("set_axis_flags", &[], VariantType::Nil, nil_stub),
+    ("set_axis_x_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_axis_x_inverted", &[], VariantType::Nil, nil_stub),
+    ("set_axis_y_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_axis_y_inverted", &[], VariantType::Nil, nil_stub),
+    ("set_axis_z_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_axis_z_inverted", &[], VariantType::Nil, nil_stub),
+    ("set_copy_flags", &[], VariantType::Nil, nil_stub),
+    ("set_copy_position", &[], VariantType::Nil, nil_stub),
+    ("set_copy_rotation", &[], VariantType::Nil, nil_stub),
+    ("set_copy_scale", &[], VariantType::Nil, nil_stub),
+    ("set_global", &[], VariantType::Nil, nil_stub),
+    ("set_invert_flags", &[], VariantType::Nil, nil_stub),
+    ("set_relative", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_150_ROWS: &[Row] = &[
+    ("is_public_only", &[], VariantType::Nil, nil_stub),
+    ("load", &[], VariantType::Nil, nil_stub),
+    ("load_from_string", &[], VariantType::Nil, nil_stub),
+    ("save", &[], VariantType::Nil, nil_stub),
+    ("save_to_string", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_151_ROWS: &[Row] = &[
+    ("create_placeholder", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_152_ROWS: &[Row] = &[
+    ("create_placeholder", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_153_ROWS: &[Row] = &[
+    ("add_point", &[], VariantType::Nil, nil_stub),
+    ("clear_points", &[], VariantType::Nil, nil_stub),
+    ("get_baked_length", &[], VariantType::Nil, nil_stub),
+    ("get_baked_points", &[], VariantType::Nil, nil_stub),
+    ("get_closest_offset", &[], VariantType::Nil, nil_stub),
+    ("get_closest_point", &[], VariantType::Nil, nil_stub),
+    ("get_point_in", &[], VariantType::Nil, nil_stub),
+    ("get_point_out", &[], VariantType::Nil, nil_stub),
+    ("get_point_position", &[], VariantType::Nil, nil_stub),
+    ("remove_point", &[], VariantType::Nil, nil_stub),
+    ("sample", &[], VariantType::Nil, nil_stub),
+    ("sample_baked", &[], VariantType::Nil, nil_stub),
+    ("sample_baked_with_rotation", &[], VariantType::Nil, nil_stub),
+    ("samplef", &[], VariantType::Nil, nil_stub),
+    ("set_point_in", &[], VariantType::Nil, nil_stub),
+    ("set_point_out", &[], VariantType::Nil, nil_stub),
+    ("set_point_position", &[], VariantType::Nil, nil_stub),
+    ("tessellate", &[], VariantType::Nil, nil_stub),
+    ("tessellate_even_length", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_154_ROWS: &[Row] = &[
+];
+const SCAFFOLD_155_ROWS: &[Row] = &[
+];
+const SCAFFOLD_156_ROWS: &[Row] = &[
+];
+const SCAFFOLD_157_ROWS: &[Row] = &[
+    ("create_from_string", &[], VariantType::Nil, nil_stub),
+    ("get_scaled_rid", &[], VariantType::Nil, nil_stub),
+    ("get_source", &[], VariantType::Nil, nil_stub),
+    ("set_size_override", &[], VariantType::Nil, nil_stub),
+    ("set_source", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_158_ROWS: &[Row] = &[
+    ("setup", &[], VariantType::Nil, nil_stub),
+    ("take_connection", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_159_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -1251,4 +1427,29 @@ pub(crate) fn register_all() {
     reg("CodeEdit", "Object", SCAFFOLD_132_ROWS);
     reg("CodeHighlighter", "Object", SCAFFOLD_133_ROWS);
     reg("CollisionPolygon3D", "Object", SCAFFOLD_134_ROWS);
+    reg("Color", "Object", SCAFFOLD_135_ROWS);
+    reg("ColorPicker", "Object", SCAFFOLD_136_ROWS);
+    reg("ColorPickerButton", "Object", SCAFFOLD_137_ROWS);
+    reg("CompositorEffect", "Object", SCAFFOLD_138_ROWS);
+    reg("CompressedCubemap", "Object", SCAFFOLD_139_ROWS);
+    reg("CompressedCubemapArray", "Object", SCAFFOLD_140_ROWS);
+    reg("CompressedTexture2D", "Object", SCAFFOLD_141_ROWS);
+    reg("CompressedTexture2DArray", "Object", SCAFFOLD_142_ROWS);
+    reg("CompressedTexture3D", "Object", SCAFFOLD_143_ROWS);
+    reg("CompressedTextureLayered", "Object", SCAFFOLD_144_ROWS);
+    reg("ConcavePolygonShape3D", "Object", SCAFFOLD_145_ROWS);
+    reg("ConfirmationDialog", "Object", SCAFFOLD_146_ROWS);
+    reg("ConvertTransformModifier3D", "Object", SCAFFOLD_147_ROWS);
+    reg("ConvexPolygonShape3D", "Object", SCAFFOLD_148_ROWS);
+    reg("CopyTransformModifier3D", "Object", SCAFFOLD_149_ROWS);
+    reg("CryptoKey", "Object", SCAFFOLD_150_ROWS);
+    reg("Cubemap", "Object", SCAFFOLD_151_ROWS);
+    reg("CubemapArray", "Object", SCAFFOLD_152_ROWS);
+    reg("Curve2D", "Object", SCAFFOLD_153_ROWS);
+    reg("CurveTexture", "Object", SCAFFOLD_154_ROWS);
+    reg("CurveXYZTexture", "Object", SCAFFOLD_155_ROWS);
+    reg("CylinderShape3D", "Object", SCAFFOLD_156_ROWS);
+    reg("DPITexture", "Object", SCAFFOLD_157_ROWS);
+    reg("DTLSServer", "Object", SCAFFOLD_158_ROWS);
+    reg("DampedSpringJoint2D", "Object", SCAFFOLD_159_ROWS);
 }

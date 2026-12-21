@@ -8502,8 +8502,37 @@
     "s",
     "v"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "blend",
+    "clamp",
+    "darkened",
+    "from_hsv",
+    "from_ok_hsl",
+    "from_rgba8",
+    "from_rgbe9995",
+    "from_string",
+    "get_luminance",
+    "hex",
+    "hex64",
+    "html",
+    "html_is_valid",
+    "inverted",
+    "is_equal_approx",
+    "lerp",
+    "lightened",
+    "linear_to_srgb",
+    "srgb_to_linear",
+    "to_abgr32",
+    "to_abgr64",
+    "to_argb32",
+    "to_argb64",
+    "to_html",
+    "to_rgba32",
+    "to_rgba64"
+   ],
    "subsystem": "core"
   },
   "ColorPalette": {
@@ -8567,12 +8596,21 @@
     "sampler_visible",
     "sliders_visible"
    ],
+   "scaffolded": true,
    "signals": [
     "color_changed",
     "preset_added",
     "preset_removed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_preset",
+    "add_recent_preset",
+    "erase_preset",
+    "erase_recent_preset",
+    "get_presets",
+    "get_recent_presets"
+   ],
    "subsystem": "scene"
   },
   "ColorPickerButton": {
@@ -8594,12 +8632,17 @@
     "edit_intensity",
     "toggle_mode"
    ],
+   "scaffolded": true,
    "signals": [
     "color_changed",
     "picker_created",
     "popup_closed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_picker",
+    "get_popup"
+   ],
    "subsystem": "scene"
   },
   "ColorRect": {
@@ -8664,8 +8707,12 @@
     "needs_normal_roughness",
     "needs_separate_specular"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_render_callback"
+   ],
    "subsystem": "scene"
   },
   "CompressedCubemap": {
@@ -8679,8 +8726,10 @@
    "methods": [],
    "name": "CompressedCubemap",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CompressedCubemapArray": {
@@ -8694,8 +8743,10 @@
    "methods": [],
    "name": "CompressedCubemapArray",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CompressedTexture2D": {
@@ -8714,8 +8765,12 @@
     "load_path",
     "resource_local_to_scene"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "load"
+   ],
    "subsystem": "scene"
   },
   "CompressedTexture2DArray": {
@@ -8729,8 +8784,10 @@
    "methods": [],
    "name": "CompressedTexture2DArray",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CompressedTexture3D": {
@@ -8748,8 +8805,12 @@
    "properties": [
     "load_path"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "load"
+   ],
    "subsystem": "scene"
   },
   "CompressedTextureLayered": {
@@ -8767,8 +8828,12 @@
    "properties": [
     "load_path"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "load"
+   ],
    "subsystem": "scene"
   },
   "ConcavePolygonShape2D": {
@@ -8804,8 +8869,13 @@
    "properties": [
     "backface_collision"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_faces",
+    "set_faces"
+   ],
    "subsystem": "scene"
   },
   "ConeTwistJoint3D": {
@@ -8900,8 +8970,12 @@
     "min_size",
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_cancel_button"
+   ],
    "subsystem": "scene"
   },
   "Container": {
@@ -9430,8 +9504,33 @@
    "properties": [
     "setting_count"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_apply_axis",
+    "get_apply_range_max",
+    "get_apply_range_min",
+    "get_apply_transform_mode",
+    "get_reference_axis",
+    "get_reference_range_max",
+    "get_reference_range_min",
+    "get_reference_transform_mode",
+    "is_additive",
+    "is_global",
+    "is_relative",
+    "set_additive",
+    "set_apply_axis",
+    "set_apply_range_max",
+    "set_apply_range_min",
+    "set_apply_transform_mode",
+    "set_global",
+    "set_reference_axis",
+    "set_reference_range_max",
+    "set_reference_range_min",
+    "set_reference_transform_mode",
+    "set_relative"
+   ],
    "subsystem": "scene"
   },
   "ConvexPolygonShape2D": {
@@ -9469,8 +9568,10 @@
    "properties": [
     "points"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CopyTransformModifier3D": {
@@ -9526,8 +9627,41 @@
    "properties": [
     "setting_count"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_axis_flags",
+    "get_copy_flags",
+    "get_invert_flags",
+    "is_additive",
+    "is_axis_x_enabled",
+    "is_axis_x_inverted",
+    "is_axis_y_enabled",
+    "is_axis_y_inverted",
+    "is_axis_z_enabled",
+    "is_axis_z_inverted",
+    "is_global",
+    "is_position_copying",
+    "is_relative",
+    "is_rotation_copying",
+    "is_scale_copying",
+    "set_additive",
+    "set_axis_flags",
+    "set_axis_x_enabled",
+    "set_axis_x_inverted",
+    "set_axis_y_enabled",
+    "set_axis_y_inverted",
+    "set_axis_z_enabled",
+    "set_axis_z_inverted",
+    "set_copy_flags",
+    "set_copy_position",
+    "set_copy_rotation",
+    "set_copy_scale",
+    "set_global",
+    "set_invert_flags",
+    "set_relative"
+   ],
    "subsystem": "scene"
   },
   "Crypto": {
@@ -9582,8 +9716,16 @@
    ],
    "name": "CryptoKey",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "is_public_only",
+    "load",
+    "load_from_string",
+    "save",
+    "save_to_string"
+   ],
    "subsystem": "core"
   },
   "Cubemap": {
@@ -9599,8 +9741,12 @@
    ],
    "name": "Cubemap",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_placeholder"
+   ],
    "subsystem": "scene"
   },
   "CubemapArray": {
@@ -9616,8 +9762,12 @@
    ],
    "name": "CubemapArray",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_placeholder"
+   ],
    "subsystem": "scene"
   },
   "Curve": {
@@ -9725,8 +9875,30 @@
     "point_{index}/out",
     "point_{index}/position"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_point",
+    "clear_points",
+    "get_baked_length",
+    "get_baked_points",
+    "get_closest_offset",
+    "get_closest_point",
+    "get_point_in",
+    "get_point_out",
+    "get_point_position",
+    "remove_point",
+    "sample",
+    "sample_baked",
+    "sample_baked_with_rotation",
+    "samplef",
+    "set_point_in",
+    "set_point_out",
+    "set_point_position",
+    "tessellate",
+    "tessellate_even_length"
+   ],
    "subsystem": "scene"
   },
   "Curve3D": {
@@ -9797,8 +9969,10 @@
     "texture_mode",
     "width"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CurveXYZTexture": {
@@ -9818,8 +9992,10 @@
     "resource_local_to_scene",
     "width"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "CylinderMesh": {
@@ -9859,8 +10035,10 @@
     "height",
     "radius"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "DPITexture": {
@@ -9887,8 +10065,16 @@
     "resource_local_to_scene",
     "saturation"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_from_string",
+    "get_scaled_rid",
+    "get_source",
+    "set_size_override",
+    "set_source"
+   ],
    "subsystem": "scene"
   },
   "DTLSServer": {
@@ -9905,8 +10091,13 @@
    ],
    "name": "DTLSServer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "setup",
+    "take_connection"
+   ],
    "subsystem": "core"
   },
   "DampedSpringJoint2D": {
@@ -9925,8 +10116,10 @@
     "rest_length",
     "stiffness"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Decal": {
