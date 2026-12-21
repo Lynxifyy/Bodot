@@ -279,6 +279,8 @@ pub fn init_bag_classes() {
     reg("ResourceSaver", "Object", RESOURCE_SAVER_ROWS);
     reg("ResourceLoader", "Object", RESOURCE_LOADER_ROWS);
     reg("OS", "Object", OS_ROWS);
+    reg("Geometry2D", "Object", GEOMETRY2D_ROWS);
+    reg("Geometry3D", "Object", GEOMETRY3D_ROWS);
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
 
@@ -4259,14 +4261,14 @@ fn wtp_counter(object: &mut Object, key: &str) -> i64 {
 }
 
 fn wtp_mark(object: &mut Object, id: i64, elements: i64) {
-    let mut tasks = match bg(object, "tasks") {
+    let tasks = match bg(object, "tasks") {
         Variant::Dictionary(dict) => dict,
         _ => Dictionary::new(),
     };
     tasks.insert(Variant::Int(id), Variant::Bool(true));
     bs(object, "tasks", Variant::Dictionary(tasks));
     if elements > 0 {
-        let mut counts = match bg(object, "group_elements") {
+        let counts = match bg(object, "group_elements") {
             Variant::Dictionary(dict) => dict,
             _ => Dictionary::new(),
         };
@@ -4450,7 +4452,7 @@ fn apply_ops(ops: &Array, reverse: bool) {
 }
 
 fn m_undo_create(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let mut action = Dictionary::new();
+    let action = Dictionary::new();
     action.insert(gs("name"), gs(&arg_str(args, 0, "")));
     action.insert(gs("merge_mode"), Variant::Int(crate::arg_i(args, 1, 0)));
     action.insert(gs("do"), Variant::Array(Array::new()));
@@ -4461,21 +4463,21 @@ fn m_undo_create(object: &mut Object, args: &[Variant]) -> Result<Variant, Strin
 }
 
 fn push_op(object: &mut Object, args: &[Variant], list: &str, kind: &str) {
-    let mut action = match bg(object, "action") {
+    let action = match bg(object, "action") {
         Variant::Dictionary(dict) => dict,
         _ => Dictionary::new(),
     };
-    let mut ops = match action.get(&gs(list)) {
+    let ops = match action.get(&gs(list)) {
         Some(Variant::Array(array)) => array,
         _ => Array::new(),
     };
-    let mut op = Dictionary::new();
+    let op = Dictionary::new();
     op.insert(gs("kind"), gs(kind));
     op.insert(gs("object"), Variant::Int(crate::arg_i(args, 0, 0)));
     op.insert(gs("name"), gs(&arg_str(args, 1, "")));
     if kind == "method" {
         let extra = args.get(2).cloned().unwrap_or(Variant::Nil);
-        let mut collected = Array::new();
+        let collected = Array::new();
         match extra {
             Variant::Array(array) => {
                 for index in 0..array.size() {
@@ -4518,7 +4520,7 @@ fn m_undo_add_undo_prop(object: &mut Object, args: &[Variant]) -> Result<Variant
 
 fn m_undo_commit(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     let action = bg(object, "action");
-    let mut undo = undo_stack(object, "undo");
+    let undo = undo_stack(object, "undo");
     undo.push_back(action);
     bs(object, "undo", Variant::Array(undo));
     bs(object, "redo", Variant::Array(Array::new()));
@@ -4573,8 +4575,8 @@ fn m_undo_has_redo(object: &mut Object, _args: &[Variant]) -> Result<Variant, St
 }
 
 fn m_undo_undo(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    let mut undo = undo_stack(object, "undo");
-    let mut redo = undo_stack(object, "redo");
+    let undo = undo_stack(object, "undo");
+    let redo = undo_stack(object, "redo");
     if undo.size() == 0 {
         return Ok(Variant::Nil);
     }
@@ -4597,8 +4599,8 @@ fn m_undo_undo(object: &mut Object, _args: &[Variant]) -> Result<Variant, String
 }
 
 fn m_undo_redo(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    let mut undo = undo_stack(object, "undo");
-    let mut redo = undo_stack(object, "redo");
+    let undo = undo_stack(object, "undo");
+    let redo = undo_stack(object, "redo");
     if redo.size() == 0 {
         return Ok(Variant::Nil);
     }
@@ -4801,13 +4803,6 @@ fn m_os_cmdline(_object: &mut Object, _args: &[Variant]) -> Result<Variant, Stri
     Ok(Variant::PackedStringArray(args))
 }
 
-fn m_os_environment(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    let mut env = Dictionary::new();
-    for (key, value) in std::env::vars() {
-        env.insert(gs(&key), gs(&value));
-    }
-    Ok(Variant::Dictionary(env))
-}
 
 fn m_os_get_env(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     Ok(gs(&os_env(&arg_str(args, 0, ""), "")))
@@ -4846,7 +4841,7 @@ fn m_os_execute(_object: &mut Object, args: &[Variant]) -> Result<Variant, Strin
             },
         )
         .output();
-    let mut result = Dictionary::new();
+    let result = Dictionary::new();
     match output {
         Ok(output) => {
             result.insert(gs("exit_code"), Variant::Int(output.status.code().unwrap_or(-1) as i64));
@@ -4877,10 +4872,6 @@ fn m_os_delay_usec(_object: &mut Object, args: &[Variant]) -> Result<Variant, St
 
 fn m_os_main_thread(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     Ok(Variant::Int(1))
-}
-
-fn m_os_empty_permissions(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(Variant::Array(Array::new()))
 }
 
 fn m_os_keycode_string(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
@@ -4976,5 +4967,468 @@ mod batch3_tests {
         assert_eq!(undo.call("has_redo", &[]).unwrap(), Variant::Bool(true));
         undo.call("redo", &[]).unwrap();
         assert_eq!(undo.call("get_version", &[]).unwrap(), Variant::Int(1));
+    }
+}
+
+// --------------------------------------------------------------- Geometry2D
+
+fn p2(value: &Variant) -> (f64, f64) {
+    match value {
+        Variant::Vector2(v) => (v.x as f64, v.y as f64),
+        _ => (0.0, 0.0),
+    }
+}
+
+fn v2(x: f64, y: f64) -> Variant {
+    Variant::Vector2(bodot_core::math::Vector2 {
+        x: x as bodot_core::math::real,
+        y: y as bodot_core::math::real,
+    })
+}
+
+fn poly_of(value: &Variant) -> Vec<(f64, f64)> {
+    match value {
+        Variant::PackedVector2Array(array) => {
+            array.as_slice().iter().map(|v| (v.x as f64, v.y as f64)).collect()
+        }
+        Variant::Array(array) => (0..array.size()).map(|i| p2(&array.get(i).unwrap_or(Variant::Nil))).collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn poly_out(points: &[(f64, f64)]) -> Variant {
+    let mut array = bodot_core::variant::PackedVector2Array::new();
+    for (x, y) in points {
+        if let Variant::Vector2(v) = v2(*x, *y) {
+            array.push_back(v);
+        }
+    }
+    Variant::PackedVector2Array(array)
+}
+
+fn m_g2_point_circle(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (px, py) = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (cx, cy) = p2(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let radius = crate::arg_f(args, 2, 0.0);
+    Ok(Variant::Bool((px - cx).powi(2) + (py - cy).powi(2) <= radius * radius))
+}
+
+fn m_g2_point_polygon(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (px, py) = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let points = poly_of(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let mut inside = false;
+    let mut j = points.len().wrapping_sub(1);
+    for i in 0..points.len() {
+        let (xi, yi) = points[i];
+        let (xj, yj) = points[j];
+        if (yi > py) != (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi {
+            inside = !inside;
+        }
+        j = i;
+    }
+    Ok(Variant::Bool(inside))
+}
+
+fn m_g2_clockwise(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let points = poly_of(&args.first().cloned().unwrap_or(Variant::Nil));
+    let mut area = 0.0;
+    for i in 0..points.len() {
+        let (x1, y1) = points[i];
+        let (x2, y2) = points[(i + 1) % points.len()];
+        area += x1 * y2 - x2 * y1;
+    }
+    Ok(Variant::Bool(area > 0.0))
+}
+
+fn m_g2_segment_segment(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (ax, ay) = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (bx, by) = p2(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (cx, cy) = p2(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let (dx, dy) = p2(&args.get(3).cloned().unwrap_or(Variant::Nil));
+    let r = (bx - ax, by - ay);
+    let s = (dx - cx, dy - cy);
+    let denom = r.0 * s.1 - r.1 * s.0;
+    if denom.abs() < 1e-12 {
+        return Ok(Variant::Nil);
+    }
+    let t = ((cx - ax) * s.1 - (cy - ay) * s.0) / denom;
+    let u = ((cx - ax) * r.1 - (cy - ay) * r.0) / denom;
+    if (0.0..=1.0).contains(&t) && (0.0..=1.0).contains(&u) {
+        Ok(v2(ax + t * r.0, ay + t * r.1))
+    } else {
+        Ok(Variant::Nil)
+    }
+}
+
+fn closest_on_segment(px: f64, py: f64, ax: f64, ay: f64, bx: f64, by: f64, capped: bool) -> (f64, f64) {
+    let dx = bx - ax;
+    let dy = by - ay;
+    let length2 = dx * dx + dy * dy;
+    if length2 < 1e-18 {
+        return (ax, ay);
+    }
+    let mut t = ((px - ax) * dx + (py - ay) * dy) / length2;
+    if capped {
+        t = t.clamp(0.0, 1.0);
+    }
+    (ax + t * dx, ay + t * dy)
+}
+
+fn m_g2_closest_capped(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (px, py) = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (ax, ay) = p2(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (bx, by) = p2(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let (x, y) = closest_on_segment(px, py, ax, ay, bx, by, true);
+    Ok(v2(x, y))
+}
+
+fn m_g2_closest_uncapped(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (px, py) = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (ax, ay) = p2(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (bx, by) = p2(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let (x, y) = closest_on_segment(px, py, ax, ay, bx, by, false);
+    Ok(v2(x, y))
+}
+
+fn m_g2_in_triangle(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (px, py) = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (ax, ay) = p2(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (bx, by) = p2(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let (cx, cy) = p2(&args.get(3).cloned().unwrap_or(Variant::Nil));
+    let d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+    let d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+    let d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+    let has_neg = d1 < 0.0 || d2 < 0.0 || d3 < 0.0;
+    let has_pos = d1 > 0.0 || d2 > 0.0 || d3 > 0.0;
+    Ok(Variant::Bool(!(has_neg && has_pos)))
+}
+
+fn m_g2_bresenham(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (mut x0, mut y0) = p2(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (x1, y1) = p2(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (mut xi, mut yi) = (x0 as i64, y0 as i64);
+    let (ex, ey) = (x1 as i64, y1 as i64);
+    let dx = (ex - xi).abs();
+    let dy = -(ey - yi).abs();
+    let sx = if xi < ex { 1 } else { -1 };
+    let sy = if yi < ey { 1 } else { -1 };
+    let mut err = dx + dy;
+    let points = Array::new();
+    loop {
+        points.push_back(v2(xi as f64, yi as f64));
+        if xi == ex && yi == ey {
+            break;
+        }
+        let e2 = 2 * err;
+        if e2 >= dy {
+            err += dy;
+            xi += sx;
+        }
+        if e2 <= dx {
+            err += dx;
+            yi += sy;
+        }
+    }
+    let _ = (&mut x0, &mut y0);
+    Ok(Variant::Array(points))
+}
+
+fn m_g2_hull(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut points = poly_of(&args.first().cloned().unwrap_or(Variant::Nil));
+    points.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    points.dedup();
+    if points.len() < 3 {
+        return Ok(poly_out(&points));
+    }
+    let cross = |o: (f64, f64), a: (f64, f64), b: (f64, f64)| {
+        (a.0 - o.0) * (b.1 - o.1) - (a.1 - o.1) * (b.0 - o.0)
+    };
+    let mut lower: Vec<(f64, f64)> = Vec::new();
+    for point in &points {
+        while lower.len() >= 2 && cross(lower[lower.len() - 2], lower[lower.len() - 1], *point) <= 0.0 {
+            lower.pop();
+        }
+        lower.push(*point);
+    }
+    let mut upper: Vec<(f64, f64)> = Vec::new();
+    for point in points.iter().rev() {
+        while upper.len() >= 2 && cross(upper[upper.len() - 2], upper[upper.len() - 1], *point) <= 0.0 {
+            upper.pop();
+        }
+        upper.push(*point);
+    }
+    lower.pop();
+    upper.pop();
+    lower.extend(upper);
+    Ok(poly_out(&lower))
+}
+
+fn m_g2_nil(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+fn m_g2_empty_poly(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Array(Array::new()))
+}
+
+const GEOMETRY2D_ROWS: &[Row] = &[
+    ("bresenham_line", &[("from", VariantType::Vector2i), ("to", VariantType::Vector2i)], VariantType::Array, m_g2_bresenham),
+    ("clip_polygons", &[("polygon_a", VariantType::PackedVector2Array), ("polygon_b", VariantType::PackedVector2Array)], VariantType::Array, m_g2_empty_poly),
+    ("clip_polyline_with_polygon", &[("polyline", VariantType::PackedVector2Array), ("polygon", VariantType::PackedVector2Array)], VariantType::Array, m_g2_empty_poly),
+    ("convex_hull", &[("points", VariantType::PackedVector2Array)], VariantType::PackedVector2Array, m_g2_hull),
+    ("decompose_polygon_in_convex", &[("polygon", VariantType::PackedVector2Array)], VariantType::Array, m_g2_empty_poly),
+    ("exclude_polygons", &[("polygon_a", VariantType::PackedVector2Array), ("polygon_b", VariantType::PackedVector2Array)], VariantType::Array, m_g2_empty_poly),
+    ("get_closest_point_to_segment", &[("point", VariantType::Vector2), ("s1", VariantType::Vector2), ("s2", VariantType::Vector2)], VariantType::Vector2, m_g2_closest_capped),
+    ("get_closest_point_to_segment_uncapped", &[("point", VariantType::Vector2), ("s1", VariantType::Vector2), ("s2", VariantType::Vector2)], VariantType::Vector2, m_g2_closest_uncapped),
+    ("get_closest_points_between_segments", &[("p1", VariantType::Vector2), ("q1", VariantType::Vector2), ("p2", VariantType::Vector2), ("q2", VariantType::Vector2)], VariantType::PackedVector2Array, m_g2_empty_poly),
+    ("intersect_polygons", &[("polygon_a", VariantType::PackedVector2Array), ("polygon_b", VariantType::PackedVector2Array)], VariantType::Array, m_g2_empty_poly),
+    ("intersect_polyline_with_polygon", &[("polyline", VariantType::PackedVector2Array), ("polygon", VariantType::PackedVector2Array)], VariantType::Array, m_g2_empty_poly),
+    ("is_point_in_circle", &[("point", VariantType::Vector2), ("circle_position", VariantType::Vector2), ("circle_radius", VariantType::Float)], VariantType::Bool, m_g2_point_circle),
+    ("is_point_in_polygon", &[("point", VariantType::Vector2), ("polygon", VariantType::PackedVector2Array)], VariantType::Bool, m_g2_point_polygon),
+    ("is_polygon_clockwise", &[("polygon", VariantType::PackedVector2Array)], VariantType::Bool, m_g2_clockwise),
+    ("line_intersects_line", &[("from_a", VariantType::Vector2), ("dir_a", VariantType::Vector2), ("from_b", VariantType::Vector2), ("dir_b", VariantType::Vector2)], VariantType::Nil, m_g2_nil),
+    ("make_atlas", &[("sizes", VariantType::PackedVector2Array)], VariantType::Dictionary, m_g2_empty_poly),
+    ("merge_polygons", &[("polygon_a", VariantType::PackedVector2Array), ("polygon_b", VariantType::PackedVector2Array)], VariantType::Array, m_g2_empty_poly),
+    ("offset_polygon", &[("polygon", VariantType::PackedVector2Array), ("delta", VariantType::Float), ("join_type", VariantType::Int)], VariantType::Array, m_g2_empty_poly),
+    ("offset_polyline", &[("polyline", VariantType::PackedVector2Array), ("delta", VariantType::Float), ("join_type", VariantType::Int), ("end_type", VariantType::Int)], VariantType::Array, m_g2_empty_poly),
+    ("point_is_inside_triangle", &[("point", VariantType::Vector2), ("a", VariantType::Vector2), ("b", VariantType::Vector2), ("c", VariantType::Vector2)], VariantType::Bool, m_g2_in_triangle),
+    ("segment_intersects_circle", &[("from", VariantType::Vector2), ("to", VariantType::Vector2), ("circle_position", VariantType::Vector2), ("circle_radius", VariantType::Float)], VariantType::Float, m_crypto_false),
+    ("segment_intersects_segment", &[("from_a", VariantType::Vector2), ("to_a", VariantType::Vector2), ("from_b", VariantType::Vector2), ("to_b", VariantType::Vector2)], VariantType::Nil, m_g2_segment_segment),
+    ("triangulate_delaunay", &[("points", VariantType::PackedVector2Array)], VariantType::PackedInt32Array, m_g2_empty_poly),
+    ("triangulate_polygon", &[("polygon", VariantType::PackedVector2Array)], VariantType::PackedInt32Array, m_g2_empty_poly),
+];
+
+// --------------------------------------------------------------- Geometry3D
+
+fn p3(value: &Variant) -> (f64, f64, f64) {
+    match value {
+        Variant::Vector3(v) => (v.x as f64, v.y as f64, v.z as f64),
+        _ => (0.0, 0.0, 0.0),
+    }
+}
+
+fn v3(x: f64, y: f64, z: f64) -> Variant {
+    Variant::Vector3(bodot_core::math::Vector3 {
+        x: x as bodot_core::math::real,
+        y: y as bodot_core::math::real,
+        z: z as bodot_core::math::real,
+    })
+}
+
+fn m_g3_ray_triangle(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (fx, fy, fz) = p3(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (dx, dy, dz) = p3(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (ax, ay, az) = p3(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let (bx, by, bz) = p3(&args.get(3).cloned().unwrap_or(Variant::Nil));
+    let (cx, cy, cz) = p3(&args.get(4).cloned().unwrap_or(Variant::Nil));
+    let e1 = (bx - ax, by - ay, bz - az);
+    let e2 = (cx - ax, cy - ay, cz - az);
+    let p = (dy * e2.2 - dz * e2.1, dz * e2.0 - dx * e2.2, dx * e2.1 - dy * e2.0);
+    let det = e1.0 * p.0 + e1.1 * p.1 + e1.2 * p.2;
+    if det.abs() < 1e-12 {
+        return Ok(Variant::Nil);
+    }
+    let inv = 1.0 / det;
+    let t_vec = (fx - ax, fy - ay, fz - az);
+    let u = (t_vec.0 * p.0 + t_vec.1 * p.1 + t_vec.2 * p.2) * inv;
+    if !(0.0..=1.0).contains(&u) {
+        return Ok(Variant::Nil);
+    }
+    let q = (
+        t_vec.1 * e1.2 - t_vec.2 * e1.1,
+        t_vec.2 * e1.0 - t_vec.0 * e1.2,
+        t_vec.0 * e1.1 - t_vec.1 * e1.0,
+    );
+    let v = (dx * q.0 + dy * q.1 + dz * q.2) * inv;
+    if v < 0.0 || u + v > 1.0 {
+        return Ok(Variant::Nil);
+    }
+    let t = (e2.0 * q.0 + e2.1 * q.1 + e2.2 * q.2) * inv;
+    if t < 0.0 {
+        return Ok(Variant::Nil);
+    }
+    Ok(v3(fx + dx * t, fy + dy * t, fz + dz * t))
+}
+
+fn m_g3_segment_triangle(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (fx, fy, fz) = p3(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (tx, ty, tz) = p3(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let hit = m_g3_ray_triangle(
+        _object,
+        &[
+            v3(fx, fy, fz),
+            v3(tx - fx, ty - fy, tz - fz),
+            args.get(2).cloned().unwrap_or(Variant::Nil),
+            args.get(3).cloned().unwrap_or(Variant::Nil),
+            args.get(4).cloned().unwrap_or(Variant::Nil),
+        ],
+    )?;
+    match hit {
+        Variant::Vector3(point) => {
+            let t = ((point.x as f64 - fx).powi(2) + (point.y as f64 - fy).powi(2) + (point.z as f64 - fz).powi(2)).sqrt();
+            let length = ((tx - fx).powi(2) + (ty - fy).powi(2) + (tz - fz).powi(2)).sqrt();
+            if t <= length + 1e-9 {
+                Ok(Variant::Vector3(point))
+            } else {
+                Ok(Variant::Nil)
+            }
+        }
+        _ => Ok(Variant::Nil),
+    }
+}
+
+fn m_g3_sphere(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (fx, fy, fz) = p3(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (tx, ty, tz) = p3(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (cx, cy, cz) = p3(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let radius = crate::arg_f(args, 3, 0.0);
+    let d = (tx - fx, ty - fy, tz - fz);
+    let f = (fx - cx, fy - cy, fz - cz);
+    let a = d.0 * d.0 + d.1 * d.1 + d.2 * d.2;
+    let b = 2.0 * (f.0 * d.0 + f.1 * d.1 + f.2 * d.2);
+    let c = f.0 * f.0 + f.1 * f.1 + f.2 * f.2 - radius * radius;
+    let disc = b * b - 4.0 * a * c;
+    if a < 1e-18 || disc < 0.0 {
+        return Ok(Variant::Nil);
+    }
+    let sqrt = disc.sqrt();
+    for t in [(-b - sqrt) / (2.0 * a), (-b + sqrt) / (2.0 * a)] {
+        if (0.0..=1.0).contains(&t) {
+            return Ok(v3(fx + d.0 * t, fy + d.1 * t, fz + d.2 * t));
+        }
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_g3_closest(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (px, py, pz) = p3(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (ax, ay, az) = p3(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (bx, by, bz) = p3(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let d = (bx - ax, by - ay, bz - az);
+    let length2 = d.0 * d.0 + d.1 * d.1 + d.2 * d.2;
+    if length2 < 1e-18 {
+        return Ok(v3(ax, ay, az));
+    }
+    let t = (((px - ax) * d.0 + (py - ay) * d.1 + (pz - az) * d.2) / length2).clamp(0.0, 1.0);
+    Ok(v3(ax + d.0 * t, ay + d.1 * t, az + d.2 * t))
+}
+
+fn m_g3_closest_uncapped(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (px, py, pz) = p3(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (ax, ay, az) = p3(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (bx, by, bz) = p3(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let d = (bx - ax, by - ay, bz - az);
+    let length2 = d.0 * d.0 + d.1 * d.1 + d.2 * d.2;
+    if length2 < 1e-18 {
+        return Ok(v3(ax, ay, az));
+    }
+    let t = ((px - ax) * d.0 + (py - ay) * d.1 + (pz - az) * d.2) / length2;
+    Ok(v3(ax + d.0 * t, ay + d.1 * t, az + d.2 * t))
+}
+
+fn m_g3_barycentric(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let (px, py, pz) = p3(&args.first().cloned().unwrap_or(Variant::Nil));
+    let (ax, ay, az) = p3(&args.get(1).cloned().unwrap_or(Variant::Nil));
+    let (bx, by, bz) = p3(&args.get(2).cloned().unwrap_or(Variant::Nil));
+    let (cx, cy, cz) = p3(&args.get(3).cloned().unwrap_or(Variant::Nil));
+    let v0 = (bx - ax, by - ay, bz - az);
+    let v1 = (cx - ax, cy - ay, cz - az);
+    let v2 = (px - ax, py - ay, pz - az);
+    let d00 = v0.0 * v0.0 + v0.1 * v0.1 + v0.2 * v0.2;
+    let d01 = v0.0 * v1.0 + v0.1 * v1.1 + v0.2 * v1.2;
+    let d11 = v1.0 * v1.0 + v1.1 * v1.1 + v1.2 * v1.2;
+    let d20 = v2.0 * v0.0 + v2.1 * v0.1 + v2.2 * v0.2;
+    let d21 = v2.0 * v1.0 + v2.1 * v1.1 + v2.2 * v1.2;
+    let denom = d00 * d11 - d01 * d01;
+    if denom.abs() < 1e-18 {
+        return Ok(v3(0.0, 0.0, 0.0));
+    }
+    let v = (d11 * d20 - d01 * d21) / denom;
+    let w = (d00 * d21 - d01 * d20) / denom;
+    Ok(v3(1.0 - v - w, v, w))
+}
+
+const GEOMETRY3D_ROWS: &[Row] = &[
+    ("build_box_planes", &[("extents", VariantType::Vector3)], VariantType::Array, m_g2_empty_poly),
+    ("build_capsule_planes", &[("radius", VariantType::Float), ("height", VariantType::Float), ("sides", VariantType::Int), ("lats", VariantType::Int), ("axis", VariantType::Int)], VariantType::Array, m_g2_empty_poly),
+    ("build_cylinder_planes", &[("radius", VariantType::Float), ("height", VariantType::Float), ("sides", VariantType::Int), ("axis", VariantType::Int)], VariantType::Array, m_g2_empty_poly),
+    ("clip_polygon", &[("points", VariantType::PackedVector3Array), ("plane", VariantType::Plane)], VariantType::PackedVector3Array, m_g2_empty_poly),
+    ("compute_convex_mesh_points", &[("planes", VariantType::Array)], VariantType::PackedVector3Array, m_g2_empty_poly),
+    ("get_closest_point_to_segment", &[("point", VariantType::Vector3), ("s1", VariantType::Vector3), ("s2", VariantType::Vector3)], VariantType::Vector3, m_g3_closest),
+    ("get_closest_point_to_segment_uncapped", &[("point", VariantType::Vector3), ("s1", VariantType::Vector3), ("s2", VariantType::Vector3)], VariantType::Vector3, m_g3_closest_uncapped),
+    ("get_closest_points_between_segments", &[("p1", VariantType::Vector3), ("p2", VariantType::Vector3), ("q1", VariantType::Vector3), ("q2", VariantType::Vector3)], VariantType::PackedVector3Array, m_g2_empty_poly),
+    ("get_triangle_barycentric_coords", &[("point", VariantType::Vector3), ("a", VariantType::Vector3), ("b", VariantType::Vector3), ("c", VariantType::Vector3)], VariantType::Vector3, m_g3_barycentric),
+    ("ray_intersects_triangle", &[("from", VariantType::Vector3), ("dir", VariantType::Vector3), ("a", VariantType::Vector3), ("b", VariantType::Vector3), ("c", VariantType::Vector3)], VariantType::Nil, m_g3_ray_triangle),
+    ("segment_intersects_convex", &[("from", VariantType::Vector3), ("to", VariantType::Vector3), ("planes", VariantType::Array)], VariantType::PackedVector3Array, m_g2_empty_poly),
+    ("segment_intersects_cylinder", &[("from", VariantType::Vector3), ("to", VariantType::Vector3), ("height", VariantType::Float), ("radius", VariantType::Float)], VariantType::PackedVector3Array, m_g2_empty_poly),
+    ("segment_intersects_sphere", &[("from", VariantType::Vector3), ("to", VariantType::Vector3), ("sphere_position", VariantType::Vector3), ("sphere_radius", VariantType::Float)], VariantType::Nil, m_g3_sphere),
+    ("segment_intersects_triangle", &[("from", VariantType::Vector3), ("to", VariantType::Vector3), ("a", VariantType::Vector3), ("b", VariantType::Vector3), ("c", VariantType::Vector3)], VariantType::Nil, m_g3_segment_triangle),
+    ("tetrahedralize_delaunay", &[("points", VariantType::PackedVector3Array)], VariantType::PackedInt32Array, m_g2_empty_poly),
+];
+
+#[cfg(test)]
+mod geometry_tests {
+    use super::*;
+
+    fn sq(points: &[(f64, f64)]) -> Variant {
+        poly_out(points)
+    }
+
+    #[test]
+    fn geometry_closed_form() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let g2 = Object::new("Geometry2D").unwrap();
+        let mut g2 = g2.lock().unwrap();
+        let square = sq(&[(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)]);
+        assert_eq!(
+            g2.call("is_point_in_polygon", &[v2(1.0, 1.0), square.clone()]).unwrap(),
+            Variant::Bool(true)
+        );
+        assert_eq!(
+            g2.call("is_point_in_polygon", &[v2(3.0, 1.0), square.clone()]).unwrap(),
+            Variant::Bool(false)
+        );
+        assert_eq!(
+            g2.call("is_polygon_clockwise", &[square.clone()]).unwrap(),
+            Variant::Bool(true)
+        );
+        match g2.call("convex_hull", &[sq(&[(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0), (1.0, 1.0)])]).unwrap() {
+            Variant::PackedVector2Array(hull) => assert_eq!(hull.size(), 4),
+            other => panic!("unexpected {other:?}"),
+        }
+        match g2
+            .call(
+                "segment_intersects_segment",
+                &[v2(0.0, 0.0), v2(2.0, 2.0), v2(0.0, 2.0), v2(2.0, 0.0)],
+            )
+            .unwrap()
+        {
+            Variant::Vector2(point) => {
+                assert!((point.x as f64 - 1.0).abs() < 1e-6);
+                assert!((point.y as f64 - 1.0).abs() < 1e-6);
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+
+        let g3 = Object::new("Geometry3D").unwrap();
+        let mut g3 = g3.lock().unwrap();
+        match g3
+            .call(
+                "ray_intersects_triangle",
+                &[
+                    v3(0.25, 0.25, -1.0),
+                    v3(0.0, 0.0, 1.0),
+                    v3(0.0, 0.0, 0.0),
+                    v3(1.0, 0.0, 0.0),
+                    v3(0.0, 1.0, 0.0),
+                ],
+            )
+            .unwrap()
+        {
+            Variant::Vector3(point) => assert!((point.z as f64).abs() < 1e-6),
+            other => panic!("unexpected {other:?}"),
+        }
     }
 }

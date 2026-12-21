@@ -1574,3 +1574,31 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
   (`Callable` is `Send + Sync`), `wait_to_finish` joins, `is_alive` reads an
   `AtomicBool` completion flag, `get_id` returns the registry id.
   `is_main_thread` is false and `set_thread_safety_checks_enabled` is a no-op.
+
+## 2026-12-19 — Phases 2-10 (99 + 39 methods)
+
+- `WorkerThreadPool` (9): tasks execute synchronously on the calling thread and
+  are recorded as completed; no worker pool yet.
+- `Crypto` (9): `constant_time_compare`, `hmac_digest` (HMAC-SHA256) and
+  `generate_random_bytes` (/dev/urandom) are real. `encrypt`, `decrypt`,
+  `generate_rsa`, `generate_self_signed_certificate`, `sign`, `verify` return
+  empty values — no AES/RSA implementation.
+- `UndoRedo` (21): action stack, do/undo method and property operations applied
+  through `ObjectDb`, version counter, redo clearing. Merge modes are stored
+  but not applied.
+- `TranslationDomain` (13): reuses the TranslationServer registry; locale
+  override is honoured by `translate`.
+- `ResourceSaver` (6) / `ResourceLoader` (15): saver writes a
+  `[gd_resource path=...]` header, extensions and uid hashing are real. No
+  resource parser: `load` returns Nil, `has_cached` false, dependencies empty.
+- `OS` slice (26 of 78): directories, environment lookup, cmdline, execute via
+  `std::process::Command`, delays, locale, entropy, executable path. `alert`,
+  `crash`, `create_process`, `create_instance`, MIDI and permissions are no-ops.
+- `Geometry2D` (24): real point-in-circle/polygon, clockwise test,
+  segment/segment intersection, closest point (capped and uncapped),
+  point-in-triangle, Bresenham, convex hull. Boolean polygon ops, offsets,
+  Delaunay and atlas packing return empty results.
+- `Geometry3D` (15): real ray/segment-triangle (Möller-Trumbore),
+  segment-sphere, closest point on segment, triangle barycentric coordinates.
+  Plane builders, convex/cylinder intersection, clipping and Delaunay return
+  empty results.

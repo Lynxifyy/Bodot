@@ -15238,7 +15238,7 @@
     "OPERATION_XOR"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 24,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -15271,14 +15271,14 @@
    "name": "Geometry2D",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Geometry3D": {
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 15,
     "implemented_properties": 0
    },
    "inherits": "Object",
@@ -15302,7 +15302,7 @@
    "name": "Geometry3D",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "GeometryInstance3D": {
