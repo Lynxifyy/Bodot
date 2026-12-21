@@ -501,6 +501,138 @@ const SCAFFOLD_33_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_34_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_35_ROWS: &[Row] = &[
+];
+const SCAFFOLD_36_ROWS: &[Row] = &[
+    ("is_input_loop_broken_at_end", &[], VariantType::Nil, nil_stub),
+    ("is_input_reset", &[], VariantType::Nil, nil_stub),
+    ("is_input_set_as_auto_advance", &[], VariantType::Nil, nil_stub),
+    ("set_input_as_auto_advance", &[], VariantType::Nil, nil_stub),
+    ("set_input_break_loop_at_end", &[], VariantType::Nil, nil_stub),
+    ("set_input_reset", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_37_ROWS: &[Row] = &[
+];
+const SCAFFOLD_38_ROWS: &[Row] = &[
+    ("get_process_callback", &[], VariantType::Nil, nil_stub),
+    ("set_process_callback", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_39_ROWS: &[Row] = &[
+];
+const SCAFFOLD_40_ROWS: &[Row] = &[
+    ("all", &[], VariantType::Nil, nil_stub),
+    ("any", &[], VariantType::Nil, nil_stub),
+    ("append", &[], VariantType::Nil, nil_stub),
+    ("append_array", &[], VariantType::Nil, nil_stub),
+    ("assign", &[], VariantType::Nil, nil_stub),
+    ("back", &[], VariantType::Nil, nil_stub),
+    ("bsearch", &[], VariantType::Nil, nil_stub),
+    ("bsearch_custom", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("count", &[], VariantType::Nil, nil_stub),
+    ("duplicate", &[], VariantType::Nil, nil_stub),
+    ("duplicate_deep", &[], VariantType::Nil, nil_stub),
+    ("erase", &[], VariantType::Nil, nil_stub),
+    ("fill", &[], VariantType::Nil, nil_stub),
+    ("filter", &[], VariantType::Nil, nil_stub),
+    ("find", &[], VariantType::Nil, nil_stub),
+    ("find_custom", &[], VariantType::Nil, nil_stub),
+    ("front", &[], VariantType::Nil, nil_stub),
+    ("get", &[], VariantType::Nil, nil_stub),
+    ("get_typed_builtin", &[], VariantType::Nil, nil_stub),
+    ("get_typed_class_name", &[], VariantType::Nil, nil_stub),
+    ("get_typed_script", &[], VariantType::Nil, nil_stub),
+    ("has", &[], VariantType::Nil, nil_stub),
+    ("hash", &[], VariantType::Nil, nil_stub),
+    ("insert", &[], VariantType::Nil, nil_stub),
+    ("is_empty", &[], VariantType::Nil, nil_stub),
+    ("is_read_only", &[], VariantType::Nil, nil_stub),
+    ("is_same_typed", &[], VariantType::Nil, nil_stub),
+    ("is_typed", &[], VariantType::Nil, nil_stub),
+    ("make_read_only", &[], VariantType::Nil, nil_stub),
+    ("map", &[], VariantType::Nil, nil_stub),
+    ("max", &[], VariantType::Nil, nil_stub),
+    ("min", &[], VariantType::Nil, nil_stub),
+    ("pick_random", &[], VariantType::Nil, nil_stub),
+    ("pop_at", &[], VariantType::Nil, nil_stub),
+    ("pop_back", &[], VariantType::Nil, nil_stub),
+    ("pop_front", &[], VariantType::Nil, nil_stub),
+    ("push_back", &[], VariantType::Nil, nil_stub),
+    ("push_front", &[], VariantType::Nil, nil_stub),
+    ("reduce", &[], VariantType::Nil, nil_stub),
+    ("remove_at", &[], VariantType::Nil, nil_stub),
+    ("resize", &[], VariantType::Nil, nil_stub),
+    ("reverse", &[], VariantType::Nil, nil_stub),
+    ("rfind", &[], VariantType::Nil, nil_stub),
+    ("rfind_custom", &[], VariantType::Nil, nil_stub),
+    ("set", &[], VariantType::Nil, nil_stub),
+    ("shuffle", &[], VariantType::Nil, nil_stub),
+    ("size", &[], VariantType::Nil, nil_stub),
+    ("slice", &[], VariantType::Nil, nil_stub),
+    ("sort", &[], VariantType::Nil, nil_stub),
+    ("sort_custom", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_41_ROWS: &[Row] = &[
+    ("set_arrays", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_42_ROWS: &[Row] = &[
+];
+const SCAFFOLD_43_ROWS: &[Row] = &[
+];
+const SCAFFOLD_44_ROWS: &[Row] = &[
+];
+const SCAFFOLD_45_ROWS: &[Row] = &[
+];
+const SCAFFOLD_46_ROWS: &[Row] = &[
+];
+const SCAFFOLD_47_ROWS: &[Row] = &[
+    ("can_get_buffer", &[], VariantType::Nil, nil_stub),
+    ("clear_buffer", &[], VariantType::Nil, nil_stub),
+    ("get_buffer", &[], VariantType::Nil, nil_stub),
+    ("get_buffer_length_frames", &[], VariantType::Nil, nil_stub),
+    ("get_discarded_frames", &[], VariantType::Nil, nil_stub),
+    ("get_frames_available", &[], VariantType::Nil, nil_stub),
+    ("get_pushed_frames", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_48_ROWS: &[Row] = &[
+    ("get_voice_cutoff_hz", &[], VariantType::Nil, nil_stub),
+    ("get_voice_delay_ms", &[], VariantType::Nil, nil_stub),
+    ("get_voice_depth_ms", &[], VariantType::Nil, nil_stub),
+    ("get_voice_level_db", &[], VariantType::Nil, nil_stub),
+    ("get_voice_pan", &[], VariantType::Nil, nil_stub),
+    ("get_voice_rate_hz", &[], VariantType::Nil, nil_stub),
+    ("set_voice_cutoff_hz", &[], VariantType::Nil, nil_stub),
+    ("set_voice_delay_ms", &[], VariantType::Nil, nil_stub),
+    ("set_voice_depth_ms", &[], VariantType::Nil, nil_stub),
+    ("set_voice_level_db", &[], VariantType::Nil, nil_stub),
+    ("set_voice_pan", &[], VariantType::Nil, nil_stub),
+    ("set_voice_rate_hz", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_49_ROWS: &[Row] = &[
+];
+const SCAFFOLD_50_ROWS: &[Row] = &[
+];
+const SCAFFOLD_51_ROWS: &[Row] = &[
+];
+const SCAFFOLD_52_ROWS: &[Row] = &[
+    ("get_band_count", &[], VariantType::Nil, nil_stub),
+    ("get_band_gain_db", &[], VariantType::Nil, nil_stub),
+    ("set_band_gain_db", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_53_ROWS: &[Row] = &[
+];
+const SCAFFOLD_54_ROWS: &[Row] = &[
+];
+const SCAFFOLD_55_ROWS: &[Row] = &[
+];
+const SCAFFOLD_56_ROWS: &[Row] = &[
+];
+const SCAFFOLD_57_ROWS: &[Row] = &[
+];
+const SCAFFOLD_58_ROWS: &[Row] = &[
+];
+const SCAFFOLD_59_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -538,4 +670,29 @@ pub(crate) fn register_all() {
     reg("AnimationNodeSub2", "Object", SCAFFOLD_32_ROWS);
     reg("AnimationNodeSync", "Object", SCAFFOLD_33_ROWS);
     reg("AnimationNodeTimeScale", "Object", SCAFFOLD_34_ROWS);
+    reg("AnimationNodeTimeSeek", "Object", SCAFFOLD_35_ROWS);
+    reg("AnimationNodeTransition", "Object", SCAFFOLD_36_ROWS);
+    reg("AnimationRootNode", "Object", SCAFFOLD_37_ROWS);
+    reg("AnimationTree", "Object", SCAFFOLD_38_ROWS);
+    reg("AreaLight3D", "Object", SCAFFOLD_39_ROWS);
+    reg("Array", "Object", SCAFFOLD_40_ROWS);
+    reg("ArrayOccluder3D", "Object", SCAFFOLD_41_ROWS);
+    reg("AspectRatioContainer", "Object", SCAFFOLD_42_ROWS);
+    reg("AtlasTexture", "Object", SCAFFOLD_43_ROWS);
+    reg("AudioEffectAmplify", "Object", SCAFFOLD_44_ROWS);
+    reg("AudioEffectBandLimitFilter", "Object", SCAFFOLD_45_ROWS);
+    reg("AudioEffectBandPassFilter", "Object", SCAFFOLD_46_ROWS);
+    reg("AudioEffectCapture", "Object", SCAFFOLD_47_ROWS);
+    reg("AudioEffectChorus", "Object", SCAFFOLD_48_ROWS);
+    reg("AudioEffectCompressor", "Object", SCAFFOLD_49_ROWS);
+    reg("AudioEffectDelay", "Object", SCAFFOLD_50_ROWS);
+    reg("AudioEffectDistortion", "Object", SCAFFOLD_51_ROWS);
+    reg("AudioEffectEQ", "Object", SCAFFOLD_52_ROWS);
+    reg("AudioEffectEQ10", "Object", SCAFFOLD_53_ROWS);
+    reg("AudioEffectEQ21", "Object", SCAFFOLD_54_ROWS);
+    reg("AudioEffectEQ6", "Object", SCAFFOLD_55_ROWS);
+    reg("AudioEffectFilter", "Object", SCAFFOLD_56_ROWS);
+    reg("AudioEffectHardLimiter", "Object", SCAFFOLD_57_ROWS);
+    reg("AudioEffectHighPassFilter", "Object", SCAFFOLD_58_ROWS);
+    reg("AudioEffectHighShelfFilter", "Object", SCAFFOLD_59_ROWS);
 }

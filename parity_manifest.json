@@ -2785,8 +2785,10 @@
    "properties": [
     "explicit_elapse"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationNodeTransition": {
@@ -2812,8 +2814,17 @@
     "xfade_curve",
     "xfade_time"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "is_input_loop_broken_at_end",
+    "is_input_reset",
+    "is_input_set_as_auto_advance",
+    "set_input_as_auto_advance",
+    "set_input_break_loop_at_end",
+    "set_input_reset"
+   ],
    "subsystem": "scene"
   },
   "AnimationPlayer": {
@@ -2947,8 +2958,10 @@
    "methods": [],
    "name": "AnimationRootNode",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AnimationTree": {
@@ -2975,10 +2988,15 @@
     "deterministic",
     "tree_root"
    ],
+   "scaffolded": true,
    "signals": [
     "animation_player_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_process_callback",
+    "set_process_callback"
+   ],
    "subsystem": "scene"
   },
   "Area2D": {
@@ -3157,8 +3175,10 @@
     "light_size",
     "shadow_normal_bias"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Array": {
@@ -3224,8 +3244,62 @@
    ],
    "name": "Array",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "all",
+    "any",
+    "append",
+    "append_array",
+    "assign",
+    "back",
+    "bsearch",
+    "bsearch_custom",
+    "clear",
+    "count",
+    "duplicate",
+    "duplicate_deep",
+    "erase",
+    "fill",
+    "filter",
+    "find",
+    "find_custom",
+    "front",
+    "get",
+    "get_typed_builtin",
+    "get_typed_class_name",
+    "get_typed_script",
+    "has",
+    "hash",
+    "insert",
+    "is_empty",
+    "is_read_only",
+    "is_same_typed",
+    "is_typed",
+    "make_read_only",
+    "map",
+    "max",
+    "min",
+    "pick_random",
+    "pop_at",
+    "pop_back",
+    "pop_front",
+    "push_back",
+    "push_front",
+    "reduce",
+    "remove_at",
+    "resize",
+    "reverse",
+    "rfind",
+    "rfind_custom",
+    "set",
+    "shuffle",
+    "size",
+    "slice",
+    "sort",
+    "sort_custom"
+   ],
    "subsystem": "core"
   },
   "ArrayMesh": {
@@ -3284,8 +3358,12 @@
     "indices",
     "vertices"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "set_arrays"
+   ],
    "subsystem": "scene"
   },
   "AspectRatioContainer": {
@@ -3312,8 +3390,10 @@
     "ratio",
     "stretch_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AtlasTexture": {
@@ -3333,8 +3413,10 @@
     "region",
     "resource_local_to_scene"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "AudioBusLayout": {
@@ -3386,8 +3468,10 @@
     "volume_db",
     "volume_linear"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectBandLimitFilter": {
@@ -3401,8 +3485,10 @@
    "methods": [],
    "name": "AudioEffectBandLimitFilter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectBandPassFilter": {
@@ -3416,8 +3502,10 @@
    "methods": [],
    "name": "AudioEffectBandPassFilter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectCapture": {
@@ -3441,8 +3529,18 @@
    "properties": [
     "buffer_length"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "can_get_buffer",
+    "clear_buffer",
+    "get_buffer",
+    "get_buffer_length_frames",
+    "get_discarded_frames",
+    "get_frames_available",
+    "get_pushed_frames"
+   ],
    "subsystem": "servers"
   },
   "AudioEffectChorus": {
@@ -3497,8 +3595,23 @@
     "voice_count",
     "wet"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_voice_cutoff_hz",
+    "get_voice_delay_ms",
+    "get_voice_depth_ms",
+    "get_voice_level_db",
+    "get_voice_pan",
+    "get_voice_rate_hz",
+    "set_voice_cutoff_hz",
+    "set_voice_delay_ms",
+    "set_voice_depth_ms",
+    "set_voice_level_db",
+    "set_voice_pan",
+    "set_voice_rate_hz"
+   ],
    "subsystem": "servers"
   },
   "AudioEffectCompressor": {
@@ -3520,8 +3633,10 @@
     "sidechain",
     "threshold"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectDelay": {
@@ -3549,8 +3664,10 @@
     "tap2_level_db",
     "tap2_pan"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectDistortion": {
@@ -3576,8 +3693,10 @@
     "post_gain",
     "pre_gain"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectEQ": {
@@ -3595,8 +3714,14 @@
    ],
    "name": "AudioEffectEQ",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_band_count",
+    "get_band_gain_db",
+    "set_band_gain_db"
+   ],
    "subsystem": "servers"
   },
   "AudioEffectEQ10": {
@@ -3610,8 +3735,10 @@
    "methods": [],
    "name": "AudioEffectEQ10",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectEQ21": {
@@ -3625,8 +3752,10 @@
    "methods": [],
    "name": "AudioEffectEQ21",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectEQ6": {
@@ -3640,8 +3769,10 @@
    "methods": [],
    "name": "AudioEffectEQ6",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectFilter": {
@@ -3665,8 +3796,10 @@
     "gain",
     "resonance"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectHardLimiter": {
@@ -3684,8 +3817,10 @@
     "pre_gain_db",
     "release"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectHighPassFilter": {
@@ -3699,8 +3834,10 @@
    "methods": [],
    "name": "AudioEffectHighPassFilter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectHighShelfFilter": {
@@ -3714,8 +3851,10 @@
    "methods": [],
    "name": "AudioEffectHighShelfFilter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "AudioEffectInstance": {
