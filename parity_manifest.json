@@ -21417,8 +21417,15 @@
     "SYSTEM_DIR_RINGTONES"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "faithful_methods": 52,
+    "implemented_methods": 78,
+    "implemented_properties": 0,
+    "missing_properties": [
+     "delta_smoothing",
+     "low_processor_usage_mode",
+     "low_processor_usage_mode_sleep_usec"
+    ],
+    "stub_methods": 26
    },
    "inherits": "Object",
    "methods": [
@@ -21508,7 +21515,7 @@
     "low_processor_usage_mode_sleep_usec"
    ],
    "signals": [],
-   "status": "not_started",
+   "status": "in_progress",
    "stub_methods": [
     "add_logger",
     "alert",

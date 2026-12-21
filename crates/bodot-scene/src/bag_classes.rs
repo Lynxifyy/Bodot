@@ -122,62 +122,7 @@ const JSON_ROWS: &[Row] = &[
 ];
 
 fn reg(name: &str, parent: &str, rows: &[Row]) {
-    if class_db().class_exists(name) {
-        return;
-    }
-    let mut builder = BagState::register(ClassInfo::new(name, Some(parent)))
-        .constructor(|| {
-            let mut state = BagState::default();
-            state.values.insert("data".into(), Variant::Nil);
-            state.values.insert("text".into(), Variant::String(GString::from_utf8("")));
-            state.values.insert("error_line".into(), Variant::Int(0));
-            state.values.insert("error_message".into(), Variant::String(GString::from_utf8("")));
-            state.values.insert("config".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("actions".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("monitors".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("singletons".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("frames_drawn".into(), Variant::Int(0));
-            state.values.insert("physics_frames".into(), Variant::Int(0));
-            state.values.insert("process_frames".into(), Variant::Int(0));
-            state.values.insert("uids".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("hash_type".into(), Variant::Int(2));
-            state.values.insert("hash_buffer".into(), Variant::Array(Array::new()));
-            state.values.insert("dir".into(), Variant::String(GString::from_utf8("")));
-            state.values.insert("dir_list".into(), Variant::Array(Array::new()));
-            state.values.insert("dir_index".into(), Variant::Int(0));
-            state.values.insert("open_error".into(), Variant::Int(0));
-            state.values.insert("sync_id".into(), Variant::Int(0));
-            state.values.insert("tasks".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("group_elements".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("next_task".into(), Variant::Int(0));
-            state.values.insert("next_group".into(), Variant::Int(0));
-            state.values.insert("undo".into(), Variant::Array(Array::new()));
-            state.values.insert("redo".into(), Variant::Array(Array::new()));
-            state.values.insert("action".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("committing".into(), Variant::Bool(false));
-            state.values.insert("version".into(), Variant::Int(0));
-            state.values.insert("merge_ends".into(), Variant::Bool(false));
-            state.values.insert("locale_override".into(), Variant::String(GString::from_utf8("")));
-            state.values.insert("settings".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("changed".into(), Variant::Array(Array::new()));
-            state.values.insert("property_info".into(), Variant::Array(Array::new()));
-            state.values.insert("order".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("flags".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("domains".into(), Variant::Dictionary(Dictionary::new()));
-            state.values.insert("locale".into(), Variant::String(GString::from_utf8("en")));
-            state.values.insert("translations".into(), Variant::Array(Array::new()));
-            Box::new(state)
-        });
-    for (name, args, return_type, handler) in rows {
-        builder = builder.method(method_with_defaults(
-            name,
-            args,
-            &vec![Variant::Nil; args.len()],
-            *return_type,
-            *handler,
-        ));
-    }
-    register_class(builder).expect("bag class");
+    reg_rows(name, parent, rows);
 }
 
 fn bag_default() -> BagState {
@@ -250,15 +195,6 @@ fn reg_rows(name: &str, parent: &str, rows: &[Row]) {
     register_class(builder).expect("bag class");
 }
 
-fn reg_os() {
-    if class_db().class_exists("OS") {
-        return;
-    }
-    let mut rows: Vec<Row> = Vec::new();
-    rows.extend_from_slice(OS_ROWS);
-    rows.extend_from_slice(OS_ROWS_B);
-    reg_rows("OS", "Object", &rows);
-}
 
 /// Registers a class with metadata-only properties (no accessors yet).
 fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
@@ -358,7 +294,7 @@ pub fn init_bag_classes() {
     reg("TranslationDomain", "RefCounted", TRANSLATION_DOMAIN_ROWS);
     reg("ResourceSaver", "Object", RESOURCE_SAVER_ROWS);
     reg("ResourceLoader", "Object", RESOURCE_LOADER_ROWS);
-    reg_os();
+    reg("OS", "Object", OS_ALL_ROWS);
     reg("Geometry2D", "Object", GEOMETRY2D_ROWS);
     reg("Geometry3D", "Object", GEOMETRY3D_ROWS);
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
@@ -5003,34 +4939,6 @@ fn m_os_find_keycode(_object: &mut Object, _args: &[Variant]) -> Result<Variant,
     Ok(Variant::Int(0))
 }
 
-const OS_ROWS: &[Row] = &[
-    ("add_logger", &[("logger", VariantType::Object)], VariantType::Nil, m_wtp_nil),
-    ("alert", &[("text", VariantType::String), ("title", VariantType::String)], VariantType::Nil, m_wtp_nil),
-    ("close_midi_inputs", &[], VariantType::Nil, m_wtp_nil),
-    ("crash", &[("message", VariantType::String)], VariantType::Nil, m_wtp_nil),
-    ("create_instance", &[("arguments", VariantType::PackedStringArray)], VariantType::Int, m_wtp_minus_one),
-    ("create_process", &[("path", VariantType::String), ("arguments", VariantType::PackedStringArray), ("open_console", VariantType::Bool)], VariantType::Int, m_wtp_minus_one),
-    ("delay_msec", &[("msec", VariantType::Int)], VariantType::Nil, m_os_delay_msec),
-    ("delay_usec", &[("usec", VariantType::Int)], VariantType::Nil, m_os_delay_usec),
-    ("execute", &[("path", VariantType::String), ("arguments", VariantType::PackedStringArray), ("output", VariantType::Array), ("read_stderr", VariantType::Bool), ("open_console", VariantType::Bool)], VariantType::Int, m_os_execute),
-    ("execute_with_pipe", &[("path", VariantType::String), ("arguments", VariantType::PackedStringArray), ("blocking", VariantType::Bool)], VariantType::Dictionary, m_os_execute),
-    ("find_keycode_from_string", &[("string", VariantType::String)], VariantType::Int, m_os_find_keycode),
-    ("get_cache_dir", &[], VariantType::String, m_os_cache_dir),
-    ("get_cmdline_args", &[], VariantType::PackedStringArray, m_os_cmdline),
-    ("get_cmdline_user_args", &[], VariantType::PackedStringArray, m_os_cmdline),
-    ("get_config_dir", &[], VariantType::String, m_os_config_dir),
-    ("get_connected_midi_inputs", &[], VariantType::PackedStringArray, m_rl_empty_array),
-    ("get_data_dir", &[], VariantType::String, m_os_data_dir),
-    ("get_distribution_name", &[], VariantType::String, m_os_distribution),
-    ("get_entropy", &[("size", VariantType::Int)], VariantType::PackedByteArray, m_os_entropy),
-    ("get_environment", &[("variable", VariantType::String)], VariantType::String, m_os_get_env),
-    ("get_executable_path", &[], VariantType::String, m_os_executable),
-    ("get_granted_permissions", &[], VariantType::PackedStringArray, m_rl_empty_array),
-    ("get_keycode_string", &[("code", VariantType::Int)], VariantType::String, m_os_keycode_string),
-    ("get_locale", &[], VariantType::String, m_os_locale),
-    ("get_locale_language", &[], VariantType::String, m_os_locale_language),
-    ("get_main_thread_id", &[], VariantType::Int, m_os_main_thread),
-];
 
 #[cfg(test)]
 mod batch3_tests {
@@ -5704,7 +5612,33 @@ fn m_os_empty_string(_object: &mut Object, _args: &[Variant]) -> Result<Variant,
     Ok(gs(""))
 }
 
-const OS_ROWS_B: &[Row] = &[
+const OS_ALL_ROWS: &[Row] = &[
+    ("add_logger", &[("logger", VariantType::Object)], VariantType::Nil, m_wtp_nil),
+    ("alert", &[("text", VariantType::String), ("title", VariantType::String)], VariantType::Nil, m_wtp_nil),
+    ("close_midi_inputs", &[], VariantType::Nil, m_wtp_nil),
+    ("crash", &[("message", VariantType::String)], VariantType::Nil, m_wtp_nil),
+    ("create_instance", &[("arguments", VariantType::PackedStringArray)], VariantType::Int, m_wtp_minus_one),
+    ("create_process", &[("path", VariantType::String), ("arguments", VariantType::PackedStringArray), ("open_console", VariantType::Bool)], VariantType::Int, m_wtp_minus_one),
+    ("delay_msec", &[("msec", VariantType::Int)], VariantType::Nil, m_os_delay_msec),
+    ("delay_usec", &[("usec", VariantType::Int)], VariantType::Nil, m_os_delay_usec),
+    ("execute", &[("path", VariantType::String), ("arguments", VariantType::PackedStringArray), ("output", VariantType::Array), ("read_stderr", VariantType::Bool), ("open_console", VariantType::Bool)], VariantType::Int, m_os_execute),
+    ("execute_with_pipe", &[("path", VariantType::String), ("arguments", VariantType::PackedStringArray), ("blocking", VariantType::Bool)], VariantType::Dictionary, m_os_execute),
+    ("find_keycode_from_string", &[("string", VariantType::String)], VariantType::Int, m_os_find_keycode),
+    ("get_cache_dir", &[], VariantType::String, m_os_cache_dir),
+    ("get_cmdline_args", &[], VariantType::PackedStringArray, m_os_cmdline),
+    ("get_cmdline_user_args", &[], VariantType::PackedStringArray, m_os_cmdline),
+    ("get_config_dir", &[], VariantType::String, m_os_config_dir),
+    ("get_connected_midi_inputs", &[], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_data_dir", &[], VariantType::String, m_os_data_dir),
+    ("get_distribution_name", &[], VariantType::String, m_os_distribution),
+    ("get_entropy", &[("size", VariantType::Int)], VariantType::PackedByteArray, m_os_entropy),
+    ("get_environment", &[("variable", VariantType::String)], VariantType::String, m_os_get_env),
+    ("get_executable_path", &[], VariantType::String, m_os_executable),
+    ("get_granted_permissions", &[], VariantType::PackedStringArray, m_rl_empty_array),
+    ("get_keycode_string", &[("code", VariantType::Int)], VariantType::String, m_os_keycode_string),
+    ("get_locale", &[], VariantType::String, m_os_locale),
+    ("get_locale_language", &[], VariantType::String, m_os_locale_language),
+    ("get_main_thread_id", &[], VariantType::Int, m_os_main_thread),
     ("get_memory_info", &[], VariantType::Dictionary, m_os_memory),
     ("get_model_name", &[], VariantType::String, m_os_distribution),
     ("get_name", &[], VariantType::String, m_os_distribution),

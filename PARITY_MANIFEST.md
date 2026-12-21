@@ -217,7 +217,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `MissingResource` | `Resource` | 0 | 2 | 0 |
 | [x] | `Mutex` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `NodePath` | `` | 11 | 0 | 0 |
-| [ ] | `OS` | `Object` | 78 | 3 | 0 |
+| [~] | `OS` | `Object` | 78 | 3 | 0 |
 | [~] | `Object` | `` | 62 | 0 | 2 |
 | [ ] | `OptimizedTranslation` | `Translation` | 1 | 0 | 0 |
 | [ ] | `PCKPacker` | `RefCounted` | 5 | 0 | 0 |
