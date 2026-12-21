@@ -1562,3 +1562,15 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
   float readers/writers.
 - Not implemented: encryption, compression, extended attributes, hidden and
   read-only attributes (report false/no-op), MD5.
+
+## 2026-12-19 — Semaphore, Mutex, Thread (13 methods)
+
+- `Semaphore` (3): `post`, `try_wait`, blocking `wait` with a 500 ms timeout so a
+  missing post can never deadlock a caller; counters live in a thread-local
+  registry keyed by an id in the object state.
+- `Mutex` (3): real mutual exclusion over `std::sync::Mutex<bool>` + `Condvar`;
+  `lock` waits, `try_lock` never blocks, `unlock` wakes one waiter.
+- `Thread` (7): `start` spawns a real `std::thread` running the `Callable`
+  (`Callable` is `Send + Sync`), `wait_to_finish` joins, `is_alive` reads an
+  `AtomicBool` completion flag, `get_id` returns the registry id.
+  `is_main_thread` is false and `set_thread_safety_checks_enabled` is a no-op.

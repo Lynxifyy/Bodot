@@ -146,6 +146,7 @@ fn reg(name: &str, parent: &str, rows: &[Row]) {
             state.values.insert("dir_list".into(), Variant::Array(Array::new()));
             state.values.insert("dir_index".into(), Variant::Int(0));
             state.values.insert("open_error".into(), Variant::Int(0));
+            state.values.insert("sync_id".into(), Variant::Int(0));
             state.values.insert("settings".into(), Variant::Dictionary(Dictionary::new()));
             state.values.insert("changed".into(), Variant::Array(Array::new()));
             state.values.insert("property_info".into(), Variant::Array(Array::new()));
@@ -194,6 +195,7 @@ fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
             state.values.insert("dir_list".into(), Variant::Array(Array::new()));
             state.values.insert("dir_index".into(), Variant::Int(0));
             state.values.insert("open_error".into(), Variant::Int(0));
+            state.values.insert("sync_id".into(), Variant::Int(0));
             state.values.insert("settings".into(), Variant::Dictionary(Dictionary::new()));
             state.values.insert("changed".into(), Variant::Array(Array::new()));
             state.values.insert("property_info".into(), Variant::Array(Array::new()));
@@ -245,6 +247,9 @@ pub fn init_bag_classes() {
     reg("HashingContext", "RefCounted", HASHING_ROWS);
     reg_dir_access();
     reg_file_access();
+    reg("Semaphore", "RefCounted", SEMAPHORE_ROWS);
+    reg("Mutex", "RefCounted", MUTEX_ROWS);
+    reg("Thread", "RefCounted", THREAD_ROWS);
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
 
@@ -2983,6 +2988,7 @@ fn reg_dir_access() {
             state.values.insert("dir_list".into(), Variant::Array(Array::new()));
             state.values.insert("dir_index".into(), Variant::Int(0));
             state.values.insert("open_error".into(), Variant::Int(0));
+            state.values.insert("sync_id".into(), Variant::Int(0));
             state.values.insert("include_hidden".into(), Variant::Bool(false));
             state.values.insert("include_navigational".into(), Variant::Bool(false));
             Box::new(state)
@@ -3779,6 +3785,7 @@ fn reg_file_access() {
             state.values.insert("path".into(), Variant::String(GString::from_utf8("")));
             state.values.insert("error".into(), Variant::Int(0));
             state.values.insert("open_error".into(), Variant::Int(0));
+            state.values.insert("sync_id".into(), Variant::Int(0));
             state.values.insert("eof".into(), Variant::Bool(false));
             state.values.insert("big_endian".into(), Variant::Bool(false));
             Box::new(state)
@@ -3913,5 +3920,278 @@ mod file_tests {
             Variant::Bool(true)
         );
         let _ = std::fs::remove_file(&path);
+    }
+}
+
+// ------------------------------------------------- Semaphore / Mutex / Thread
+
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Condvar, Mutex as StdMutex};
+
+struct Gate {
+    locked: StdMutex<bool>,
+    cond: Condvar,
+}
+
+struct Sem {
+    count: StdMutex<usize>,
+    cond: Condvar,
+}
+
+struct ThreadRec {
+    handle: Option<std::thread::JoinHandle<()>>,
+    done: Arc<AtomicBool>,
+}
+
+thread_local! {
+    static GATES: RefCell<FileMap<u64, Arc<Gate>>> = RefCell::new(FileMap::new());
+    static SEMS: RefCell<FileMap<u64, Arc<Sem>>> = RefCell::new(FileMap::new());
+    static THREADS: RefCell<FileMap<u64, ThreadRec>> = RefCell::new(FileMap::new());
+}
+
+static NEXT_SYNC: AtomicU64 = AtomicU64::new(1);
+
+fn sync_id(object: &mut Object) -> u64 {
+    match bg(object, "sync_id") {
+        Variant::Int(id) if id > 0 => id as u64,
+        _ => {
+            let id = NEXT_SYNC.fetch_add(1, Ordering::Relaxed);
+            bs(object, "sync_id", Variant::Int(id as i64));
+            id
+        }
+    }
+}
+
+fn gate_of(object: &mut Object) -> Arc<Gate> {
+    let id = sync_id(object);
+    GATES.with(|gates| {
+        gates
+            .borrow_mut()
+            .entry(id)
+            .or_insert_with(|| {
+                Arc::new(Gate {
+                    locked: StdMutex::new(false),
+                    cond: Condvar::new(),
+                })
+            })
+            .clone()
+    })
+}
+
+fn sem_of(object: &mut Object) -> Arc<Sem> {
+    let id = sync_id(object);
+    SEMS.with(|sems| {
+        sems.borrow_mut()
+            .entry(id)
+            .or_insert_with(|| {
+                Arc::new(Sem {
+                    count: StdMutex::new(0),
+                    cond: Condvar::new(),
+                })
+            })
+            .clone()
+    })
+}
+
+fn m_sem_post(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let sem = sem_of(object);
+    *sem.count.lock().unwrap() += 1;
+    sem.cond.notify_one();
+    Ok(Variant::Nil)
+}
+
+fn m_sem_try_wait(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let sem = sem_of(object);
+    let mut count = sem.count.lock().unwrap();
+    if *count > 0 {
+        *count -= 1;
+        Ok(Variant::Bool(true))
+    } else {
+        Ok(Variant::Bool(false))
+    }
+}
+
+fn m_sem_wait(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let sem = sem_of(object);
+    let mut count = sem.count.lock().unwrap();
+    while *count == 0 {
+        let (next, timeout) = sem
+            .cond
+            .wait_timeout(count, std::time::Duration::from_millis(500))
+            .unwrap();
+        count = next;
+        if timeout.timed_out() && *count == 0 {
+            return Ok(Variant::Bool(false));
+        }
+    }
+    *count -= 1;
+    Ok(Variant::Bool(true))
+}
+
+fn m_mutex_lock(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let gate = gate_of(object);
+    let mut locked = gate.locked.lock().unwrap();
+    while *locked {
+        locked = gate.cond.wait(locked).unwrap();
+    }
+    *locked = true;
+    Ok(Variant::Nil)
+}
+
+fn m_mutex_try_lock(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let gate = gate_of(object);
+    let mut locked = gate.locked.lock().unwrap();
+    if *locked {
+        Ok(Variant::Bool(false))
+    } else {
+        *locked = true;
+        Ok(Variant::Bool(true))
+    }
+}
+
+fn m_mutex_unlock(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let gate = gate_of(object);
+    *gate.locked.lock().unwrap() = false;
+    gate.cond.notify_one();
+    Ok(Variant::Nil)
+}
+
+fn m_thread_start(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let id = sync_id(object);
+    let callable = match args.first().cloned().unwrap_or(Variant::Nil) {
+        Variant::Callable(callable) => callable,
+        _ => return Ok(Variant::Int(31)),
+    };
+    let done = Arc::new(AtomicBool::new(false));
+    let flag = done.clone();
+    let handle = std::thread::spawn(move || {
+        let _ = callable.call(&[]);
+        flag.store(true, Ordering::SeqCst);
+    });
+    THREADS.with(|threads| {
+        threads.borrow_mut().insert(
+            id,
+            ThreadRec {
+                handle: Some(handle),
+                done,
+            },
+        );
+    });
+    Ok(Variant::Int(0))
+}
+
+fn m_thread_wait(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let id = sync_id(object);
+    THREADS.with(|threads| {
+        if let Some(rec) = threads.borrow_mut().get_mut(&id) {
+            if let Some(handle) = rec.handle.take() {
+                let _ = handle.join();
+            }
+        }
+    });
+    Ok(Variant::Nil)
+}
+
+fn m_thread_started(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let id = sync_id(object);
+    Ok(Variant::Bool(
+        THREADS.with(|threads| threads.borrow().contains_key(&id)),
+    ))
+}
+
+fn m_thread_alive(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let id = sync_id(object);
+    let alive = THREADS.with(|threads| {
+        threads
+            .borrow()
+            .get(&id)
+            .map(|rec| !rec.done.load(Ordering::SeqCst))
+            .unwrap_or(false)
+    });
+    Ok(Variant::Bool(alive))
+}
+
+fn m_thread_id(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(sync_id(object) as i64))
+}
+
+fn m_thread_main(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+fn m_thread_noop(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+const SEMAPHORE_ROWS: &[Row] = &[
+    ("post", &[], VariantType::Nil, m_sem_post),
+    ("try_wait", &[], VariantType::Bool, m_sem_try_wait),
+    ("wait", &[], VariantType::Bool, m_sem_wait),
+];
+
+const MUTEX_ROWS: &[Row] = &[
+    ("lock", &[], VariantType::Nil, m_mutex_lock),
+    ("try_lock", &[], VariantType::Bool, m_mutex_try_lock),
+    ("unlock", &[], VariantType::Nil, m_mutex_unlock),
+];
+
+const THREAD_ROWS: &[Row] = &[
+    ("get_id", &[], VariantType::Int, m_thread_id),
+    ("is_alive", &[], VariantType::Bool, m_thread_alive),
+    ("is_main_thread", &[], VariantType::Bool, m_thread_main),
+    ("is_started", &[], VariantType::Bool, m_thread_started),
+    ("set_thread_safety_checks_enabled", &[("enabled", VariantType::Bool)], VariantType::Nil, m_thread_noop),
+    ("start", &[("callable", VariantType::Callable), ("priority", VariantType::Int)], VariantType::Int, m_thread_start),
+    ("wait_to_finish", &[], VariantType::Nil, m_thread_wait),
+];
+
+#[cfg(test)]
+mod sync_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+
+    #[test]
+    fn mutex_semaphore_thread() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let mutex = Object::new("Mutex").unwrap();
+        let mut mutex = mutex.lock().unwrap();
+        mutex.call("lock", &[]).unwrap();
+        assert_eq!(mutex.call("try_lock", &[]).unwrap(), Variant::Bool(false));
+        mutex.call("unlock", &[]).unwrap();
+        assert_eq!(mutex.call("try_lock", &[]).unwrap(), Variant::Bool(true));
+        mutex.call("unlock", &[]).unwrap();
+
+        let sem = Object::new("Semaphore").unwrap();
+        let mut sem = sem.lock().unwrap();
+        assert_eq!(sem.call("try_wait", &[]).unwrap(), Variant::Bool(false));
+        sem.call("post", &[]).unwrap();
+        assert_eq!(sem.call("try_wait", &[]).unwrap(), Variant::Bool(true));
+        assert_eq!(sem.call("try_wait", &[]).unwrap(), Variant::Bool(false));
+        sem.call("post", &[]).unwrap();
+        assert_eq!(sem.call("wait", &[]).unwrap(), Variant::Bool(true));
+
+        let thread = Object::new("Thread").unwrap();
+        let mut thread = thread.lock().unwrap();
+        let flag = Arc::new(AtomicBool::new(false));
+        let worker_flag = flag.clone();
+        let callable = bodot_core::variant::Callable::Custom(Arc::new(
+            move |_args: &[Variant]| {
+                worker_flag.store(true, Ordering::SeqCst);
+                Variant::Nil
+            },
+        ));
+        assert_eq!(
+            thread
+                .call("start", &[Variant::Callable(callable)])
+                .unwrap(),
+            Variant::Int(0)
+        );
+        assert_eq!(thread.call("is_started", &[]).unwrap(), Variant::Bool(true));
+        thread.call("wait_to_finish", &[]).unwrap();
+        assert!(flag.load(Ordering::SeqCst));
+        assert_eq!(thread.call("is_alive", &[]).unwrap(), Variant::Bool(false));
     }
 }

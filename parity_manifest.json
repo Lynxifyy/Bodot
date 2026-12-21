@@ -19481,7 +19481,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 3,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -19493,7 +19493,7 @@
    "name": "Mutex",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "NativeMenu": {
@@ -33525,7 +33525,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 3,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -33537,7 +33537,7 @@
    "name": "Semaphore",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "SeparationRayShape2D": {
@@ -38027,7 +38027,7 @@
     "PRIORITY_NORMAL"
    ],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 7,
     "implemented_properties": 0
    },
    "inherits": "RefCounted",
@@ -38043,7 +38043,7 @@
    "name": "Thread",
    "properties": [],
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "TileData": {

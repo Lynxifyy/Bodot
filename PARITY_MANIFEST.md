@@ -9,7 +9,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 18 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 21 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
@@ -17,7 +17,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **85** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **88** |
 
 ## Upstream unit tests
 
@@ -215,7 +215,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `MainLoop` | `Object` | 4 | 0 | 1 |
 | [x] | `Marshalls` | `Object` | 6 | 0 | 0 |
 | [ ] | `MissingResource` | `Resource` | 0 | 2 | 0 |
-| [ ] | `Mutex` | `RefCounted` | 3 | 0 | 0 |
+| [x] | `Mutex` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `NodePath` | `` | 11 | 0 | 0 |
 | [ ] | `OS` | `Object` | 78 | 3 | 0 |
 | [~] | `Object` | `` | 62 | 0 | 2 |
@@ -262,7 +262,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `ScriptExtension` | `Script` | 37 | 0 | 0 |
 | [ ] | `ScriptLanguage` | `Object` | 0 | 0 | 0 |
 | [ ] | `ScriptLanguageExtension` | `ScriptLanguage` | 60 | 0 | 0 |
-| [ ] | `Semaphore` | `RefCounted` | 3 | 0 | 0 |
+| [x] | `Semaphore` | `RefCounted` | 3 | 0 | 0 |
 | [ ] | `Shortcut` | `Resource` | 3 | 1 | 0 |
 | [ ] | `Signal` | `` | 10 | 0 | 0 |
 | [ ] | `SocketServer` | `RefCounted` | 4 | 0 | 0 |
@@ -278,7 +278,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `StringName` | `` | 110 | 0 | 0 |
 | [ ] | `TCPServer` | `SocketServer` | 3 | 0 | 0 |
 | [ ] | `TLSOptions` | `RefCounted` | 9 | 0 | 0 |
-| [ ] | `Thread` | `RefCounted` | 7 | 0 | 0 |
+| [x] | `Thread` | `RefCounted` | 7 | 0 | 0 |
 | [x] | `Time` | `Object` | 21 | 0 | 0 |
 | [ ] | `Transform2D` | `` | 21 | 3 | 0 |
 | [ ] | `Transform3D` | `` | 13 | 2 | 0 |
