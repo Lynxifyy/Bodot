@@ -38799,8 +38799,10 @@
     "create_from",
     "threshold"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterCSVTranslation": {
@@ -38819,8 +38821,10 @@
     "unescape_keys",
     "unescape_translations"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterDynamicFont": {
@@ -38854,8 +38858,10 @@
     "script_support",
     "subpixel_positioning"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterImage": {
@@ -38869,8 +38875,10 @@
    "methods": [],
    "name": "ResourceImporterImage",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterImageFont": {
@@ -38896,8 +38904,10 @@
     "rows",
     "scaling_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterLayeredTexture": {
@@ -38923,8 +38933,10 @@
     "mipmaps/limit",
     "slices/arrangement"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterMP3": {
@@ -38944,8 +38956,10 @@
     "loop",
     "loop_offset"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "ResourceImporterOBJ": {
@@ -38968,8 +38982,10 @@
     "offset_mesh",
     "scale_mesh"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterOggVorbis": {
@@ -38992,8 +39008,13 @@
     "loop",
     "loop_offset"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "load_from_buffer",
+    "load_from_file"
+   ],
    "subsystem": "modules"
   },
   "ResourceImporterSVG": {
@@ -39014,8 +39035,10 @@
     "premult_alpha",
     "saturation"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterScene": {
@@ -39058,8 +39081,10 @@
     "nodes/use_node_type_suffixes",
     "skins/use_named_skins"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterShaderFile": {
@@ -39073,8 +39098,10 @@
    "methods": [],
    "name": "ResourceImporterShaderFile",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterStreamedTexture": {
@@ -39097,8 +39124,10 @@
     "streaming/max_lod_override",
     "streaming/min_lod_override"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterTexture": {
@@ -39142,8 +39171,10 @@
     "roughness/src_normal",
     "svg/scale"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterTextureAtlas": {
@@ -39162,8 +39193,10 @@
     "import_mode",
     "trim_alpha_border_from_region"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceImporterWAV": {
@@ -39188,8 +39221,10 @@
     "force/max_rate_hz",
     "force/mono"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "ResourceLoader": {
@@ -39264,8 +39299,17 @@
    ],
    "name": "ResourcePreloader",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_resource",
+    "get_resource",
+    "get_resource_list",
+    "has_resource",
+    "remove_resource",
+    "rename_resource"
+   ],
    "subsystem": "scene"
   },
   "ResourceSaver": {
@@ -39365,8 +39409,17 @@
     "profile",
     "use_global_pose"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "is_position_enabled",
+    "is_rotation_enabled",
+    "is_scale_enabled",
+    "set_position_enabled",
+    "set_rotation_enabled",
+    "set_scale_enabled"
+   ],
    "subsystem": "scene"
   },
   "RibbonTrailMesh": {
@@ -39390,8 +39443,10 @@
     "shape",
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "RichTextEffect": {
@@ -39407,8 +39462,12 @@
    ],
    "name": "RichTextEffect",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_process_custom_fx"
+   ],
    "subsystem": "scene"
   },
   "RichTextLabel": {
@@ -39566,6 +39625,7 @@
     "visible_characters_behavior",
     "visible_ratio"
    ],
+   "scaffolded": true,
    "signals": [
     "finished",
     "meta_clicked",
@@ -39573,6 +39633,87 @@
     "meta_hover_started"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_hr",
+    "add_image",
+    "add_text",
+    "append_text",
+    "clear",
+    "deselect",
+    "get_character_line",
+    "get_character_paragraph",
+    "get_content_height",
+    "get_content_width",
+    "get_line_count",
+    "get_line_height",
+    "get_line_offset",
+    "get_line_range",
+    "get_line_width",
+    "get_menu",
+    "get_paragraph_count",
+    "get_paragraph_offset",
+    "get_parsed_text",
+    "get_rendered_font_size",
+    "get_selected_text",
+    "get_selection_from",
+    "get_selection_line_offset",
+    "get_selection_to",
+    "get_total_character_count",
+    "get_v_scroll_bar",
+    "get_visible_content_rect",
+    "get_visible_line_count",
+    "get_visible_paragraph_count",
+    "install_effect",
+    "invalidate_paragraph",
+    "is_finished",
+    "is_menu_visible",
+    "is_ready",
+    "menu_option",
+    "newline",
+    "parse_bbcode",
+    "parse_expressions_for_values",
+    "pop",
+    "pop_all",
+    "pop_context",
+    "push_bgcolor",
+    "push_bold",
+    "push_bold_italics",
+    "push_cell",
+    "push_color",
+    "push_context",
+    "push_customfx",
+    "push_dropcap",
+    "push_fgcolor",
+    "push_font",
+    "push_font_size",
+    "push_hint",
+    "push_indent",
+    "push_italics",
+    "push_language",
+    "push_list",
+    "push_meta",
+    "push_mono",
+    "push_normal",
+    "push_outline_color",
+    "push_outline_size",
+    "push_paragraph",
+    "push_strikethrough",
+    "push_table",
+    "push_underline",
+    "reload_effects",
+    "remove_paragraph",
+    "scroll_to_line",
+    "scroll_to_paragraph",
+    "scroll_to_selection",
+    "select_all",
+    "set_cell_border_color",
+    "set_cell_padding",
+    "set_cell_row_background_color",
+    "set_cell_size_override",
+    "set_table_column_expand",
+    "set_table_column_name",
+    "update_image"
+   ],
    "subsystem": "scene"
   },
   "RigidBody2D": {
@@ -39797,8 +39938,10 @@
     "radius",
     "zero_y"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "SceneMultiplayer": {
@@ -39828,12 +39971,21 @@
     "root_path",
     "server_relay"
    ],
+   "scaffolded": true,
    "signals": [
     "peer_authenticating",
     "peer_authentication_failed",
     "peer_packet"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "clear",
+    "complete_auth",
+    "disconnect_peer",
+    "get_authenticating_peers",
+    "send_auth",
+    "send_bytes"
+   ],
    "subsystem": "modules"
   },
   "ScenePaint2DEditor": {
@@ -39852,10 +40004,17 @@
    ],
    "name": "ScenePaint2DEditor",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "scene_painted"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_painted_scene",
+    "register_scene_provider",
+    "set_painted_scene",
+    "unregister_scene_provider"
+   ],
    "subsystem": "editor"
   },
   "SceneReplicationConfig": {
@@ -39887,8 +40046,24 @@
    ],
    "name": "SceneReplicationConfig",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_property",
+    "get_properties",
+    "has_property",
+    "property_get_index",
+    "property_get_replication_mode",
+    "property_get_spawn",
+    "property_get_sync",
+    "property_get_watch",
+    "property_set_replication_mode",
+    "property_set_spawn",
+    "property_set_sync",
+    "property_set_watch",
+    "remove_property"
+   ],
    "subsystem": "modules"
   },
   "SceneState": {

@@ -6493,6 +6493,173 @@ const SCAFFOLD_583_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_584_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_585_ROWS: &[Row] = &[
+];
+const SCAFFOLD_586_ROWS: &[Row] = &[
+];
+const SCAFFOLD_587_ROWS: &[Row] = &[
+];
+const SCAFFOLD_588_ROWS: &[Row] = &[
+];
+const SCAFFOLD_589_ROWS: &[Row] = &[
+];
+const SCAFFOLD_590_ROWS: &[Row] = &[
+];
+const SCAFFOLD_591_ROWS: &[Row] = &[
+];
+const SCAFFOLD_592_ROWS: &[Row] = &[
+];
+const SCAFFOLD_593_ROWS: &[Row] = &[
+    ("load_from_buffer", &[], VariantType::Nil, nil_stub),
+    ("load_from_file", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_594_ROWS: &[Row] = &[
+];
+const SCAFFOLD_595_ROWS: &[Row] = &[
+];
+const SCAFFOLD_596_ROWS: &[Row] = &[
+];
+const SCAFFOLD_597_ROWS: &[Row] = &[
+];
+const SCAFFOLD_598_ROWS: &[Row] = &[
+];
+const SCAFFOLD_599_ROWS: &[Row] = &[
+];
+const SCAFFOLD_600_ROWS: &[Row] = &[
+];
+const SCAFFOLD_601_ROWS: &[Row] = &[
+    ("add_resource", &[], VariantType::Nil, nil_stub),
+    ("get_resource", &[], VariantType::Nil, nil_stub),
+    ("get_resource_list", &[], VariantType::Nil, nil_stub),
+    ("has_resource", &[], VariantType::Nil, nil_stub),
+    ("remove_resource", &[], VariantType::Nil, nil_stub),
+    ("rename_resource", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_602_ROWS: &[Row] = &[
+    ("is_position_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_rotation_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_scale_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_position_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_rotation_enabled", &[], VariantType::Nil, nil_stub),
+    ("set_scale_enabled", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_603_ROWS: &[Row] = &[
+];
+const SCAFFOLD_604_ROWS: &[Row] = &[
+    ("_process_custom_fx", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_605_ROWS: &[Row] = &[
+    ("add_hr", &[], VariantType::Nil, nil_stub),
+    ("add_image", &[], VariantType::Nil, nil_stub),
+    ("add_text", &[], VariantType::Nil, nil_stub),
+    ("append_text", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("deselect", &[], VariantType::Nil, nil_stub),
+    ("get_character_line", &[], VariantType::Nil, nil_stub),
+    ("get_character_paragraph", &[], VariantType::Nil, nil_stub),
+    ("get_content_height", &[], VariantType::Nil, nil_stub),
+    ("get_content_width", &[], VariantType::Nil, nil_stub),
+    ("get_line_count", &[], VariantType::Nil, nil_stub),
+    ("get_line_height", &[], VariantType::Nil, nil_stub),
+    ("get_line_offset", &[], VariantType::Nil, nil_stub),
+    ("get_line_range", &[], VariantType::Nil, nil_stub),
+    ("get_line_width", &[], VariantType::Nil, nil_stub),
+    ("get_menu", &[], VariantType::Nil, nil_stub),
+    ("get_paragraph_count", &[], VariantType::Nil, nil_stub),
+    ("get_paragraph_offset", &[], VariantType::Nil, nil_stub),
+    ("get_parsed_text", &[], VariantType::Nil, nil_stub),
+    ("get_rendered_font_size", &[], VariantType::Nil, nil_stub),
+    ("get_selected_text", &[], VariantType::Nil, nil_stub),
+    ("get_selection_from", &[], VariantType::Nil, nil_stub),
+    ("get_selection_line_offset", &[], VariantType::Nil, nil_stub),
+    ("get_selection_to", &[], VariantType::Nil, nil_stub),
+    ("get_total_character_count", &[], VariantType::Nil, nil_stub),
+    ("get_v_scroll_bar", &[], VariantType::Nil, nil_stub),
+    ("get_visible_content_rect", &[], VariantType::Nil, nil_stub),
+    ("get_visible_line_count", &[], VariantType::Nil, nil_stub),
+    ("get_visible_paragraph_count", &[], VariantType::Nil, nil_stub),
+    ("install_effect", &[], VariantType::Nil, nil_stub),
+    ("invalidate_paragraph", &[], VariantType::Nil, nil_stub),
+    ("is_finished", &[], VariantType::Nil, nil_stub),
+    ("is_menu_visible", &[], VariantType::Nil, nil_stub),
+    ("is_ready", &[], VariantType::Nil, nil_stub),
+    ("menu_option", &[], VariantType::Nil, nil_stub),
+    ("newline", &[], VariantType::Nil, nil_stub),
+    ("parse_bbcode", &[], VariantType::Nil, nil_stub),
+    ("parse_expressions_for_values", &[], VariantType::Nil, nil_stub),
+    ("pop", &[], VariantType::Nil, nil_stub),
+    ("pop_all", &[], VariantType::Nil, nil_stub),
+    ("pop_context", &[], VariantType::Nil, nil_stub),
+    ("push_bgcolor", &[], VariantType::Nil, nil_stub),
+    ("push_bold", &[], VariantType::Nil, nil_stub),
+    ("push_bold_italics", &[], VariantType::Nil, nil_stub),
+    ("push_cell", &[], VariantType::Nil, nil_stub),
+    ("push_color", &[], VariantType::Nil, nil_stub),
+    ("push_context", &[], VariantType::Nil, nil_stub),
+    ("push_customfx", &[], VariantType::Nil, nil_stub),
+    ("push_dropcap", &[], VariantType::Nil, nil_stub),
+    ("push_fgcolor", &[], VariantType::Nil, nil_stub),
+    ("push_font", &[], VariantType::Nil, nil_stub),
+    ("push_font_size", &[], VariantType::Nil, nil_stub),
+    ("push_hint", &[], VariantType::Nil, nil_stub),
+    ("push_indent", &[], VariantType::Nil, nil_stub),
+    ("push_italics", &[], VariantType::Nil, nil_stub),
+    ("push_language", &[], VariantType::Nil, nil_stub),
+    ("push_list", &[], VariantType::Nil, nil_stub),
+    ("push_meta", &[], VariantType::Nil, nil_stub),
+    ("push_mono", &[], VariantType::Nil, nil_stub),
+    ("push_normal", &[], VariantType::Nil, nil_stub),
+    ("push_outline_color", &[], VariantType::Nil, nil_stub),
+    ("push_outline_size", &[], VariantType::Nil, nil_stub),
+    ("push_paragraph", &[], VariantType::Nil, nil_stub),
+    ("push_strikethrough", &[], VariantType::Nil, nil_stub),
+    ("push_table", &[], VariantType::Nil, nil_stub),
+    ("push_underline", &[], VariantType::Nil, nil_stub),
+    ("reload_effects", &[], VariantType::Nil, nil_stub),
+    ("remove_paragraph", &[], VariantType::Nil, nil_stub),
+    ("scroll_to_line", &[], VariantType::Nil, nil_stub),
+    ("scroll_to_paragraph", &[], VariantType::Nil, nil_stub),
+    ("scroll_to_selection", &[], VariantType::Nil, nil_stub),
+    ("select_all", &[], VariantType::Nil, nil_stub),
+    ("set_cell_border_color", &[], VariantType::Nil, nil_stub),
+    ("set_cell_padding", &[], VariantType::Nil, nil_stub),
+    ("set_cell_row_background_color", &[], VariantType::Nil, nil_stub),
+    ("set_cell_size_override", &[], VariantType::Nil, nil_stub),
+    ("set_table_column_expand", &[], VariantType::Nil, nil_stub),
+    ("set_table_column_name", &[], VariantType::Nil, nil_stub),
+    ("update_image", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_606_ROWS: &[Row] = &[
+];
+const SCAFFOLD_607_ROWS: &[Row] = &[
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("complete_auth", &[], VariantType::Nil, nil_stub),
+    ("disconnect_peer", &[], VariantType::Nil, nil_stub),
+    ("get_authenticating_peers", &[], VariantType::Nil, nil_stub),
+    ("send_auth", &[], VariantType::Nil, nil_stub),
+    ("send_bytes", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_608_ROWS: &[Row] = &[
+    ("get_painted_scene", &[], VariantType::Nil, nil_stub),
+    ("register_scene_provider", &[], VariantType::Nil, nil_stub),
+    ("set_painted_scene", &[], VariantType::Nil, nil_stub),
+    ("unregister_scene_provider", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_609_ROWS: &[Row] = &[
+    ("add_property", &[], VariantType::Nil, nil_stub),
+    ("get_properties", &[], VariantType::Nil, nil_stub),
+    ("has_property", &[], VariantType::Nil, nil_stub),
+    ("property_get_index", &[], VariantType::Nil, nil_stub),
+    ("property_get_replication_mode", &[], VariantType::Nil, nil_stub),
+    ("property_get_spawn", &[], VariantType::Nil, nil_stub),
+    ("property_get_sync", &[], VariantType::Nil, nil_stub),
+    ("property_get_watch", &[], VariantType::Nil, nil_stub),
+    ("property_set_replication_mode", &[], VariantType::Nil, nil_stub),
+    ("property_set_spawn", &[], VariantType::Nil, nil_stub),
+    ("property_set_sync", &[], VariantType::Nil, nil_stub),
+    ("property_set_watch", &[], VariantType::Nil, nil_stub),
+    ("remove_property", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -7080,4 +7247,29 @@ pub(crate) fn register_all() {
     reg("ResourceFormatLoader", "Object", SCAFFOLD_582_ROWS);
     reg("ResourceFormatSaver", "Object", SCAFFOLD_583_ROWS);
     reg("ResourceImporterBMFont", "Object", SCAFFOLD_584_ROWS);
+    reg("ResourceImporterBitMap", "Object", SCAFFOLD_585_ROWS);
+    reg("ResourceImporterCSVTranslation", "Object", SCAFFOLD_586_ROWS);
+    reg("ResourceImporterDynamicFont", "Object", SCAFFOLD_587_ROWS);
+    reg("ResourceImporterImage", "Object", SCAFFOLD_588_ROWS);
+    reg("ResourceImporterImageFont", "Object", SCAFFOLD_589_ROWS);
+    reg("ResourceImporterLayeredTexture", "Object", SCAFFOLD_590_ROWS);
+    reg("ResourceImporterMP3", "Object", SCAFFOLD_591_ROWS);
+    reg("ResourceImporterOBJ", "Object", SCAFFOLD_592_ROWS);
+    reg("ResourceImporterOggVorbis", "Object", SCAFFOLD_593_ROWS);
+    reg("ResourceImporterSVG", "Object", SCAFFOLD_594_ROWS);
+    reg("ResourceImporterScene", "Object", SCAFFOLD_595_ROWS);
+    reg("ResourceImporterShaderFile", "Object", SCAFFOLD_596_ROWS);
+    reg("ResourceImporterStreamedTexture", "Object", SCAFFOLD_597_ROWS);
+    reg("ResourceImporterTexture", "Object", SCAFFOLD_598_ROWS);
+    reg("ResourceImporterTextureAtlas", "Object", SCAFFOLD_599_ROWS);
+    reg("ResourceImporterWAV", "Object", SCAFFOLD_600_ROWS);
+    reg("ResourcePreloader", "Object", SCAFFOLD_601_ROWS);
+    reg("RetargetModifier3D", "Object", SCAFFOLD_602_ROWS);
+    reg("RibbonTrailMesh", "Object", SCAFFOLD_603_ROWS);
+    reg("RichTextEffect", "Object", SCAFFOLD_604_ROWS);
+    reg("RichTextLabel", "Object", SCAFFOLD_605_ROWS);
+    reg("RootMotionView", "Object", SCAFFOLD_606_ROWS);
+    reg("SceneMultiplayer", "Object", SCAFFOLD_607_ROWS);
+    reg("ScenePaint2DEditor", "Object", SCAFFOLD_608_ROWS);
+    reg("SceneReplicationConfig", "Object", SCAFFOLD_609_ROWS);
 }
