@@ -55454,6 +55454,7 @@
     "hand",
     "profile"
    ],
+   "scaffolded": true,
    "signals": [
     "button_pressed",
     "button_released",
@@ -55464,6 +55465,14 @@
     "profile_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_input",
+    "get_pose",
+    "has_pose",
+    "invalidate_pose",
+    "set_input",
+    "set_pose"
+   ],
    "subsystem": "servers"
   },
   "XRServer": {
@@ -55514,6 +55523,7 @@
     "world_origin",
     "world_scale"
    ],
+   "scaffolded": true,
    "signals": [
     "interface_added",
     "interface_removed",
@@ -55524,6 +55534,24 @@
     "world_origin_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_interface",
+    "add_tracker",
+    "center_on_hmd",
+    "clear_reference_frame",
+    "find_interface",
+    "get_camera_offsets",
+    "get_camera_projections",
+    "get_hmd_transform",
+    "get_interface",
+    "get_interface_count",
+    "get_interfaces",
+    "get_reference_frame",
+    "get_tracker",
+    "get_trackers",
+    "remove_interface",
+    "remove_tracker"
+   ],
    "subsystem": "servers"
   },
   "XRTracker": {
@@ -55541,8 +55569,10 @@
     "name",
     "type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "XRVRS": {
@@ -55562,8 +55592,12 @@
     "vrs_render_region",
     "vrs_strength"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "make_vrs_texture"
+   ],
    "subsystem": "servers"
   },
   "ZIPPacker": {
@@ -55594,8 +55628,17 @@
    "properties": [
     "compression_level"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_directory",
+    "close",
+    "close_file",
+    "open",
+    "start_file",
+    "write_file"
+   ],
    "subsystem": "modules"
   },
   "ZIPReader": {
@@ -55616,8 +55659,17 @@
    ],
    "name": "ZIPReader",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "close",
+    "file_exists",
+    "get_compression_level",
+    "get_files",
+    "open",
+    "read_file"
+   ],
    "subsystem": "modules"
   },
   "bool": {
@@ -55631,8 +55683,10 @@
    "methods": [],
    "name": "bool",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "float": {
@@ -55646,8 +55700,10 @@
    "methods": [],
    "name": "float",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "int": {
@@ -55661,8 +55717,10 @@
    "methods": [],
    "name": "int",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   }
  },

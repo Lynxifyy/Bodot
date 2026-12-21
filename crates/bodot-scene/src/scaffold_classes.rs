@@ -10012,6 +10012,59 @@ const SCAFFOLD_908_ROWS: &[Row] = &[
 const SCAFFOLD_909_ROWS: &[Row] = &[
     ("get_adjusted_transform", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_910_ROWS: &[Row] = &[
+    ("get_input", &[], VariantType::Nil, nil_stub),
+    ("get_pose", &[], VariantType::Nil, nil_stub),
+    ("has_pose", &[], VariantType::Nil, nil_stub),
+    ("invalidate_pose", &[], VariantType::Nil, nil_stub),
+    ("set_input", &[], VariantType::Nil, nil_stub),
+    ("set_pose", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_911_ROWS: &[Row] = &[
+    ("add_interface", &[], VariantType::Nil, nil_stub),
+    ("add_tracker", &[], VariantType::Nil, nil_stub),
+    ("center_on_hmd", &[], VariantType::Nil, nil_stub),
+    ("clear_reference_frame", &[], VariantType::Nil, nil_stub),
+    ("find_interface", &[], VariantType::Nil, nil_stub),
+    ("get_camera_offsets", &[], VariantType::Nil, nil_stub),
+    ("get_camera_projections", &[], VariantType::Nil, nil_stub),
+    ("get_hmd_transform", &[], VariantType::Nil, nil_stub),
+    ("get_interface", &[], VariantType::Nil, nil_stub),
+    ("get_interface_count", &[], VariantType::Nil, nil_stub),
+    ("get_interfaces", &[], VariantType::Nil, nil_stub),
+    ("get_reference_frame", &[], VariantType::Nil, nil_stub),
+    ("get_tracker", &[], VariantType::Nil, nil_stub),
+    ("get_trackers", &[], VariantType::Nil, nil_stub),
+    ("remove_interface", &[], VariantType::Nil, nil_stub),
+    ("remove_tracker", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_912_ROWS: &[Row] = &[
+];
+const SCAFFOLD_913_ROWS: &[Row] = &[
+    ("make_vrs_texture", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_914_ROWS: &[Row] = &[
+    ("add_directory", &[], VariantType::Nil, nil_stub),
+    ("close", &[], VariantType::Nil, nil_stub),
+    ("close_file", &[], VariantType::Nil, nil_stub),
+    ("open", &[], VariantType::Nil, nil_stub),
+    ("start_file", &[], VariantType::Nil, nil_stub),
+    ("write_file", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_915_ROWS: &[Row] = &[
+    ("close", &[], VariantType::Nil, nil_stub),
+    ("file_exists", &[], VariantType::Nil, nil_stub),
+    ("get_compression_level", &[], VariantType::Nil, nil_stub),
+    ("get_files", &[], VariantType::Nil, nil_stub),
+    ("open", &[], VariantType::Nil, nil_stub),
+    ("read_file", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_916_ROWS: &[Row] = &[
+];
+const SCAFFOLD_917_ROWS: &[Row] = &[
+];
+const SCAFFOLD_918_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -10924,4 +10977,13 @@ pub(crate) fn register_all() {
     reg("XRNode3D", "Object", SCAFFOLD_907_ROWS);
     reg("XROrigin3D", "Object", SCAFFOLD_908_ROWS);
     reg("XRPose", "Object", SCAFFOLD_909_ROWS);
+    reg("XRPositionalTracker", "Object", SCAFFOLD_910_ROWS);
+    reg("XRServer", "Object", SCAFFOLD_911_ROWS);
+    reg("XRTracker", "Object", SCAFFOLD_912_ROWS);
+    reg("XRVRS", "Object", SCAFFOLD_913_ROWS);
+    reg("ZIPPacker", "Object", SCAFFOLD_914_ROWS);
+    reg("ZIPReader", "Object", SCAFFOLD_915_ROWS);
+    reg("bool", "Object", SCAFFOLD_916_ROWS);
+    reg("float", "Object", SCAFFOLD_917_ROWS);
+    reg("int", "Object", SCAFFOLD_918_ROWS);
 }
