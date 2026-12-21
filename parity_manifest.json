@@ -52066,8 +52066,10 @@
    "properties": [
     "op_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeOuterProduct": {
@@ -52081,8 +52083,10 @@
    "methods": [],
    "name": "VisualShaderNodeOuterProduct",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeOutput": {
@@ -52096,8 +52100,10 @@
    "methods": [],
    "name": "VisualShaderNodeOutput",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParameter": {
@@ -52121,8 +52127,10 @@
     "parameter_name",
     "qualifier"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParameterRef": {
@@ -52138,8 +52146,10 @@
    "properties": [
     "parameter_name"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleAccelerator": {
@@ -52160,8 +52170,10 @@
    "properties": [
     "mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleBoxEmitter": {
@@ -52175,8 +52187,10 @@
    "methods": [],
    "name": "VisualShaderNodeParticleBoxEmitter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleConeVelocity": {
@@ -52190,8 +52204,10 @@
    "methods": [],
    "name": "VisualShaderNodeParticleConeVelocity",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleEmit": {
@@ -52213,8 +52229,10 @@
    "properties": [
     "flags"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleEmitter": {
@@ -52230,8 +52248,10 @@
    "properties": [
     "mode_2d"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleMeshEmitter": {
@@ -52249,8 +52269,10 @@
     "surface_index",
     "use_all_surfaces"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleMultiplyByAxisAngle": {
@@ -52266,8 +52288,10 @@
    "properties": [
     "degrees_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleOutput": {
@@ -52281,8 +52305,10 @@
    "methods": [],
    "name": "VisualShaderNodeParticleOutput",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleRandomness": {
@@ -52304,8 +52330,10 @@
    "properties": [
     "op_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleRingEmitter": {
@@ -52319,8 +52347,10 @@
    "methods": [],
    "name": "VisualShaderNodeParticleRingEmitter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeParticleSphereEmitter": {
@@ -52334,8 +52364,10 @@
    "methods": [],
    "name": "VisualShaderNodeParticleSphereEmitter",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeProximityFade": {
@@ -52349,8 +52381,10 @@
    "methods": [],
    "name": "VisualShaderNodeProximityFade",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeRandomRange": {
@@ -52364,8 +52398,10 @@
    "methods": [],
    "name": "VisualShaderNodeRandomRange",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeRemap": {
@@ -52390,8 +52426,10 @@
    "properties": [
     "op_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeReroute": {
@@ -52407,8 +52445,12 @@
    ],
    "name": "VisualShaderNodeReroute",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_port_type"
+   ],
    "subsystem": "modules"
   },
   "VisualShaderNodeResizableBase": {
@@ -52424,8 +52466,10 @@
    "properties": [
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeRotationByAxis": {
@@ -52439,8 +52483,10 @@
    "methods": [],
    "name": "VisualShaderNodeRotationByAxis",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeSDFRaymarch": {
@@ -52454,8 +52500,10 @@
    "methods": [],
    "name": "VisualShaderNodeSDFRaymarch",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeSDFToScreenUV": {
@@ -52469,8 +52517,10 @@
    "methods": [],
    "name": "VisualShaderNodeSDFToScreenUV",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeSample3D": {
@@ -52490,8 +52540,10 @@
    "properties": [
     "source"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeScreenNormalWorldSpace": {

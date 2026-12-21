@@ -9619,6 +9619,57 @@ const SCAFFOLD_808_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_809_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_810_ROWS: &[Row] = &[
+];
+const SCAFFOLD_811_ROWS: &[Row] = &[
+];
+const SCAFFOLD_812_ROWS: &[Row] = &[
+];
+const SCAFFOLD_813_ROWS: &[Row] = &[
+];
+const SCAFFOLD_814_ROWS: &[Row] = &[
+];
+const SCAFFOLD_815_ROWS: &[Row] = &[
+];
+const SCAFFOLD_816_ROWS: &[Row] = &[
+];
+const SCAFFOLD_817_ROWS: &[Row] = &[
+];
+const SCAFFOLD_818_ROWS: &[Row] = &[
+];
+const SCAFFOLD_819_ROWS: &[Row] = &[
+];
+const SCAFFOLD_820_ROWS: &[Row] = &[
+];
+const SCAFFOLD_821_ROWS: &[Row] = &[
+];
+const SCAFFOLD_822_ROWS: &[Row] = &[
+];
+const SCAFFOLD_823_ROWS: &[Row] = &[
+];
+const SCAFFOLD_824_ROWS: &[Row] = &[
+];
+const SCAFFOLD_825_ROWS: &[Row] = &[
+];
+const SCAFFOLD_826_ROWS: &[Row] = &[
+];
+const SCAFFOLD_827_ROWS: &[Row] = &[
+];
+const SCAFFOLD_828_ROWS: &[Row] = &[
+];
+const SCAFFOLD_829_ROWS: &[Row] = &[
+    ("get_port_type", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_830_ROWS: &[Row] = &[
+];
+const SCAFFOLD_831_ROWS: &[Row] = &[
+];
+const SCAFFOLD_832_ROWS: &[Row] = &[
+];
+const SCAFFOLD_833_ROWS: &[Row] = &[
+];
+const SCAFFOLD_834_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -10431,4 +10482,29 @@ pub(crate) fn register_all() {
     reg("VisualShaderNodeIs", "Object", SCAFFOLD_807_ROWS);
     reg("VisualShaderNodeLinearSceneDepth", "Object", SCAFFOLD_808_ROWS);
     reg("VisualShaderNodeMix", "Object", SCAFFOLD_809_ROWS);
+    reg("VisualShaderNodeMultiplyAdd", "Object", SCAFFOLD_810_ROWS);
+    reg("VisualShaderNodeOuterProduct", "Object", SCAFFOLD_811_ROWS);
+    reg("VisualShaderNodeOutput", "Object", SCAFFOLD_812_ROWS);
+    reg("VisualShaderNodeParameter", "Object", SCAFFOLD_813_ROWS);
+    reg("VisualShaderNodeParameterRef", "Object", SCAFFOLD_814_ROWS);
+    reg("VisualShaderNodeParticleAccelerator", "Object", SCAFFOLD_815_ROWS);
+    reg("VisualShaderNodeParticleBoxEmitter", "Object", SCAFFOLD_816_ROWS);
+    reg("VisualShaderNodeParticleConeVelocity", "Object", SCAFFOLD_817_ROWS);
+    reg("VisualShaderNodeParticleEmit", "Object", SCAFFOLD_818_ROWS);
+    reg("VisualShaderNodeParticleEmitter", "Object", SCAFFOLD_819_ROWS);
+    reg("VisualShaderNodeParticleMeshEmitter", "Object", SCAFFOLD_820_ROWS);
+    reg("VisualShaderNodeParticleMultiplyByAxisAngle", "Object", SCAFFOLD_821_ROWS);
+    reg("VisualShaderNodeParticleOutput", "Object", SCAFFOLD_822_ROWS);
+    reg("VisualShaderNodeParticleRandomness", "Object", SCAFFOLD_823_ROWS);
+    reg("VisualShaderNodeParticleRingEmitter", "Object", SCAFFOLD_824_ROWS);
+    reg("VisualShaderNodeParticleSphereEmitter", "Object", SCAFFOLD_825_ROWS);
+    reg("VisualShaderNodeProximityFade", "Object", SCAFFOLD_826_ROWS);
+    reg("VisualShaderNodeRandomRange", "Object", SCAFFOLD_827_ROWS);
+    reg("VisualShaderNodeRemap", "Object", SCAFFOLD_828_ROWS);
+    reg("VisualShaderNodeReroute", "Object", SCAFFOLD_829_ROWS);
+    reg("VisualShaderNodeResizableBase", "Object", SCAFFOLD_830_ROWS);
+    reg("VisualShaderNodeRotationByAxis", "Object", SCAFFOLD_831_ROWS);
+    reg("VisualShaderNodeSDFRaymarch", "Object", SCAFFOLD_832_ROWS);
+    reg("VisualShaderNodeSDFToScreenUV", "Object", SCAFFOLD_833_ROWS);
+    reg("VisualShaderNodeSample3D", "Object", SCAFFOLD_834_ROWS);
 }
