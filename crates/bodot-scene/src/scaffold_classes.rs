@@ -2741,6 +2741,188 @@ const SCAFFOLD_259_ROWS: &[Row] = &[
     ("set_joint_i_to_bone_i", &[], VariantType::Nil, nil_stub),
     ("set_joint_i_to_name", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_260_ROWS: &[Row] = &[
+];
+const SCAFFOLD_261_ROWS: &[Row] = &[
+    ("add_used_extension", &[], VariantType::Nil, nil_stub),
+    ("append_data_to_buffers", &[], VariantType::Nil, nil_stub),
+    ("append_gltf_node", &[], VariantType::Nil, nil_stub),
+    ("get_accessors", &[], VariantType::Nil, nil_stub),
+    ("get_additional_data", &[], VariantType::Nil, nil_stub),
+    ("get_animation_player", &[], VariantType::Nil, nil_stub),
+    ("get_animation_players_count", &[], VariantType::Nil, nil_stub),
+    ("get_animations", &[], VariantType::Nil, nil_stub),
+    ("get_buffer_views", &[], VariantType::Nil, nil_stub),
+    ("get_cameras", &[], VariantType::Nil, nil_stub),
+    ("get_handle_binary_image", &[], VariantType::Nil, nil_stub),
+    ("get_images", &[], VariantType::Nil, nil_stub),
+    ("get_lights", &[], VariantType::Nil, nil_stub),
+    ("get_materials", &[], VariantType::Nil, nil_stub),
+    ("get_meshes", &[], VariantType::Nil, nil_stub),
+    ("get_node_index", &[], VariantType::Nil, nil_stub),
+    ("get_nodes", &[], VariantType::Nil, nil_stub),
+    ("get_scene_node", &[], VariantType::Nil, nil_stub),
+    ("get_skeletons", &[], VariantType::Nil, nil_stub),
+    ("get_skins", &[], VariantType::Nil, nil_stub),
+    ("get_texture_samplers", &[], VariantType::Nil, nil_stub),
+    ("get_textures", &[], VariantType::Nil, nil_stub),
+    ("get_unique_animation_names", &[], VariantType::Nil, nil_stub),
+    ("get_unique_names", &[], VariantType::Nil, nil_stub),
+    ("set_accessors", &[], VariantType::Nil, nil_stub),
+    ("set_additional_data", &[], VariantType::Nil, nil_stub),
+    ("set_animations", &[], VariantType::Nil, nil_stub),
+    ("set_buffer_views", &[], VariantType::Nil, nil_stub),
+    ("set_cameras", &[], VariantType::Nil, nil_stub),
+    ("set_handle_binary_image", &[], VariantType::Nil, nil_stub),
+    ("set_images", &[], VariantType::Nil, nil_stub),
+    ("set_lights", &[], VariantType::Nil, nil_stub),
+    ("set_materials", &[], VariantType::Nil, nil_stub),
+    ("set_meshes", &[], VariantType::Nil, nil_stub),
+    ("set_nodes", &[], VariantType::Nil, nil_stub),
+    ("set_skeletons", &[], VariantType::Nil, nil_stub),
+    ("set_skins", &[], VariantType::Nil, nil_stub),
+    ("set_texture_samplers", &[], VariantType::Nil, nil_stub),
+    ("set_textures", &[], VariantType::Nil, nil_stub),
+    ("set_unique_animation_names", &[], VariantType::Nil, nil_stub),
+    ("set_unique_names", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_262_ROWS: &[Row] = &[
+];
+const SCAFFOLD_263_ROWS: &[Row] = &[
+];
+const SCAFFOLD_264_ROWS: &[Row] = &[
+    ("capture_rect", &[], VariantType::Nil, nil_stub),
+    ("convert_from_particles", &[], VariantType::Nil, nil_stub),
+    ("emit_particle", &[], VariantType::Nil, nil_stub),
+    ("request_particles_process", &[], VariantType::Nil, nil_stub),
+    ("restart", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_265_ROWS: &[Row] = &[
+];
+const SCAFFOLD_266_ROWS: &[Row] = &[
+];
+const SCAFFOLD_267_ROWS: &[Row] = &[
+];
+const SCAFFOLD_268_ROWS: &[Row] = &[
+];
+const SCAFFOLD_269_ROWS: &[Row] = &[
+];
+const SCAFFOLD_270_ROWS: &[Row] = &[
+];
+const SCAFFOLD_271_ROWS: &[Row] = &[
+    ("get_heightfield_mask_value", &[], VariantType::Nil, nil_stub),
+    ("set_heightfield_mask_value", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_272_ROWS: &[Row] = &[
+    ("get_bake_mask_value", &[], VariantType::Nil, nil_stub),
+    ("set_bake_mask_value", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_273_ROWS: &[Row] = &[
+];
+const SCAFFOLD_274_ROWS: &[Row] = &[
+    ("focus_in", &[], VariantType::Nil, nil_stub),
+    ("focus_out", &[], VariantType::Nil, nil_stub),
+    ("is_started", &[], VariantType::Nil, nil_stub),
+    ("iteration", &[], VariantType::Nil, nil_stub),
+    ("pause", &[], VariantType::Nil, nil_stub),
+    ("resume", &[], VariantType::Nil, nil_stub),
+    ("start", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_275_ROWS: &[Row] = &[
+];
+const SCAFFOLD_276_ROWS: &[Row] = &[
+];
+const SCAFFOLD_277_ROWS: &[Row] = &[
+    ("_get_connection_line", &[], VariantType::Nil, nil_stub),
+    ("_is_in_input_hotzone", &[], VariantType::Nil, nil_stub),
+    ("_is_in_output_hotzone", &[], VariantType::Nil, nil_stub),
+    ("_is_node_hover_valid", &[], VariantType::Nil, nil_stub),
+    ("add_valid_connection_type", &[], VariantType::Nil, nil_stub),
+    ("add_valid_left_disconnect_type", &[], VariantType::Nil, nil_stub),
+    ("add_valid_right_disconnect_type", &[], VariantType::Nil, nil_stub),
+    ("arrange_nodes", &[], VariantType::Nil, nil_stub),
+    ("attach_graph_element_to_frame", &[], VariantType::Nil, nil_stub),
+    ("clear_connections", &[], VariantType::Nil, nil_stub),
+    ("connect_node", &[], VariantType::Nil, nil_stub),
+    ("detach_graph_element_from_frame", &[], VariantType::Nil, nil_stub),
+    ("disconnect_node", &[], VariantType::Nil, nil_stub),
+    ("force_connection_drag_end", &[], VariantType::Nil, nil_stub),
+    ("get_attached_nodes_of_frame", &[], VariantType::Nil, nil_stub),
+    ("get_closest_connection_at_point", &[], VariantType::Nil, nil_stub),
+    ("get_connection_count", &[], VariantType::Nil, nil_stub),
+    ("get_connection_line", &[], VariantType::Nil, nil_stub),
+    ("get_connection_list_from_node", &[], VariantType::Nil, nil_stub),
+    ("get_connections_intersecting_with_rect", &[], VariantType::Nil, nil_stub),
+    ("get_element_frame", &[], VariantType::Nil, nil_stub),
+    ("get_menu_hbox", &[], VariantType::Nil, nil_stub),
+    ("is_node_connected", &[], VariantType::Nil, nil_stub),
+    ("is_valid_connection_type", &[], VariantType::Nil, nil_stub),
+    ("remove_valid_connection_type", &[], VariantType::Nil, nil_stub),
+    ("remove_valid_left_disconnect_type", &[], VariantType::Nil, nil_stub),
+    ("remove_valid_right_disconnect_type", &[], VariantType::Nil, nil_stub),
+    ("set_connection_activity", &[], VariantType::Nil, nil_stub),
+    ("set_selected", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_278_ROWS: &[Row] = &[
+];
+const SCAFFOLD_279_ROWS: &[Row] = &[
+    ("get_titlebar_hbox", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_280_ROWS: &[Row] = &[
+    ("_draw_port", &[], VariantType::Nil, nil_stub),
+    ("clear_all_slots", &[], VariantType::Nil, nil_stub),
+    ("clear_slot", &[], VariantType::Nil, nil_stub),
+    ("get_input_port_color", &[], VariantType::Nil, nil_stub),
+    ("get_input_port_count", &[], VariantType::Nil, nil_stub),
+    ("get_input_port_position", &[], VariantType::Nil, nil_stub),
+    ("get_input_port_slot", &[], VariantType::Nil, nil_stub),
+    ("get_input_port_type", &[], VariantType::Nil, nil_stub),
+    ("get_output_port_color", &[], VariantType::Nil, nil_stub),
+    ("get_output_port_count", &[], VariantType::Nil, nil_stub),
+    ("get_output_port_position", &[], VariantType::Nil, nil_stub),
+    ("get_output_port_slot", &[], VariantType::Nil, nil_stub),
+    ("get_output_port_type", &[], VariantType::Nil, nil_stub),
+    ("get_slot_color_left", &[], VariantType::Nil, nil_stub),
+    ("get_slot_color_right", &[], VariantType::Nil, nil_stub),
+    ("get_slot_custom_icon_left", &[], VariantType::Nil, nil_stub),
+    ("get_slot_custom_icon_right", &[], VariantType::Nil, nil_stub),
+    ("get_slot_metadata_left", &[], VariantType::Nil, nil_stub),
+    ("get_slot_metadata_right", &[], VariantType::Nil, nil_stub),
+    ("get_slot_type_left", &[], VariantType::Nil, nil_stub),
+    ("get_slot_type_right", &[], VariantType::Nil, nil_stub),
+    ("get_titlebar_hbox", &[], VariantType::Nil, nil_stub),
+    ("is_slot_draw_stylebox", &[], VariantType::Nil, nil_stub),
+    ("is_slot_enabled_left", &[], VariantType::Nil, nil_stub),
+    ("is_slot_enabled_right", &[], VariantType::Nil, nil_stub),
+    ("set_slot", &[], VariantType::Nil, nil_stub),
+    ("set_slot_color_left", &[], VariantType::Nil, nil_stub),
+    ("set_slot_color_right", &[], VariantType::Nil, nil_stub),
+    ("set_slot_custom_icon_left", &[], VariantType::Nil, nil_stub),
+    ("set_slot_custom_icon_right", &[], VariantType::Nil, nil_stub),
+    ("set_slot_draw_stylebox", &[], VariantType::Nil, nil_stub),
+    ("set_slot_enabled_left", &[], VariantType::Nil, nil_stub),
+    ("set_slot_enabled_right", &[], VariantType::Nil, nil_stub),
+    ("set_slot_metadata_left", &[], VariantType::Nil, nil_stub),
+    ("set_slot_metadata_right", &[], VariantType::Nil, nil_stub),
+    ("set_slot_type_left", &[], VariantType::Nil, nil_stub),
+    ("set_slot_type_right", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_281_ROWS: &[Row] = &[
+];
+const SCAFFOLD_282_ROWS: &[Row] = &[
+    ("clear_selection", &[], VariantType::Nil, nil_stub),
+    ("get_current_grid_map", &[], VariantType::Nil, nil_stub),
+    ("get_selected_cells", &[], VariantType::Nil, nil_stub),
+    ("get_selected_palette_item", &[], VariantType::Nil, nil_stub),
+    ("get_selection", &[], VariantType::Nil, nil_stub),
+    ("has_selection", &[], VariantType::Nil, nil_stub),
+    ("set_selected_palette_item", &[], VariantType::Nil, nil_stub),
+    ("set_selection", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_283_ROWS: &[Row] = &[
+];
+const SCAFFOLD_284_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -3003,4 +3185,29 @@ pub(crate) fn register_all() {
     reg("GLTFPhysicsShape", "Object", SCAFFOLD_257_ROWS);
     reg("GLTFSkeleton", "Object", SCAFFOLD_258_ROWS);
     reg("GLTFSkin", "Object", SCAFFOLD_259_ROWS);
+    reg("GLTFSpecGloss", "Object", SCAFFOLD_260_ROWS);
+    reg("GLTFState", "Object", SCAFFOLD_261_ROWS);
+    reg("GLTFTexture", "Object", SCAFFOLD_262_ROWS);
+    reg("GLTFTextureSampler", "Object", SCAFFOLD_263_ROWS);
+    reg("GPUParticles2D", "Object", SCAFFOLD_264_ROWS);
+    reg("GPUParticlesAttractor3D", "Object", SCAFFOLD_265_ROWS);
+    reg("GPUParticlesAttractorBox3D", "Object", SCAFFOLD_266_ROWS);
+    reg("GPUParticlesAttractorSphere3D", "Object", SCAFFOLD_267_ROWS);
+    reg("GPUParticlesAttractorVectorField3D", "Object", SCAFFOLD_268_ROWS);
+    reg("GPUParticlesCollision3D", "Object", SCAFFOLD_269_ROWS);
+    reg("GPUParticlesCollisionBox3D", "Object", SCAFFOLD_270_ROWS);
+    reg("GPUParticlesCollisionHeightField3D", "Object", SCAFFOLD_271_ROWS);
+    reg("GPUParticlesCollisionSDF3D", "Object", SCAFFOLD_272_ROWS);
+    reg("GPUParticlesCollisionSphere3D", "Object", SCAFFOLD_273_ROWS);
+    reg("GodotInstance", "Object", SCAFFOLD_274_ROWS);
+    reg("GradientTexture1D", "Object", SCAFFOLD_275_ROWS);
+    reg("GradientTexture2D", "Object", SCAFFOLD_276_ROWS);
+    reg("GraphEdit", "Object", SCAFFOLD_277_ROWS);
+    reg("GraphElement", "Object", SCAFFOLD_278_ROWS);
+    reg("GraphFrame", "Object", SCAFFOLD_279_ROWS);
+    reg("GraphNode", "Object", SCAFFOLD_280_ROWS);
+    reg("GridContainer", "Object", SCAFFOLD_281_ROWS);
+    reg("GridMapEditorPlugin", "Object", SCAFFOLD_282_ROWS);
+    reg("GrooveJoint2D", "Object", SCAFFOLD_283_ROWS);
+    reg("HBoxContainer", "Object", SCAFFOLD_284_ROWS);
 }

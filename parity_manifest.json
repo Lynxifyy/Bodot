@@ -17444,8 +17444,10 @@
     "spec_gloss_img",
     "specular_factor"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "GLTFState": {
@@ -17526,8 +17528,52 @@
     "scene_name",
     "use_named_skin_binds"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_used_extension",
+    "append_data_to_buffers",
+    "append_gltf_node",
+    "get_accessors",
+    "get_additional_data",
+    "get_animation_player",
+    "get_animation_players_count",
+    "get_animations",
+    "get_buffer_views",
+    "get_cameras",
+    "get_handle_binary_image",
+    "get_images",
+    "get_lights",
+    "get_materials",
+    "get_meshes",
+    "get_node_index",
+    "get_nodes",
+    "get_scene_node",
+    "get_skeletons",
+    "get_skins",
+    "get_texture_samplers",
+    "get_textures",
+    "get_unique_animation_names",
+    "get_unique_names",
+    "set_accessors",
+    "set_additional_data",
+    "set_animations",
+    "set_buffer_views",
+    "set_cameras",
+    "set_handle_binary_image",
+    "set_images",
+    "set_lights",
+    "set_materials",
+    "set_meshes",
+    "set_nodes",
+    "set_skeletons",
+    "set_skins",
+    "set_texture_samplers",
+    "set_textures",
+    "set_unique_animation_names",
+    "set_unique_names"
+   ],
    "subsystem": "modules"
   },
   "GLTFTexture": {
@@ -17544,8 +17590,10 @@
     "sampler",
     "src_image"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "GLTFTextureSampler": {
@@ -17564,8 +17612,10 @@
     "wrap_s",
     "wrap_t"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "GPUParticles2D": {
@@ -17621,10 +17671,18 @@
     "use_fixed_seed",
     "visibility_rect"
    ],
+   "scaffolded": true,
    "signals": [
     "finished"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "capture_rect",
+    "convert_from_particles",
+    "emit_particle",
+    "request_particles_process",
+    "restart"
+   ],
    "subsystem": "scene"
   },
   "GPUParticles3D": {
@@ -17717,8 +17775,10 @@
     "directionality",
     "strength"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GPUParticlesAttractorBox3D": {
@@ -17734,8 +17794,10 @@
    "properties": [
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GPUParticlesAttractorSphere3D": {
@@ -17751,8 +17813,10 @@
    "properties": [
     "radius"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GPUParticlesAttractorVectorField3D": {
@@ -17769,8 +17833,10 @@
     "size",
     "texture"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GPUParticlesCollision3D": {
@@ -17786,8 +17852,10 @@
    "properties": [
     "cull_mask"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GPUParticlesCollisionBox3D": {
@@ -17803,8 +17871,10 @@
    "properties": [
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GPUParticlesCollisionHeightField3D": {
@@ -17837,8 +17907,13 @@
     "size",
     "update_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_heightfield_mask_value",
+    "set_heightfield_mask_value"
+   ],
    "subsystem": "scene"
   },
   "GPUParticlesCollisionSDF3D": {
@@ -17869,8 +17944,13 @@
     "texture",
     "thickness"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_bake_mask_value",
+    "set_bake_mask_value"
+   ],
    "subsystem": "scene"
   },
   "GPUParticlesCollisionSphere3D": {
@@ -17886,8 +17966,10 @@
    "properties": [
     "radius"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Generic6DOFJoint3D": {
@@ -18336,8 +18418,18 @@
    ],
    "name": "GodotInstance",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "focus_in",
+    "focus_out",
+    "is_started",
+    "iteration",
+    "pause",
+    "resume",
+    "start"
+   ],
    "subsystem": "core"
   },
   "Gradient": {
@@ -18399,8 +18491,10 @@
     "use_hdr",
     "width"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GradientTexture2D": {
@@ -18432,8 +18526,10 @@
     "use_hdr",
     "width"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GraphEdit": {
@@ -18510,6 +18606,7 @@
     "zoom_min",
     "zoom_step"
    ],
+   "scaffolded": true,
    "signals": [
     "begin_node_move",
     "connection_drag_ended",
@@ -18532,6 +18629,37 @@
     "scroll_offset_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_get_connection_line",
+    "_is_in_input_hotzone",
+    "_is_in_output_hotzone",
+    "_is_node_hover_valid",
+    "add_valid_connection_type",
+    "add_valid_left_disconnect_type",
+    "add_valid_right_disconnect_type",
+    "arrange_nodes",
+    "attach_graph_element_to_frame",
+    "clear_connections",
+    "connect_node",
+    "detach_graph_element_from_frame",
+    "disconnect_node",
+    "force_connection_drag_end",
+    "get_attached_nodes_of_frame",
+    "get_closest_connection_at_point",
+    "get_connection_count",
+    "get_connection_line",
+    "get_connection_list_from_node",
+    "get_connections_intersecting_with_rect",
+    "get_element_frame",
+    "get_menu_hbox",
+    "is_node_connected",
+    "is_valid_connection_type",
+    "remove_valid_connection_type",
+    "remove_valid_left_disconnect_type",
+    "remove_valid_right_disconnect_type",
+    "set_connection_activity",
+    "set_selected"
+   ],
    "subsystem": "scene"
   },
   "GraphElement": {
@@ -18552,6 +18680,7 @@
     "selectable",
     "selected"
    ],
+   "scaffolded": true,
    "signals": [
     "delete_request",
     "dragged",
@@ -18563,6 +18692,7 @@
     "resize_request"
    ],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GraphFrame": {
@@ -18586,10 +18716,14 @@
     "tint_color_enabled",
     "title"
    ],
+   "scaffolded": true,
    "signals": [
     "autoshrink_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_titlebar_hbox"
+   ],
    "subsystem": "scene"
   },
   "GraphNode": {
@@ -18647,11 +18781,51 @@
     "slots_focus_mode",
     "title"
    ],
+   "scaffolded": true,
    "signals": [
     "slot_sizes_changed",
     "slot_updated"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "_draw_port",
+    "clear_all_slots",
+    "clear_slot",
+    "get_input_port_color",
+    "get_input_port_count",
+    "get_input_port_position",
+    "get_input_port_slot",
+    "get_input_port_type",
+    "get_output_port_color",
+    "get_output_port_count",
+    "get_output_port_position",
+    "get_output_port_slot",
+    "get_output_port_type",
+    "get_slot_color_left",
+    "get_slot_color_right",
+    "get_slot_custom_icon_left",
+    "get_slot_custom_icon_right",
+    "get_slot_metadata_left",
+    "get_slot_metadata_right",
+    "get_slot_type_left",
+    "get_slot_type_right",
+    "get_titlebar_hbox",
+    "is_slot_draw_stylebox",
+    "is_slot_enabled_left",
+    "is_slot_enabled_right",
+    "set_slot",
+    "set_slot_color_left",
+    "set_slot_color_right",
+    "set_slot_custom_icon_left",
+    "set_slot_custom_icon_right",
+    "set_slot_draw_stylebox",
+    "set_slot_enabled_left",
+    "set_slot_enabled_right",
+    "set_slot_metadata_left",
+    "set_slot_metadata_right",
+    "set_slot_type_left",
+    "set_slot_type_right"
+   ],
    "subsystem": "scene"
   },
   "GridContainer": {
@@ -18667,8 +18841,10 @@
    "properties": [
     "columns"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "GridMap": {
@@ -18761,8 +18937,19 @@
    ],
    "name": "GridMapEditorPlugin",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "clear_selection",
+    "get_current_grid_map",
+    "get_selected_cells",
+    "get_selected_palette_item",
+    "get_selection",
+    "has_selection",
+    "set_selected_palette_item",
+    "set_selection"
+   ],
    "subsystem": "modules"
   },
   "GrooveJoint2D": {
@@ -18779,8 +18966,10 @@
     "initial_offset",
     "length"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "HBoxContainer": {
@@ -18794,8 +18983,10 @@
    "methods": [],
    "name": "HBoxContainer",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "HFlowContainer": {
