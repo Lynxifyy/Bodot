@@ -1642,3 +1642,13 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
 - Removes the synchronous-execution deviation; the class is now
   `parity_verified` with no stubs. `get_caller_task_id`/`get_caller_group_id`
   still return -1 because worker threads do not expose their job id.
+
+## 2026-12-19 — Deviations tracked, atlas and offset
+
+- New `deviations` field per class, reported by the sync tool next to stubs
+  (currently 6: WorkerThreadPool caller ids, Semaphore bounded wait, Thread
+  is_main_thread, OS execute/execute_with_pipe). A deviation is a method that
+  runs and returns a plausible value but does not match Godot semantics.
+- `Geometry2D.make_atlas` packs rectangles with a shelf algorithm and returns
+  `{points, size}`; `offset_polygon` offsets vertices along the edge-normal
+  bisector with a miter clamp. Stubs 10 -> 8.

@@ -5170,9 +5170,9 @@ const GEOMETRY2D_ROWS: &[Row] = &[
     ("is_point_in_polygon", &[("point", VariantType::Vector2), ("polygon", VariantType::PackedVector2Array)], VariantType::Bool, m_g2_point_polygon),
     ("is_polygon_clockwise", &[("polygon", VariantType::PackedVector2Array)], VariantType::Bool, m_g2_clockwise),
     ("line_intersects_line", &[("from_a", VariantType::Vector2), ("dir_a", VariantType::Vector2), ("from_b", VariantType::Vector2), ("dir_b", VariantType::Vector2)], VariantType::Nil, m_g2_line_line),
-    ("make_atlas", &[("sizes", VariantType::PackedVector2Array)], VariantType::Dictionary, m_g2_empty_poly),
+    ("make_atlas", &[("sizes", VariantType::PackedVector2Array)], VariantType::Dictionary, m_g2_make_atlas),
     ("merge_polygons", &[("polygon_a", VariantType::PackedVector2Array), ("polygon_b", VariantType::PackedVector2Array)], VariantType::Array, m_g2_empty_poly),
-    ("offset_polygon", &[("polygon", VariantType::PackedVector2Array), ("delta", VariantType::Float), ("join_type", VariantType::Int)], VariantType::Array, m_g2_empty_poly),
+    ("offset_polygon", &[("polygon", VariantType::PackedVector2Array), ("delta", VariantType::Float), ("join_type", VariantType::Int)], VariantType::Array, m_g2_offset_polygon),
     ("offset_polyline", &[("polyline", VariantType::PackedVector2Array), ("delta", VariantType::Float), ("join_type", VariantType::Int), ("end_type", VariantType::Int)], VariantType::Array, m_g2_empty_poly),
     ("point_is_inside_triangle", &[("point", VariantType::Vector2), ("a", VariantType::Vector2), ("b", VariantType::Vector2), ("c", VariantType::Vector2)], VariantType::Bool, m_g2_in_triangle),
     ("segment_intersects_circle", &[("from", VariantType::Vector2), ("to", VariantType::Vector2), ("circle_position", VariantType::Vector2), ("circle_radius", VariantType::Float)], VariantType::Float, m_g2_seg_circle),
@@ -6255,5 +6255,145 @@ mod wtp_tests {
                 .unwrap(),
             Variant::Int(4)
         );
+    }
+}
+
+// ------------------------------------------ Geometry2D: atlas and offset
+
+fn m_g2_make_atlas(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let sizes = match args.first().cloned().unwrap_or(Variant::Nil) {
+        Variant::PackedVector2Array(array) => array
+            .as_slice()
+            .iter()
+            .map(|v| (v.x.max(1.0) as i32, v.y.max(1.0) as i32))
+            .collect::<Vec<_>>(),
+        _ => Vec::new(),
+    };
+    let total_width: i32 = sizes.iter().map(|(w, _)| *w).sum();
+    let target = ((total_width as f64).sqrt() as i32).max(1);
+    let (mut x, mut y, mut row_height, mut width) = (0, 0, 0, 0);
+    let mut points = bodot_core::variant::PackedVector2Array::new();
+    for (w, h) in &sizes {
+        if x > 0 && x + w > target {
+            x = 0;
+            y += row_height;
+            row_height = 0;
+        }
+        if let Variant::Vector2(point) = v2(x as f64, y as f64) {
+            points.push_back(point);
+        }
+        x += w;
+        row_height = row_height.max(*h);
+        width = width.max(x);
+    }
+    let result = Dictionary::new();
+    result.insert(gs("points"), Variant::PackedVector2Array(points));
+    result.insert(
+        gs("size"),
+        Variant::Vector2i(bodot_core::math::Vector2i {
+            x: width,
+            y: y + row_height,
+        }),
+    );
+    Ok(Variant::Dictionary(result))
+}
+
+fn m_g2_offset_polygon(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let points = poly_of(&args.first().cloned().unwrap_or(Variant::Nil));
+    let delta = crate::arg_f(args, 1, 0.0);
+    if points.len() < 3 || delta == 0.0 {
+        let polygons = Array::new();
+        if points.len() >= 3 {
+            polygons.push_back(poly_out(&points));
+        }
+        return Ok(Variant::Array(polygons));
+    }
+    let count = points.len();
+    let mut offset = Vec::with_capacity(count);
+    for index in 0..count {
+        let previous = points[(index + count - 1) % count];
+        let current = points[index];
+        let next = points[(index + 1) % count];
+        let e1 = normalize((current.0 - previous.0, current.1 - previous.1));
+        let e2 = normalize((next.0 - current.0, next.1 - current.1));
+        let n1 = (e1.1, -e1.0);
+        let n2 = (e2.1, -e2.0);
+        let bisector = normalize((n1.0 + n2.0, n1.1 + n2.1));
+        let denominator = (bisector.0 * n1.0 + bisector.1 * n1.1).max(0.2);
+        let length = delta / denominator;
+        offset.push((current.0 + bisector.0 * length, current.1 + bisector.1 * length));
+    }
+    let polygons = Array::new();
+    polygons.push_back(poly_out(&offset));
+    Ok(Variant::Array(polygons))
+}
+
+fn normalize(vector: (f64, f64)) -> (f64, f64) {
+    let length = (vector.0 * vector.0 + vector.1 * vector.1).sqrt();
+    if length < 1e-12 {
+        (0.0, 0.0)
+    } else {
+        (vector.0 / length, vector.1 / length)
+    }
+}
+
+#[cfg(test)]
+mod atlas_tests {
+    use super::*;
+
+    #[test]
+    fn atlas_and_offset() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let g2 = Object::new("Geometry2D").unwrap();
+        let mut g2 = g2.lock().unwrap();
+        let mut sizes = bodot_core::variant::PackedVector2Array::new();
+        for _ in 0..3 {
+            if let Variant::Vector2(point) = v2(32.0, 32.0) {
+                sizes.push_back(point);
+            }
+        }
+        match g2
+            .call("make_atlas", &[Variant::PackedVector2Array(sizes)])
+            .unwrap()
+        {
+            Variant::Dictionary(atlas) => {
+                match atlas.get(&gs("points")) {
+                    Some(Variant::PackedVector2Array(points)) => assert_eq!(points.size(), 3),
+                    other => panic!("unexpected {other:?}"),
+                }
+                match atlas.get(&gs("size")) {
+                    Some(Variant::Vector2i(size)) => {
+                        assert!(size.x > 0 && size.y > 0);
+                    }
+                    other => panic!("unexpected {other:?}"),
+                }
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+        match g2
+            .call(
+                "offset_polygon",
+                &[
+                    poly_out(&[(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)]),
+                    Variant::Float(1.0),
+                ],
+            )
+            .unwrap()
+        {
+            Variant::Array(polygons) => {
+                assert_eq!(polygons.size(), 1);
+                if let Some(Variant::PackedVector2Array(points)) = polygons.get(0) {
+                    assert_eq!(points.size(), 4);
+                    let mut min_x = f64::MAX;
+                    for point in points.as_slice() {
+                        min_x = min_x.min(point.x as f64);
+                    }
+                    assert!(min_x < 0.0, "offset should expand outward, min_x {min_x}");
+                }
+            }
+            other => panic!("unexpected {other:?}"),
+        }
     }
 }

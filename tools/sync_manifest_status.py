@@ -200,6 +200,9 @@ def derive_status(
         stats["missing_methods"] = missing_methods
     if missing_properties:
         stats["missing_properties"] = missing_properties
+    deviations = sorted(set(entry.get("deviations", [])))
+    if deviations:
+        stats["deviations"] = len(deviations)
     if stubs:
         stats["stub_methods"] = len(stubs)
         stats["faithful_methods"] = max(0, len(done_methods) - len(stubs))
@@ -271,12 +274,15 @@ def main() -> int:
     stubbed = sum(
         len(entry.get("stub_methods", [])) for entry in manifest["classes"].values()
     )
+    deviating = sum(
+        len(entry.get("deviations", [])) for entry in manifest["classes"].values()
+    )
     summary = (
         f"registered classes: {len(registered)}  "
         f"not started: {counts['not_started']}  "
         f"in progress: {counts['in_progress']}  "
         f"verified: {counts['parity_verified']}  "
-        f"stub methods: {stubbed}"
+        f"stub methods: {stubbed}  deviations: {deviating}"
     )
     if args.check:
         markdown_text = markdown_path.read_text(encoding="utf-8")

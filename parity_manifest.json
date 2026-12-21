@@ -15273,10 +15273,10 @@
     "OPERATION_XOR"
    ],
    "implemented": {
-    "faithful_methods": 14,
+    "faithful_methods": 16,
     "implemented_methods": 24,
     "implemented_properties": 0,
-    "stub_methods": 10
+    "stub_methods": 8
    },
    "inherits": "Object",
    "methods": [
@@ -15316,9 +15316,7 @@
     "intersect_polyline_with_polygon",
     "clip_polyline_with_polygon",
     "merge_polygons",
-    "offset_polygon",
     "offset_polyline",
-    "make_atlas",
     "triangulate_delaunay"
    ],
    "subsystem": "core"
@@ -21411,7 +21409,12 @@
     "SYSTEM_DIR_PICTURES",
     "SYSTEM_DIR_RINGTONES"
    ],
+   "deviations": [
+    "execute",
+    "execute_with_pipe"
+   ],
    "implemented": {
+    "deviations": 2,
     "faithful_methods": 52,
     "implemented_methods": 78,
     "implemented_properties": 0,
@@ -33652,7 +33655,11 @@
   "Semaphore": {
    "brief": "",
    "constants": [],
+   "deviations": [
+    "wait"
+   ],
    "implemented": {
+    "deviations": 1,
     "implemented_methods": 3,
     "implemented_properties": 0
    },
@@ -38154,7 +38161,11 @@
     "PRIORITY_LOW",
     "PRIORITY_NORMAL"
    ],
+   "deviations": [
+    "is_main_thread"
+   ],
    "implemented": {
+    "deviations": 1,
     "implemented_methods": 7,
     "implemented_properties": 0
    },
@@ -44014,7 +44025,12 @@
   "WorkerThreadPool": {
    "brief": "",
    "constants": [],
+   "deviations": [
+    "get_caller_task_id",
+    "get_caller_group_id"
+   ],
    "implemented": {
+    "deviations": 2,
     "implemented_methods": 9,
     "implemented_properties": 0
    },
