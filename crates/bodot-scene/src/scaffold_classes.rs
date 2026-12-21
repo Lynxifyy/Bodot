@@ -4277,6 +4277,153 @@ const SCAFFOLD_433_ROWS: &[Row] = &[
 const SCAFFOLD_434_ROWS: &[Row] = &[
     ("get_enabled_components", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_435_ROWS: &[Row] = &[
+    ("_get_configuration", &[], VariantType::Nil, nil_stub),
+    ("_has_valid_configuration", &[], VariantType::Nil, nil_stub),
+    ("get_configuration", &[], VariantType::Nil, nil_stub),
+    ("has_valid_configuration", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_436_ROWS: &[Row] = &[
+    ("get_enabled_components", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_437_ROWS: &[Row] = &[
+    ("get_enabled_components", &[], VariantType::Nil, nil_stub),
+    ("supports_labels", &[], VariantType::Nil, nil_stub),
+    ("supports_mesh_2d", &[], VariantType::Nil, nil_stub),
+    ("supports_polygons", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_438_ROWS: &[Row] = &[
+    ("get_enabled_components", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_439_ROWS: &[Row] = &[
+    ("get_entity_pose", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_440_ROWS: &[Row] = &[
+    ("get_center_pose", &[], VariantType::Nil, nil_stub),
+    ("get_size", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_441_ROWS: &[Row] = &[
+    ("get_center_pose", &[], VariantType::Nil, nil_stub),
+    ("get_size", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_442_ROWS: &[Row] = &[
+    ("_get_component_type", &[], VariantType::Nil, nil_stub),
+    ("_get_structure_data", &[], VariantType::Nil, nil_stub),
+    ("_set_capacity", &[], VariantType::Nil, nil_stub),
+    ("get_component_type", &[], VariantType::Nil, nil_stub),
+    ("set_capacity", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_443_ROWS: &[Row] = &[
+    ("get_marker_data", &[], VariantType::Nil, nil_stub),
+    ("get_marker_id", &[], VariantType::Nil, nil_stub),
+    ("get_marker_type", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_444_ROWS: &[Row] = &[
+    ("get_indices", &[], VariantType::Nil, nil_stub),
+    ("get_transform", &[], VariantType::Nil, nil_stub),
+    ("get_vertices", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_445_ROWS: &[Row] = &[
+    ("get_mesh", &[], VariantType::Nil, nil_stub),
+    ("get_transform", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_446_ROWS: &[Row] = &[
+    ("get_parent", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_447_ROWS: &[Row] = &[
+    ("get_persistent_state", &[], VariantType::Nil, nil_stub),
+    ("get_persistent_uuid", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_448_ROWS: &[Row] = &[
+    ("get_plane_alignment", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_449_ROWS: &[Row] = &[
+    ("get_plane_semantic_label", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_450_ROWS: &[Row] = &[
+    ("get_transform", &[], VariantType::Nil, nil_stub),
+    ("get_vertices", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_451_ROWS: &[Row] = &[
+    ("get_spatial_container_bounds", &[], VariantType::Nil, nil_stub),
+    ("get_spatial_container_state", &[], VariantType::Nil, nil_stub),
+    ("get_supported_bounds_modes", &[], VariantType::Nil, nil_stub),
+    ("is_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_spatial_container_active", &[], VariantType::Nil, nil_stub),
+    ("request_spatial_container_bounds_mode", &[], VariantType::Nil, nil_stub),
+    ("request_spatial_container_visible", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_452_ROWS: &[Row] = &[
+    ("is_enabled", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_453_ROWS: &[Row] = &[
+    ("get_bounds_mode", &[], VariantType::Nil, nil_stub),
+    ("is_interactable", &[], VariantType::Nil, nil_stub),
+    ("is_visible", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_454_ROWS: &[Row] = &[
+    ("add_persistence_context", &[], VariantType::Nil, nil_stub),
+    ("get_persistence_contexts", &[], VariantType::Nil, nil_stub),
+    ("remove_persistence_context", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_455_ROWS: &[Row] = &[
+    ("add_spatial_entity", &[], VariantType::Nil, nil_stub),
+    ("create_spatial_context", &[], VariantType::Nil, nil_stub),
+    ("discover_spatial_entities", &[], VariantType::Nil, nil_stub),
+    ("discover_spatial_entities_with_component_data", &[], VariantType::Nil, nil_stub),
+    ("find_spatial_entity", &[], VariantType::Nil, nil_stub),
+    ("free_spatial_context", &[], VariantType::Nil, nil_stub),
+    ("free_spatial_entity", &[], VariantType::Nil, nil_stub),
+    ("free_spatial_snapshot", &[], VariantType::Nil, nil_stub),
+    ("get_float_buffer", &[], VariantType::Nil, nil_stub),
+    ("get_spatial_context_handle", &[], VariantType::Nil, nil_stub),
+    ("get_spatial_context_ready", &[], VariantType::Nil, nil_stub),
+    ("get_spatial_entity_context", &[], VariantType::Nil, nil_stub),
+    ("get_spatial_entity_id", &[], VariantType::Nil, nil_stub),
+    ("get_spatial_snapshot_context", &[], VariantType::Nil, nil_stub),
+    ("get_spatial_snapshot_handle", &[], VariantType::Nil, nil_stub),
+    ("get_string", &[], VariantType::Nil, nil_stub),
+    ("get_uint16_buffer", &[], VariantType::Nil, nil_stub),
+    ("get_uint32_buffer", &[], VariantType::Nil, nil_stub),
+    ("get_uint8_buffer", &[], VariantType::Nil, nil_stub),
+    ("get_vector2_buffer", &[], VariantType::Nil, nil_stub),
+    ("get_vector3_buffer", &[], VariantType::Nil, nil_stub),
+    ("make_spatial_entity", &[], VariantType::Nil, nil_stub),
+    ("query_snapshot", &[], VariantType::Nil, nil_stub),
+    ("supports_capability", &[], VariantType::Nil, nil_stub),
+    ("supports_component_type", &[], VariantType::Nil, nil_stub),
+    ("update_spatial_entities", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_456_ROWS: &[Row] = &[
+    ("add_next", &[], VariantType::Nil, nil_stub),
+    ("get_next", &[], VariantType::Nil, nil_stub),
+    ("get_spatial_context", &[], VariantType::Nil, nil_stub),
+    ("remove_next", &[], VariantType::Nil, nil_stub),
+    ("set_spatial_context", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_457_ROWS: &[Row] = &[
+    ("do_entity_update", &[], VariantType::Nil, nil_stub),
+    ("get_built_in_tracking_state", &[], VariantType::Nil, nil_stub),
+    ("is_april_tag_supported", &[], VariantType::Nil, nil_stub),
+    ("is_aruco_supported", &[], VariantType::Nil, nil_stub),
+    ("is_micro_qrcode_supported", &[], VariantType::Nil, nil_stub),
+    ("is_qrcode_supported", &[], VariantType::Nil, nil_stub),
+    ("start_built_in_tracking", &[], VariantType::Nil, nil_stub),
+    ("start_entity_discovery", &[], VariantType::Nil, nil_stub),
+    ("stop_built_in_tracking", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_458_ROWS: &[Row] = &[
+    ("get_built_in_tracking_state", &[], VariantType::Nil, nil_stub),
+    ("is_supported", &[], VariantType::Nil, nil_stub),
+    ("start_built_in_tracking", &[], VariantType::Nil, nil_stub),
+    ("start_entity_discovery", &[], VariantType::Nil, nil_stub),
+    ("stop_built_in_tracking", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_459_ROWS: &[Row] = &[
+    ("get_capacity", &[], VariantType::Nil, nil_stub),
+    ("get_entity_id", &[], VariantType::Nil, nil_stub),
+    ("get_entity_state", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -4714,4 +4861,29 @@ pub(crate) fn register_all() {
     reg("OpenXRSpatialCapabilityConfigurationAnchor", "Object", SCAFFOLD_432_ROWS);
     reg("OpenXRSpatialCapabilityConfigurationAprilTag", "Object", SCAFFOLD_433_ROWS);
     reg("OpenXRSpatialCapabilityConfigurationAruco", "Object", SCAFFOLD_434_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationBaseHeader", "Object", SCAFFOLD_435_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationMicroQrCode", "Object", SCAFFOLD_436_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationPlaneTracking", "Object", SCAFFOLD_437_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationQrCode", "Object", SCAFFOLD_438_ROWS);
+    reg("OpenXRSpatialComponentAnchorList", "Object", SCAFFOLD_439_ROWS);
+    reg("OpenXRSpatialComponentBounded2DList", "Object", SCAFFOLD_440_ROWS);
+    reg("OpenXRSpatialComponentBounded3DList", "Object", SCAFFOLD_441_ROWS);
+    reg("OpenXRSpatialComponentData", "Object", SCAFFOLD_442_ROWS);
+    reg("OpenXRSpatialComponentMarkerList", "Object", SCAFFOLD_443_ROWS);
+    reg("OpenXRSpatialComponentMesh2DList", "Object", SCAFFOLD_444_ROWS);
+    reg("OpenXRSpatialComponentMesh3DList", "Object", SCAFFOLD_445_ROWS);
+    reg("OpenXRSpatialComponentParentList", "Object", SCAFFOLD_446_ROWS);
+    reg("OpenXRSpatialComponentPersistenceList", "Object", SCAFFOLD_447_ROWS);
+    reg("OpenXRSpatialComponentPlaneAlignmentList", "Object", SCAFFOLD_448_ROWS);
+    reg("OpenXRSpatialComponentPlaneSemanticLabelList", "Object", SCAFFOLD_449_ROWS);
+    reg("OpenXRSpatialComponentPolygon2DList", "Object", SCAFFOLD_450_ROWS);
+    reg("OpenXRSpatialContainerExtension", "Object", SCAFFOLD_451_ROWS);
+    reg("OpenXRSpatialContainerSelfRenderingExtension", "Object", SCAFFOLD_452_ROWS);
+    reg("OpenXRSpatialContainerState", "Object", SCAFFOLD_453_ROWS);
+    reg("OpenXRSpatialContextPersistenceConfig", "Object", SCAFFOLD_454_ROWS);
+    reg("OpenXRSpatialEntityExtension", "Object", SCAFFOLD_455_ROWS);
+    reg("OpenXRSpatialEntityTracker", "Object", SCAFFOLD_456_ROWS);
+    reg("OpenXRSpatialMarkerTrackingCapability", "Object", SCAFFOLD_457_ROWS);
+    reg("OpenXRSpatialPlaneTrackingCapability", "Object", SCAFFOLD_458_ROWS);
+    reg("OpenXRSpatialQueryResultData", "Object", SCAFFOLD_459_ROWS);
 }

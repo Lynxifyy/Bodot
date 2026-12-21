@@ -27528,8 +27528,15 @@
    ],
    "name": "OpenXRSpatialCapabilityConfigurationBaseHeader",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_configuration",
+    "_has_valid_configuration",
+    "get_configuration",
+    "has_valid_configuration"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialCapabilityConfigurationMicroQrCode": {
@@ -27545,8 +27552,12 @@
    ],
    "name": "OpenXRSpatialCapabilityConfigurationMicroQrCode",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_enabled_components"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialCapabilityConfigurationPlaneTracking": {
@@ -27565,8 +27576,15 @@
    ],
    "name": "OpenXRSpatialCapabilityConfigurationPlaneTracking",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_enabled_components",
+    "supports_labels",
+    "supports_mesh_2d",
+    "supports_polygons"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialCapabilityConfigurationQrCode": {
@@ -27582,8 +27600,12 @@
    ],
    "name": "OpenXRSpatialCapabilityConfigurationQrCode",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_enabled_components"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentAnchorList": {
@@ -27599,8 +27621,12 @@
    ],
    "name": "OpenXRSpatialComponentAnchorList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_entity_pose"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentBounded2DList": {
@@ -27617,8 +27643,13 @@
    ],
    "name": "OpenXRSpatialComponentBounded2DList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_center_pose",
+    "get_size"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentBounded3DList": {
@@ -27635,8 +27666,13 @@
    ],
    "name": "OpenXRSpatialComponentBounded3DList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_center_pose",
+    "get_size"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentData": {
@@ -27656,8 +27692,16 @@
    ],
    "name": "OpenXRSpatialComponentData",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_get_component_type",
+    "_get_structure_data",
+    "_set_capacity",
+    "get_component_type",
+    "set_capacity"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentMarkerList": {
@@ -27682,8 +27726,14 @@
    ],
    "name": "OpenXRSpatialComponentMarkerList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_marker_data",
+    "get_marker_id",
+    "get_marker_type"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentMesh2DList": {
@@ -27701,8 +27751,14 @@
    ],
    "name": "OpenXRSpatialComponentMesh2DList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_indices",
+    "get_transform",
+    "get_vertices"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentMesh3DList": {
@@ -27719,8 +27775,13 @@
    ],
    "name": "OpenXRSpatialComponentMesh3DList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_mesh",
+    "get_transform"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentParentList": {
@@ -27736,8 +27797,12 @@
    ],
    "name": "OpenXRSpatialComponentParentList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_parent"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentPersistenceList": {
@@ -27754,8 +27819,13 @@
    ],
    "name": "OpenXRSpatialComponentPersistenceList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_persistent_state",
+    "get_persistent_uuid"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentPlaneAlignmentList": {
@@ -27776,8 +27846,12 @@
    ],
    "name": "OpenXRSpatialComponentPlaneAlignmentList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_plane_alignment"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentPlaneSemanticLabelList": {
@@ -27799,8 +27873,12 @@
    ],
    "name": "OpenXRSpatialComponentPlaneSemanticLabelList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_plane_semantic_label"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialComponentPolygon2DList": {
@@ -27817,8 +27895,13 @@
    ],
    "name": "OpenXRSpatialComponentPolygon2DList",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_transform",
+    "get_vertices"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialContainerExtension": {
@@ -27840,6 +27923,7 @@
    ],
    "name": "OpenXRSpatialContainerExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "spatial_container_bounds_changed",
     "spatial_container_bounds_mode_request_denied",
@@ -27849,6 +27933,15 @@
     "spatial_container_visible_request_denied"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_spatial_container_bounds",
+    "get_spatial_container_state",
+    "get_supported_bounds_modes",
+    "is_enabled",
+    "is_spatial_container_active",
+    "request_spatial_container_bounds_mode",
+    "request_spatial_container_visible"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialContainerSelfRenderingExtension": {
@@ -27864,8 +27957,12 @@
    ],
    "name": "OpenXRSpatialContainerSelfRenderingExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "is_enabled"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialContainerState": {
@@ -27886,8 +27983,14 @@
    ],
    "name": "OpenXRSpatialContainerState",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_bounds_mode",
+    "is_interactable",
+    "is_visible"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialContextPersistenceConfig": {
@@ -27905,8 +28008,14 @@
    ],
    "name": "OpenXRSpatialContextPersistenceConfig",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_persistence_context",
+    "get_persistence_contexts",
+    "remove_persistence_context"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialEntityExtension": {
@@ -27971,10 +28080,39 @@
    ],
    "name": "OpenXRSpatialEntityExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "spatial_discovery_recommended"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_spatial_entity",
+    "create_spatial_context",
+    "discover_spatial_entities",
+    "discover_spatial_entities_with_component_data",
+    "find_spatial_entity",
+    "free_spatial_context",
+    "free_spatial_entity",
+    "free_spatial_snapshot",
+    "get_float_buffer",
+    "get_spatial_context_handle",
+    "get_spatial_context_ready",
+    "get_spatial_entity_context",
+    "get_spatial_entity_id",
+    "get_spatial_snapshot_context",
+    "get_spatial_snapshot_handle",
+    "get_string",
+    "get_uint16_buffer",
+    "get_uint32_buffer",
+    "get_uint8_buffer",
+    "get_vector2_buffer",
+    "get_vector3_buffer",
+    "make_spatial_entity",
+    "query_snapshot",
+    "supports_capability",
+    "supports_component_type",
+    "update_spatial_entities"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialEntityTracker": {
@@ -28002,11 +28140,19 @@
     "spatial_tracking_state",
     "type"
    ],
+   "scaffolded": true,
    "signals": [
     "next_changed",
     "spatial_tracking_state_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_next",
+    "get_next",
+    "get_spatial_context",
+    "remove_next",
+    "set_spatial_context"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialMarkerTrackingCapability": {
@@ -28035,8 +28181,20 @@
    ],
    "name": "OpenXRSpatialMarkerTrackingCapability",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "do_entity_update",
+    "get_built_in_tracking_state",
+    "is_april_tag_supported",
+    "is_aruco_supported",
+    "is_micro_qrcode_supported",
+    "is_qrcode_supported",
+    "start_built_in_tracking",
+    "start_entity_discovery",
+    "stop_built_in_tracking"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialPlaneTrackingCapability": {
@@ -28056,8 +28214,16 @@
    ],
    "name": "OpenXRSpatialPlaneTrackingCapability",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_built_in_tracking_state",
+    "is_supported",
+    "start_built_in_tracking",
+    "start_entity_discovery",
+    "stop_built_in_tracking"
+   ],
    "subsystem": "modules"
   },
   "OpenXRSpatialQueryResultData": {
@@ -28075,8 +28241,14 @@
    ],
    "name": "OpenXRSpatialQueryResultData",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_capacity",
+    "get_entity_id",
+    "get_entity_state"
+   ],
    "subsystem": "modules"
   },
   "OpenXRStructureBase": {
