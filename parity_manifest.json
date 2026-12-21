@@ -20387,8 +20387,10 @@
     "pressure",
     "velocity"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventMagnifyGesture": {
@@ -20404,8 +20406,10 @@
    "properties": [
     "factor"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventMouse": {
@@ -20424,8 +20428,10 @@
     "global_position",
     "position"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventMouseButton": {
@@ -20445,8 +20451,10 @@
     "factor",
     "pressed"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventMouseMotion": {
@@ -20468,8 +20476,10 @@
     "tilt",
     "velocity"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventPanGesture": {
@@ -20485,8 +20495,10 @@
    "properties": [
     "delta"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventScreenDrag": {
@@ -20510,8 +20522,10 @@
     "tilt",
     "velocity"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventScreenTouch": {
@@ -20532,8 +20546,10 @@
     "position",
     "pressed"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventShortcut": {
@@ -20549,8 +20565,10 @@
    "properties": [
     "shortcut"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "InputEventWithModifiers": {
@@ -20574,8 +20592,13 @@
     "meta_pressed",
     "shift_pressed"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_modifiers_mask",
+    "is_command_or_control_pressed"
+   ],
    "subsystem": "core"
   },
   "InputMap": {
@@ -20625,8 +20648,14 @@
    ],
    "name": "InstancePlaceholder",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_instance",
+    "get_instance_path",
+    "get_stored_values"
+   ],
    "subsystem": "scene"
   },
   "IntervalTweener": {
@@ -20740,6 +20769,7 @@
     "tile_scroll_hint",
     "wraparound_items"
    ],
+   "scaffolded": true,
    "signals": [
     "empty_clicked",
     "item_activated",
@@ -20748,6 +20778,57 @@
     "multi_selected"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "add_icon_item",
+    "add_item",
+    "center_on_current",
+    "clear",
+    "deselect",
+    "deselect_all",
+    "ensure_current_is_visible",
+    "force_update_list_size",
+    "get_h_scroll_bar",
+    "get_item_at_position",
+    "get_item_auto_translate_mode",
+    "get_item_custom_bg_color",
+    "get_item_custom_fg_color",
+    "get_item_icon",
+    "get_item_icon_modulate",
+    "get_item_icon_region",
+    "get_item_language",
+    "get_item_metadata",
+    "get_item_rect",
+    "get_item_text",
+    "get_item_text_direction",
+    "get_item_tooltip",
+    "get_selected_items",
+    "get_v_scroll_bar",
+    "is_anything_selected",
+    "is_item_disabled",
+    "is_item_icon_transposed",
+    "is_item_selectable",
+    "is_item_tooltip_enabled",
+    "is_selected",
+    "move_item",
+    "remove_item",
+    "select",
+    "set_item_auto_translate_mode",
+    "set_item_custom_bg_color",
+    "set_item_custom_fg_color",
+    "set_item_disabled",
+    "set_item_icon",
+    "set_item_icon_modulate",
+    "set_item_icon_region",
+    "set_item_icon_transposed",
+    "set_item_language",
+    "set_item_metadata",
+    "set_item_selectable",
+    "set_item_text",
+    "set_item_text_direction",
+    "set_item_tooltip",
+    "set_item_tooltip_enabled",
+    "sort_items_by_text"
+   ],
    "subsystem": "scene"
   },
   "IterateIK3D": {
@@ -20784,8 +20865,27 @@
     "min_distance",
     "setting_count"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_joint_limitation",
+    "get_joint_limitation_right_axis",
+    "get_joint_limitation_right_axis_vector",
+    "get_joint_limitation_rotation_offset",
+    "get_joint_rotation_axis",
+    "get_joint_rotation_axis_vector",
+    "get_target_node",
+    "is_joint_using_rest_for_limitation",
+    "set_joint_limitation",
+    "set_joint_limitation_right_axis",
+    "set_joint_limitation_right_axis_vector",
+    "set_joint_limitation_rotation_offset",
+    "set_joint_rotation_axis",
+    "set_joint_rotation_axis_vector",
+    "set_joint_use_rest_for_limitation",
+    "set_target_node"
+   ],
    "subsystem": "scene"
   },
   "JNISingleton": {
@@ -20856,8 +20956,18 @@
    ],
    "name": "JSONRPC",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "make_notification",
+    "make_request",
+    "make_response",
+    "make_response_error",
+    "process_action",
+    "process_string",
+    "set_method"
+   ],
    "subsystem": "modules"
   },
   "JacobianIK3D": {
@@ -20871,8 +20981,10 @@
    "methods": [],
    "name": "JacobianIK3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "JavaClass": {
@@ -20891,8 +21003,15 @@
    ],
    "name": "JavaClass",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_java_class_name",
+    "get_java_method_list",
+    "get_java_parent_class",
+    "has_java_method"
+   ],
    "subsystem": "core"
   },
   "JavaClassWrapper": {
@@ -20911,8 +21030,15 @@
    ],
    "name": "JavaClassWrapper",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_proxy",
+    "create_sam_callback",
+    "get_exception",
+    "wrap"
+   ],
    "subsystem": "core"
   },
   "JavaObject": {
@@ -20929,8 +21055,13 @@
    ],
    "name": "JavaObject",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_java_class",
+    "has_java_method"
+   ],
    "subsystem": "core"
   },
   "JavaScriptBridge": {
@@ -20955,10 +21086,23 @@
    ],
    "name": "JavaScriptBridge",
    "properties": [],
+   "scaffolded": true,
    "signals": [
     "pwa_update_available"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "create_callback",
+    "create_object",
+    "download_buffer",
+    "eval",
+    "force_fs_sync",
+    "get_interface",
+    "is_js_buffer",
+    "js_buffer_to_packed_byte_array",
+    "pwa_needs_update",
+    "pwa_update"
+   ],
    "subsystem": "core"
   },
   "JavaScriptObject": {
@@ -20972,8 +21116,10 @@
    "methods": [],
    "name": "JavaScriptObject",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "Joint2D": {
@@ -20994,8 +21140,12 @@
     "node_a",
     "node_b"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_rid"
+   ],
    "subsystem": "scene"
   },
   "Joint3D": {
@@ -21034,8 +21184,10 @@
    "methods": [],
    "name": "JointLimitation3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "JointLimitationCone3D": {
@@ -21051,8 +21203,10 @@
    "properties": [
     "angle"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "KinematicCollision2D": {
@@ -21080,8 +21234,24 @@
    ],
    "name": "KinematicCollision2D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_angle",
+    "get_collider",
+    "get_collider_id",
+    "get_collider_rid",
+    "get_collider_shape",
+    "get_collider_shape_index",
+    "get_collider_velocity",
+    "get_depth",
+    "get_local_shape",
+    "get_normal",
+    "get_position",
+    "get_remainder",
+    "get_travel"
+   ],
    "subsystem": "scene"
   },
   "KinematicCollision3D": {
@@ -21110,8 +21280,25 @@
    ],
    "name": "KinematicCollision3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_angle",
+    "get_collider",
+    "get_collider_id",
+    "get_collider_rid",
+    "get_collider_shape",
+    "get_collider_shape_index",
+    "get_collider_velocity",
+    "get_collision_count",
+    "get_depth",
+    "get_local_shape",
+    "get_normal",
+    "get_position",
+    "get_remainder",
+    "get_travel"
+   ],
    "subsystem": "scene"
   },
   "Label": {

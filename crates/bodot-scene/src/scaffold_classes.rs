@@ -3146,6 +3146,181 @@ const SCAFFOLD_309_ROWS: &[Row] = &[
     ("get_keycode_with_modifiers", &[], VariantType::Nil, nil_stub),
     ("get_physical_keycode_with_modifiers", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_310_ROWS: &[Row] = &[
+];
+const SCAFFOLD_311_ROWS: &[Row] = &[
+];
+const SCAFFOLD_312_ROWS: &[Row] = &[
+];
+const SCAFFOLD_313_ROWS: &[Row] = &[
+];
+const SCAFFOLD_314_ROWS: &[Row] = &[
+];
+const SCAFFOLD_315_ROWS: &[Row] = &[
+];
+const SCAFFOLD_316_ROWS: &[Row] = &[
+];
+const SCAFFOLD_317_ROWS: &[Row] = &[
+];
+const SCAFFOLD_318_ROWS: &[Row] = &[
+];
+const SCAFFOLD_319_ROWS: &[Row] = &[
+    ("get_modifiers_mask", &[], VariantType::Nil, nil_stub),
+    ("is_command_or_control_pressed", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_320_ROWS: &[Row] = &[
+    ("create_instance", &[], VariantType::Nil, nil_stub),
+    ("get_instance_path", &[], VariantType::Nil, nil_stub),
+    ("get_stored_values", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_321_ROWS: &[Row] = &[
+    ("add_icon_item", &[], VariantType::Nil, nil_stub),
+    ("add_item", &[], VariantType::Nil, nil_stub),
+    ("center_on_current", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("deselect", &[], VariantType::Nil, nil_stub),
+    ("deselect_all", &[], VariantType::Nil, nil_stub),
+    ("ensure_current_is_visible", &[], VariantType::Nil, nil_stub),
+    ("force_update_list_size", &[], VariantType::Nil, nil_stub),
+    ("get_h_scroll_bar", &[], VariantType::Nil, nil_stub),
+    ("get_item_at_position", &[], VariantType::Nil, nil_stub),
+    ("get_item_auto_translate_mode", &[], VariantType::Nil, nil_stub),
+    ("get_item_custom_bg_color", &[], VariantType::Nil, nil_stub),
+    ("get_item_custom_fg_color", &[], VariantType::Nil, nil_stub),
+    ("get_item_icon", &[], VariantType::Nil, nil_stub),
+    ("get_item_icon_modulate", &[], VariantType::Nil, nil_stub),
+    ("get_item_icon_region", &[], VariantType::Nil, nil_stub),
+    ("get_item_language", &[], VariantType::Nil, nil_stub),
+    ("get_item_metadata", &[], VariantType::Nil, nil_stub),
+    ("get_item_rect", &[], VariantType::Nil, nil_stub),
+    ("get_item_text", &[], VariantType::Nil, nil_stub),
+    ("get_item_text_direction", &[], VariantType::Nil, nil_stub),
+    ("get_item_tooltip", &[], VariantType::Nil, nil_stub),
+    ("get_selected_items", &[], VariantType::Nil, nil_stub),
+    ("get_v_scroll_bar", &[], VariantType::Nil, nil_stub),
+    ("is_anything_selected", &[], VariantType::Nil, nil_stub),
+    ("is_item_disabled", &[], VariantType::Nil, nil_stub),
+    ("is_item_icon_transposed", &[], VariantType::Nil, nil_stub),
+    ("is_item_selectable", &[], VariantType::Nil, nil_stub),
+    ("is_item_tooltip_enabled", &[], VariantType::Nil, nil_stub),
+    ("is_selected", &[], VariantType::Nil, nil_stub),
+    ("move_item", &[], VariantType::Nil, nil_stub),
+    ("remove_item", &[], VariantType::Nil, nil_stub),
+    ("select", &[], VariantType::Nil, nil_stub),
+    ("set_item_auto_translate_mode", &[], VariantType::Nil, nil_stub),
+    ("set_item_custom_bg_color", &[], VariantType::Nil, nil_stub),
+    ("set_item_custom_fg_color", &[], VariantType::Nil, nil_stub),
+    ("set_item_disabled", &[], VariantType::Nil, nil_stub),
+    ("set_item_icon", &[], VariantType::Nil, nil_stub),
+    ("set_item_icon_modulate", &[], VariantType::Nil, nil_stub),
+    ("set_item_icon_region", &[], VariantType::Nil, nil_stub),
+    ("set_item_icon_transposed", &[], VariantType::Nil, nil_stub),
+    ("set_item_language", &[], VariantType::Nil, nil_stub),
+    ("set_item_metadata", &[], VariantType::Nil, nil_stub),
+    ("set_item_selectable", &[], VariantType::Nil, nil_stub),
+    ("set_item_text", &[], VariantType::Nil, nil_stub),
+    ("set_item_text_direction", &[], VariantType::Nil, nil_stub),
+    ("set_item_tooltip", &[], VariantType::Nil, nil_stub),
+    ("set_item_tooltip_enabled", &[], VariantType::Nil, nil_stub),
+    ("sort_items_by_text", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_322_ROWS: &[Row] = &[
+    ("get_joint_limitation", &[], VariantType::Nil, nil_stub),
+    ("get_joint_limitation_right_axis", &[], VariantType::Nil, nil_stub),
+    ("get_joint_limitation_right_axis_vector", &[], VariantType::Nil, nil_stub),
+    ("get_joint_limitation_rotation_offset", &[], VariantType::Nil, nil_stub),
+    ("get_joint_rotation_axis", &[], VariantType::Nil, nil_stub),
+    ("get_joint_rotation_axis_vector", &[], VariantType::Nil, nil_stub),
+    ("get_target_node", &[], VariantType::Nil, nil_stub),
+    ("is_joint_using_rest_for_limitation", &[], VariantType::Nil, nil_stub),
+    ("set_joint_limitation", &[], VariantType::Nil, nil_stub),
+    ("set_joint_limitation_right_axis", &[], VariantType::Nil, nil_stub),
+    ("set_joint_limitation_right_axis_vector", &[], VariantType::Nil, nil_stub),
+    ("set_joint_limitation_rotation_offset", &[], VariantType::Nil, nil_stub),
+    ("set_joint_rotation_axis", &[], VariantType::Nil, nil_stub),
+    ("set_joint_rotation_axis_vector", &[], VariantType::Nil, nil_stub),
+    ("set_joint_use_rest_for_limitation", &[], VariantType::Nil, nil_stub),
+    ("set_target_node", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_323_ROWS: &[Row] = &[
+    ("make_notification", &[], VariantType::Nil, nil_stub),
+    ("make_request", &[], VariantType::Nil, nil_stub),
+    ("make_response", &[], VariantType::Nil, nil_stub),
+    ("make_response_error", &[], VariantType::Nil, nil_stub),
+    ("process_action", &[], VariantType::Nil, nil_stub),
+    ("process_string", &[], VariantType::Nil, nil_stub),
+    ("set_method", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_324_ROWS: &[Row] = &[
+];
+const SCAFFOLD_325_ROWS: &[Row] = &[
+    ("get_java_class_name", &[], VariantType::Nil, nil_stub),
+    ("get_java_method_list", &[], VariantType::Nil, nil_stub),
+    ("get_java_parent_class", &[], VariantType::Nil, nil_stub),
+    ("has_java_method", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_326_ROWS: &[Row] = &[
+    ("create_proxy", &[], VariantType::Nil, nil_stub),
+    ("create_sam_callback", &[], VariantType::Nil, nil_stub),
+    ("get_exception", &[], VariantType::Nil, nil_stub),
+    ("wrap", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_327_ROWS: &[Row] = &[
+    ("get_java_class", &[], VariantType::Nil, nil_stub),
+    ("has_java_method", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_328_ROWS: &[Row] = &[
+    ("create_callback", &[], VariantType::Nil, nil_stub),
+    ("create_object", &[], VariantType::Nil, nil_stub),
+    ("download_buffer", &[], VariantType::Nil, nil_stub),
+    ("eval", &[], VariantType::Nil, nil_stub),
+    ("force_fs_sync", &[], VariantType::Nil, nil_stub),
+    ("get_interface", &[], VariantType::Nil, nil_stub),
+    ("is_js_buffer", &[], VariantType::Nil, nil_stub),
+    ("js_buffer_to_packed_byte_array", &[], VariantType::Nil, nil_stub),
+    ("pwa_needs_update", &[], VariantType::Nil, nil_stub),
+    ("pwa_update", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_329_ROWS: &[Row] = &[
+];
+const SCAFFOLD_330_ROWS: &[Row] = &[
+    ("get_rid", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_331_ROWS: &[Row] = &[
+];
+const SCAFFOLD_332_ROWS: &[Row] = &[
+];
+const SCAFFOLD_333_ROWS: &[Row] = &[
+    ("get_angle", &[], VariantType::Nil, nil_stub),
+    ("get_collider", &[], VariantType::Nil, nil_stub),
+    ("get_collider_id", &[], VariantType::Nil, nil_stub),
+    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape_index", &[], VariantType::Nil, nil_stub),
+    ("get_collider_velocity", &[], VariantType::Nil, nil_stub),
+    ("get_depth", &[], VariantType::Nil, nil_stub),
+    ("get_local_shape", &[], VariantType::Nil, nil_stub),
+    ("get_normal", &[], VariantType::Nil, nil_stub),
+    ("get_position", &[], VariantType::Nil, nil_stub),
+    ("get_remainder", &[], VariantType::Nil, nil_stub),
+    ("get_travel", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_334_ROWS: &[Row] = &[
+    ("get_angle", &[], VariantType::Nil, nil_stub),
+    ("get_collider", &[], VariantType::Nil, nil_stub),
+    ("get_collider_id", &[], VariantType::Nil, nil_stub),
+    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape_index", &[], VariantType::Nil, nil_stub),
+    ("get_collider_velocity", &[], VariantType::Nil, nil_stub),
+    ("get_collision_count", &[], VariantType::Nil, nil_stub),
+    ("get_depth", &[], VariantType::Nil, nil_stub),
+    ("get_local_shape", &[], VariantType::Nil, nil_stub),
+    ("get_normal", &[], VariantType::Nil, nil_stub),
+    ("get_position", &[], VariantType::Nil, nil_stub),
+    ("get_remainder", &[], VariantType::Nil, nil_stub),
+    ("get_travel", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -3458,4 +3633,29 @@ pub(crate) fn register_all() {
     reg("InputEventJoypadButton", "Object", SCAFFOLD_307_ROWS);
     reg("InputEventJoypadMotion", "Object", SCAFFOLD_308_ROWS);
     reg("InputEventKey", "Object", SCAFFOLD_309_ROWS);
+    reg("InputEventMIDI", "Object", SCAFFOLD_310_ROWS);
+    reg("InputEventMagnifyGesture", "Object", SCAFFOLD_311_ROWS);
+    reg("InputEventMouse", "Object", SCAFFOLD_312_ROWS);
+    reg("InputEventMouseButton", "Object", SCAFFOLD_313_ROWS);
+    reg("InputEventMouseMotion", "Object", SCAFFOLD_314_ROWS);
+    reg("InputEventPanGesture", "Object", SCAFFOLD_315_ROWS);
+    reg("InputEventScreenDrag", "Object", SCAFFOLD_316_ROWS);
+    reg("InputEventScreenTouch", "Object", SCAFFOLD_317_ROWS);
+    reg("InputEventShortcut", "Object", SCAFFOLD_318_ROWS);
+    reg("InputEventWithModifiers", "Object", SCAFFOLD_319_ROWS);
+    reg("InstancePlaceholder", "Object", SCAFFOLD_320_ROWS);
+    reg("ItemList", "Object", SCAFFOLD_321_ROWS);
+    reg("IterateIK3D", "Object", SCAFFOLD_322_ROWS);
+    reg("JSONRPC", "Object", SCAFFOLD_323_ROWS);
+    reg("JacobianIK3D", "Object", SCAFFOLD_324_ROWS);
+    reg("JavaClass", "Object", SCAFFOLD_325_ROWS);
+    reg("JavaClassWrapper", "Object", SCAFFOLD_326_ROWS);
+    reg("JavaObject", "Object", SCAFFOLD_327_ROWS);
+    reg("JavaScriptBridge", "Object", SCAFFOLD_328_ROWS);
+    reg("JavaScriptObject", "Object", SCAFFOLD_329_ROWS);
+    reg("Joint2D", "Object", SCAFFOLD_330_ROWS);
+    reg("JointLimitation3D", "Object", SCAFFOLD_331_ROWS);
+    reg("JointLimitationCone3D", "Object", SCAFFOLD_332_ROWS);
+    reg("KinematicCollision2D", "Object", SCAFFOLD_333_ROWS);
+    reg("KinematicCollision3D", "Object", SCAFFOLD_334_ROWS);
 }
