@@ -9545,6 +9545,80 @@ const SCAFFOLD_783_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_784_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_785_ROWS: &[Row] = &[
+];
+const SCAFFOLD_786_ROWS: &[Row] = &[
+];
+const SCAFFOLD_787_ROWS: &[Row] = &[
+];
+const SCAFFOLD_788_ROWS: &[Row] = &[
+];
+const SCAFFOLD_789_ROWS: &[Row] = &[
+];
+const SCAFFOLD_790_ROWS: &[Row] = &[
+];
+const SCAFFOLD_791_ROWS: &[Row] = &[
+];
+const SCAFFOLD_792_ROWS: &[Row] = &[
+];
+const SCAFFOLD_793_ROWS: &[Row] = &[
+];
+const SCAFFOLD_794_ROWS: &[Row] = &[
+    ("add_attached_node", &[], VariantType::Nil, nil_stub),
+    ("remove_attached_node", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_795_ROWS: &[Row] = &[
+];
+const SCAFFOLD_796_ROWS: &[Row] = &[
+];
+const SCAFFOLD_797_ROWS: &[Row] = &[
+];
+const SCAFFOLD_798_ROWS: &[Row] = &[
+    ("add_input_port", &[], VariantType::Nil, nil_stub),
+    ("add_output_port", &[], VariantType::Nil, nil_stub),
+    ("clear_input_ports", &[], VariantType::Nil, nil_stub),
+    ("clear_output_ports", &[], VariantType::Nil, nil_stub),
+    ("get_free_input_port_id", &[], VariantType::Nil, nil_stub),
+    ("get_free_output_port_id", &[], VariantType::Nil, nil_stub),
+    ("get_input_port_count", &[], VariantType::Nil, nil_stub),
+    ("get_inputs", &[], VariantType::Nil, nil_stub),
+    ("get_output_port_count", &[], VariantType::Nil, nil_stub),
+    ("get_outputs", &[], VariantType::Nil, nil_stub),
+    ("has_input_port", &[], VariantType::Nil, nil_stub),
+    ("has_output_port", &[], VariantType::Nil, nil_stub),
+    ("is_valid_port_name", &[], VariantType::Nil, nil_stub),
+    ("remove_input_port", &[], VariantType::Nil, nil_stub),
+    ("remove_output_port", &[], VariantType::Nil, nil_stub),
+    ("set_input_port_name", &[], VariantType::Nil, nil_stub),
+    ("set_input_port_type", &[], VariantType::Nil, nil_stub),
+    ("set_inputs", &[], VariantType::Nil, nil_stub),
+    ("set_output_port_name", &[], VariantType::Nil, nil_stub),
+    ("set_output_port_type", &[], VariantType::Nil, nil_stub),
+    ("set_outputs", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_799_ROWS: &[Row] = &[
+];
+const SCAFFOLD_800_ROWS: &[Row] = &[
+];
+const SCAFFOLD_801_ROWS: &[Row] = &[
+];
+const SCAFFOLD_802_ROWS: &[Row] = &[
+    ("get_input_real_name", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_803_ROWS: &[Row] = &[
+];
+const SCAFFOLD_804_ROWS: &[Row] = &[
+];
+const SCAFFOLD_805_ROWS: &[Row] = &[
+];
+const SCAFFOLD_806_ROWS: &[Row] = &[
+];
+const SCAFFOLD_807_ROWS: &[Row] = &[
+];
+const SCAFFOLD_808_ROWS: &[Row] = &[
+];
+const SCAFFOLD_809_ROWS: &[Row] = &[
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -10332,4 +10406,29 @@ pub(crate) fn register_all() {
     reg("VisualShaderNodeCurveXYZTexture", "Object", SCAFFOLD_782_ROWS);
     reg("VisualShaderNodeCustom", "Object", SCAFFOLD_783_ROWS);
     reg("VisualShaderNodeDerivativeFunc", "Object", SCAFFOLD_784_ROWS);
+    reg("VisualShaderNodeDeterminant", "Object", SCAFFOLD_785_ROWS);
+    reg("VisualShaderNodeDistanceFade", "Object", SCAFFOLD_786_ROWS);
+    reg("VisualShaderNodeDotProduct", "Object", SCAFFOLD_787_ROWS);
+    reg("VisualShaderNodeExpression", "Object", SCAFFOLD_788_ROWS);
+    reg("VisualShaderNodeFaceForward", "Object", SCAFFOLD_789_ROWS);
+    reg("VisualShaderNodeFloatConstant", "Object", SCAFFOLD_790_ROWS);
+    reg("VisualShaderNodeFloatFunc", "Object", SCAFFOLD_791_ROWS);
+    reg("VisualShaderNodeFloatOp", "Object", SCAFFOLD_792_ROWS);
+    reg("VisualShaderNodeFloatParameter", "Object", SCAFFOLD_793_ROWS);
+    reg("VisualShaderNodeFrame", "Object", SCAFFOLD_794_ROWS);
+    reg("VisualShaderNodeFresnel", "Object", SCAFFOLD_795_ROWS);
+    reg("VisualShaderNodeGlobalExpression", "Object", SCAFFOLD_796_ROWS);
+    reg("VisualShaderNodeGroup", "Object", SCAFFOLD_797_ROWS);
+    reg("VisualShaderNodeGroupBase", "Object", SCAFFOLD_798_ROWS);
+    reg("VisualShaderNodeGroupInput", "Object", SCAFFOLD_799_ROWS);
+    reg("VisualShaderNodeGroupOutput", "Object", SCAFFOLD_800_ROWS);
+    reg("VisualShaderNodeIf", "Object", SCAFFOLD_801_ROWS);
+    reg("VisualShaderNodeInput", "Object", SCAFFOLD_802_ROWS);
+    reg("VisualShaderNodeIntConstant", "Object", SCAFFOLD_803_ROWS);
+    reg("VisualShaderNodeIntFunc", "Object", SCAFFOLD_804_ROWS);
+    reg("VisualShaderNodeIntOp", "Object", SCAFFOLD_805_ROWS);
+    reg("VisualShaderNodeIntParameter", "Object", SCAFFOLD_806_ROWS);
+    reg("VisualShaderNodeIs", "Object", SCAFFOLD_807_ROWS);
+    reg("VisualShaderNodeLinearSceneDepth", "Object", SCAFFOLD_808_ROWS);
+    reg("VisualShaderNodeMix", "Object", SCAFFOLD_809_ROWS);
 }

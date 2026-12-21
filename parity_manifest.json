@@ -51444,8 +51444,10 @@
    "methods": [],
    "name": "VisualShaderNodeDeterminant",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeDistanceFade": {
@@ -51459,8 +51461,10 @@
    "methods": [],
    "name": "VisualShaderNodeDistanceFade",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeDotProduct": {
@@ -51474,8 +51478,10 @@
    "methods": [],
    "name": "VisualShaderNodeDotProduct",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeExpression": {
@@ -51491,8 +51497,10 @@
    "properties": [
     "expression"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeFaceForward": {
@@ -51506,8 +51514,10 @@
    "methods": [],
    "name": "VisualShaderNodeFaceForward",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeFloatConstant": {
@@ -51523,8 +51533,10 @@
    "properties": [
     "constant"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeFloatFunc": {
@@ -51574,8 +51586,10 @@
    "properties": [
     "function"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeFloatOp": {
@@ -51603,8 +51617,10 @@
    "properties": [
     "operator"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeFloatParameter": {
@@ -51630,8 +51646,10 @@
     "min",
     "step"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeFrame": {
@@ -51654,8 +51672,13 @@
     "tint_color_enabled",
     "title"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_attached_node",
+    "remove_attached_node"
+   ],
    "subsystem": "modules"
   },
   "VisualShaderNodeFresnel": {
@@ -51669,8 +51692,10 @@
    "methods": [],
    "name": "VisualShaderNodeFresnel",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeGlobalExpression": {
@@ -51684,8 +51709,10 @@
    "methods": [],
    "name": "VisualShaderNodeGlobalExpression",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeGroup": {
@@ -51701,8 +51728,10 @@
    "properties": [
     "group"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeGroupBase": {
@@ -51738,8 +51767,32 @@
    ],
    "name": "VisualShaderNodeGroupBase",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_input_port",
+    "add_output_port",
+    "clear_input_ports",
+    "clear_output_ports",
+    "get_free_input_port_id",
+    "get_free_output_port_id",
+    "get_input_port_count",
+    "get_inputs",
+    "get_output_port_count",
+    "get_outputs",
+    "has_input_port",
+    "has_output_port",
+    "is_valid_port_name",
+    "remove_input_port",
+    "remove_output_port",
+    "set_input_port_name",
+    "set_input_port_type",
+    "set_inputs",
+    "set_output_port_name",
+    "set_output_port_type",
+    "set_outputs"
+   ],
    "subsystem": "modules"
   },
   "VisualShaderNodeGroupInput": {
@@ -51753,8 +51806,10 @@
    "methods": [],
    "name": "VisualShaderNodeGroupInput",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeGroupOutput": {
@@ -51768,8 +51823,10 @@
    "methods": [],
    "name": "VisualShaderNodeGroupOutput",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeIf": {
@@ -51783,8 +51840,10 @@
    "methods": [],
    "name": "VisualShaderNodeIf",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeInput": {
@@ -51802,10 +51861,14 @@
    "properties": [
     "input_name"
    ],
+   "scaffolded": true,
    "signals": [
     "input_type_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_input_real_name"
+   ],
    "subsystem": "modules"
   },
   "VisualShaderNodeIntConstant": {
@@ -51821,8 +51884,10 @@
    "properties": [
     "constant"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeIntFunc": {
@@ -51844,8 +51909,10 @@
    "properties": [
     "function"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeIntOp": {
@@ -51875,8 +51942,10 @@
    "properties": [
     "operator"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeIntParameter": {
@@ -51904,8 +51973,10 @@
     "min",
     "step"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeIs": {
@@ -51925,8 +51996,10 @@
    "properties": [
     "function"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeLinearSceneDepth": {
@@ -51940,8 +52013,10 @@
    "methods": [],
    "name": "VisualShaderNodeLinearSceneDepth",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeMix": {
@@ -51966,8 +52041,10 @@
    "properties": [
     "op_type"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "modules"
   },
   "VisualShaderNodeMultiplyAdd": {
