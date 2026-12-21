@@ -29517,8 +29517,10 @@
     "scroll_limit_end",
     "scroll_offset"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "ParallaxLayer": {
@@ -29537,8 +29539,10 @@
     "motion_scale",
     "physics_interpolation_mode"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "ParticleProcessMaterial": {
@@ -29717,10 +29721,23 @@
     "velocity_limit_curve",
     "velocity_pivot"
    ],
+   "scaffolded": true,
    "signals": [
     "emission_shape_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "get_param",
+    "get_param_max",
+    "get_param_min",
+    "get_param_texture",
+    "get_particle_flag",
+    "set_param",
+    "set_param_max",
+    "set_param_min",
+    "set_param_texture",
+    "set_particle_flag"
+   ],
    "subsystem": "scene"
   },
   "Path2D": {
@@ -29736,8 +29753,10 @@
    "properties": [
     "curve"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Path3D": {
@@ -29780,8 +29799,10 @@
     "rotates",
     "v_offset"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "PathFollow3D": {
@@ -29813,8 +29834,12 @@
     "use_model_front",
     "v_offset"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "correct_posture"
+   ],
    "subsystem": "scene"
   },
   "Performance": {
@@ -29932,8 +29957,13 @@
     "follow_bone_when_simulating",
     "simulate_physics"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_joint",
+    "is_simulating_physics"
+   ],
    "subsystem": "scene"
   },
   "PhysicalBone3D": {
@@ -29981,8 +30011,18 @@
     "linear_velocity",
     "mass"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_integrate_forces",
+    "apply_central_impulse",
+    "apply_impulse",
+    "get_bone_id",
+    "get_joint_rid",
+    "get_simulate_physics",
+    "is_simulating_physics"
+   ],
    "subsystem": "scene"
   },
   "PhysicalBoneSimulator3D": {
@@ -30002,8 +30042,16 @@
    ],
    "name": "PhysicalBoneSimulator3D",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "is_simulating_physics",
+    "physical_bones_add_collision_exception",
+    "physical_bones_remove_collision_exception",
+    "physical_bones_start_simulation",
+    "physical_bones_stop_simulation"
+   ],
    "subsystem": "scene"
   },
   "PhysicalSkyMaterial": {
@@ -30029,8 +30077,10 @@
     "turbidity",
     "use_debanding"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "PhysicsBody2D": {
@@ -30131,8 +30181,10 @@
     "safe_fraction",
     "unsafe_fraction"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "PhysicsCastMotionResult3D": {
@@ -30149,8 +30201,10 @@
     "safe_fraction",
     "unsafe_fraction"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "PhysicsCollideShapeResult2D": {
@@ -30170,8 +30224,14 @@
    "properties": [
     "max_collisions"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_collision_count",
+    "get_point_on_colliding_shape",
+    "get_point_on_queried_shape"
+   ],
    "subsystem": "servers"
   },
   "PhysicsCollideShapeResult3D": {
@@ -30191,8 +30251,14 @@
    "properties": [
     "max_collisions"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_collision_count",
+    "get_point_on_colliding_shape",
+    "get_point_on_queried_shape"
+   ],
    "subsystem": "servers"
   },
   "PhysicsDirectBodyState2D": {
@@ -30314,8 +30380,59 @@
    ],
    "name": "PhysicsDirectBodyState2DExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_add_constant_central_force",
+    "_add_constant_force",
+    "_add_constant_torque",
+    "_apply_central_force",
+    "_apply_central_impulse",
+    "_apply_force",
+    "_apply_impulse",
+    "_apply_torque",
+    "_apply_torque_impulse",
+    "_get_angular_velocity",
+    "_get_center_of_mass",
+    "_get_center_of_mass_local",
+    "_get_collision_layer",
+    "_get_collision_mask",
+    "_get_constant_force",
+    "_get_constant_torque",
+    "_get_contact_collider",
+    "_get_contact_collider_id",
+    "_get_contact_collider_object",
+    "_get_contact_collider_position",
+    "_get_contact_collider_shape",
+    "_get_contact_collider_velocity_at_position",
+    "_get_contact_count",
+    "_get_contact_impulse",
+    "_get_contact_local_normal",
+    "_get_contact_local_position",
+    "_get_contact_local_shape",
+    "_get_contact_local_velocity_at_position",
+    "_get_inverse_inertia",
+    "_get_inverse_mass",
+    "_get_linear_velocity",
+    "_get_space_state",
+    "_get_step",
+    "_get_total_angular_damp",
+    "_get_total_gravity",
+    "_get_total_linear_damp",
+    "_get_transform",
+    "_get_velocity_at_local_position",
+    "_integrate_forces",
+    "_is_sleeping",
+    "_set_angular_velocity",
+    "_set_collision_layer",
+    "_set_collision_mask",
+    "_set_constant_force",
+    "_set_constant_torque",
+    "_set_linear_velocity",
+    "_set_sleep_state",
+    "_set_transform"
+   ],
    "subsystem": "servers"
   },
   "PhysicsDirectBodyState3D": {
@@ -30487,8 +30604,61 @@
    ],
    "name": "PhysicsDirectBodyState3DExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_add_constant_central_force",
+    "_add_constant_force",
+    "_add_constant_torque",
+    "_apply_central_force",
+    "_apply_central_impulse",
+    "_apply_force",
+    "_apply_impulse",
+    "_apply_torque",
+    "_apply_torque_impulse",
+    "_get_angular_velocity",
+    "_get_center_of_mass",
+    "_get_center_of_mass_local",
+    "_get_collision_layer",
+    "_get_collision_mask",
+    "_get_constant_force",
+    "_get_constant_torque",
+    "_get_contact_collider",
+    "_get_contact_collider_id",
+    "_get_contact_collider_object",
+    "_get_contact_collider_position",
+    "_get_contact_collider_shape",
+    "_get_contact_collider_velocity_at_position",
+    "_get_contact_count",
+    "_get_contact_impulse",
+    "_get_contact_local_normal",
+    "_get_contact_local_position",
+    "_get_contact_local_shape",
+    "_get_contact_local_velocity_at_position",
+    "_get_inverse_inertia",
+    "_get_inverse_inertia_tensor",
+    "_get_inverse_mass",
+    "_get_linear_velocity",
+    "_get_principal_inertia_axes",
+    "_get_space_state",
+    "_get_step",
+    "_get_total_angular_damp",
+    "_get_total_gravity",
+    "_get_total_linear_damp",
+    "_get_transform",
+    "_get_velocity_at_local_position",
+    "_integrate_forces",
+    "_is_sleeping",
+    "_set_angular_velocity",
+    "_set_collision_layer",
+    "_set_collision_mask",
+    "_set_constant_force",
+    "_set_constant_torque",
+    "_set_linear_velocity",
+    "_set_sleep_state",
+    "_set_transform"
+   ],
    "subsystem": "servers"
   },
   "PhysicsDirectSpaceState2D": {
@@ -30538,8 +30708,18 @@
    ],
    "name": "PhysicsDirectSpaceState2DExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_cast_motion",
+    "_collide_shape",
+    "_intersect_point",
+    "_intersect_ray",
+    "_intersect_shape",
+    "_rest_info",
+    "is_body_excluded_from_query"
+   ],
    "subsystem": "servers"
   },
   "PhysicsDirectSpaceState3D": {
@@ -30601,8 +30781,19 @@
    ],
    "name": "PhysicsDirectSpaceState3DExtension",
    "properties": [],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "_cast_motion",
+    "_collide_shape",
+    "_get_closest_point_to_object_volume",
+    "_intersect_point",
+    "_intersect_ray",
+    "_intersect_shape",
+    "_rest_info",
+    "is_body_excluded_from_query"
+   ],
    "subsystem": "servers"
   },
   "PhysicsGetRestInfoResult2D": {
@@ -30623,8 +30814,10 @@
     "normal",
     "point"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "PhysicsGetRestInfoResult3D": {
@@ -30645,8 +30838,10 @@
     "normal",
     "point"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "PhysicsIntersectPointResult2D": {
@@ -30668,8 +30863,16 @@
    "properties": [
     "max_intersections"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_collider",
+    "get_collider_id",
+    "get_collider_rid",
+    "get_collider_shape",
+    "get_intersection_count"
+   ],
    "subsystem": "servers"
   },
   "PhysicsIntersectPointResult3D": {
@@ -30691,8 +30894,16 @@
    "properties": [
     "max_intersections"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_collider",
+    "get_collider_id",
+    "get_collider_rid",
+    "get_collider_shape",
+    "get_intersection_count"
+   ],
    "subsystem": "servers"
   },
   "PhysicsIntersectRayResult2D": {
@@ -30713,8 +30924,10 @@
     "normal",
     "position"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "PhysicsIntersectRayResult3D": {
@@ -30736,8 +30949,10 @@
     "normal",
     "position"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "PhysicsIntersectShapeResult2D": {
@@ -30759,8 +30974,16 @@
    "properties": [
     "max_intersections"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_collider",
+    "get_collider_id",
+    "get_collider_rid",
+    "get_collider_shape",
+    "get_intersection_count"
+   ],
    "subsystem": "servers"
   },
   "PhysicsIntersectShapeResult3D": {

@@ -4817,6 +4817,215 @@ const SCAFFOLD_483_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_484_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_485_ROWS: &[Row] = &[
+];
+const SCAFFOLD_486_ROWS: &[Row] = &[
+];
+const SCAFFOLD_487_ROWS: &[Row] = &[
+    ("get_param", &[], VariantType::Nil, nil_stub),
+    ("get_param_max", &[], VariantType::Nil, nil_stub),
+    ("get_param_min", &[], VariantType::Nil, nil_stub),
+    ("get_param_texture", &[], VariantType::Nil, nil_stub),
+    ("get_particle_flag", &[], VariantType::Nil, nil_stub),
+    ("set_param", &[], VariantType::Nil, nil_stub),
+    ("set_param_max", &[], VariantType::Nil, nil_stub),
+    ("set_param_min", &[], VariantType::Nil, nil_stub),
+    ("set_param_texture", &[], VariantType::Nil, nil_stub),
+    ("set_particle_flag", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_488_ROWS: &[Row] = &[
+];
+const SCAFFOLD_489_ROWS: &[Row] = &[
+];
+const SCAFFOLD_490_ROWS: &[Row] = &[
+    ("correct_posture", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_491_ROWS: &[Row] = &[
+    ("get_joint", &[], VariantType::Nil, nil_stub),
+    ("is_simulating_physics", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_492_ROWS: &[Row] = &[
+    ("_integrate_forces", &[], VariantType::Nil, nil_stub),
+    ("apply_central_impulse", &[], VariantType::Nil, nil_stub),
+    ("apply_impulse", &[], VariantType::Nil, nil_stub),
+    ("get_bone_id", &[], VariantType::Nil, nil_stub),
+    ("get_joint_rid", &[], VariantType::Nil, nil_stub),
+    ("get_simulate_physics", &[], VariantType::Nil, nil_stub),
+    ("is_simulating_physics", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_493_ROWS: &[Row] = &[
+    ("is_simulating_physics", &[], VariantType::Nil, nil_stub),
+    ("physical_bones_add_collision_exception", &[], VariantType::Nil, nil_stub),
+    ("physical_bones_remove_collision_exception", &[], VariantType::Nil, nil_stub),
+    ("physical_bones_start_simulation", &[], VariantType::Nil, nil_stub),
+    ("physical_bones_stop_simulation", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_494_ROWS: &[Row] = &[
+];
+const SCAFFOLD_495_ROWS: &[Row] = &[
+];
+const SCAFFOLD_496_ROWS: &[Row] = &[
+];
+const SCAFFOLD_497_ROWS: &[Row] = &[
+    ("get_collision_count", &[], VariantType::Nil, nil_stub),
+    ("get_point_on_colliding_shape", &[], VariantType::Nil, nil_stub),
+    ("get_point_on_queried_shape", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_498_ROWS: &[Row] = &[
+    ("get_collision_count", &[], VariantType::Nil, nil_stub),
+    ("get_point_on_colliding_shape", &[], VariantType::Nil, nil_stub),
+    ("get_point_on_queried_shape", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_499_ROWS: &[Row] = &[
+    ("_add_constant_central_force", &[], VariantType::Nil, nil_stub),
+    ("_add_constant_force", &[], VariantType::Nil, nil_stub),
+    ("_add_constant_torque", &[], VariantType::Nil, nil_stub),
+    ("_apply_central_force", &[], VariantType::Nil, nil_stub),
+    ("_apply_central_impulse", &[], VariantType::Nil, nil_stub),
+    ("_apply_force", &[], VariantType::Nil, nil_stub),
+    ("_apply_impulse", &[], VariantType::Nil, nil_stub),
+    ("_apply_torque", &[], VariantType::Nil, nil_stub),
+    ("_apply_torque_impulse", &[], VariantType::Nil, nil_stub),
+    ("_get_angular_velocity", &[], VariantType::Nil, nil_stub),
+    ("_get_center_of_mass", &[], VariantType::Nil, nil_stub),
+    ("_get_center_of_mass_local", &[], VariantType::Nil, nil_stub),
+    ("_get_collision_layer", &[], VariantType::Nil, nil_stub),
+    ("_get_collision_mask", &[], VariantType::Nil, nil_stub),
+    ("_get_constant_force", &[], VariantType::Nil, nil_stub),
+    ("_get_constant_torque", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_id", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_object", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_position", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_velocity_at_position", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_count", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_impulse", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_local_normal", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_local_position", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_local_shape", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_local_velocity_at_position", &[], VariantType::Nil, nil_stub),
+    ("_get_inverse_inertia", &[], VariantType::Nil, nil_stub),
+    ("_get_inverse_mass", &[], VariantType::Nil, nil_stub),
+    ("_get_linear_velocity", &[], VariantType::Nil, nil_stub),
+    ("_get_space_state", &[], VariantType::Nil, nil_stub),
+    ("_get_step", &[], VariantType::Nil, nil_stub),
+    ("_get_total_angular_damp", &[], VariantType::Nil, nil_stub),
+    ("_get_total_gravity", &[], VariantType::Nil, nil_stub),
+    ("_get_total_linear_damp", &[], VariantType::Nil, nil_stub),
+    ("_get_transform", &[], VariantType::Nil, nil_stub),
+    ("_get_velocity_at_local_position", &[], VariantType::Nil, nil_stub),
+    ("_integrate_forces", &[], VariantType::Nil, nil_stub),
+    ("_is_sleeping", &[], VariantType::Nil, nil_stub),
+    ("_set_angular_velocity", &[], VariantType::Nil, nil_stub),
+    ("_set_collision_layer", &[], VariantType::Nil, nil_stub),
+    ("_set_collision_mask", &[], VariantType::Nil, nil_stub),
+    ("_set_constant_force", &[], VariantType::Nil, nil_stub),
+    ("_set_constant_torque", &[], VariantType::Nil, nil_stub),
+    ("_set_linear_velocity", &[], VariantType::Nil, nil_stub),
+    ("_set_sleep_state", &[], VariantType::Nil, nil_stub),
+    ("_set_transform", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_500_ROWS: &[Row] = &[
+    ("_add_constant_central_force", &[], VariantType::Nil, nil_stub),
+    ("_add_constant_force", &[], VariantType::Nil, nil_stub),
+    ("_add_constant_torque", &[], VariantType::Nil, nil_stub),
+    ("_apply_central_force", &[], VariantType::Nil, nil_stub),
+    ("_apply_central_impulse", &[], VariantType::Nil, nil_stub),
+    ("_apply_force", &[], VariantType::Nil, nil_stub),
+    ("_apply_impulse", &[], VariantType::Nil, nil_stub),
+    ("_apply_torque", &[], VariantType::Nil, nil_stub),
+    ("_apply_torque_impulse", &[], VariantType::Nil, nil_stub),
+    ("_get_angular_velocity", &[], VariantType::Nil, nil_stub),
+    ("_get_center_of_mass", &[], VariantType::Nil, nil_stub),
+    ("_get_center_of_mass_local", &[], VariantType::Nil, nil_stub),
+    ("_get_collision_layer", &[], VariantType::Nil, nil_stub),
+    ("_get_collision_mask", &[], VariantType::Nil, nil_stub),
+    ("_get_constant_force", &[], VariantType::Nil, nil_stub),
+    ("_get_constant_torque", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_id", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_object", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_position", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_collider_velocity_at_position", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_count", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_impulse", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_local_normal", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_local_position", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_local_shape", &[], VariantType::Nil, nil_stub),
+    ("_get_contact_local_velocity_at_position", &[], VariantType::Nil, nil_stub),
+    ("_get_inverse_inertia", &[], VariantType::Nil, nil_stub),
+    ("_get_inverse_inertia_tensor", &[], VariantType::Nil, nil_stub),
+    ("_get_inverse_mass", &[], VariantType::Nil, nil_stub),
+    ("_get_linear_velocity", &[], VariantType::Nil, nil_stub),
+    ("_get_principal_inertia_axes", &[], VariantType::Nil, nil_stub),
+    ("_get_space_state", &[], VariantType::Nil, nil_stub),
+    ("_get_step", &[], VariantType::Nil, nil_stub),
+    ("_get_total_angular_damp", &[], VariantType::Nil, nil_stub),
+    ("_get_total_gravity", &[], VariantType::Nil, nil_stub),
+    ("_get_total_linear_damp", &[], VariantType::Nil, nil_stub),
+    ("_get_transform", &[], VariantType::Nil, nil_stub),
+    ("_get_velocity_at_local_position", &[], VariantType::Nil, nil_stub),
+    ("_integrate_forces", &[], VariantType::Nil, nil_stub),
+    ("_is_sleeping", &[], VariantType::Nil, nil_stub),
+    ("_set_angular_velocity", &[], VariantType::Nil, nil_stub),
+    ("_set_collision_layer", &[], VariantType::Nil, nil_stub),
+    ("_set_collision_mask", &[], VariantType::Nil, nil_stub),
+    ("_set_constant_force", &[], VariantType::Nil, nil_stub),
+    ("_set_constant_torque", &[], VariantType::Nil, nil_stub),
+    ("_set_linear_velocity", &[], VariantType::Nil, nil_stub),
+    ("_set_sleep_state", &[], VariantType::Nil, nil_stub),
+    ("_set_transform", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_501_ROWS: &[Row] = &[
+    ("_cast_motion", &[], VariantType::Nil, nil_stub),
+    ("_collide_shape", &[], VariantType::Nil, nil_stub),
+    ("_intersect_point", &[], VariantType::Nil, nil_stub),
+    ("_intersect_ray", &[], VariantType::Nil, nil_stub),
+    ("_intersect_shape", &[], VariantType::Nil, nil_stub),
+    ("_rest_info", &[], VariantType::Nil, nil_stub),
+    ("is_body_excluded_from_query", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_502_ROWS: &[Row] = &[
+    ("_cast_motion", &[], VariantType::Nil, nil_stub),
+    ("_collide_shape", &[], VariantType::Nil, nil_stub),
+    ("_get_closest_point_to_object_volume", &[], VariantType::Nil, nil_stub),
+    ("_intersect_point", &[], VariantType::Nil, nil_stub),
+    ("_intersect_ray", &[], VariantType::Nil, nil_stub),
+    ("_intersect_shape", &[], VariantType::Nil, nil_stub),
+    ("_rest_info", &[], VariantType::Nil, nil_stub),
+    ("is_body_excluded_from_query", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_503_ROWS: &[Row] = &[
+];
+const SCAFFOLD_504_ROWS: &[Row] = &[
+];
+const SCAFFOLD_505_ROWS: &[Row] = &[
+    ("get_collider", &[], VariantType::Nil, nil_stub),
+    ("get_collider_id", &[], VariantType::Nil, nil_stub),
+    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("get_intersection_count", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_506_ROWS: &[Row] = &[
+    ("get_collider", &[], VariantType::Nil, nil_stub),
+    ("get_collider_id", &[], VariantType::Nil, nil_stub),
+    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("get_intersection_count", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_507_ROWS: &[Row] = &[
+];
+const SCAFFOLD_508_ROWS: &[Row] = &[
+];
+const SCAFFOLD_509_ROWS: &[Row] = &[
+    ("get_collider", &[], VariantType::Nil, nil_stub),
+    ("get_collider_id", &[], VariantType::Nil, nil_stub),
+    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("get_intersection_count", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -5304,4 +5513,29 @@ pub(crate) fn register_all() {
     reg("PanelContainer", "Object", SCAFFOLD_482_ROWS);
     reg("PanoramaSkyMaterial", "Object", SCAFFOLD_483_ROWS);
     reg("Parallax2D", "Object", SCAFFOLD_484_ROWS);
+    reg("ParallaxBackground", "Object", SCAFFOLD_485_ROWS);
+    reg("ParallaxLayer", "Object", SCAFFOLD_486_ROWS);
+    reg("ParticleProcessMaterial", "Object", SCAFFOLD_487_ROWS);
+    reg("Path2D", "Object", SCAFFOLD_488_ROWS);
+    reg("PathFollow2D", "Object", SCAFFOLD_489_ROWS);
+    reg("PathFollow3D", "Object", SCAFFOLD_490_ROWS);
+    reg("PhysicalBone2D", "Object", SCAFFOLD_491_ROWS);
+    reg("PhysicalBone3D", "Object", SCAFFOLD_492_ROWS);
+    reg("PhysicalBoneSimulator3D", "Object", SCAFFOLD_493_ROWS);
+    reg("PhysicalSkyMaterial", "Object", SCAFFOLD_494_ROWS);
+    reg("PhysicsCastMotionResult2D", "Object", SCAFFOLD_495_ROWS);
+    reg("PhysicsCastMotionResult3D", "Object", SCAFFOLD_496_ROWS);
+    reg("PhysicsCollideShapeResult2D", "Object", SCAFFOLD_497_ROWS);
+    reg("PhysicsCollideShapeResult3D", "Object", SCAFFOLD_498_ROWS);
+    reg("PhysicsDirectBodyState2DExtension", "Object", SCAFFOLD_499_ROWS);
+    reg("PhysicsDirectBodyState3DExtension", "Object", SCAFFOLD_500_ROWS);
+    reg("PhysicsDirectSpaceState2DExtension", "Object", SCAFFOLD_501_ROWS);
+    reg("PhysicsDirectSpaceState3DExtension", "Object", SCAFFOLD_502_ROWS);
+    reg("PhysicsGetRestInfoResult2D", "Object", SCAFFOLD_503_ROWS);
+    reg("PhysicsGetRestInfoResult3D", "Object", SCAFFOLD_504_ROWS);
+    reg("PhysicsIntersectPointResult2D", "Object", SCAFFOLD_505_ROWS);
+    reg("PhysicsIntersectPointResult3D", "Object", SCAFFOLD_506_ROWS);
+    reg("PhysicsIntersectRayResult2D", "Object", SCAFFOLD_507_ROWS);
+    reg("PhysicsIntersectRayResult3D", "Object", SCAFFOLD_508_ROWS);
+    reg("PhysicsIntersectShapeResult2D", "Object", SCAFFOLD_509_ROWS);
 }
