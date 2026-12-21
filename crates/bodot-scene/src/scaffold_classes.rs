@@ -5457,6 +5457,194 @@ const SCAFFOLD_533_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_534_ROWS: &[Row] = &[
 ];
+const SCAFFOLD_535_ROWS: &[Row] = &[
+    ("activate_item_by_event", &[], VariantType::Nil, nil_stub),
+    ("add_check_item", &[], VariantType::Nil, nil_stub),
+    ("add_check_shortcut", &[], VariantType::Nil, nil_stub),
+    ("add_icon_check_item", &[], VariantType::Nil, nil_stub),
+    ("add_icon_check_shortcut", &[], VariantType::Nil, nil_stub),
+    ("add_icon_item", &[], VariantType::Nil, nil_stub),
+    ("add_icon_radio_check_item", &[], VariantType::Nil, nil_stub),
+    ("add_icon_radio_check_shortcut", &[], VariantType::Nil, nil_stub),
+    ("add_icon_shortcut", &[], VariantType::Nil, nil_stub),
+    ("add_item", &[], VariantType::Nil, nil_stub),
+    ("add_multistate_item", &[], VariantType::Nil, nil_stub),
+    ("add_radio_check_item", &[], VariantType::Nil, nil_stub),
+    ("add_radio_check_shortcut", &[], VariantType::Nil, nil_stub),
+    ("add_separator", &[], VariantType::Nil, nil_stub),
+    ("add_shortcut", &[], VariantType::Nil, nil_stub),
+    ("add_submenu_item", &[], VariantType::Nil, nil_stub),
+    ("add_submenu_node_item", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("get_focused_item", &[], VariantType::Nil, nil_stub),
+    ("get_item_accelerator", &[], VariantType::Nil, nil_stub),
+    ("get_item_auto_translate_mode", &[], VariantType::Nil, nil_stub),
+    ("get_item_icon", &[], VariantType::Nil, nil_stub),
+    ("get_item_icon_max_width", &[], VariantType::Nil, nil_stub),
+    ("get_item_icon_modulate", &[], VariantType::Nil, nil_stub),
+    ("get_item_id", &[], VariantType::Nil, nil_stub),
+    ("get_item_indent", &[], VariantType::Nil, nil_stub),
+    ("get_item_index", &[], VariantType::Nil, nil_stub),
+    ("get_item_language", &[], VariantType::Nil, nil_stub),
+    ("get_item_metadata", &[], VariantType::Nil, nil_stub),
+    ("get_item_multistate", &[], VariantType::Nil, nil_stub),
+    ("get_item_multistate_max", &[], VariantType::Nil, nil_stub),
+    ("get_item_shortcut", &[], VariantType::Nil, nil_stub),
+    ("get_item_submenu", &[], VariantType::Nil, nil_stub),
+    ("get_item_submenu_node", &[], VariantType::Nil, nil_stub),
+    ("get_item_text", &[], VariantType::Nil, nil_stub),
+    ("get_item_text_direction", &[], VariantType::Nil, nil_stub),
+    ("get_item_tooltip", &[], VariantType::Nil, nil_stub),
+    ("is_item_checkable", &[], VariantType::Nil, nil_stub),
+    ("is_item_checked", &[], VariantType::Nil, nil_stub),
+    ("is_item_disabled", &[], VariantType::Nil, nil_stub),
+    ("is_item_indeterminate", &[], VariantType::Nil, nil_stub),
+    ("is_item_radio_checkable", &[], VariantType::Nil, nil_stub),
+    ("is_item_separator", &[], VariantType::Nil, nil_stub),
+    ("is_item_shortcut_disabled", &[], VariantType::Nil, nil_stub),
+    ("is_native_menu", &[], VariantType::Nil, nil_stub),
+    ("is_system_menu", &[], VariantType::Nil, nil_stub),
+    ("remove_item", &[], VariantType::Nil, nil_stub),
+    ("scroll_to_item", &[], VariantType::Nil, nil_stub),
+    ("set_focused_item", &[], VariantType::Nil, nil_stub),
+    ("set_item_accelerator", &[], VariantType::Nil, nil_stub),
+    ("set_item_as_checkable", &[], VariantType::Nil, nil_stub),
+    ("set_item_as_radio_checkable", &[], VariantType::Nil, nil_stub),
+    ("set_item_as_separator", &[], VariantType::Nil, nil_stub),
+    ("set_item_auto_translate_mode", &[], VariantType::Nil, nil_stub),
+    ("set_item_checked", &[], VariantType::Nil, nil_stub),
+    ("set_item_disabled", &[], VariantType::Nil, nil_stub),
+    ("set_item_icon", &[], VariantType::Nil, nil_stub),
+    ("set_item_icon_max_width", &[], VariantType::Nil, nil_stub),
+    ("set_item_icon_modulate", &[], VariantType::Nil, nil_stub),
+    ("set_item_id", &[], VariantType::Nil, nil_stub),
+    ("set_item_indent", &[], VariantType::Nil, nil_stub),
+    ("set_item_indeterminate", &[], VariantType::Nil, nil_stub),
+    ("set_item_index", &[], VariantType::Nil, nil_stub),
+    ("set_item_language", &[], VariantType::Nil, nil_stub),
+    ("set_item_metadata", &[], VariantType::Nil, nil_stub),
+    ("set_item_multistate", &[], VariantType::Nil, nil_stub),
+    ("set_item_multistate_max", &[], VariantType::Nil, nil_stub),
+    ("set_item_shortcut", &[], VariantType::Nil, nil_stub),
+    ("set_item_shortcut_disabled", &[], VariantType::Nil, nil_stub),
+    ("set_item_submenu", &[], VariantType::Nil, nil_stub),
+    ("set_item_submenu_node", &[], VariantType::Nil, nil_stub),
+    ("set_item_text", &[], VariantType::Nil, nil_stub),
+    ("set_item_text_direction", &[], VariantType::Nil, nil_stub),
+    ("set_item_tooltip", &[], VariantType::Nil, nil_stub),
+    ("toggle_item_checked", &[], VariantType::Nil, nil_stub),
+    ("toggle_item_multistate", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_536_ROWS: &[Row] = &[
+];
+const SCAFFOLD_537_ROWS: &[Row] = &[
+    ("create_from_image", &[], VariantType::Nil, nil_stub),
+    ("get_compression_mode", &[], VariantType::Nil, nil_stub),
+    ("is_keeping_all_compressed_buffers", &[], VariantType::Nil, nil_stub),
+    ("set_basisu_compressor_params", &[], VariantType::Nil, nil_stub),
+    ("set_keep_all_compressed_buffers", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_538_ROWS: &[Row] = &[
+];
+const SCAFFOLD_539_ROWS: &[Row] = &[
+];
+const SCAFFOLD_540_ROWS: &[Row] = &[
+    ("create_depth_correction", &[], VariantType::Nil, nil_stub),
+    ("create_fit_aabb", &[], VariantType::Nil, nil_stub),
+    ("create_for_hmd", &[], VariantType::Nil, nil_stub),
+    ("create_frustum", &[], VariantType::Nil, nil_stub),
+    ("create_frustum_aspect", &[], VariantType::Nil, nil_stub),
+    ("create_light_atlas_rect", &[], VariantType::Nil, nil_stub),
+    ("create_orthogonal", &[], VariantType::Nil, nil_stub),
+    ("create_orthogonal_aspect", &[], VariantType::Nil, nil_stub),
+    ("create_perspective", &[], VariantType::Nil, nil_stub),
+    ("create_perspective_hmd", &[], VariantType::Nil, nil_stub),
+    ("determinant", &[], VariantType::Nil, nil_stub),
+    ("flipped_y", &[], VariantType::Nil, nil_stub),
+    ("get_aspect", &[], VariantType::Nil, nil_stub),
+    ("get_far_plane_half_extents", &[], VariantType::Nil, nil_stub),
+    ("get_fov", &[], VariantType::Nil, nil_stub),
+    ("get_fovy", &[], VariantType::Nil, nil_stub),
+    ("get_lod_multiplier", &[], VariantType::Nil, nil_stub),
+    ("get_pixels_per_meter", &[], VariantType::Nil, nil_stub),
+    ("get_projection_plane", &[], VariantType::Nil, nil_stub),
+    ("get_viewport_half_extents", &[], VariantType::Nil, nil_stub),
+    ("get_z_far", &[], VariantType::Nil, nil_stub),
+    ("get_z_near", &[], VariantType::Nil, nil_stub),
+    ("inverse", &[], VariantType::Nil, nil_stub),
+    ("is_orthogonal", &[], VariantType::Nil, nil_stub),
+    ("jitter_offseted", &[], VariantType::Nil, nil_stub),
+    ("perspective_znear_adjusted", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_541_ROWS: &[Row] = &[
+];
+const SCAFFOLD_542_ROWS: &[Row] = &[
+    ("angle_to", &[], VariantType::Nil, nil_stub),
+    ("dot", &[], VariantType::Nil, nil_stub),
+    ("exp", &[], VariantType::Nil, nil_stub),
+    ("from_euler", &[], VariantType::Nil, nil_stub),
+    ("get_angle", &[], VariantType::Nil, nil_stub),
+    ("get_axis", &[], VariantType::Nil, nil_stub),
+    ("get_euler", &[], VariantType::Nil, nil_stub),
+    ("inverse", &[], VariantType::Nil, nil_stub),
+    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
+    ("is_finite", &[], VariantType::Nil, nil_stub),
+    ("is_normalized", &[], VariantType::Nil, nil_stub),
+    ("length", &[], VariantType::Nil, nil_stub),
+    ("length_squared", &[], VariantType::Nil, nil_stub),
+    ("log", &[], VariantType::Nil, nil_stub),
+    ("normalized", &[], VariantType::Nil, nil_stub),
+    ("slerp", &[], VariantType::Nil, nil_stub),
+    ("slerpni", &[], VariantType::Nil, nil_stub),
+    ("spherical_cubic_interpolate", &[], VariantType::Nil, nil_stub),
+    ("spherical_cubic_interpolate_in_time", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_543_ROWS: &[Row] = &[
+];
+const SCAFFOLD_544_ROWS: &[Row] = &[
+];
+const SCAFFOLD_545_ROWS: &[Row] = &[
+];
+const SCAFFOLD_546_ROWS: &[Row] = &[
+];
+const SCAFFOLD_547_ROWS: &[Row] = &[
+];
+const SCAFFOLD_548_ROWS: &[Row] = &[
+];
+const SCAFFOLD_549_ROWS: &[Row] = &[
+    ("set_as_mix", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_550_ROWS: &[Row] = &[
+];
+const SCAFFOLD_551_ROWS: &[Row] = &[
+];
+const SCAFFOLD_552_ROWS: &[Row] = &[
+];
+const SCAFFOLD_553_ROWS: &[Row] = &[
+];
+const SCAFFOLD_554_ROWS: &[Row] = &[
+];
+const SCAFFOLD_555_ROWS: &[Row] = &[
+];
+const SCAFFOLD_556_ROWS: &[Row] = &[
+    ("get_spirv", &[], VariantType::Nil, nil_stub),
+    ("get_version_list", &[], VariantType::Nil, nil_stub),
+    ("set_bytecode", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_557_ROWS: &[Row] = &[
+    ("get_stage_bytecode", &[], VariantType::Nil, nil_stub),
+    ("get_stage_compile_error", &[], VariantType::Nil, nil_stub),
+    ("set_stage_bytecode", &[], VariantType::Nil, nil_stub),
+    ("set_stage_compile_error", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_558_ROWS: &[Row] = &[
+    ("get_stage_source", &[], VariantType::Nil, nil_stub),
+    ("set_stage_source", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_559_ROWS: &[Row] = &[
+    ("add_shareable_format", &[], VariantType::Nil, nil_stub),
+    ("remove_shareable_format", &[], VariantType::Nil, nil_stub),
+];
 
 pub(crate) fn register_all() {
     reg("@GDScript", "Object", SCAFFOLD_0_ROWS);
@@ -5994,4 +6182,29 @@ pub(crate) fn register_all() {
     reg("PolygonOccluder3D", "Object", SCAFFOLD_532_ROWS);
     reg("PolygonPathFinder", "Object", SCAFFOLD_533_ROWS);
     reg("Popup", "Object", SCAFFOLD_534_ROWS);
+    reg("PopupMenu", "Object", SCAFFOLD_535_ROWS);
+    reg("PopupPanel", "Object", SCAFFOLD_536_ROWS);
+    reg("PortableCompressedTexture2D", "Object", SCAFFOLD_537_ROWS);
+    reg("ProceduralSkyMaterial", "Object", SCAFFOLD_538_ROWS);
+    reg("ProgressBar", "Object", SCAFFOLD_539_ROWS);
+    reg("Projection", "Object", SCAFFOLD_540_ROWS);
+    reg("QuadOccluder3D", "Object", SCAFFOLD_541_ROWS);
+    reg("Quaternion", "Object", SCAFFOLD_542_ROWS);
+    reg("RDAccelerationStructureGeometry", "Object", SCAFFOLD_543_ROWS);
+    reg("RDAccelerationStructureInstance", "Object", SCAFFOLD_544_ROWS);
+    reg("RDAttachmentFormat", "Object", SCAFFOLD_545_ROWS);
+    reg("RDFramebufferPass", "Object", SCAFFOLD_546_ROWS);
+    reg("RDHitGroup", "Object", SCAFFOLD_547_ROWS);
+    reg("RDPipelineColorBlendState", "Object", SCAFFOLD_548_ROWS);
+    reg("RDPipelineColorBlendStateAttachment", "Object", SCAFFOLD_549_ROWS);
+    reg("RDPipelineDepthStencilState", "Object", SCAFFOLD_550_ROWS);
+    reg("RDPipelineMultisampleState", "Object", SCAFFOLD_551_ROWS);
+    reg("RDPipelineRasterizationState", "Object", SCAFFOLD_552_ROWS);
+    reg("RDPipelineShader", "Object", SCAFFOLD_553_ROWS);
+    reg("RDPipelineSpecializationConstant", "Object", SCAFFOLD_554_ROWS);
+    reg("RDSamplerState", "Object", SCAFFOLD_555_ROWS);
+    reg("RDShaderFile", "Object", SCAFFOLD_556_ROWS);
+    reg("RDShaderSPIRV", "Object", SCAFFOLD_557_ROWS);
+    reg("RDShaderSource", "Object", SCAFFOLD_558_ROWS);
+    reg("RDTextureFormat", "Object", SCAFFOLD_559_ROWS);
 }

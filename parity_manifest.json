@@ -33244,6 +33244,7 @@
     "transparent",
     "transparent_bg"
    ],
+   "scaffolded": true,
    "signals": [
     "id_focused",
     "id_pressed",
@@ -33251,6 +33252,84 @@
     "menu_changed"
    ],
    "status": "not_started",
+   "stub_methods": [
+    "activate_item_by_event",
+    "add_check_item",
+    "add_check_shortcut",
+    "add_icon_check_item",
+    "add_icon_check_shortcut",
+    "add_icon_item",
+    "add_icon_radio_check_item",
+    "add_icon_radio_check_shortcut",
+    "add_icon_shortcut",
+    "add_item",
+    "add_multistate_item",
+    "add_radio_check_item",
+    "add_radio_check_shortcut",
+    "add_separator",
+    "add_shortcut",
+    "add_submenu_item",
+    "add_submenu_node_item",
+    "clear",
+    "get_focused_item",
+    "get_item_accelerator",
+    "get_item_auto_translate_mode",
+    "get_item_icon",
+    "get_item_icon_max_width",
+    "get_item_icon_modulate",
+    "get_item_id",
+    "get_item_indent",
+    "get_item_index",
+    "get_item_language",
+    "get_item_metadata",
+    "get_item_multistate",
+    "get_item_multistate_max",
+    "get_item_shortcut",
+    "get_item_submenu",
+    "get_item_submenu_node",
+    "get_item_text",
+    "get_item_text_direction",
+    "get_item_tooltip",
+    "is_item_checkable",
+    "is_item_checked",
+    "is_item_disabled",
+    "is_item_indeterminate",
+    "is_item_radio_checkable",
+    "is_item_separator",
+    "is_item_shortcut_disabled",
+    "is_native_menu",
+    "is_system_menu",
+    "remove_item",
+    "scroll_to_item",
+    "set_focused_item",
+    "set_item_accelerator",
+    "set_item_as_checkable",
+    "set_item_as_radio_checkable",
+    "set_item_as_separator",
+    "set_item_auto_translate_mode",
+    "set_item_checked",
+    "set_item_disabled",
+    "set_item_icon",
+    "set_item_icon_max_width",
+    "set_item_icon_modulate",
+    "set_item_id",
+    "set_item_indent",
+    "set_item_indeterminate",
+    "set_item_index",
+    "set_item_language",
+    "set_item_metadata",
+    "set_item_multistate",
+    "set_item_multistate_max",
+    "set_item_shortcut",
+    "set_item_shortcut_disabled",
+    "set_item_submenu",
+    "set_item_submenu_node",
+    "set_item_text",
+    "set_item_text_direction",
+    "set_item_tooltip",
+    "toggle_item_checked",
+    "toggle_item_multistate"
+   ],
    "subsystem": "scene"
   },
   "PopupPanel": {
@@ -33269,8 +33348,10 @@
     "transparent",
     "transparent_bg"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "PortableCompressedTexture2D": {
@@ -33302,8 +33383,16 @@
     "resource_local_to_scene",
     "size_override"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_from_image",
+    "get_compression_mode",
+    "is_keeping_all_compressed_buffers",
+    "set_basisu_compressor_params",
+    "set_keep_all_compressed_buffers"
+   ],
    "subsystem": "scene"
   },
   "PrimitiveMesh": {
@@ -33378,8 +33467,10 @@
     "sun_curve",
     "use_debanding"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "ProgressBar": {
@@ -33403,8 +33494,10 @@
     "indeterminate",
     "show_percentage"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "ProjectSettings": {
@@ -34477,8 +34570,37 @@
     "y",
     "z"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "create_depth_correction",
+    "create_fit_aabb",
+    "create_for_hmd",
+    "create_frustum",
+    "create_frustum_aspect",
+    "create_light_atlas_rect",
+    "create_orthogonal",
+    "create_orthogonal_aspect",
+    "create_perspective",
+    "create_perspective_hmd",
+    "determinant",
+    "flipped_y",
+    "get_aspect",
+    "get_far_plane_half_extents",
+    "get_fov",
+    "get_fovy",
+    "get_lod_multiplier",
+    "get_pixels_per_meter",
+    "get_projection_plane",
+    "get_viewport_half_extents",
+    "get_z_far",
+    "get_z_near",
+    "inverse",
+    "is_orthogonal",
+    "jitter_offseted",
+    "perspective_znear_adjusted"
+   ],
    "subsystem": "core"
   },
   "PropertyTweener": {
@@ -34544,8 +34666,10 @@
    "properties": [
     "size"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "Quaternion": {
@@ -34586,8 +34710,30 @@
     "y",
     "z"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "angle_to",
+    "dot",
+    "exp",
+    "from_euler",
+    "get_angle",
+    "get_axis",
+    "get_euler",
+    "inverse",
+    "is_equal_approx",
+    "is_finite",
+    "is_normalized",
+    "length",
+    "length_squared",
+    "log",
+    "normalized",
+    "slerp",
+    "slerpni",
+    "spherical_cubic_interpolate",
+    "spherical_cubic_interpolate_in_time"
+   ],
    "subsystem": "core"
   },
   "RDAccelerationStructureGeometry": {
@@ -34611,8 +34757,10 @@
     "vertex_offset",
     "vertex_stride"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDAccelerationStructureInstance": {
@@ -34633,8 +34781,10 @@
     "mask",
     "transform"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDAttachmentFormat": {
@@ -34652,8 +34802,10 @@
     "samples",
     "usage_flags"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDFramebufferPass": {
@@ -34675,8 +34827,10 @@
     "preserve_attachments",
     "resolve_attachments"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDHitGroup": {
@@ -34694,8 +34848,10 @@
     "closest_hit_shader",
     "intersection_shader"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDPipelineColorBlendState": {
@@ -34714,8 +34870,10 @@
     "enable_logic_op",
     "logic_op"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDPipelineColorBlendStateAttachment": {
@@ -34743,8 +34901,12 @@
     "write_g",
     "write_r"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "set_as_mix"
+   ],
    "subsystem": "servers"
   },
   "RDPipelineDepthStencilState": {
@@ -34780,8 +34942,10 @@
     "front_op_reference",
     "front_op_write_mask"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDPipelineMultisampleState": {
@@ -34802,8 +34966,10 @@
     "sample_count",
     "sample_masks"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDPipelineRasterizationState": {
@@ -34829,8 +34995,10 @@
     "patch_control_points",
     "wireframe"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDPipelineShader": {
@@ -34847,8 +35015,10 @@
     "shader",
     "specialization_constants"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDPipelineSpecializationConstant": {
@@ -34865,8 +35035,10 @@
     "constant_id",
     "value"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDSamplerState": {
@@ -34896,8 +35068,10 @@
     "unnormalized_uvw",
     "use_anisotropy"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [],
    "subsystem": "servers"
   },
   "RDShaderFile": {
@@ -34917,8 +35091,14 @@
    "properties": [
     "base_error"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_spirv",
+    "get_version_list",
+    "set_bytecode"
+   ],
    "subsystem": "servers"
   },
   "RDShaderSPIRV": {
@@ -34958,8 +35138,15 @@
     "compile_error_tesselation_evaluation",
     "compile_error_vertex"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_stage_bytecode",
+    "get_stage_compile_error",
+    "set_stage_bytecode",
+    "set_stage_compile_error"
+   ],
    "subsystem": "servers"
   },
   "RDShaderSource": {
@@ -34988,8 +35175,13 @@
     "source_tesselation_evaluation",
     "source_vertex"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "get_stage_source",
+    "set_stage_source"
+   ],
    "subsystem": "servers"
   },
   "RDTextureFormat": {
@@ -35018,8 +35210,13 @@
     "usage_bits",
     "width"
    ],
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
+   "stub_methods": [
+    "add_shareable_format",
+    "remove_shareable_format"
+   ],
    "subsystem": "servers"
   },
   "RDTextureView": {
