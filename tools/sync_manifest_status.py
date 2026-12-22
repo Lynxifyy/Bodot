@@ -38,6 +38,7 @@ PROPERTY_RE = re.compile(
 )
 TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
 # `reg("Name", "Parent", NAME_ROWS)` tables in bag_classes.rs.
+CLASSINFO_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"')
 BAG_REG_RE = re.compile(r'(?:reg|reg_props)\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*([A-Z0-9_]+_ROWS)')
 BAG_ROW_RE = re.compile(r'\("([a-z0-9_]+)",\s*&\[')
 # `reg_props("Name", "Parent", NAME_ROWS, NAME_PROPS)` with a `const` name list.
@@ -83,6 +84,10 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             per_class_tables.setdefault(class_name, set()).update(
                 PROPERTY_ROW_RE.findall(table)
             )
+        for class_name in CLASSINFO_RE.findall(text):
+            registered.setdefault(
+                class_name, {"methods": set(), "properties": set(), "files": set()}
+            )["files"].add(str(path))
         if path.name in ("bag_classes.rs", "scaffold_classes.rs"):
             for class_name, rows_name in BAG_REG_RE.findall(text):
                 entry = registered.setdefault(
