@@ -269,6 +269,8 @@ pub fn init_bag_classes() {
     bodot_core::io::image::init_image_class();
     bodot_servers::physics_2d::init_physics_2d_classes();
     bodot_servers::physics_3d::init_physics_3d_classes();
+    crate::curve_3d::init_curve_classes();
+    bodot_servers::physics_3d::direct::init_direct_state_classes();
     init_node_classes();
     reg_props("JSON", "RefCounted", JSON_ROWS, JSON_PROPS);
     reg("ConfigFile", "RefCounted", CONFIG_ROWS);
@@ -7041,6 +7043,16 @@ const CURVE2D_ROWS: &[Row] = &[
 #[cfg(test)]
 mod curve2d_tests {
     use super::*;
+
+    #[test]
+    fn curve3d_and_direct_states_registered() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        assert!(class_db().class_exists("Curve3D"));
+        assert!(class_db().class_exists("PhysicsDirectSpaceState3D"));
+        assert!(class_db().class_exists("PhysicsDirectBodyState3D"));
+    }
 
     #[test]
     fn physics_servers_are_registered() {
