@@ -35712,10 +35712,9 @@
     "exclude",
     "position"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
    "status": "in_progress",
-   "stub_methods": [],
    "subsystem": "servers"
   },
   "PhysicsRayQueryParameters2D": {
@@ -35747,7 +35746,6 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
     "implemented_methods": 1,
     "implemented_properties": 0,
     "missing_properties": [
@@ -35759,8 +35757,7 @@
      "hit_back_faces",
      "hit_from_inside",
      "to"
-    ],
-    "stub_methods": 1
+    ]
    },
    "inherits": "RefCounted",
    "methods": [
@@ -35777,12 +35774,9 @@
     "hit_from_inside",
     "to"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
    "status": "in_progress",
-   "stub_methods": [
-    "create"
-   ],
    "subsystem": "servers"
   },
   "PhysicsServer2D": {
@@ -37212,10 +37206,9 @@
     "shape_rid",
     "transform"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
    "status": "in_progress",
-   "stub_methods": [],
    "subsystem": "servers"
   },
   "PhysicsTestMotionParameters2D": {

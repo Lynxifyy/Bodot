@@ -267,6 +267,8 @@ fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
 /// Registers the small engine singletons.
 pub fn init_bag_classes() {
     bodot_core::io::image::init_image_class();
+    bodot_servers::physics_2d::init_physics_2d_classes();
+    bodot_servers::physics_3d::init_physics_3d_classes();
     init_node_classes();
     reg_props("JSON", "RefCounted", JSON_ROWS, JSON_PROPS);
     reg("ConfigFile", "RefCounted", CONFIG_ROWS);
@@ -7039,6 +7041,15 @@ const CURVE2D_ROWS: &[Row] = &[
 #[cfg(test)]
 mod curve2d_tests {
     use super::*;
+
+    #[test]
+    fn physics_servers_are_registered() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        assert!(class_db().class_exists("PhysicsServer2D"));
+        assert!(class_db().class_exists("PhysicsServer3D"));
+    }
 
     #[test]
     fn image_class_is_registered() {
