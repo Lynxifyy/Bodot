@@ -520,60 +520,9 @@ const SCAFFOLD_38_ROWS: &[Row] = &[
 const SCAFFOLD_39_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_40_ROWS: &[Row] = &[
-    ("all", &[], VariantType::Nil, nil_stub),
-    ("any", &[], VariantType::Nil, nil_stub),
-    ("append", &[], VariantType::Nil, nil_stub),
-    ("append_array", &[], VariantType::Nil, nil_stub),
-    ("assign", &[], VariantType::Nil, nil_stub),
-    ("back", &[], VariantType::Nil, nil_stub),
-    ("bsearch", &[], VariantType::Nil, nil_stub),
-    ("bsearch_custom", &[], VariantType::Nil, nil_stub),
-    ("clear", &[], VariantType::Nil, nil_stub),
-    ("count", &[], VariantType::Nil, nil_stub),
-    ("duplicate", &[], VariantType::Nil, nil_stub),
-    ("duplicate_deep", &[], VariantType::Nil, nil_stub),
-    ("erase", &[], VariantType::Nil, nil_stub),
-    ("fill", &[], VariantType::Nil, nil_stub),
-    ("filter", &[], VariantType::Nil, nil_stub),
-    ("find", &[], VariantType::Nil, nil_stub),
-    ("find_custom", &[], VariantType::Nil, nil_stub),
-    ("front", &[], VariantType::Nil, nil_stub),
-    ("get", &[], VariantType::Nil, nil_stub),
-    ("get_typed_builtin", &[], VariantType::Nil, nil_stub),
-    ("get_typed_class_name", &[], VariantType::Nil, nil_stub),
-    ("get_typed_script", &[], VariantType::Nil, nil_stub),
-    ("has", &[], VariantType::Nil, nil_stub),
-    ("hash", &[], VariantType::Nil, nil_stub),
-    ("insert", &[], VariantType::Nil, nil_stub),
-    ("is_empty", &[], VariantType::Nil, nil_stub),
-    ("is_read_only", &[], VariantType::Nil, nil_stub),
-    ("is_same_typed", &[], VariantType::Nil, nil_stub),
-    ("is_typed", &[], VariantType::Nil, nil_stub),
-    ("make_read_only", &[], VariantType::Nil, nil_stub),
-    ("map", &[], VariantType::Nil, nil_stub),
-    ("max", &[], VariantType::Nil, nil_stub),
-    ("min", &[], VariantType::Nil, nil_stub),
-    ("pick_random", &[], VariantType::Nil, nil_stub),
-    ("pop_at", &[], VariantType::Nil, nil_stub),
-    ("pop_back", &[], VariantType::Nil, nil_stub),
-    ("pop_front", &[], VariantType::Nil, nil_stub),
-    ("push_back", &[], VariantType::Nil, nil_stub),
-    ("push_front", &[], VariantType::Nil, nil_stub),
-    ("reduce", &[], VariantType::Nil, nil_stub),
-    ("remove_at", &[], VariantType::Nil, nil_stub),
-    ("resize", &[], VariantType::Nil, nil_stub),
-    ("reverse", &[], VariantType::Nil, nil_stub),
-    ("rfind", &[], VariantType::Nil, nil_stub),
-    ("rfind_custom", &[], VariantType::Nil, nil_stub),
-    ("set", &[], VariantType::Nil, nil_stub),
-    ("shuffle", &[], VariantType::Nil, nil_stub),
-    ("size", &[], VariantType::Nil, nil_stub),
-    ("slice", &[], VariantType::Nil, nil_stub),
-    ("sort", &[], VariantType::Nil, nil_stub),
-    ("sort_custom", &[], VariantType::Nil, nil_stub),
+    ("set_arrays", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_41_ROWS: &[Row] = &[
-    ("set_arrays", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_42_ROWS: &[Row] = &[
 ];
@@ -584,8 +533,6 @@ const SCAFFOLD_44_ROWS: &[Row] = &[
 const SCAFFOLD_45_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_46_ROWS: &[Row] = &[
-];
-const SCAFFOLD_47_ROWS: &[Row] = &[
     ("can_get_buffer", &[], VariantType::Nil, nil_stub),
     ("clear_buffer", &[], VariantType::Nil, nil_stub),
     ("get_buffer", &[], VariantType::Nil, nil_stub),
@@ -594,7 +541,7 @@ const SCAFFOLD_47_ROWS: &[Row] = &[
     ("get_frames_available", &[], VariantType::Nil, nil_stub),
     ("get_pushed_frames", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_48_ROWS: &[Row] = &[
+const SCAFFOLD_47_ROWS: &[Row] = &[
     ("get_voice_cutoff_hz", &[], VariantType::Nil, nil_stub),
     ("get_voice_delay_ms", &[], VariantType::Nil, nil_stub),
     ("get_voice_depth_ms", &[], VariantType::Nil, nil_stub),
@@ -608,16 +555,18 @@ const SCAFFOLD_48_ROWS: &[Row] = &[
     ("set_voice_pan", &[], VariantType::Nil, nil_stub),
     ("set_voice_rate_hz", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_48_ROWS: &[Row] = &[
+];
 const SCAFFOLD_49_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_50_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_51_ROWS: &[Row] = &[
-];
-const SCAFFOLD_52_ROWS: &[Row] = &[
     ("get_band_count", &[], VariantType::Nil, nil_stub),
     ("get_band_gain_db", &[], VariantType::Nil, nil_stub),
     ("set_band_gain_db", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_52_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_53_ROWS: &[Row] = &[
 ];
@@ -632,10 +581,10 @@ const SCAFFOLD_57_ROWS: &[Row] = &[
 const SCAFFOLD_58_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_59_ROWS: &[Row] = &[
-];
-const SCAFFOLD_60_ROWS: &[Row] = &[
     ("_process", &[], VariantType::Nil, nil_stub),
     ("_process_silence", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_60_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_61_ROWS: &[Row] = &[
 ];
@@ -650,18 +599,18 @@ const SCAFFOLD_65_ROWS: &[Row] = &[
 const SCAFFOLD_66_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_67_ROWS: &[Row] = &[
-];
-const SCAFFOLD_68_ROWS: &[Row] = &[
     ("get_recording", &[], VariantType::Nil, nil_stub),
     ("is_recording_active", &[], VariantType::Nil, nil_stub),
     ("set_recording_active", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_68_ROWS: &[Row] = &[
+];
 const SCAFFOLD_69_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_70_ROWS: &[Row] = &[
+    ("get_magnitude_for_frequency_range", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_71_ROWS: &[Row] = &[
-    ("get_magnitude_for_frequency_range", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_72_ROWS: &[Row] = &[
 ];
@@ -670,8 +619,6 @@ const SCAFFOLD_73_ROWS: &[Row] = &[
 const SCAFFOLD_74_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_75_ROWS: &[Row] = &[
-];
-const SCAFFOLD_76_ROWS: &[Row] = &[
     ("can_push_buffer", &[], VariantType::Nil, nil_stub),
     ("clear_buffer", &[], VariantType::Nil, nil_stub),
     ("get_frames_available", &[], VariantType::Nil, nil_stub),
@@ -679,7 +626,7 @@ const SCAFFOLD_76_ROWS: &[Row] = &[
     ("push_buffer", &[], VariantType::Nil, nil_stub),
     ("push_frame", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_77_ROWS: &[Row] = &[
+const SCAFFOLD_76_ROWS: &[Row] = &[
     ("add_transition", &[], VariantType::Nil, nil_stub),
     ("erase_transition", &[], VariantType::Nil, nil_stub),
     ("get_clip_auto_advance", &[], VariantType::Nil, nil_stub),
@@ -700,46 +647,46 @@ const SCAFFOLD_77_ROWS: &[Row] = &[
     ("set_clip_name", &[], VariantType::Nil, nil_stub),
     ("set_clip_stream", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_78_ROWS: &[Row] = &[
+const SCAFFOLD_77_ROWS: &[Row] = &[
     ("load_from_buffer", &[], VariantType::Nil, nil_stub),
     ("load_from_file", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_78_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_79_ROWS: &[Row] = &[
-];
-const SCAFFOLD_80_ROWS: &[Row] = &[
     ("load_from_buffer", &[], VariantType::Nil, nil_stub),
     ("load_from_file", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_81_ROWS: &[Row] = &[
+const SCAFFOLD_80_ROWS: &[Row] = &[
     ("get_current_clip_index", &[], VariantType::Nil, nil_stub),
     ("switch_to_clip", &[], VariantType::Nil, nil_stub),
     ("switch_to_clip_by_name", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_81_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_82_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_83_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_84_ROWS: &[Row] = &[
-];
-const SCAFFOLD_85_ROWS: &[Row] = &[
     ("get_bpm", &[], VariantType::Nil, nil_stub),
     ("get_list_stream", &[], VariantType::Nil, nil_stub),
     ("set_list_stream", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_86_ROWS: &[Row] = &[
+const SCAFFOLD_85_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_87_ROWS: &[Row] = &[
+const SCAFFOLD_86_ROWS: &[Row] = &[
     ("get_sync_stream", &[], VariantType::Nil, nil_stub),
     ("get_sync_stream_volume", &[], VariantType::Nil, nil_stub),
     ("set_sync_stream", &[], VariantType::Nil, nil_stub),
     ("set_sync_stream_volume", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_88_ROWS: &[Row] = &[
+const SCAFFOLD_87_ROWS: &[Row] = &[
     ("set_timeout", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_89_ROWS: &[Row] = &[
+const SCAFFOLD_88_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_90_ROWS: &[Row] = &[
+const SCAFFOLD_89_ROWS: &[Row] = &[
     ("_pressed", &[], VariantType::Nil, nil_stub),
     ("_toggled", &[], VariantType::Nil, nil_stub),
     ("get_draw_mode", &[], VariantType::Nil, nil_stub),
@@ -747,7 +694,7 @@ const SCAFFOLD_90_ROWS: &[Row] = &[
     ("press", &[], VariantType::Nil, nil_stub),
     ("set_pressed_no_signal", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_91_ROWS: &[Row] = &[
+const SCAFFOLD_90_ROWS: &[Row] = &[
     ("get_feature", &[], VariantType::Nil, nil_stub),
     ("get_flag", &[], VariantType::Nil, nil_stub),
     ("get_texture", &[], VariantType::Nil, nil_stub),
@@ -755,30 +702,7 @@ const SCAFFOLD_91_ROWS: &[Row] = &[
     ("set_flag", &[], VariantType::Nil, nil_stub),
     ("set_texture", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_92_ROWS: &[Row] = &[
-    ("determinant", &[], VariantType::Nil, nil_stub),
-    ("from_euler", &[], VariantType::Nil, nil_stub),
-    ("from_scale", &[], VariantType::Nil, nil_stub),
-    ("get_euler", &[], VariantType::Nil, nil_stub),
-    ("get_rotation_quaternion", &[], VariantType::Nil, nil_stub),
-    ("get_scale", &[], VariantType::Nil, nil_stub),
-    ("inverse", &[], VariantType::Nil, nil_stub),
-    ("is_conformal", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("is_finite", &[], VariantType::Nil, nil_stub),
-    ("is_orthonormal", &[], VariantType::Nil, nil_stub),
-    ("looking_at", &[], VariantType::Nil, nil_stub),
-    ("orthonormalized", &[], VariantType::Nil, nil_stub),
-    ("rotated", &[], VariantType::Nil, nil_stub),
-    ("scaled", &[], VariantType::Nil, nil_stub),
-    ("scaled_local", &[], VariantType::Nil, nil_stub),
-    ("slerp", &[], VariantType::Nil, nil_stub),
-    ("tdotx", &[], VariantType::Nil, nil_stub),
-    ("tdoty", &[], VariantType::Nil, nil_stub),
-    ("tdotz", &[], VariantType::Nil, nil_stub),
-    ("transposed", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_93_ROWS: &[Row] = &[
+const SCAFFOLD_91_ROWS: &[Row] = &[
     ("convert_to_image", &[], VariantType::Nil, nil_stub),
     ("create", &[], VariantType::Nil, nil_stub),
     ("create_from_image_alpha", &[], VariantType::Nil, nil_stub),
@@ -793,9 +717,9 @@ const SCAFFOLD_93_ROWS: &[Row] = &[
     ("set_bit_rect", &[], VariantType::Nil, nil_stub),
     ("set_bitv", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_94_ROWS: &[Row] = &[
+const SCAFFOLD_92_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_95_ROWS: &[Row] = &[
+const SCAFFOLD_93_ROWS: &[Row] = &[
     ("apply_rest", &[], VariantType::Nil, nil_stub),
     ("get_autocalculate_length_and_angle", &[], VariantType::Nil, nil_stub),
     ("get_bone_angle", &[], VariantType::Nil, nil_stub),
@@ -806,11 +730,11 @@ const SCAFFOLD_95_ROWS: &[Row] = &[
     ("set_bone_angle", &[], VariantType::Nil, nil_stub),
     ("set_length", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_96_ROWS: &[Row] = &[
+const SCAFFOLD_94_ROWS: &[Row] = &[
     ("get_skeleton", &[], VariantType::Nil, nil_stub),
     ("on_skeleton_update", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_97_ROWS: &[Row] = &[
+const SCAFFOLD_95_ROWS: &[Row] = &[
     ("clear_setting", &[], VariantType::Nil, nil_stub),
     ("get_amount", &[], VariantType::Nil, nil_stub),
     ("get_apply_bone", &[], VariantType::Nil, nil_stub),
@@ -829,12 +753,12 @@ const SCAFFOLD_97_ROWS: &[Row] = &[
     ("set_reference_type", &[], VariantType::Nil, nil_stub),
     ("set_setting_count", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_98_ROWS: &[Row] = &[
+const SCAFFOLD_96_ROWS: &[Row] = &[
     ("find_profile_bone_name", &[], VariantType::Nil, nil_stub),
     ("get_skeleton_bone_name", &[], VariantType::Nil, nil_stub),
     ("set_skeleton_bone_name", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_99_ROWS: &[Row] = &[
+const SCAFFOLD_97_ROWS: &[Row] = &[
     ("clear_setting", &[], VariantType::Nil, nil_stub),
     ("get_bone", &[], VariantType::Nil, nil_stub),
     ("get_bone_name", &[], VariantType::Nil, nil_stub),
@@ -845,7 +769,7 @@ const SCAFFOLD_99_ROWS: &[Row] = &[
     ("set_bone_scale", &[], VariantType::Nil, nil_stub),
     ("set_use_bone_skin_scale", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_100_ROWS: &[Row] = &[
+const SCAFFOLD_98_ROWS: &[Row] = &[
     ("clear_settings", &[], VariantType::Nil, nil_stub),
     ("get_damping_curve", &[], VariantType::Nil, nil_stub),
     ("get_disperse_mode", &[], VariantType::Nil, nil_stub),
@@ -877,19 +801,19 @@ const SCAFFOLD_100_ROWS: &[Row] = &[
     ("set_twist_from_rest", &[], VariantType::Nil, nil_stub),
     ("set_weight_position", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_99_ROWS: &[Row] = &[
+];
+const SCAFFOLD_100_ROWS: &[Row] = &[
+];
 const SCAFFOLD_101_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_102_ROWS: &[Row] = &[
+    ("get_buttons", &[], VariantType::Nil, nil_stub),
+    ("get_pressed_button", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_103_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_104_ROWS: &[Row] = &[
-    ("get_buttons", &[], VariantType::Nil, nil_stub),
-    ("get_pressed_button", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_105_ROWS: &[Row] = &[
-];
-const SCAFFOLD_106_ROWS: &[Row] = &[
     ("convert_from_particles", &[], VariantType::Nil, nil_stub),
     ("get_param_curve", &[], VariantType::Nil, nil_stub),
     ("get_param_max", &[], VariantType::Nil, nil_stub),
@@ -902,6 +826,10 @@ const SCAFFOLD_106_ROWS: &[Row] = &[
     ("set_param_min", &[], VariantType::Nil, nil_stub),
     ("set_particle_flag", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_105_ROWS: &[Row] = &[
+];
+const SCAFFOLD_106_ROWS: &[Row] = &[
+];
 const SCAFFOLD_107_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_108_ROWS: &[Row] = &[
@@ -911,10 +839,6 @@ const SCAFFOLD_109_ROWS: &[Row] = &[
 const SCAFFOLD_110_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_111_ROWS: &[Row] = &[
-];
-const SCAFFOLD_112_ROWS: &[Row] = &[
-];
-const SCAFFOLD_113_ROWS: &[Row] = &[
     ("bake_collision_shape", &[], VariantType::Nil, nil_stub),
     ("bake_static_mesh", &[], VariantType::Nil, nil_stub),
     ("get_collision_layer_value", &[], VariantType::Nil, nil_stub),
@@ -924,14 +848,14 @@ const SCAFFOLD_113_ROWS: &[Row] = &[
     ("set_collision_layer_value", &[], VariantType::Nil, nil_stub),
     ("set_collision_mask_value", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_112_ROWS: &[Row] = &[
+];
+const SCAFFOLD_113_ROWS: &[Row] = &[
+];
 const SCAFFOLD_114_ROWS: &[Row] = &[
-];
-const SCAFFOLD_115_ROWS: &[Row] = &[
-];
-const SCAFFOLD_116_ROWS: &[Row] = &[
     ("new", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_117_ROWS: &[Row] = &[
+const SCAFFOLD_115_ROWS: &[Row] = &[
     ("bind", &[], VariantType::Nil, nil_stub),
     ("bindv", &[], VariantType::Nil, nil_stub),
     ("call", &[], VariantType::Nil, nil_stub),
@@ -954,14 +878,14 @@ const SCAFFOLD_117_ROWS: &[Row] = &[
     ("rpc_id", &[], VariantType::Nil, nil_stub),
     ("unbind", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_116_ROWS: &[Row] = &[
+];
+const SCAFFOLD_117_ROWS: &[Row] = &[
+    ("get_fov", &[], VariantType::Nil, nil_stub),
+];
 const SCAFFOLD_118_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_119_ROWS: &[Row] = &[
-    ("get_fov", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_120_ROWS: &[Row] = &[
-];
-const SCAFFOLD_121_ROWS: &[Row] = &[
     ("_activate_feed", &[], VariantType::Nil, nil_stub),
     ("_deactivate_feed", &[], VariantType::Nil, nil_stub),
     ("_get_formats", &[], VariantType::Nil, nil_stub),
@@ -979,12 +903,16 @@ const SCAFFOLD_121_ROWS: &[Row] = &[
     ("set_ycbcr_image", &[], VariantType::Nil, nil_stub),
     ("set_ycbcr_images", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_122_ROWS: &[Row] = &[
+const SCAFFOLD_120_ROWS: &[Row] = &[
     ("add_feed", &[], VariantType::Nil, nil_stub),
     ("feeds", &[], VariantType::Nil, nil_stub),
     ("get_feed", &[], VariantType::Nil, nil_stub),
     ("get_feed_count", &[], VariantType::Nil, nil_stub),
     ("remove_feed", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_121_ROWS: &[Row] = &[
+];
+const SCAFFOLD_122_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_123_ROWS: &[Row] = &[
 ];
@@ -993,10 +921,6 @@ const SCAFFOLD_124_ROWS: &[Row] = &[
 const SCAFFOLD_125_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_126_ROWS: &[Row] = &[
-];
-const SCAFFOLD_127_ROWS: &[Row] = &[
-];
-const SCAFFOLD_128_ROWS: &[Row] = &[
     ("get_end_bone", &[], VariantType::Nil, nil_stub),
     ("get_end_bone_direction", &[], VariantType::Nil, nil_stub),
     ("get_end_bone_length", &[], VariantType::Nil, nil_stub),
@@ -1015,13 +939,13 @@ const SCAFFOLD_128_ROWS: &[Row] = &[
     ("set_root_bone", &[], VariantType::Nil, nil_stub),
     ("set_root_bone_name", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_127_ROWS: &[Row] = &[
+];
+const SCAFFOLD_128_ROWS: &[Row] = &[
+];
 const SCAFFOLD_129_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_130_ROWS: &[Row] = &[
-];
-const SCAFFOLD_131_ROWS: &[Row] = &[
-];
-const SCAFFOLD_132_ROWS: &[Row] = &[
     ("_confirm_code_completion", &[], VariantType::Nil, nil_stub),
     ("_filter_code_completion_candidates", &[], VariantType::Nil, nil_stub),
     ("_request_code_completion", &[], VariantType::Nil, nil_stub),
@@ -1096,7 +1020,7 @@ const SCAFFOLD_132_ROWS: &[Row] = &[
     ("unindent_lines", &[], VariantType::Nil, nil_stub),
     ("update_code_completion_options", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_133_ROWS: &[Row] = &[
+const SCAFFOLD_131_ROWS: &[Row] = &[
     ("add_color_region", &[], VariantType::Nil, nil_stub),
     ("add_keyword_color", &[], VariantType::Nil, nil_stub),
     ("add_member_keyword_color", &[], VariantType::Nil, nil_stub),
@@ -1112,37 +1036,9 @@ const SCAFFOLD_133_ROWS: &[Row] = &[
     ("remove_keyword_color", &[], VariantType::Nil, nil_stub),
     ("remove_member_keyword_color", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_134_ROWS: &[Row] = &[
+const SCAFFOLD_132_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_135_ROWS: &[Row] = &[
-    ("blend", &[], VariantType::Nil, nil_stub),
-    ("clamp", &[], VariantType::Nil, nil_stub),
-    ("darkened", &[], VariantType::Nil, nil_stub),
-    ("from_hsv", &[], VariantType::Nil, nil_stub),
-    ("from_ok_hsl", &[], VariantType::Nil, nil_stub),
-    ("from_rgba8", &[], VariantType::Nil, nil_stub),
-    ("from_rgbe9995", &[], VariantType::Nil, nil_stub),
-    ("from_string", &[], VariantType::Nil, nil_stub),
-    ("get_luminance", &[], VariantType::Nil, nil_stub),
-    ("hex", &[], VariantType::Nil, nil_stub),
-    ("hex64", &[], VariantType::Nil, nil_stub),
-    ("html", &[], VariantType::Nil, nil_stub),
-    ("html_is_valid", &[], VariantType::Nil, nil_stub),
-    ("inverted", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("lerp", &[], VariantType::Nil, nil_stub),
-    ("lightened", &[], VariantType::Nil, nil_stub),
-    ("linear_to_srgb", &[], VariantType::Nil, nil_stub),
-    ("srgb_to_linear", &[], VariantType::Nil, nil_stub),
-    ("to_abgr32", &[], VariantType::Nil, nil_stub),
-    ("to_abgr64", &[], VariantType::Nil, nil_stub),
-    ("to_argb32", &[], VariantType::Nil, nil_stub),
-    ("to_argb64", &[], VariantType::Nil, nil_stub),
-    ("to_html", &[], VariantType::Nil, nil_stub),
-    ("to_rgba32", &[], VariantType::Nil, nil_stub),
-    ("to_rgba64", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_136_ROWS: &[Row] = &[
+const SCAFFOLD_133_ROWS: &[Row] = &[
     ("add_preset", &[], VariantType::Nil, nil_stub),
     ("add_recent_preset", &[], VariantType::Nil, nil_stub),
     ("erase_preset", &[], VariantType::Nil, nil_stub),
@@ -1150,36 +1046,36 @@ const SCAFFOLD_136_ROWS: &[Row] = &[
     ("get_presets", &[], VariantType::Nil, nil_stub),
     ("get_recent_presets", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_137_ROWS: &[Row] = &[
+const SCAFFOLD_134_ROWS: &[Row] = &[
     ("get_picker", &[], VariantType::Nil, nil_stub),
     ("get_popup", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_138_ROWS: &[Row] = &[
+const SCAFFOLD_135_ROWS: &[Row] = &[
     ("_render_callback", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_136_ROWS: &[Row] = &[
+];
+const SCAFFOLD_137_ROWS: &[Row] = &[
+];
+const SCAFFOLD_138_ROWS: &[Row] = &[
+    ("load", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_139_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_140_ROWS: &[Row] = &[
+    ("load", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_141_ROWS: &[Row] = &[
     ("load", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_142_ROWS: &[Row] = &[
-];
-const SCAFFOLD_143_ROWS: &[Row] = &[
-    ("load", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_144_ROWS: &[Row] = &[
-    ("load", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_145_ROWS: &[Row] = &[
     ("get_faces", &[], VariantType::Nil, nil_stub),
     ("set_faces", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_146_ROWS: &[Row] = &[
+const SCAFFOLD_143_ROWS: &[Row] = &[
     ("get_cancel_button", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_147_ROWS: &[Row] = &[
+const SCAFFOLD_144_ROWS: &[Row] = &[
     ("get_apply_axis", &[], VariantType::Nil, nil_stub),
     ("get_apply_range_max", &[], VariantType::Nil, nil_stub),
     ("get_apply_range_min", &[], VariantType::Nil, nil_stub),
@@ -1203,9 +1099,9 @@ const SCAFFOLD_147_ROWS: &[Row] = &[
     ("set_reference_transform_mode", &[], VariantType::Nil, nil_stub),
     ("set_relative", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_148_ROWS: &[Row] = &[
+const SCAFFOLD_145_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_149_ROWS: &[Row] = &[
+const SCAFFOLD_146_ROWS: &[Row] = &[
     ("get_axis_flags", &[], VariantType::Nil, nil_stub),
     ("get_copy_flags", &[], VariantType::Nil, nil_stub),
     ("get_invert_flags", &[], VariantType::Nil, nil_stub),
@@ -1237,20 +1133,20 @@ const SCAFFOLD_149_ROWS: &[Row] = &[
     ("set_invert_flags", &[], VariantType::Nil, nil_stub),
     ("set_relative", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_150_ROWS: &[Row] = &[
+const SCAFFOLD_147_ROWS: &[Row] = &[
     ("is_public_only", &[], VariantType::Nil, nil_stub),
     ("load", &[], VariantType::Nil, nil_stub),
     ("load_from_string", &[], VariantType::Nil, nil_stub),
     ("save", &[], VariantType::Nil, nil_stub),
     ("save_to_string", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_151_ROWS: &[Row] = &[
+const SCAFFOLD_148_ROWS: &[Row] = &[
     ("create_placeholder", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_152_ROWS: &[Row] = &[
+const SCAFFOLD_149_ROWS: &[Row] = &[
     ("create_placeholder", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_153_ROWS: &[Row] = &[
+const SCAFFOLD_150_ROWS: &[Row] = &[
     ("add_point", &[], VariantType::Nil, nil_stub),
     ("clear_points", &[], VariantType::Nil, nil_stub),
     ("get_baked_length", &[], VariantType::Nil, nil_stub),
@@ -1271,64 +1167,28 @@ const SCAFFOLD_153_ROWS: &[Row] = &[
     ("tessellate", &[], VariantType::Nil, nil_stub),
     ("tessellate_even_length", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_151_ROWS: &[Row] = &[
+];
+const SCAFFOLD_152_ROWS: &[Row] = &[
+];
+const SCAFFOLD_153_ROWS: &[Row] = &[
+];
 const SCAFFOLD_154_ROWS: &[Row] = &[
-];
-const SCAFFOLD_155_ROWS: &[Row] = &[
-];
-const SCAFFOLD_156_ROWS: &[Row] = &[
-];
-const SCAFFOLD_157_ROWS: &[Row] = &[
     ("create_from_string", &[], VariantType::Nil, nil_stub),
     ("get_scaled_rid", &[], VariantType::Nil, nil_stub),
     ("get_source", &[], VariantType::Nil, nil_stub),
     ("set_size_override", &[], VariantType::Nil, nil_stub),
     ("set_source", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_158_ROWS: &[Row] = &[
+const SCAFFOLD_155_ROWS: &[Row] = &[
     ("setup", &[], VariantType::Nil, nil_stub),
     ("take_connection", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_159_ROWS: &[Row] = &[
+const SCAFFOLD_156_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_160_ROWS: &[Row] = &[
-    ("assign", &[], VariantType::Nil, nil_stub),
-    ("clear", &[], VariantType::Nil, nil_stub),
-    ("duplicate", &[], VariantType::Nil, nil_stub),
-    ("duplicate_deep", &[], VariantType::Nil, nil_stub),
-    ("erase", &[], VariantType::Nil, nil_stub),
-    ("find_key", &[], VariantType::Nil, nil_stub),
-    ("get", &[], VariantType::Nil, nil_stub),
-    ("get_or_add", &[], VariantType::Nil, nil_stub),
-    ("get_typed_key_builtin", &[], VariantType::Nil, nil_stub),
-    ("get_typed_key_class_name", &[], VariantType::Nil, nil_stub),
-    ("get_typed_key_script", &[], VariantType::Nil, nil_stub),
-    ("get_typed_value_builtin", &[], VariantType::Nil, nil_stub),
-    ("get_typed_value_class_name", &[], VariantType::Nil, nil_stub),
-    ("get_typed_value_script", &[], VariantType::Nil, nil_stub),
-    ("has", &[], VariantType::Nil, nil_stub),
-    ("has_all", &[], VariantType::Nil, nil_stub),
-    ("hash", &[], VariantType::Nil, nil_stub),
-    ("is_empty", &[], VariantType::Nil, nil_stub),
-    ("is_read_only", &[], VariantType::Nil, nil_stub),
-    ("is_same_typed", &[], VariantType::Nil, nil_stub),
-    ("is_same_typed_key", &[], VariantType::Nil, nil_stub),
-    ("is_same_typed_value", &[], VariantType::Nil, nil_stub),
-    ("is_typed", &[], VariantType::Nil, nil_stub),
-    ("is_typed_key", &[], VariantType::Nil, nil_stub),
-    ("is_typed_value", &[], VariantType::Nil, nil_stub),
-    ("keys", &[], VariantType::Nil, nil_stub),
-    ("make_read_only", &[], VariantType::Nil, nil_stub),
-    ("merge", &[], VariantType::Nil, nil_stub),
-    ("merged", &[], VariantType::Nil, nil_stub),
-    ("recursive_equal", &[], VariantType::Nil, nil_stub),
-    ("set", &[], VariantType::Nil, nil_stub),
-    ("size", &[], VariantType::Nil, nil_stub),
-    ("sort", &[], VariantType::Nil, nil_stub),
-    ("values", &[], VariantType::Nil, nil_stub),
+const SCAFFOLD_157_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_161_ROWS: &[Row] = &[
-];
-const SCAFFOLD_162_ROWS: &[Row] = &[
+const SCAFFOLD_158_ROWS: &[Row] = &[
     ("accessibility_create_element", &[], VariantType::Nil, nil_stub),
     ("accessibility_create_sub_element", &[], VariantType::Nil, nil_stub),
     ("accessibility_create_sub_text_edit_elements", &[], VariantType::Nil, nil_stub),
@@ -1620,7 +1480,7 @@ const SCAFFOLD_162_ROWS: &[Row] = &[
     ("window_start_drag", &[], VariantType::Nil, nil_stub),
     ("window_start_resize", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_163_ROWS: &[Row] = &[
+const SCAFFOLD_159_ROWS: &[Row] = &[
     ("blit_rect", &[], VariantType::Nil, nil_stub),
     ("blit_rect_multi", &[], VariantType::Nil, nil_stub),
     ("generate_mipmaps", &[], VariantType::Nil, nil_stub),
@@ -1629,7 +1489,7 @@ const SCAFFOLD_163_ROWS: &[Row] = &[
     ("set_use_mipmaps", &[], VariantType::Nil, nil_stub),
     ("setup", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_164_ROWS: &[Row] = &[
+const SCAFFOLD_160_ROWS: &[Row] = &[
     ("bandwidth_limit", &[], VariantType::Nil, nil_stub),
     ("broadcast", &[], VariantType::Nil, nil_stub),
     ("channel_limit", &[], VariantType::Nil, nil_stub),
@@ -1649,7 +1509,7 @@ const SCAFFOLD_164_ROWS: &[Row] = &[
     ("service", &[], VariantType::Nil, nil_stub),
     ("socket_send", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_165_ROWS: &[Row] = &[
+const SCAFFOLD_161_ROWS: &[Row] = &[
     ("add_mesh_peer", &[], VariantType::Nil, nil_stub),
     ("create_client", &[], VariantType::Nil, nil_stub),
     ("create_mesh", &[], VariantType::Nil, nil_stub),
@@ -1657,7 +1517,7 @@ const SCAFFOLD_165_ROWS: &[Row] = &[
     ("get_peer", &[], VariantType::Nil, nil_stub),
     ("set_bind_ip", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_166_ROWS: &[Row] = &[
+const SCAFFOLD_162_ROWS: &[Row] = &[
     ("get_channels", &[], VariantType::Nil, nil_stub),
     ("get_packet_flags", &[], VariantType::Nil, nil_stub),
     ("get_remote_address", &[], VariantType::Nil, nil_stub),
@@ -1675,11 +1535,11 @@ const SCAFFOLD_166_ROWS: &[Row] = &[
     ("set_timeout", &[], VariantType::Nil, nil_stub),
     ("throttle_configure", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_167_ROWS: &[Row] = &[
+const SCAFFOLD_163_ROWS: &[Row] = &[
     ("add_command", &[], VariantType::Nil, nil_stub),
     ("remove_command", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_168_ROWS: &[Row] = &[
+const SCAFFOLD_164_ROWS: &[Row] = &[
     ("_get_menu_options", &[], VariantType::Nil, nil_stub),
     ("_popup_menu", &[], VariantType::Nil, nil_stub),
     ("add_context_menu_item", &[], VariantType::Nil, nil_stub),
@@ -1687,7 +1547,7 @@ const SCAFFOLD_168_ROWS: &[Row] = &[
     ("add_context_submenu_item", &[], VariantType::Nil, nil_stub),
     ("add_menu_shortcut", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_169_ROWS: &[Row] = &[
+const SCAFFOLD_165_ROWS: &[Row] = &[
     ("_breakpoint_set_in_tree", &[], VariantType::Nil, nil_stub),
     ("_breakpoints_cleared_in_tree", &[], VariantType::Nil, nil_stub),
     ("_capture", &[], VariantType::Nil, nil_stub),
@@ -1697,7 +1557,7 @@ const SCAFFOLD_169_ROWS: &[Row] = &[
     ("get_session", &[], VariantType::Nil, nil_stub),
     ("get_sessions", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_170_ROWS: &[Row] = &[
+const SCAFFOLD_166_ROWS: &[Row] = &[
     ("add_session_tab", &[], VariantType::Nil, nil_stub),
     ("is_active", &[], VariantType::Nil, nil_stub),
     ("is_breaked", &[], VariantType::Nil, nil_stub),
@@ -1707,7 +1567,7 @@ const SCAFFOLD_170_ROWS: &[Row] = &[
     ("set_breakpoint", &[], VariantType::Nil, nil_stub),
     ("toggle_profiler", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_171_ROWS: &[Row] = &[
+const SCAFFOLD_167_ROWS: &[Row] = &[
     ("_load_layout_from_config", &[], VariantType::Nil, nil_stub),
     ("_save_layout_to_config", &[], VariantType::Nil, nil_stub),
     ("_update_layout", &[], VariantType::Nil, nil_stub),
@@ -1716,7 +1576,7 @@ const SCAFFOLD_171_ROWS: &[Row] = &[
     ("make_visible", &[], VariantType::Nil, nil_stub),
     ("open", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_172_ROWS: &[Row] = &[
+const SCAFFOLD_168_ROWS: &[Row] = &[
     ("add_message", &[], VariantType::Nil, nil_stub),
     ("clear_messages", &[], VariantType::Nil, nil_stub),
     ("create_preset", &[], VariantType::Nil, nil_stub),
@@ -1745,11 +1605,11 @@ const SCAFFOLD_172_ROWS: &[Row] = &[
     ("ssh_run_on_remote", &[], VariantType::Nil, nil_stub),
     ("ssh_run_on_remote_no_wait", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_173_ROWS: &[Row] = &[
+const SCAFFOLD_169_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_174_ROWS: &[Row] = &[
+const SCAFFOLD_170_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_175_ROWS: &[Row] = &[
+const SCAFFOLD_171_ROWS: &[Row] = &[
     ("_can_export", &[], VariantType::Nil, nil_stub),
     ("_cleanup", &[], VariantType::Nil, nil_stub),
     ("_export_pack", &[], VariantType::Nil, nil_stub),
@@ -1786,6 +1646,14 @@ const SCAFFOLD_175_ROWS: &[Row] = &[
     ("set_config_error", &[], VariantType::Nil, nil_stub),
     ("set_config_missing_templates", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_172_ROWS: &[Row] = &[
+];
+const SCAFFOLD_173_ROWS: &[Row] = &[
+];
+const SCAFFOLD_174_ROWS: &[Row] = &[
+];
+const SCAFFOLD_175_ROWS: &[Row] = &[
+];
 const SCAFFOLD_176_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_177_ROWS: &[Row] = &[
@@ -1793,14 +1661,6 @@ const SCAFFOLD_177_ROWS: &[Row] = &[
 const SCAFFOLD_178_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_179_ROWS: &[Row] = &[
-];
-const SCAFFOLD_180_ROWS: &[Row] = &[
-];
-const SCAFFOLD_181_ROWS: &[Row] = &[
-];
-const SCAFFOLD_182_ROWS: &[Row] = &[
-];
-const SCAFFOLD_183_ROWS: &[Row] = &[
     ("_begin_customize_resources", &[], VariantType::Nil, nil_stub),
     ("_begin_customize_scenes", &[], VariantType::Nil, nil_stub),
     ("_customize_resource", &[], VariantType::Nil, nil_stub),
@@ -1850,7 +1710,7 @@ const SCAFFOLD_183_ROWS: &[Row] = &[
     ("get_option", &[], VariantType::Nil, nil_stub),
     ("skip", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_184_ROWS: &[Row] = &[
+const SCAFFOLD_180_ROWS: &[Row] = &[
     ("are_advanced_options_enabled", &[], VariantType::Nil, nil_stub),
     ("get_custom_features", &[], VariantType::Nil, nil_stub),
     ("get_customized_files", &[], VariantType::Nil, nil_stub),
@@ -1878,7 +1738,7 @@ const SCAFFOLD_184_ROWS: &[Row] = &[
     ("is_runnable", &[], VariantType::Nil, nil_stub),
     ("resolve_encryption_key", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_185_ROWS: &[Row] = &[
+const SCAFFOLD_181_ROWS: &[Row] = &[
     ("get_feature_name", &[], VariantType::Nil, nil_stub),
     ("is_class_disabled", &[], VariantType::Nil, nil_stub),
     ("is_class_editor_disabled", &[], VariantType::Nil, nil_stub),
@@ -1891,10 +1751,10 @@ const SCAFFOLD_185_ROWS: &[Row] = &[
     ("set_disable_class_property", &[], VariantType::Nil, nil_stub),
     ("set_disable_feature", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_186_ROWS: &[Row] = &[
+const SCAFFOLD_182_ROWS: &[Row] = &[
     ("add_side_menu", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_187_ROWS: &[Row] = &[
+const SCAFFOLD_183_ROWS: &[Row] = &[
     ("get_file_type", &[], VariantType::Nil, nil_stub),
     ("get_filesystem", &[], VariantType::Nil, nil_stub),
     ("get_filesystem_path", &[], VariantType::Nil, nil_stub),
@@ -1906,7 +1766,7 @@ const SCAFFOLD_187_ROWS: &[Row] = &[
     ("scan_sources", &[], VariantType::Nil, nil_stub),
     ("update_file", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_188_ROWS: &[Row] = &[
+const SCAFFOLD_184_ROWS: &[Row] = &[
     ("find_dir_index", &[], VariantType::Nil, nil_stub),
     ("find_file_index", &[], VariantType::Nil, nil_stub),
     ("get_file", &[], VariantType::Nil, nil_stub),
@@ -1922,12 +1782,12 @@ const SCAFFOLD_188_ROWS: &[Row] = &[
     ("get_subdir", &[], VariantType::Nil, nil_stub),
     ("get_subdir_count", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_189_ROWS: &[Row] = &[
+const SCAFFOLD_185_ROWS: &[Row] = &[
     ("_get_file_extensions", &[], VariantType::Nil, nil_stub),
     ("_is_active", &[], VariantType::Nil, nil_stub),
     ("_query", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_190_ROWS: &[Row] = &[
+const SCAFFOLD_186_ROWS: &[Row] = &[
     ("_can_import_threaded", &[], VariantType::Nil, nil_stub),
     ("_get_format_version", &[], VariantType::Nil, nil_stub),
     ("_get_import_options", &[], VariantType::Nil, nil_stub),
@@ -1944,7 +1804,7 @@ const SCAFFOLD_190_ROWS: &[Row] = &[
     ("_import", &[], VariantType::Nil, nil_stub),
     ("append_import_external_resource", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_191_ROWS: &[Row] = &[
+const SCAFFOLD_187_ROWS: &[Row] = &[
     ("collapse_all_folding", &[], VariantType::Nil, nil_stub),
     ("create_default_inspector", &[], VariantType::Nil, nil_stub),
     ("edit", &[], VariantType::Nil, nil_stub),
@@ -1956,7 +1816,7 @@ const SCAFFOLD_191_ROWS: &[Row] = &[
     ("instantiate_property_editor", &[], VariantType::Nil, nil_stub),
     ("set_property_clipboard", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_192_ROWS: &[Row] = &[
+const SCAFFOLD_188_ROWS: &[Row] = &[
     ("_can_handle", &[], VariantType::Nil, nil_stub),
     ("_parse_begin", &[], VariantType::Nil, nil_stub),
     ("_parse_category", &[], VariantType::Nil, nil_stub),
@@ -1967,7 +1827,7 @@ const SCAFFOLD_192_ROWS: &[Row] = &[
     ("add_property_editor", &[], VariantType::Nil, nil_stub),
     ("add_property_editor_for_multiple_properties", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_193_ROWS: &[Row] = &[
+const SCAFFOLD_189_ROWS: &[Row] = &[
     ("add_root_node", &[], VariantType::Nil, nil_stub),
     ("close_scene", &[], VariantType::Nil, nil_stub),
     ("edit_node", &[], VariantType::Nil, nil_stub),
@@ -2039,7 +1899,7 @@ const SCAFFOLD_193_ROWS: &[Row] = &[
     ("set_plugin_enabled", &[], VariantType::Nil, nil_stub),
     ("stop_playing_scene", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_194_ROWS: &[Row] = &[
+const SCAFFOLD_190_ROWS: &[Row] = &[
     ("_begin_handle_action", &[], VariantType::Nil, nil_stub),
     ("_commit_handle", &[], VariantType::Nil, nil_stub),
     ("_commit_subgizmos", &[], VariantType::Nil, nil_stub),
@@ -2067,7 +1927,7 @@ const SCAFFOLD_194_ROWS: &[Row] = &[
     ("set_hidden", &[], VariantType::Nil, nil_stub),
     ("set_node_3d", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_195_ROWS: &[Row] = &[
+const SCAFFOLD_191_ROWS: &[Row] = &[
     ("_begin_handle_action", &[], VariantType::Nil, nil_stub),
     ("_can_be_hidden", &[], VariantType::Nil, nil_stub),
     ("_can_commit_handle_on_click", &[], VariantType::Nil, nil_stub),
@@ -2093,7 +1953,7 @@ const SCAFFOLD_195_ROWS: &[Row] = &[
     ("create_material", &[], VariantType::Nil, nil_stub),
     ("get_material", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_196_ROWS: &[Row] = &[
+const SCAFFOLD_192_ROWS: &[Row] = &[
     ("get_cache_dir", &[], VariantType::Nil, nil_stub),
     ("get_config_dir", &[], VariantType::Nil, nil_stub),
     ("get_data_dir", &[], VariantType::Nil, nil_stub),
@@ -2101,7 +1961,7 @@ const SCAFFOLD_196_ROWS: &[Row] = &[
     ("get_self_contained_file", &[], VariantType::Nil, nil_stub),
     ("is_self_contained", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_197_ROWS: &[Row] = &[
+const SCAFFOLD_193_ROWS: &[Row] = &[
     ("_apply_changes", &[], VariantType::Nil, nil_stub),
     ("_build", &[], VariantType::Nil, nil_stub),
     ("_clear", &[], VariantType::Nil, nil_stub),
@@ -2179,7 +2039,7 @@ const SCAFFOLD_197_ROWS: &[Row] = &[
     ("set_input_event_forwarding_always_enabled", &[], VariantType::Nil, nil_stub),
     ("update_overlays", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_198_ROWS: &[Row] = &[
+const SCAFFOLD_194_ROWS: &[Row] = &[
     ("_set_read_only", &[], VariantType::Nil, nil_stub),
     ("_update_property", &[], VariantType::Nil, nil_stub),
     ("add_focusable", &[], VariantType::Nil, nil_stub),
@@ -2194,25 +2054,25 @@ const SCAFFOLD_198_ROWS: &[Row] = &[
     ("set_object_and_property", &[], VariantType::Nil, nil_stub),
     ("update_property", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_199_ROWS: &[Row] = &[
+const SCAFFOLD_195_ROWS: &[Row] = &[
     ("_convert", &[], VariantType::Nil, nil_stub),
     ("_converts_to", &[], VariantType::Nil, nil_stub),
     ("_handles", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_200_ROWS: &[Row] = &[
+const SCAFFOLD_196_ROWS: &[Row] = &[
     ("_handle_menu_selected", &[], VariantType::Nil, nil_stub),
     ("_set_create_options", &[], VariantType::Nil, nil_stub),
     ("get_allowed_types", &[], VariantType::Nil, nil_stub),
     ("set_toggle_pressed", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_201_ROWS: &[Row] = &[
+const SCAFFOLD_197_ROWS: &[Row] = &[
     ("add_preview_generator", &[], VariantType::Nil, nil_stub),
     ("check_for_invalidation", &[], VariantType::Nil, nil_stub),
     ("queue_edited_resource_preview", &[], VariantType::Nil, nil_stub),
     ("queue_resource_preview", &[], VariantType::Nil, nil_stub),
     ("remove_preview_generator", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_202_ROWS: &[Row] = &[
+const SCAFFOLD_198_ROWS: &[Row] = &[
     ("_can_generate_small_preview", &[], VariantType::Nil, nil_stub),
     ("_generate", &[], VariantType::Nil, nil_stub),
     ("_generate_from_path", &[], VariantType::Nil, nil_stub),
@@ -2220,12 +2080,12 @@ const SCAFFOLD_202_ROWS: &[Row] = &[
     ("_handles", &[], VariantType::Nil, nil_stub),
     ("request_draw_and_wait", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_203_ROWS: &[Row] = &[
+const SCAFFOLD_199_ROWS: &[Row] = &[
     ("_handles", &[], VariantType::Nil, nil_stub),
     ("_make_tooltip_for_path", &[], VariantType::Nil, nil_stub),
     ("request_thumbnail", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_204_ROWS: &[Row] = &[
+const SCAFFOLD_200_ROWS: &[Row] = &[
     ("_get_extensions", &[], VariantType::Nil, nil_stub),
     ("_get_import_options", &[], VariantType::Nil, nil_stub),
     ("_get_option_visibility", &[], VariantType::Nil, nil_stub),
@@ -2233,19 +2093,19 @@ const SCAFFOLD_204_ROWS: &[Row] = &[
     ("add_import_option", &[], VariantType::Nil, nil_stub),
     ("add_import_option_advanced", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_201_ROWS: &[Row] = &[
+];
+const SCAFFOLD_202_ROWS: &[Row] = &[
+];
+const SCAFFOLD_203_ROWS: &[Row] = &[
+];
+const SCAFFOLD_204_ROWS: &[Row] = &[
+];
 const SCAFFOLD_205_ROWS: &[Row] = &[
-];
-const SCAFFOLD_206_ROWS: &[Row] = &[
-];
-const SCAFFOLD_207_ROWS: &[Row] = &[
-];
-const SCAFFOLD_208_ROWS: &[Row] = &[
-];
-const SCAFFOLD_209_ROWS: &[Row] = &[
     ("_post_import", &[], VariantType::Nil, nil_stub),
     ("get_source_file", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_210_ROWS: &[Row] = &[
+const SCAFFOLD_206_ROWS: &[Row] = &[
     ("_get_import_options", &[], VariantType::Nil, nil_stub),
     ("_get_internal_import_options", &[], VariantType::Nil, nil_stub),
     ("_get_internal_option_update_view_required", &[], VariantType::Nil, nil_stub),
@@ -2258,15 +2118,15 @@ const SCAFFOLD_210_ROWS: &[Row] = &[
     ("add_import_option_advanced", &[], VariantType::Nil, nil_stub),
     ("get_option_value", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_211_ROWS: &[Row] = &[
+const SCAFFOLD_207_ROWS: &[Row] = &[
     ("_run", &[], VariantType::Nil, nil_stub),
     ("add_root_node", &[], VariantType::Nil, nil_stub),
     ("get_editor_interface", &[], VariantType::Nil, nil_stub),
     ("get_scene", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_212_ROWS: &[Row] = &[
+const SCAFFOLD_208_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_213_ROWS: &[Row] = &[
+const SCAFFOLD_209_ROWS: &[Row] = &[
     ("add_node", &[], VariantType::Nil, nil_stub),
     ("clear", &[], VariantType::Nil, nil_stub),
     ("get_selected_nodes", &[], VariantType::Nil, nil_stub),
@@ -2274,7 +2134,7 @@ const SCAFFOLD_213_ROWS: &[Row] = &[
     ("get_transformable_selected_nodes", &[], VariantType::Nil, nil_stub),
     ("remove_node", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_214_ROWS: &[Row] = &[
+const SCAFFOLD_210_ROWS: &[Row] = &[
     ("add_property_info", &[], VariantType::Nil, nil_stub),
     ("add_shortcut", &[], VariantType::Nil, nil_stub),
     ("check_changed_settings_in_group", &[], VariantType::Nil, nil_stub),
@@ -2298,22 +2158,22 @@ const SCAFFOLD_214_ROWS: &[Row] = &[
     ("set_recent_dirs", &[], VariantType::Nil, nil_stub),
     ("set_setting", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_215_ROWS: &[Row] = &[
+const SCAFFOLD_211_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_216_ROWS: &[Row] = &[
+const SCAFFOLD_212_ROWS: &[Row] = &[
     ("_create", &[], VariantType::Nil, nil_stub),
     ("_get_name", &[], VariantType::Nil, nil_stub),
     ("_get_supported_languages", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_217_ROWS: &[Row] = &[
+const SCAFFOLD_213_ROWS: &[Row] = &[
     ("push_toast", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_218_ROWS: &[Row] = &[
+const SCAFFOLD_214_ROWS: &[Row] = &[
     ("_customize_strings", &[], VariantType::Nil, nil_stub),
     ("_get_recognized_extensions", &[], VariantType::Nil, nil_stub),
     ("_parse_file", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_219_ROWS: &[Row] = &[
+const SCAFFOLD_215_ROWS: &[Row] = &[
     ("add_do_method", &[], VariantType::Nil, nil_stub),
     ("add_do_property", &[], VariantType::Nil, nil_stub),
     ("add_do_reference", &[], VariantType::Nil, nil_stub),
@@ -2328,7 +2188,7 @@ const SCAFFOLD_219_ROWS: &[Row] = &[
     ("get_object_history_id", &[], VariantType::Nil, nil_stub),
     ("is_committing_action", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_220_ROWS: &[Row] = &[
+const SCAFFOLD_216_ROWS: &[Row] = &[
     ("_allow_amends", &[], VariantType::Nil, nil_stub),
     ("_checkout_branch", &[], VariantType::Nil, nil_stub),
     ("_commit", &[], VariantType::Nil, nil_stub),
@@ -2362,7 +2222,7 @@ const SCAFFOLD_220_ROWS: &[Row] = &[
     ("create_status_file", &[], VariantType::Nil, nil_stub),
     ("popup_error", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_221_ROWS: &[Row] = &[
+const SCAFFOLD_217_ROWS: &[Row] = &[
     ("clear_breakpoints", &[], VariantType::Nil, nil_stub),
     ("debug", &[], VariantType::Nil, nil_stub),
     ("get_depth", &[], VariantType::Nil, nil_stub),
@@ -2387,24 +2247,24 @@ const SCAFFOLD_221_ROWS: &[Row] = &[
     ("unregister_message_capture", &[], VariantType::Nil, nil_stub),
     ("unregister_profiler", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_222_ROWS: &[Row] = &[
+const SCAFFOLD_218_ROWS: &[Row] = &[
     ("_add_frame", &[], VariantType::Nil, nil_stub),
     ("_tick", &[], VariantType::Nil, nil_stub),
     ("_toggle", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_223_ROWS: &[Row] = &[
+const SCAFFOLD_219_ROWS: &[Row] = &[
     ("get_external_texture_id", &[], VariantType::Nil, nil_stub),
     ("set_external_buffer_id", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_220_ROWS: &[Row] = &[
+];
+const SCAFFOLD_221_ROWS: &[Row] = &[
+];
+const SCAFFOLD_222_ROWS: &[Row] = &[
+];
+const SCAFFOLD_223_ROWS: &[Row] = &[
+];
 const SCAFFOLD_224_ROWS: &[Row] = &[
-];
-const SCAFFOLD_225_ROWS: &[Row] = &[
-];
-const SCAFFOLD_226_ROWS: &[Row] = &[
-];
-const SCAFFOLD_227_ROWS: &[Row] = &[
-];
-const SCAFFOLD_228_ROWS: &[Row] = &[
     ("add_filter", &[], VariantType::Nil, nil_stub),
     ("add_option", &[], VariantType::Nil, nil_stub),
     ("clear_filename_filter", &[], VariantType::Nil, nil_stub),
@@ -2430,17 +2290,17 @@ const SCAFFOLD_228_ROWS: &[Row] = &[
     ("set_option_values", &[], VariantType::Nil, nil_stub),
     ("set_recent_list", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_229_ROWS: &[Row] = &[
+const SCAFFOLD_225_ROWS: &[Row] = &[
     ("add_resource_tooltip_plugin", &[], VariantType::Nil, nil_stub),
     ("navigate_to_path", &[], VariantType::Nil, nil_stub),
     ("remove_resource_tooltip_plugin", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_230_ROWS: &[Row] = &[
+const SCAFFOLD_226_ROWS: &[Row] = &[
     ("get_line_count", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_231_ROWS: &[Row] = &[
+const SCAFFOLD_227_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_232_ROWS: &[Row] = &[
+const SCAFFOLD_228_ROWS: &[Row] = &[
     ("add_title_bar_control", &[], VariantType::Nil, nil_stub),
     ("expand", &[], VariantType::Nil, nil_stub),
     ("fold", &[], VariantType::Nil, nil_stub),
@@ -2448,11 +2308,11 @@ const SCAFFOLD_232_ROWS: &[Row] = &[
     ("get_title_bar_control_count", &[], VariantType::Nil, nil_stub),
     ("remove_title_bar_control", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_233_ROWS: &[Row] = &[
+const SCAFFOLD_229_ROWS: &[Row] = &[
     ("get_containers", &[], VariantType::Nil, nil_stub),
     ("get_expanded_container", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_234_ROWS: &[Row] = &[
+const SCAFFOLD_230_ROWS: &[Row] = &[
     ("draw_char", &[], VariantType::Nil, nil_stub),
     ("draw_char_outline", &[], VariantType::Nil, nil_stub),
     ("draw_multiline_string", &[], VariantType::Nil, nil_stub),
@@ -2489,7 +2349,7 @@ const SCAFFOLD_234_ROWS: &[Row] = &[
     ("is_script_supported", &[], VariantType::Nil, nil_stub),
     ("set_cache_capacity", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_235_ROWS: &[Row] = &[
+const SCAFFOLD_231_ROWS: &[Row] = &[
     ("clear_cache", &[], VariantType::Nil, nil_stub),
     ("clear_glyphs", &[], VariantType::Nil, nil_stub),
     ("clear_kerning_map", &[], VariantType::Nil, nil_stub),
@@ -2558,21 +2418,21 @@ const SCAFFOLD_235_ROWS: &[Row] = &[
     ("set_transform", &[], VariantType::Nil, nil_stub),
     ("set_variation_coordinates", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_236_ROWS: &[Row] = &[
+const SCAFFOLD_232_ROWS: &[Row] = &[
     ("set_spacing", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_237_ROWS: &[Row] = &[
+const SCAFFOLD_233_ROWS: &[Row] = &[
     ("search", &[], VariantType::Nil, nil_stub),
     ("search_all", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_238_ROWS: &[Row] = &[
+const SCAFFOLD_234_ROWS: &[Row] = &[
     ("get_matched_substrings", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_239_ROWS: &[Row] = &[
+const SCAFFOLD_235_ROWS: &[Row] = &[
     ("get_minimum_library_initialization_level", &[], VariantType::Nil, nil_stub),
     ("is_library_open", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_240_ROWS: &[Row] = &[
+const SCAFFOLD_236_ROWS: &[Row] = &[
     ("get_extension", &[], VariantType::Nil, nil_stub),
     ("get_loaded_extensions", &[], VariantType::Nil, nil_stub),
     ("is_extension_loaded", &[], VariantType::Nil, nil_stub),
@@ -2581,7 +2441,7 @@ const SCAFFOLD_240_ROWS: &[Row] = &[
     ("reload_extension", &[], VariantType::Nil, nil_stub),
     ("unload_extension", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_241_ROWS: &[Row] = &[
+const SCAFFOLD_237_ROWS: &[Row] = &[
     ("get_text_document", &[], VariantType::Nil, nil_stub),
     ("get_workspace", &[], VariantType::Nil, nil_stub),
     ("initialize", &[], VariantType::Nil, nil_stub),
@@ -2592,9 +2452,9 @@ const SCAFFOLD_241_ROWS: &[Row] = &[
     ("on_client_connected", &[], VariantType::Nil, nil_stub),
     ("on_client_disconnected", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_242_ROWS: &[Row] = &[
+const SCAFFOLD_238_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_243_ROWS: &[Row] = &[
+const SCAFFOLD_239_ROWS: &[Row] = &[
     ("completion", &[], VariantType::Nil, nil_stub),
     ("declaration", &[], VariantType::Nil, nil_stub),
     ("definition", &[], VariantType::Nil, nil_stub),
@@ -2614,7 +2474,7 @@ const SCAFFOLD_243_ROWS: &[Row] = &[
     ("signatureHelp", &[], VariantType::Nil, nil_stub),
     ("willSaveWaitUntil", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_244_ROWS: &[Row] = &[
+const SCAFFOLD_240_ROWS: &[Row] = &[
     ("apply_new_signal", &[], VariantType::Nil, nil_stub),
     ("didDeleteFiles", &[], VariantType::Nil, nil_stub),
     ("generate_script_api", &[], VariantType::Nil, nil_stub),
@@ -2624,26 +2484,26 @@ const SCAFFOLD_244_ROWS: &[Row] = &[
     ("parse_script", &[], VariantType::Nil, nil_stub),
     ("publish_diagnostics", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_245_ROWS: &[Row] = &[
+const SCAFFOLD_241_ROWS: &[Row] = &[
     ("from_dictionary", &[], VariantType::Nil, nil_stub),
     ("to_dictionary", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_246_ROWS: &[Row] = &[
+const SCAFFOLD_242_ROWS: &[Row] = &[
     ("get_additional_data", &[], VariantType::Nil, nil_stub),
     ("set_additional_data", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_247_ROWS: &[Row] = &[
+const SCAFFOLD_243_ROWS: &[Row] = &[
     ("from_dictionary", &[], VariantType::Nil, nil_stub),
     ("load_buffer_view_data", &[], VariantType::Nil, nil_stub),
     ("to_dictionary", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_248_ROWS: &[Row] = &[
+const SCAFFOLD_244_ROWS: &[Row] = &[
     ("from_dictionary", &[], VariantType::Nil, nil_stub),
     ("from_node", &[], VariantType::Nil, nil_stub),
     ("to_dictionary", &[], VariantType::Nil, nil_stub),
     ("to_node", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_249_ROWS: &[Row] = &[
+const SCAFFOLD_245_ROWS: &[Row] = &[
     ("append_from_buffer", &[], VariantType::Nil, nil_stub),
     ("append_from_file", &[], VariantType::Nil, nil_stub),
     ("append_from_scene", &[], VariantType::Nil, nil_stub),
@@ -2656,7 +2516,7 @@ const SCAFFOLD_249_ROWS: &[Row] = &[
     ("unregister_gltf_document_extension", &[], VariantType::Nil, nil_stub),
     ("write_to_filesystem", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_250_ROWS: &[Row] = &[
+const SCAFFOLD_246_ROWS: &[Row] = &[
     ("_convert_scene_node", &[], VariantType::Nil, nil_stub),
     ("_export_get_property_list", &[], VariantType::Nil, nil_stub),
     ("_export_node", &[], VariantType::Nil, nil_stub),
@@ -2682,9 +2542,9 @@ const SCAFFOLD_250_ROWS: &[Row] = &[
     ("_serialize_image_to_bytes", &[], VariantType::Nil, nil_stub),
     ("_serialize_texture_json", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_251_ROWS: &[Row] = &[
+const SCAFFOLD_247_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_252_ROWS: &[Row] = &[
+const SCAFFOLD_248_ROWS: &[Row] = &[
     ("from_dictionary", &[], VariantType::Nil, nil_stub),
     ("from_node", &[], VariantType::Nil, nil_stub),
     ("get_additional_data", &[], VariantType::Nil, nil_stub),
@@ -2692,17 +2552,17 @@ const SCAFFOLD_252_ROWS: &[Row] = &[
     ("to_dictionary", &[], VariantType::Nil, nil_stub),
     ("to_node", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_253_ROWS: &[Row] = &[
+const SCAFFOLD_249_ROWS: &[Row] = &[
     ("get_additional_data", &[], VariantType::Nil, nil_stub),
     ("set_additional_data", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_254_ROWS: &[Row] = &[
+const SCAFFOLD_250_ROWS: &[Row] = &[
     ("append_child_index", &[], VariantType::Nil, nil_stub),
     ("get_additional_data", &[], VariantType::Nil, nil_stub),
     ("get_scene_node_path", &[], VariantType::Nil, nil_stub),
     ("set_additional_data", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_255_ROWS: &[Row] = &[
+const SCAFFOLD_251_ROWS: &[Row] = &[
     ("append_node_path", &[], VariantType::Nil, nil_stub),
     ("append_path_to_property", &[], VariantType::Nil, nil_stub),
     ("get_accessor_type", &[], VariantType::Nil, nil_stub),
@@ -2710,13 +2570,13 @@ const SCAFFOLD_255_ROWS: &[Row] = &[
     ("has_node_paths", &[], VariantType::Nil, nil_stub),
     ("set_types", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_256_ROWS: &[Row] = &[
+const SCAFFOLD_252_ROWS: &[Row] = &[
     ("from_dictionary", &[], VariantType::Nil, nil_stub),
     ("from_node", &[], VariantType::Nil, nil_stub),
     ("to_dictionary", &[], VariantType::Nil, nil_stub),
     ("to_node", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_257_ROWS: &[Row] = &[
+const SCAFFOLD_253_ROWS: &[Row] = &[
     ("from_dictionary", &[], VariantType::Nil, nil_stub),
     ("from_node", &[], VariantType::Nil, nil_stub),
     ("from_resource", &[], VariantType::Nil, nil_stub),
@@ -2724,7 +2584,7 @@ const SCAFFOLD_257_ROWS: &[Row] = &[
     ("to_node", &[], VariantType::Nil, nil_stub),
     ("to_resource", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_258_ROWS: &[Row] = &[
+const SCAFFOLD_254_ROWS: &[Row] = &[
     ("get_bone_attachment", &[], VariantType::Nil, nil_stub),
     ("get_bone_attachment_count", &[], VariantType::Nil, nil_stub),
     ("get_godot_bone_node", &[], VariantType::Nil, nil_stub),
@@ -2733,7 +2593,7 @@ const SCAFFOLD_258_ROWS: &[Row] = &[
     ("set_godot_bone_node", &[], VariantType::Nil, nil_stub),
     ("set_unique_names", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_259_ROWS: &[Row] = &[
+const SCAFFOLD_255_ROWS: &[Row] = &[
     ("get_inverse_binds", &[], VariantType::Nil, nil_stub),
     ("get_joint_i_to_bone_i", &[], VariantType::Nil, nil_stub),
     ("get_joint_i_to_name", &[], VariantType::Nil, nil_stub),
@@ -2741,9 +2601,9 @@ const SCAFFOLD_259_ROWS: &[Row] = &[
     ("set_joint_i_to_bone_i", &[], VariantType::Nil, nil_stub),
     ("set_joint_i_to_name", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_260_ROWS: &[Row] = &[
+const SCAFFOLD_256_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_261_ROWS: &[Row] = &[
+const SCAFFOLD_257_ROWS: &[Row] = &[
     ("add_used_extension", &[], VariantType::Nil, nil_stub),
     ("append_data_to_buffers", &[], VariantType::Nil, nil_stub),
     ("append_gltf_node", &[], VariantType::Nil, nil_stub),
@@ -2786,40 +2646,40 @@ const SCAFFOLD_261_ROWS: &[Row] = &[
     ("set_unique_animation_names", &[], VariantType::Nil, nil_stub),
     ("set_unique_names", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_262_ROWS: &[Row] = &[
+const SCAFFOLD_258_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_263_ROWS: &[Row] = &[
+const SCAFFOLD_259_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_264_ROWS: &[Row] = &[
+const SCAFFOLD_260_ROWS: &[Row] = &[
     ("capture_rect", &[], VariantType::Nil, nil_stub),
     ("convert_from_particles", &[], VariantType::Nil, nil_stub),
     ("emit_particle", &[], VariantType::Nil, nil_stub),
     ("request_particles_process", &[], VariantType::Nil, nil_stub),
     ("restart", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_261_ROWS: &[Row] = &[
+];
+const SCAFFOLD_262_ROWS: &[Row] = &[
+];
+const SCAFFOLD_263_ROWS: &[Row] = &[
+];
+const SCAFFOLD_264_ROWS: &[Row] = &[
+];
 const SCAFFOLD_265_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_266_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_267_ROWS: &[Row] = &[
+    ("get_heightfield_mask_value", &[], VariantType::Nil, nil_stub),
+    ("set_heightfield_mask_value", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_268_ROWS: &[Row] = &[
+    ("get_bake_mask_value", &[], VariantType::Nil, nil_stub),
+    ("set_bake_mask_value", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_269_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_270_ROWS: &[Row] = &[
-];
-const SCAFFOLD_271_ROWS: &[Row] = &[
-    ("get_heightfield_mask_value", &[], VariantType::Nil, nil_stub),
-    ("set_heightfield_mask_value", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_272_ROWS: &[Row] = &[
-    ("get_bake_mask_value", &[], VariantType::Nil, nil_stub),
-    ("set_bake_mask_value", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_273_ROWS: &[Row] = &[
-];
-const SCAFFOLD_274_ROWS: &[Row] = &[
     ("focus_in", &[], VariantType::Nil, nil_stub),
     ("focus_out", &[], VariantType::Nil, nil_stub),
     ("is_started", &[], VariantType::Nil, nil_stub),
@@ -2828,11 +2688,11 @@ const SCAFFOLD_274_ROWS: &[Row] = &[
     ("resume", &[], VariantType::Nil, nil_stub),
     ("start", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_275_ROWS: &[Row] = &[
+const SCAFFOLD_271_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_276_ROWS: &[Row] = &[
+const SCAFFOLD_272_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_277_ROWS: &[Row] = &[
+const SCAFFOLD_273_ROWS: &[Row] = &[
     ("_get_connection_line", &[], VariantType::Nil, nil_stub),
     ("_is_in_input_hotzone", &[], VariantType::Nil, nil_stub),
     ("_is_in_output_hotzone", &[], VariantType::Nil, nil_stub),
@@ -2863,12 +2723,12 @@ const SCAFFOLD_277_ROWS: &[Row] = &[
     ("set_connection_activity", &[], VariantType::Nil, nil_stub),
     ("set_selected", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_278_ROWS: &[Row] = &[
+const SCAFFOLD_274_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_279_ROWS: &[Row] = &[
+const SCAFFOLD_275_ROWS: &[Row] = &[
     ("get_titlebar_hbox", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_280_ROWS: &[Row] = &[
+const SCAFFOLD_276_ROWS: &[Row] = &[
     ("_draw_port", &[], VariantType::Nil, nil_stub),
     ("clear_all_slots", &[], VariantType::Nil, nil_stub),
     ("clear_slot", &[], VariantType::Nil, nil_stub),
@@ -2907,9 +2767,9 @@ const SCAFFOLD_280_ROWS: &[Row] = &[
     ("set_slot_type_left", &[], VariantType::Nil, nil_stub),
     ("set_slot_type_right", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_281_ROWS: &[Row] = &[
+const SCAFFOLD_277_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_282_ROWS: &[Row] = &[
+const SCAFFOLD_278_ROWS: &[Row] = &[
     ("clear_selection", &[], VariantType::Nil, nil_stub),
     ("get_current_grid_map", &[], VariantType::Nil, nil_stub),
     ("get_selected_cells", &[], VariantType::Nil, nil_stub),
@@ -2919,6 +2779,17 @@ const SCAFFOLD_282_ROWS: &[Row] = &[
     ("set_selected_palette_item", &[], VariantType::Nil, nil_stub),
     ("set_selection", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_279_ROWS: &[Row] = &[
+];
+const SCAFFOLD_280_ROWS: &[Row] = &[
+];
+const SCAFFOLD_281_ROWS: &[Row] = &[
+];
+const SCAFFOLD_282_ROWS: &[Row] = &[
+    ("finish", &[], VariantType::Nil, nil_stub),
+    ("start", &[], VariantType::Nil, nil_stub),
+    ("update", &[], VariantType::Nil, nil_stub),
+];
 const SCAFFOLD_283_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_284_ROWS: &[Row] = &[
@@ -2926,19 +2797,8 @@ const SCAFFOLD_284_ROWS: &[Row] = &[
 const SCAFFOLD_285_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_286_ROWS: &[Row] = &[
-    ("finish", &[], VariantType::Nil, nil_stub),
-    ("start", &[], VariantType::Nil, nil_stub),
-    ("update", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_287_ROWS: &[Row] = &[
-];
-const SCAFFOLD_288_ROWS: &[Row] = &[
-];
-const SCAFFOLD_289_ROWS: &[Row] = &[
-];
-const SCAFFOLD_290_ROWS: &[Row] = &[
-];
-const SCAFFOLD_291_ROWS: &[Row] = &[
     ("close", &[], VariantType::Nil, nil_stub),
     ("connect_to_host", &[], VariantType::Nil, nil_stub),
     ("get_response_body_length", &[], VariantType::Nil, nil_stub),
@@ -2956,7 +2816,7 @@ const SCAFFOLD_291_ROWS: &[Row] = &[
     ("set_http_proxy", &[], VariantType::Nil, nil_stub),
     ("set_https_proxy", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_292_ROWS: &[Row] = &[
+const SCAFFOLD_288_ROWS: &[Row] = &[
     ("cancel_request", &[], VariantType::Nil, nil_stub),
     ("get_body_size", &[], VariantType::Nil, nil_stub),
     ("get_downloaded_bytes", &[], VariantType::Nil, nil_stub),
@@ -2967,18 +2827,18 @@ const SCAFFOLD_292_ROWS: &[Row] = &[
     ("set_https_proxy", &[], VariantType::Nil, nil_stub),
     ("set_tls_options", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_293_ROWS: &[Row] = &[
+const SCAFFOLD_289_ROWS: &[Row] = &[
     ("get_max_height", &[], VariantType::Nil, nil_stub),
     ("get_min_height", &[], VariantType::Nil, nil_stub),
     ("update_map_data_from_image", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_294_ROWS: &[Row] = &[
+const SCAFFOLD_290_ROWS: &[Row] = &[
     ("clear_settings", &[], VariantType::Nil, nil_stub),
     ("get_setting_count", &[], VariantType::Nil, nil_stub),
     ("reset", &[], VariantType::Nil, nil_stub),
     ("set_setting_count", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_295_ROWS: &[Row] = &[
+const SCAFFOLD_291_ROWS: &[Row] = &[
     ("clear_cache", &[], VariantType::Nil, nil_stub),
     ("erase_resolve_item", &[], VariantType::Nil, nil_stub),
     ("get_local_addresses", &[], VariantType::Nil, nil_stub),
@@ -2990,23 +2850,23 @@ const SCAFFOLD_295_ROWS: &[Row] = &[
     ("resolve_hostname_addresses", &[], VariantType::Nil, nil_stub),
     ("resolve_hostname_queue_item", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_296_ROWS: &[Row] = &[
+const SCAFFOLD_292_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_297_ROWS: &[Row] = &[
+const SCAFFOLD_293_ROWS: &[Row] = &[
     ("_get_recognized_extensions", &[], VariantType::Nil, nil_stub),
     ("_load_image", &[], VariantType::Nil, nil_stub),
     ("add_format_loader", &[], VariantType::Nil, nil_stub),
     ("remove_format_loader", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_298_ROWS: &[Row] = &[
+const SCAFFOLD_294_ROWS: &[Row] = &[
     ("create", &[], VariantType::Nil, nil_stub),
     ("update", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_299_ROWS: &[Row] = &[
+const SCAFFOLD_295_ROWS: &[Row] = &[
     ("create_from_images", &[], VariantType::Nil, nil_stub),
     ("update_layer", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_300_ROWS: &[Row] = &[
+const SCAFFOLD_296_ROWS: &[Row] = &[
     ("add_blend_shape", &[], VariantType::Nil, nil_stub),
     ("add_surface", &[], VariantType::Nil, nil_stub),
     ("clear", &[], VariantType::Nil, nil_stub),
@@ -3033,9 +2893,9 @@ const SCAFFOLD_300_ROWS: &[Row] = &[
     ("set_surface_material", &[], VariantType::Nil, nil_stub),
     ("set_surface_name", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_301_ROWS: &[Row] = &[
+const SCAFFOLD_297_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_302_ROWS: &[Row] = &[
+const SCAFFOLD_298_ROWS: &[Row] = &[
     ("action_press", &[], VariantType::Nil, nil_stub),
     ("action_release", &[], VariantType::Nil, nil_stub),
     ("add_joy_mapping", &[], VariantType::Nil, nil_stub),
@@ -3112,7 +2972,7 @@ const SCAFFOLD_302_ROWS: &[Row] = &[
     ("vibrate_handheld", &[], VariantType::Nil, nil_stub),
     ("warp_mouse", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_303_ROWS: &[Row] = &[
+const SCAFFOLD_299_ROWS: &[Row] = &[
     ("accumulate", &[], VariantType::Nil, nil_stub),
     ("as_text", &[], VariantType::Nil, nil_stub),
     ("get_action_strength", &[], VariantType::Nil, nil_stub),
@@ -3127,9 +2987,24 @@ const SCAFFOLD_303_ROWS: &[Row] = &[
     ("is_released", &[], VariantType::Nil, nil_stub),
     ("xformed_by", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_300_ROWS: &[Row] = &[
+];
+const SCAFFOLD_301_ROWS: &[Row] = &[
+];
+const SCAFFOLD_302_ROWS: &[Row] = &[
+];
+const SCAFFOLD_303_ROWS: &[Row] = &[
+];
 const SCAFFOLD_304_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_305_ROWS: &[Row] = &[
+    ("as_text_key_label", &[], VariantType::Nil, nil_stub),
+    ("as_text_keycode", &[], VariantType::Nil, nil_stub),
+    ("as_text_location", &[], VariantType::Nil, nil_stub),
+    ("as_text_physical_keycode", &[], VariantType::Nil, nil_stub),
+    ("get_key_label_with_modifiers", &[], VariantType::Nil, nil_stub),
+    ("get_keycode_with_modifiers", &[], VariantType::Nil, nil_stub),
+    ("get_physical_keycode_with_modifiers", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_306_ROWS: &[Row] = &[
 ];
@@ -3138,13 +3013,6 @@ const SCAFFOLD_307_ROWS: &[Row] = &[
 const SCAFFOLD_308_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_309_ROWS: &[Row] = &[
-    ("as_text_key_label", &[], VariantType::Nil, nil_stub),
-    ("as_text_keycode", &[], VariantType::Nil, nil_stub),
-    ("as_text_location", &[], VariantType::Nil, nil_stub),
-    ("as_text_physical_keycode", &[], VariantType::Nil, nil_stub),
-    ("get_key_label_with_modifiers", &[], VariantType::Nil, nil_stub),
-    ("get_keycode_with_modifiers", &[], VariantType::Nil, nil_stub),
-    ("get_physical_keycode_with_modifiers", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_310_ROWS: &[Row] = &[
 ];
@@ -3157,23 +3025,15 @@ const SCAFFOLD_313_ROWS: &[Row] = &[
 const SCAFFOLD_314_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_315_ROWS: &[Row] = &[
-];
-const SCAFFOLD_316_ROWS: &[Row] = &[
-];
-const SCAFFOLD_317_ROWS: &[Row] = &[
-];
-const SCAFFOLD_318_ROWS: &[Row] = &[
-];
-const SCAFFOLD_319_ROWS: &[Row] = &[
     ("get_modifiers_mask", &[], VariantType::Nil, nil_stub),
     ("is_command_or_control_pressed", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_320_ROWS: &[Row] = &[
+const SCAFFOLD_316_ROWS: &[Row] = &[
     ("create_instance", &[], VariantType::Nil, nil_stub),
     ("get_instance_path", &[], VariantType::Nil, nil_stub),
     ("get_stored_values", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_321_ROWS: &[Row] = &[
+const SCAFFOLD_317_ROWS: &[Row] = &[
     ("add_icon_item", &[], VariantType::Nil, nil_stub),
     ("add_item", &[], VariantType::Nil, nil_stub),
     ("center_on_current", &[], VariantType::Nil, nil_stub),
@@ -3224,7 +3084,7 @@ const SCAFFOLD_321_ROWS: &[Row] = &[
     ("set_item_tooltip_enabled", &[], VariantType::Nil, nil_stub),
     ("sort_items_by_text", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_322_ROWS: &[Row] = &[
+const SCAFFOLD_318_ROWS: &[Row] = &[
     ("get_joint_limitation", &[], VariantType::Nil, nil_stub),
     ("get_joint_limitation_right_axis", &[], VariantType::Nil, nil_stub),
     ("get_joint_limitation_right_axis_vector", &[], VariantType::Nil, nil_stub),
@@ -3242,7 +3102,7 @@ const SCAFFOLD_322_ROWS: &[Row] = &[
     ("set_joint_use_rest_for_limitation", &[], VariantType::Nil, nil_stub),
     ("set_target_node", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_323_ROWS: &[Row] = &[
+const SCAFFOLD_319_ROWS: &[Row] = &[
     ("make_notification", &[], VariantType::Nil, nil_stub),
     ("make_request", &[], VariantType::Nil, nil_stub),
     ("make_response", &[], VariantType::Nil, nil_stub),
@@ -3251,25 +3111,25 @@ const SCAFFOLD_323_ROWS: &[Row] = &[
     ("process_string", &[], VariantType::Nil, nil_stub),
     ("set_method", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_324_ROWS: &[Row] = &[
+const SCAFFOLD_320_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_325_ROWS: &[Row] = &[
+const SCAFFOLD_321_ROWS: &[Row] = &[
     ("get_java_class_name", &[], VariantType::Nil, nil_stub),
     ("get_java_method_list", &[], VariantType::Nil, nil_stub),
     ("get_java_parent_class", &[], VariantType::Nil, nil_stub),
     ("has_java_method", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_326_ROWS: &[Row] = &[
+const SCAFFOLD_322_ROWS: &[Row] = &[
     ("create_proxy", &[], VariantType::Nil, nil_stub),
     ("create_sam_callback", &[], VariantType::Nil, nil_stub),
     ("get_exception", &[], VariantType::Nil, nil_stub),
     ("wrap", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_327_ROWS: &[Row] = &[
+const SCAFFOLD_323_ROWS: &[Row] = &[
     ("get_java_class", &[], VariantType::Nil, nil_stub),
     ("has_java_method", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_328_ROWS: &[Row] = &[
+const SCAFFOLD_324_ROWS: &[Row] = &[
     ("create_callback", &[], VariantType::Nil, nil_stub),
     ("create_object", &[], VariantType::Nil, nil_stub),
     ("download_buffer", &[], VariantType::Nil, nil_stub),
@@ -3281,16 +3141,16 @@ const SCAFFOLD_328_ROWS: &[Row] = &[
     ("pwa_needs_update", &[], VariantType::Nil, nil_stub),
     ("pwa_update", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_329_ROWS: &[Row] = &[
+const SCAFFOLD_325_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_330_ROWS: &[Row] = &[
+const SCAFFOLD_326_ROWS: &[Row] = &[
     ("get_rid", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_331_ROWS: &[Row] = &[
+const SCAFFOLD_327_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_332_ROWS: &[Row] = &[
+const SCAFFOLD_328_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_333_ROWS: &[Row] = &[
+const SCAFFOLD_329_ROWS: &[Row] = &[
     ("get_angle", &[], VariantType::Nil, nil_stub),
     ("get_collider", &[], VariantType::Nil, nil_stub),
     ("get_collider_id", &[], VariantType::Nil, nil_stub),
@@ -3305,7 +3165,7 @@ const SCAFFOLD_333_ROWS: &[Row] = &[
     ("get_remainder", &[], VariantType::Nil, nil_stub),
     ("get_travel", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_334_ROWS: &[Row] = &[
+const SCAFFOLD_330_ROWS: &[Row] = &[
     ("get_angle", &[], VariantType::Nil, nil_stub),
     ("get_collider", &[], VariantType::Nil, nil_stub),
     ("get_collider_id", &[], VariantType::Nil, nil_stub),
@@ -3321,7 +3181,7 @@ const SCAFFOLD_334_ROWS: &[Row] = &[
     ("get_remainder", &[], VariantType::Nil, nil_stub),
     ("get_travel", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_335_ROWS: &[Row] = &[
+const SCAFFOLD_331_ROWS: &[Row] = &[
     ("get_character_bounds", &[], VariantType::Nil, nil_stub),
     ("get_line_count", &[], VariantType::Nil, nil_stub),
     ("get_line_height", &[], VariantType::Nil, nil_stub),
@@ -3329,7 +3189,7 @@ const SCAFFOLD_335_ROWS: &[Row] = &[
     ("get_total_character_count", &[], VariantType::Nil, nil_stub),
     ("get_visible_line_count", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_336_ROWS: &[Row] = &[
+const SCAFFOLD_332_ROWS: &[Row] = &[
     ("add_stacked_outline", &[], VariantType::Nil, nil_stub),
     ("add_stacked_shadow", &[], VariantType::Nil, nil_stub),
     ("get_stacked_outline_color", &[], VariantType::Nil, nil_stub),
@@ -3347,19 +3207,19 @@ const SCAFFOLD_336_ROWS: &[Row] = &[
     ("set_stacked_shadow_offset", &[], VariantType::Nil, nil_stub),
     ("set_stacked_shadow_outline_size", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_337_ROWS: &[Row] = &[
+const SCAFFOLD_333_ROWS: &[Row] = &[
     ("get_height", &[], VariantType::Nil, nil_stub),
     ("set_height", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_334_ROWS: &[Row] = &[
+];
+const SCAFFOLD_335_ROWS: &[Row] = &[
+];
+const SCAFFOLD_336_ROWS: &[Row] = &[
+];
+const SCAFFOLD_337_ROWS: &[Row] = &[
+];
 const SCAFFOLD_338_ROWS: &[Row] = &[
-];
-const SCAFFOLD_339_ROWS: &[Row] = &[
-];
-const SCAFFOLD_340_ROWS: &[Row] = &[
-];
-const SCAFFOLD_341_ROWS: &[Row] = &[
-];
-const SCAFFOLD_342_ROWS: &[Row] = &[
     ("clear_chains", &[], VariantType::Nil, nil_stub),
     ("get_end_bone", &[], VariantType::Nil, nil_stub),
     ("get_end_bone_name", &[], VariantType::Nil, nil_stub),
@@ -3371,7 +3231,7 @@ const SCAFFOLD_342_ROWS: &[Row] = &[
     ("set_root_bone", &[], VariantType::Nil, nil_stub),
     ("set_root_bone_name", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_343_ROWS: &[Row] = &[
+const SCAFFOLD_339_ROWS: &[Row] = &[
     ("add_point", &[], VariantType::Nil, nil_stub),
     ("clear_points", &[], VariantType::Nil, nil_stub),
     ("get_point_count", &[], VariantType::Nil, nil_stub),
@@ -3379,9 +3239,9 @@ const SCAFFOLD_343_ROWS: &[Row] = &[
     ("remove_point", &[], VariantType::Nil, nil_stub),
     ("set_point_position", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_344_ROWS: &[Row] = &[
+const SCAFFOLD_340_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_345_ROWS: &[Row] = &[
+const SCAFFOLD_341_ROWS: &[Row] = &[
     ("apply_ime", &[], VariantType::Nil, nil_stub),
     ("cancel_ime", &[], VariantType::Nil, nil_stub),
     ("clear", &[], VariantType::Nil, nil_stub),
@@ -3408,18 +3268,18 @@ const SCAFFOLD_345_ROWS: &[Row] = &[
     ("select_all", &[], VariantType::Nil, nil_stub),
     ("unedit", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_346_ROWS: &[Row] = &[
+const SCAFFOLD_342_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_347_ROWS: &[Row] = &[
+const SCAFFOLD_343_ROWS: &[Row] = &[
     ("_log_error", &[], VariantType::Nil, nil_stub),
     ("_log_message", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_348_ROWS: &[Row] = &[
+const SCAFFOLD_344_ROWS: &[Row] = &[
     ("get_interpolation_remaining", &[], VariantType::Nil, nil_stub),
     ("is_interpolating", &[], VariantType::Nil, nil_stub),
     ("is_target_within_limitation", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_349_ROWS: &[Row] = &[
+const SCAFFOLD_345_ROWS: &[Row] = &[
     ("_can_do_next_pass", &[], VariantType::Nil, nil_stub),
     ("_can_use_render_priority", &[], VariantType::Nil, nil_stub),
     ("_get_shader_mode", &[], VariantType::Nil, nil_stub),
@@ -3427,7 +3287,7 @@ const SCAFFOLD_349_ROWS: &[Row] = &[
     ("create_placeholder", &[], VariantType::Nil, nil_stub),
     ("inspect_native_shader_code", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_350_ROWS: &[Row] = &[
+const SCAFFOLD_346_ROWS: &[Row] = &[
     ("get_menu_count", &[], VariantType::Nil, nil_stub),
     ("get_menu_popup", &[], VariantType::Nil, nil_stub),
     ("get_menu_title", &[], VariantType::Nil, nil_stub),
@@ -3441,14 +3301,14 @@ const SCAFFOLD_350_ROWS: &[Row] = &[
     ("set_menu_title", &[], VariantType::Nil, nil_stub),
     ("set_menu_tooltip", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_351_ROWS: &[Row] = &[
+const SCAFFOLD_347_ROWS: &[Row] = &[
     ("get_popup", &[], VariantType::Nil, nil_stub),
     ("set_disable_shortcuts", &[], VariantType::Nil, nil_stub),
     ("show_popup", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_352_ROWS: &[Row] = &[
+const SCAFFOLD_348_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_353_ROWS: &[Row] = &[
+const SCAFFOLD_349_ROWS: &[Row] = &[
     ("clear", &[], VariantType::Nil, nil_stub),
     ("commit_to_surface", &[], VariantType::Nil, nil_stub),
     ("create_from_surface", &[], VariantType::Nil, nil_stub),
@@ -3488,19 +3348,19 @@ const SCAFFOLD_353_ROWS: &[Row] = &[
     ("set_vertex_uv2", &[], VariantType::Nil, nil_stub),
     ("set_vertex_weights", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_350_ROWS: &[Row] = &[
+];
+const SCAFFOLD_351_ROWS: &[Row] = &[
+];
+const SCAFFOLD_352_ROWS: &[Row] = &[
+];
+const SCAFFOLD_353_ROWS: &[Row] = &[
+];
 const SCAFFOLD_354_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_355_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_356_ROWS: &[Row] = &[
-];
-const SCAFFOLD_357_ROWS: &[Row] = &[
-];
-const SCAFFOLD_358_ROWS: &[Row] = &[
-];
-const SCAFFOLD_359_ROWS: &[Row] = &[
-];
-const SCAFFOLD_360_ROWS: &[Row] = &[
     ("_get_audio_mix_rate", &[], VariantType::Nil, nil_stub),
     ("_get_audio_speaker_mode", &[], VariantType::Nil, nil_stub),
     ("_get_supported_extensions", &[], VariantType::Nil, nil_stub),
@@ -3510,9 +3370,9 @@ const SCAFFOLD_360_ROWS: &[Row] = &[
     ("_write_frame", &[], VariantType::Nil, nil_stub),
     ("add_writer", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_361_ROWS: &[Row] = &[
+const SCAFFOLD_357_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_362_ROWS: &[Row] = &[
+const SCAFFOLD_358_ROWS: &[Row] = &[
     ("create_default_interface", &[], VariantType::Nil, nil_stub),
     ("get_default_interface", &[], VariantType::Nil, nil_stub),
     ("get_peers", &[], VariantType::Nil, nil_stub),
@@ -3526,7 +3386,7 @@ const SCAFFOLD_362_ROWS: &[Row] = &[
     ("rpc", &[], VariantType::Nil, nil_stub),
     ("set_default_interface", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_363_ROWS: &[Row] = &[
+const SCAFFOLD_359_ROWS: &[Row] = &[
     ("_get_multiplayer_peer", &[], VariantType::Nil, nil_stub),
     ("_get_peer_ids", &[], VariantType::Nil, nil_stub),
     ("_get_remote_sender_id", &[], VariantType::Nil, nil_stub),
@@ -3537,7 +3397,7 @@ const SCAFFOLD_363_ROWS: &[Row] = &[
     ("_rpc", &[], VariantType::Nil, nil_stub),
     ("_set_multiplayer_peer", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_364_ROWS: &[Row] = &[
+const SCAFFOLD_360_ROWS: &[Row] = &[
     ("close", &[], VariantType::Nil, nil_stub),
     ("disconnect_peer", &[], VariantType::Nil, nil_stub),
     ("generate_unique_id", &[], VariantType::Nil, nil_stub),
@@ -3550,7 +3410,7 @@ const SCAFFOLD_364_ROWS: &[Row] = &[
     ("poll", &[], VariantType::Nil, nil_stub),
     ("set_target_peer", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_365_ROWS: &[Row] = &[
+const SCAFFOLD_361_ROWS: &[Row] = &[
     ("_close", &[], VariantType::Nil, nil_stub),
     ("_disconnect_peer", &[], VariantType::Nil, nil_stub),
     ("_get_available_packet_count", &[], VariantType::Nil, nil_stub),
@@ -3575,21 +3435,21 @@ const SCAFFOLD_365_ROWS: &[Row] = &[
     ("_set_transfer_channel", &[], VariantType::Nil, nil_stub),
     ("_set_transfer_mode", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_366_ROWS: &[Row] = &[
+const SCAFFOLD_362_ROWS: &[Row] = &[
     ("add_spawnable_scene", &[], VariantType::Nil, nil_stub),
     ("clear_spawnable_scenes", &[], VariantType::Nil, nil_stub),
     ("get_spawnable_scene", &[], VariantType::Nil, nil_stub),
     ("get_spawnable_scene_count", &[], VariantType::Nil, nil_stub),
     ("spawn", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_367_ROWS: &[Row] = &[
+const SCAFFOLD_363_ROWS: &[Row] = &[
     ("add_visibility_filter", &[], VariantType::Nil, nil_stub),
     ("get_visibility_for", &[], VariantType::Nil, nil_stub),
     ("remove_visibility_filter", &[], VariantType::Nil, nil_stub),
     ("set_visibility_for", &[], VariantType::Nil, nil_stub),
     ("update_visibility", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_368_ROWS: &[Row] = &[
+const SCAFFOLD_364_ROWS: &[Row] = &[
     ("add_check_item", &[], VariantType::Nil, nil_stub),
     ("add_icon_check_item", &[], VariantType::Nil, nil_stub),
     ("add_icon_item", &[], VariantType::Nil, nil_stub),
@@ -3662,7 +3522,7 @@ const SCAFFOLD_368_ROWS: &[Row] = &[
     ("set_popup_open_callback", &[], VariantType::Nil, nil_stub),
     ("set_system_menu_text", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_369_ROWS: &[Row] = &[
+const SCAFFOLD_365_ROWS: &[Row] = &[
     ("distance_to_target", &[], VariantType::Nil, nil_stub),
     ("get_avoidance_layer_value", &[], VariantType::Nil, nil_stub),
     ("get_avoidance_mask_value", &[], VariantType::Nil, nil_stub),
@@ -3684,7 +3544,7 @@ const SCAFFOLD_369_ROWS: &[Row] = &[
     ("set_navigation_map", &[], VariantType::Nil, nil_stub),
     ("set_velocity_forced", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_370_ROWS: &[Row] = &[
+const SCAFFOLD_366_ROWS: &[Row] = &[
     ("get_global_end_position", &[], VariantType::Nil, nil_stub),
     ("get_global_start_position", &[], VariantType::Nil, nil_stub),
     ("get_navigation_layer_value", &[], VariantType::Nil, nil_stub),
@@ -3695,13 +3555,13 @@ const SCAFFOLD_370_ROWS: &[Row] = &[
     ("set_navigation_layer_value", &[], VariantType::Nil, nil_stub),
     ("set_navigation_map", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_371_ROWS: &[Row] = &[
+const SCAFFOLD_367_ROWS: &[Row] = &[
     ("bake", &[], VariantType::Nil, nil_stub),
     ("bake_from_source_geometry_data", &[], VariantType::Nil, nil_stub),
     ("clear", &[], VariantType::Nil, nil_stub),
     ("parse_source_geometry_data", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_372_ROWS: &[Row] = &[
+const SCAFFOLD_368_ROWS: &[Row] = &[
     ("add_obstruction_outline", &[], VariantType::Nil, nil_stub),
     ("add_projected_obstruction", &[], VariantType::Nil, nil_stub),
     ("add_traversable_outline", &[], VariantType::Nil, nil_stub),
@@ -3719,7 +3579,7 @@ const SCAFFOLD_372_ROWS: &[Row] = &[
     ("set_projected_obstructions", &[], VariantType::Nil, nil_stub),
     ("set_traversable_outlines", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_373_ROWS: &[Row] = &[
+const SCAFFOLD_369_ROWS: &[Row] = &[
     ("add_faces", &[], VariantType::Nil, nil_stub),
     ("add_mesh", &[], VariantType::Nil, nil_stub),
     ("add_mesh_array", &[], VariantType::Nil, nil_stub),
@@ -3737,19 +3597,19 @@ const SCAFFOLD_373_ROWS: &[Row] = &[
     ("set_projected_obstructions", &[], VariantType::Nil, nil_stub),
     ("set_vertices", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_374_ROWS: &[Row] = &[
+const SCAFFOLD_370_ROWS: &[Row] = &[
     ("get_avoidance_layer_value", &[], VariantType::Nil, nil_stub),
     ("get_navigation_map", &[], VariantType::Nil, nil_stub),
     ("get_rid", &[], VariantType::Nil, nil_stub),
     ("set_avoidance_layer_value", &[], VariantType::Nil, nil_stub),
     ("set_navigation_map", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_375_ROWS: &[Row] = &[
+const SCAFFOLD_371_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_376_ROWS: &[Row] = &[
+const SCAFFOLD_372_ROWS: &[Row] = &[
     ("reset", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_377_ROWS: &[Row] = &[
+const SCAFFOLD_373_ROWS: &[Row] = &[
     ("add_outline", &[], VariantType::Nil, nil_stub),
     ("add_outline_at_index", &[], VariantType::Nil, nil_stub),
     ("add_polygon", &[], VariantType::Nil, nil_stub),
@@ -3769,7 +3629,7 @@ const SCAFFOLD_377_ROWS: &[Row] = &[
     ("set_parsed_collision_mask_value", &[], VariantType::Nil, nil_stub),
     ("set_vertices", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_378_ROWS: &[Row] = &[
+const SCAFFOLD_374_ROWS: &[Row] = &[
     ("bake_navigation_polygon", &[], VariantType::Nil, nil_stub),
     ("get_bounds", &[], VariantType::Nil, nil_stub),
     ("get_navigation_layer_value", &[], VariantType::Nil, nil_stub),
@@ -3780,7 +3640,7 @@ const SCAFFOLD_378_ROWS: &[Row] = &[
     ("set_navigation_layer_value", &[], VariantType::Nil, nil_stub),
     ("set_navigation_map", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_379_ROWS: &[Row] = &[
+const SCAFFOLD_375_ROWS: &[Row] = &[
     ("agent_create", &[], VariantType::Nil, nil_stub),
     ("agent_get_avoidance_enabled", &[], VariantType::Nil, nil_stub),
     ("agent_get_avoidance_layers", &[], VariantType::Nil, nil_stub),
@@ -3919,34 +3779,21 @@ const SCAFFOLD_379_ROWS: &[Row] = &[
     ("source_geometry_parser_create", &[], VariantType::Nil, nil_stub),
     ("source_geometry_parser_set_callback", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_380_ROWS: &[Row] = &[
+const SCAFFOLD_376_ROWS: &[Row] = &[
     ("register_server", &[], VariantType::Nil, nil_stub),
     ("set_default_server", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_381_ROWS: &[Row] = &[
+const SCAFFOLD_377_ROWS: &[Row] = &[
     ("register_server", &[], VariantType::Nil, nil_stub),
     ("set_default_server", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_382_ROWS: &[Row] = &[
+const SCAFFOLD_378_ROWS: &[Row] = &[
     ("get_patch_margin", &[], VariantType::Nil, nil_stub),
     ("set_patch_margin", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_383_ROWS: &[Row] = &[
+const SCAFFOLD_379_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_384_ROWS: &[Row] = &[
-    ("get_as_property_path", &[], VariantType::Nil, nil_stub),
-    ("get_concatenated_names", &[], VariantType::Nil, nil_stub),
-    ("get_concatenated_subnames", &[], VariantType::Nil, nil_stub),
-    ("get_name", &[], VariantType::Nil, nil_stub),
-    ("get_name_count", &[], VariantType::Nil, nil_stub),
-    ("get_subname", &[], VariantType::Nil, nil_stub),
-    ("get_subname_count", &[], VariantType::Nil, nil_stub),
-    ("hash", &[], VariantType::Nil, nil_stub),
-    ("is_absolute", &[], VariantType::Nil, nil_stub),
-    ("is_empty", &[], VariantType::Nil, nil_stub),
-    ("slice", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_385_ROWS: &[Row] = &[
+const SCAFFOLD_380_ROWS: &[Row] = &[
     ("get_image", &[], VariantType::Nil, nil_stub),
     ("get_image_3d", &[], VariantType::Nil, nil_stub),
     ("get_noise_1d", &[], VariantType::Nil, nil_stub),
@@ -3957,30 +3804,30 @@ const SCAFFOLD_385_ROWS: &[Row] = &[
     ("get_seamless_image", &[], VariantType::Nil, nil_stub),
     ("get_seamless_image_3d", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_381_ROWS: &[Row] = &[
+];
+const SCAFFOLD_382_ROWS: &[Row] = &[
+];
+const SCAFFOLD_383_ROWS: &[Row] = &[
+];
+const SCAFFOLD_384_ROWS: &[Row] = &[
+    ("get_indices", &[], VariantType::Nil, nil_stub),
+    ("get_vertices", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_385_ROWS: &[Row] = &[
+    ("get_bake_mask_value", &[], VariantType::Nil, nil_stub),
+    ("set_bake_mask_value", &[], VariantType::Nil, nil_stub),
+];
 const SCAFFOLD_386_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_387_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_388_ROWS: &[Row] = &[
-];
-const SCAFFOLD_389_ROWS: &[Row] = &[
-    ("get_indices", &[], VariantType::Nil, nil_stub),
-    ("get_vertices", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_390_ROWS: &[Row] = &[
-    ("get_bake_mask_value", &[], VariantType::Nil, nil_stub),
-    ("set_bake_mask_value", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_391_ROWS: &[Row] = &[
-];
-const SCAFFOLD_392_ROWS: &[Row] = &[
-];
-const SCAFFOLD_393_ROWS: &[Row] = &[
     ("get_length", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_394_ROWS: &[Row] = &[
+const SCAFFOLD_389_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_395_ROWS: &[Row] = &[
+const SCAFFOLD_390_ROWS: &[Row] = &[
     ("action_get_handle", &[], VariantType::Nil, nil_stub),
     ("begin_debug_label_region", &[], VariantType::Nil, nil_stub),
     ("can_render", &[], VariantType::Nil, nil_stub),
@@ -4034,11 +3881,11 @@ const SCAFFOLD_395_ROWS: &[Row] = &[
     ("update_main_swapchain_size", &[], VariantType::Nil, nil_stub),
     ("xr_result", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_396_ROWS: &[Row] = &[
+const SCAFFOLD_391_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_397_ROWS: &[Row] = &[
+const SCAFFOLD_392_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_398_ROWS: &[Row] = &[
+const SCAFFOLD_393_ROWS: &[Row] = &[
     ("add_action_set", &[], VariantType::Nil, nil_stub),
     ("add_interaction_profile", &[], VariantType::Nil, nil_stub),
     ("create_default_action_sets", &[], VariantType::Nil, nil_stub),
@@ -4051,41 +3898,41 @@ const SCAFFOLD_398_ROWS: &[Row] = &[
     ("remove_action_set", &[], VariantType::Nil, nil_stub),
     ("remove_interaction_profile", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_399_ROWS: &[Row] = &[
+const SCAFFOLD_394_ROWS: &[Row] = &[
     ("add_action", &[], VariantType::Nil, nil_stub),
     ("get_action_count", &[], VariantType::Nil, nil_stub),
     ("remove_action", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_400_ROWS: &[Row] = &[
+const SCAFFOLD_395_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_401_ROWS: &[Row] = &[
+const SCAFFOLD_396_ROWS: &[Row] = &[
     ("has_uuid", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_402_ROWS: &[Row] = &[
+const SCAFFOLD_397_ROWS: &[Row] = &[
     ("set_application_thread_type", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_403_ROWS: &[Row] = &[
+const SCAFFOLD_398_ROWS: &[Row] = &[
     ("_get_description", &[], VariantType::Nil, nil_stub),
     ("_get_ip_modification", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_404_ROWS: &[Row] = &[
+const SCAFFOLD_399_ROWS: &[Row] = &[
     ("get_binding_modifier", &[], VariantType::Nil, nil_stub),
     ("setup", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_405_ROWS: &[Row] = &[
+const SCAFFOLD_400_ROWS: &[Row] = &[
     ("get_android_surface", &[], VariantType::Nil, nil_stub),
     ("intersects_ray", &[], VariantType::Nil, nil_stub),
     ("is_natively_supported", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_406_ROWS: &[Row] = &[
+const SCAFFOLD_401_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_407_ROWS: &[Row] = &[
+const SCAFFOLD_402_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_408_ROWS: &[Row] = &[
+const SCAFFOLD_403_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_409_ROWS: &[Row] = &[
+const SCAFFOLD_404_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_410_ROWS: &[Row] = &[
+const SCAFFOLD_405_ROWS: &[Row] = &[
     ("_get_camera_offsets", &[], VariantType::Nil, nil_stub),
     ("_get_camera_projections", &[], VariantType::Nil, nil_stub),
     ("_get_composition_layer", &[], VariantType::Nil, nil_stub),
@@ -4138,35 +3985,35 @@ const SCAFFOLD_410_ROWS: &[Row] = &[
     ("get_openxr_api", &[], VariantType::Nil, nil_stub),
     ("register_extension_wrapper", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_411_ROWS: &[Row] = &[
+const SCAFFOLD_406_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_412_ROWS: &[Row] = &[
+const SCAFFOLD_407_ROWS: &[Row] = &[
     ("get_xr_camera3d", &[], VariantType::Nil, nil_stub),
     ("get_xr_origin3d", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_413_ROWS: &[Row] = &[
+const SCAFFOLD_408_ROWS: &[Row] = &[
     ("is_available", &[], VariantType::Nil, nil_stub),
     ("skip_next_frame", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_414_ROWS: &[Row] = &[
+const SCAFFOLD_409_ROWS: &[Row] = &[
     ("cancel_future", &[], VariantType::Nil, nil_stub),
     ("is_active", &[], VariantType::Nil, nil_stub),
     ("register_future", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_415_ROWS: &[Row] = &[
+const SCAFFOLD_410_ROWS: &[Row] = &[
     ("cancel_future", &[], VariantType::Nil, nil_stub),
     ("get_future", &[], VariantType::Nil, nil_stub),
     ("get_result_value", &[], VariantType::Nil, nil_stub),
     ("get_status", &[], VariantType::Nil, nil_stub),
     ("set_result_value", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_416_ROWS: &[Row] = &[
+const SCAFFOLD_411_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_417_ROWS: &[Row] = &[
+const SCAFFOLD_412_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_418_ROWS: &[Row] = &[
+const SCAFFOLD_413_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_419_ROWS: &[Row] = &[
+const SCAFFOLD_414_ROWS: &[Row] = &[
     ("add_path", &[], VariantType::Nil, nil_stub),
     ("get_binding_modifier", &[], VariantType::Nil, nil_stub),
     ("get_binding_modifier_count", &[], VariantType::Nil, nil_stub),
@@ -4174,27 +4021,27 @@ const SCAFFOLD_419_ROWS: &[Row] = &[
     ("has_path", &[], VariantType::Nil, nil_stub),
     ("remove_path", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_420_ROWS: &[Row] = &[
+const SCAFFOLD_415_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_421_ROWS: &[Row] = &[
+const SCAFFOLD_416_ROWS: &[Row] = &[
     ("get_binding", &[], VariantType::Nil, nil_stub),
     ("get_binding_count", &[], VariantType::Nil, nil_stub),
     ("get_binding_modifier", &[], VariantType::Nil, nil_stub),
     ("get_binding_modifier_count", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_422_ROWS: &[Row] = &[
+const SCAFFOLD_417_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_423_ROWS: &[Row] = &[
+const SCAFFOLD_418_ROWS: &[Row] = &[
     ("setup", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_424_ROWS: &[Row] = &[
+const SCAFFOLD_419_ROWS: &[Row] = &[
     ("register_interaction_profile", &[], VariantType::Nil, nil_stub),
     ("register_io_path", &[], VariantType::Nil, nil_stub),
     ("register_path_rename", &[], VariantType::Nil, nil_stub),
     ("register_profile_rename", &[], VariantType::Nil, nil_stub),
     ("register_top_level_path", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_425_ROWS: &[Row] = &[
+const SCAFFOLD_420_ROWS: &[Row] = &[
     ("get_action_sets", &[], VariantType::Nil, nil_stub),
     ("get_active_view_configuration", &[], VariantType::Nil, nil_stub),
     ("get_available_display_refresh_rates", &[], VariantType::Nil, nil_stub),
@@ -4220,11 +4067,11 @@ const SCAFFOLD_425_ROWS: &[Row] = &[
     ("set_gpu_level", &[], VariantType::Nil, nil_stub),
     ("set_motion_range", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_426_ROWS: &[Row] = &[
+const SCAFFOLD_421_ROWS: &[Row] = &[
     ("get_marker_data", &[], VariantType::Nil, nil_stub),
     ("set_marker_data", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_427_ROWS: &[Row] = &[
+const SCAFFOLD_422_ROWS: &[Row] = &[
     ("clear_mesh_data", &[], VariantType::Nil, nil_stub),
     ("get_indices", &[], VariantType::Nil, nil_stub),
     ("get_mesh", &[], VariantType::Nil, nil_stub),
@@ -4233,10 +4080,10 @@ const SCAFFOLD_427_ROWS: &[Row] = &[
     ("get_vertices", &[], VariantType::Nil, nil_stub),
     ("set_mesh_data", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_428_ROWS: &[Row] = &[
+const SCAFFOLD_423_ROWS: &[Row] = &[
     ("get_top_level_path", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_429_ROWS: &[Row] = &[
+const SCAFFOLD_424_ROWS: &[Row] = &[
     ("is_active", &[], VariantType::Nil, nil_stub),
     ("render_model_create", &[], VariantType::Nil, nil_stub),
     ("render_model_destroy", &[], VariantType::Nil, nil_stub),
@@ -4251,9 +4098,9 @@ const SCAFFOLD_429_ROWS: &[Row] = &[
     ("render_model_is_animatable_node_visible", &[], VariantType::Nil, nil_stub),
     ("render_model_new_scene_instance", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_430_ROWS: &[Row] = &[
+const SCAFFOLD_425_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_431_ROWS: &[Row] = &[
+const SCAFFOLD_426_ROWS: &[Row] = &[
     ("create_default_persistence_context", &[], VariantType::Nil, nil_stub),
     ("create_new_anchor", &[], VariantType::Nil, nil_stub),
     ("create_persistence_context", &[], VariantType::Nil, nil_stub),
@@ -4268,83 +4115,83 @@ const SCAFFOLD_431_ROWS: &[Row] = &[
     ("start_entity_discovery", &[], VariantType::Nil, nil_stub),
     ("unpersist_anchor", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_432_ROWS: &[Row] = &[
+const SCAFFOLD_427_ROWS: &[Row] = &[
     ("get_enabled_components", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_433_ROWS: &[Row] = &[
+const SCAFFOLD_428_ROWS: &[Row] = &[
     ("get_enabled_components", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_434_ROWS: &[Row] = &[
+const SCAFFOLD_429_ROWS: &[Row] = &[
     ("get_enabled_components", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_435_ROWS: &[Row] = &[
+const SCAFFOLD_430_ROWS: &[Row] = &[
     ("_get_configuration", &[], VariantType::Nil, nil_stub),
     ("_has_valid_configuration", &[], VariantType::Nil, nil_stub),
     ("get_configuration", &[], VariantType::Nil, nil_stub),
     ("has_valid_configuration", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_436_ROWS: &[Row] = &[
+const SCAFFOLD_431_ROWS: &[Row] = &[
     ("get_enabled_components", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_437_ROWS: &[Row] = &[
+const SCAFFOLD_432_ROWS: &[Row] = &[
     ("get_enabled_components", &[], VariantType::Nil, nil_stub),
     ("supports_labels", &[], VariantType::Nil, nil_stub),
     ("supports_mesh_2d", &[], VariantType::Nil, nil_stub),
     ("supports_polygons", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_438_ROWS: &[Row] = &[
+const SCAFFOLD_433_ROWS: &[Row] = &[
     ("get_enabled_components", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_439_ROWS: &[Row] = &[
+const SCAFFOLD_434_ROWS: &[Row] = &[
     ("get_entity_pose", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_440_ROWS: &[Row] = &[
+const SCAFFOLD_435_ROWS: &[Row] = &[
     ("get_center_pose", &[], VariantType::Nil, nil_stub),
     ("get_size", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_441_ROWS: &[Row] = &[
+const SCAFFOLD_436_ROWS: &[Row] = &[
     ("get_center_pose", &[], VariantType::Nil, nil_stub),
     ("get_size", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_442_ROWS: &[Row] = &[
+const SCAFFOLD_437_ROWS: &[Row] = &[
     ("_get_component_type", &[], VariantType::Nil, nil_stub),
     ("_get_structure_data", &[], VariantType::Nil, nil_stub),
     ("_set_capacity", &[], VariantType::Nil, nil_stub),
     ("get_component_type", &[], VariantType::Nil, nil_stub),
     ("set_capacity", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_443_ROWS: &[Row] = &[
+const SCAFFOLD_438_ROWS: &[Row] = &[
     ("get_marker_data", &[], VariantType::Nil, nil_stub),
     ("get_marker_id", &[], VariantType::Nil, nil_stub),
     ("get_marker_type", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_444_ROWS: &[Row] = &[
+const SCAFFOLD_439_ROWS: &[Row] = &[
     ("get_indices", &[], VariantType::Nil, nil_stub),
     ("get_transform", &[], VariantType::Nil, nil_stub),
     ("get_vertices", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_445_ROWS: &[Row] = &[
+const SCAFFOLD_440_ROWS: &[Row] = &[
     ("get_mesh", &[], VariantType::Nil, nil_stub),
     ("get_transform", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_446_ROWS: &[Row] = &[
+const SCAFFOLD_441_ROWS: &[Row] = &[
     ("get_parent", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_447_ROWS: &[Row] = &[
+const SCAFFOLD_442_ROWS: &[Row] = &[
     ("get_persistent_state", &[], VariantType::Nil, nil_stub),
     ("get_persistent_uuid", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_448_ROWS: &[Row] = &[
+const SCAFFOLD_443_ROWS: &[Row] = &[
     ("get_plane_alignment", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_449_ROWS: &[Row] = &[
+const SCAFFOLD_444_ROWS: &[Row] = &[
     ("get_plane_semantic_label", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_450_ROWS: &[Row] = &[
+const SCAFFOLD_445_ROWS: &[Row] = &[
     ("get_transform", &[], VariantType::Nil, nil_stub),
     ("get_vertices", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_451_ROWS: &[Row] = &[
+const SCAFFOLD_446_ROWS: &[Row] = &[
     ("get_spatial_container_bounds", &[], VariantType::Nil, nil_stub),
     ("get_spatial_container_state", &[], VariantType::Nil, nil_stub),
     ("get_supported_bounds_modes", &[], VariantType::Nil, nil_stub),
@@ -4353,20 +4200,20 @@ const SCAFFOLD_451_ROWS: &[Row] = &[
     ("request_spatial_container_bounds_mode", &[], VariantType::Nil, nil_stub),
     ("request_spatial_container_visible", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_452_ROWS: &[Row] = &[
+const SCAFFOLD_447_ROWS: &[Row] = &[
     ("is_enabled", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_453_ROWS: &[Row] = &[
+const SCAFFOLD_448_ROWS: &[Row] = &[
     ("get_bounds_mode", &[], VariantType::Nil, nil_stub),
     ("is_interactable", &[], VariantType::Nil, nil_stub),
     ("is_visible", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_454_ROWS: &[Row] = &[
+const SCAFFOLD_449_ROWS: &[Row] = &[
     ("add_persistence_context", &[], VariantType::Nil, nil_stub),
     ("get_persistence_contexts", &[], VariantType::Nil, nil_stub),
     ("remove_persistence_context", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_455_ROWS: &[Row] = &[
+const SCAFFOLD_450_ROWS: &[Row] = &[
     ("add_spatial_entity", &[], VariantType::Nil, nil_stub),
     ("create_spatial_context", &[], VariantType::Nil, nil_stub),
     ("discover_spatial_entities", &[], VariantType::Nil, nil_stub),
@@ -4394,14 +4241,14 @@ const SCAFFOLD_455_ROWS: &[Row] = &[
     ("supports_component_type", &[], VariantType::Nil, nil_stub),
     ("update_spatial_entities", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_456_ROWS: &[Row] = &[
+const SCAFFOLD_451_ROWS: &[Row] = &[
     ("add_next", &[], VariantType::Nil, nil_stub),
     ("get_next", &[], VariantType::Nil, nil_stub),
     ("get_spatial_context", &[], VariantType::Nil, nil_stub),
     ("remove_next", &[], VariantType::Nil, nil_stub),
     ("set_spatial_context", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_457_ROWS: &[Row] = &[
+const SCAFFOLD_452_ROWS: &[Row] = &[
     ("do_entity_update", &[], VariantType::Nil, nil_stub),
     ("get_built_in_tracking_state", &[], VariantType::Nil, nil_stub),
     ("is_april_tag_supported", &[], VariantType::Nil, nil_stub),
@@ -4412,29 +4259,29 @@ const SCAFFOLD_457_ROWS: &[Row] = &[
     ("start_entity_discovery", &[], VariantType::Nil, nil_stub),
     ("stop_built_in_tracking", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_458_ROWS: &[Row] = &[
+const SCAFFOLD_453_ROWS: &[Row] = &[
     ("get_built_in_tracking_state", &[], VariantType::Nil, nil_stub),
     ("is_supported", &[], VariantType::Nil, nil_stub),
     ("start_built_in_tracking", &[], VariantType::Nil, nil_stub),
     ("start_entity_discovery", &[], VariantType::Nil, nil_stub),
     ("stop_built_in_tracking", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_459_ROWS: &[Row] = &[
+const SCAFFOLD_454_ROWS: &[Row] = &[
     ("get_capacity", &[], VariantType::Nil, nil_stub),
     ("get_entity_id", &[], VariantType::Nil, nil_stub),
     ("get_entity_state", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_460_ROWS: &[Row] = &[
+const SCAFFOLD_455_ROWS: &[Row] = &[
     ("_get_header", &[], VariantType::Nil, nil_stub),
     ("get_header", &[], VariantType::Nil, nil_stub),
     ("get_structure_type", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_461_ROWS: &[Row] = &[
+const SCAFFOLD_456_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_462_ROWS: &[Row] = &[
+const SCAFFOLD_457_ROWS: &[Row] = &[
     ("generate", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_463_ROWS: &[Row] = &[
+const SCAFFOLD_458_ROWS: &[Row] = &[
     ("add_icon_item", &[], VariantType::Nil, nil_stub),
     ("add_item", &[], VariantType::Nil, nil_stub),
     ("add_separator", &[], VariantType::Nil, nil_stub),
@@ -4465,14 +4312,14 @@ const SCAFFOLD_463_ROWS: &[Row] = &[
     ("set_item_tooltip", &[], VariantType::Nil, nil_stub),
     ("show_popup", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_464_ROWS: &[Row] = &[
+const SCAFFOLD_459_ROWS: &[Row] = &[
     ("add_file", &[], VariantType::Nil, nil_stub),
     ("add_file_from_buffer", &[], VariantType::Nil, nil_stub),
     ("add_file_removal", &[], VariantType::Nil, nil_stub),
     ("flush", &[], VariantType::Nil, nil_stub),
     ("pck_start", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_465_ROWS: &[Row] = &[
+const SCAFFOLD_460_ROWS: &[Row] = &[
     ("append", &[], VariantType::Nil, nil_stub),
     ("append_array", &[], VariantType::Nil, nil_stub),
     ("bsearch", &[], VariantType::Nil, nil_stub),
@@ -4543,6 +4390,110 @@ const SCAFFOLD_465_ROWS: &[Row] = &[
     ("to_vector3_array", &[], VariantType::Nil, nil_stub),
     ("to_vector4_array", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_461_ROWS: &[Row] = &[
+    ("append", &[], VariantType::Nil, nil_stub),
+    ("append_array", &[], VariantType::Nil, nil_stub),
+    ("bsearch", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("count", &[], VariantType::Nil, nil_stub),
+    ("duplicate", &[], VariantType::Nil, nil_stub),
+    ("erase", &[], VariantType::Nil, nil_stub),
+    ("fill", &[], VariantType::Nil, nil_stub),
+    ("find", &[], VariantType::Nil, nil_stub),
+    ("get", &[], VariantType::Nil, nil_stub),
+    ("has", &[], VariantType::Nil, nil_stub),
+    ("insert", &[], VariantType::Nil, nil_stub),
+    ("is_empty", &[], VariantType::Nil, nil_stub),
+    ("push_back", &[], VariantType::Nil, nil_stub),
+    ("remove_at", &[], VariantType::Nil, nil_stub),
+    ("resize", &[], VariantType::Nil, nil_stub),
+    ("reverse", &[], VariantType::Nil, nil_stub),
+    ("rfind", &[], VariantType::Nil, nil_stub),
+    ("set", &[], VariantType::Nil, nil_stub),
+    ("size", &[], VariantType::Nil, nil_stub),
+    ("slice", &[], VariantType::Nil, nil_stub),
+    ("sort", &[], VariantType::Nil, nil_stub),
+    ("to_byte_array", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_462_ROWS: &[Row] = &[
+    ("pack", &[], VariantType::Nil, nil_stub),
+    ("size", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_463_ROWS: &[Row] = &[
+    ("append", &[], VariantType::Nil, nil_stub),
+    ("append_array", &[], VariantType::Nil, nil_stub),
+    ("bsearch", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("count", &[], VariantType::Nil, nil_stub),
+    ("duplicate", &[], VariantType::Nil, nil_stub),
+    ("erase", &[], VariantType::Nil, nil_stub),
+    ("fill", &[], VariantType::Nil, nil_stub),
+    ("find", &[], VariantType::Nil, nil_stub),
+    ("get", &[], VariantType::Nil, nil_stub),
+    ("has", &[], VariantType::Nil, nil_stub),
+    ("insert", &[], VariantType::Nil, nil_stub),
+    ("is_empty", &[], VariantType::Nil, nil_stub),
+    ("push_back", &[], VariantType::Nil, nil_stub),
+    ("remove_at", &[], VariantType::Nil, nil_stub),
+    ("resize", &[], VariantType::Nil, nil_stub),
+    ("reverse", &[], VariantType::Nil, nil_stub),
+    ("rfind", &[], VariantType::Nil, nil_stub),
+    ("set", &[], VariantType::Nil, nil_stub),
+    ("size", &[], VariantType::Nil, nil_stub),
+    ("slice", &[], VariantType::Nil, nil_stub),
+    ("sort", &[], VariantType::Nil, nil_stub),
+    ("to_byte_array", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_464_ROWS: &[Row] = &[
+    ("append", &[], VariantType::Nil, nil_stub),
+    ("append_array", &[], VariantType::Nil, nil_stub),
+    ("bsearch", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("count", &[], VariantType::Nil, nil_stub),
+    ("duplicate", &[], VariantType::Nil, nil_stub),
+    ("erase", &[], VariantType::Nil, nil_stub),
+    ("fill", &[], VariantType::Nil, nil_stub),
+    ("find", &[], VariantType::Nil, nil_stub),
+    ("get", &[], VariantType::Nil, nil_stub),
+    ("has", &[], VariantType::Nil, nil_stub),
+    ("insert", &[], VariantType::Nil, nil_stub),
+    ("is_empty", &[], VariantType::Nil, nil_stub),
+    ("push_back", &[], VariantType::Nil, nil_stub),
+    ("remove_at", &[], VariantType::Nil, nil_stub),
+    ("resize", &[], VariantType::Nil, nil_stub),
+    ("reverse", &[], VariantType::Nil, nil_stub),
+    ("rfind", &[], VariantType::Nil, nil_stub),
+    ("set", &[], VariantType::Nil, nil_stub),
+    ("size", &[], VariantType::Nil, nil_stub),
+    ("slice", &[], VariantType::Nil, nil_stub),
+    ("sort", &[], VariantType::Nil, nil_stub),
+    ("to_byte_array", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_465_ROWS: &[Row] = &[
+    ("append", &[], VariantType::Nil, nil_stub),
+    ("append_array", &[], VariantType::Nil, nil_stub),
+    ("bsearch", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("count", &[], VariantType::Nil, nil_stub),
+    ("duplicate", &[], VariantType::Nil, nil_stub),
+    ("erase", &[], VariantType::Nil, nil_stub),
+    ("fill", &[], VariantType::Nil, nil_stub),
+    ("find", &[], VariantType::Nil, nil_stub),
+    ("get", &[], VariantType::Nil, nil_stub),
+    ("has", &[], VariantType::Nil, nil_stub),
+    ("insert", &[], VariantType::Nil, nil_stub),
+    ("is_empty", &[], VariantType::Nil, nil_stub),
+    ("push_back", &[], VariantType::Nil, nil_stub),
+    ("remove_at", &[], VariantType::Nil, nil_stub),
+    ("resize", &[], VariantType::Nil, nil_stub),
+    ("reverse", &[], VariantType::Nil, nil_stub),
+    ("rfind", &[], VariantType::Nil, nil_stub),
+    ("set", &[], VariantType::Nil, nil_stub),
+    ("size", &[], VariantType::Nil, nil_stub),
+    ("slice", &[], VariantType::Nil, nil_stub),
+    ("sort", &[], VariantType::Nil, nil_stub),
+    ("to_byte_array", &[], VariantType::Nil, nil_stub),
+];
 const SCAFFOLD_466_ROWS: &[Row] = &[
     ("append", &[], VariantType::Nil, nil_stub),
     ("append_array", &[], VariantType::Nil, nil_stub),
@@ -4569,8 +4520,29 @@ const SCAFFOLD_466_ROWS: &[Row] = &[
     ("to_byte_array", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_467_ROWS: &[Row] = &[
-    ("pack", &[], VariantType::Nil, nil_stub),
+    ("append", &[], VariantType::Nil, nil_stub),
+    ("append_array", &[], VariantType::Nil, nil_stub),
+    ("bsearch", &[], VariantType::Nil, nil_stub),
+    ("clear", &[], VariantType::Nil, nil_stub),
+    ("count", &[], VariantType::Nil, nil_stub),
+    ("duplicate", &[], VariantType::Nil, nil_stub),
+    ("erase", &[], VariantType::Nil, nil_stub),
+    ("fill", &[], VariantType::Nil, nil_stub),
+    ("find", &[], VariantType::Nil, nil_stub),
+    ("get", &[], VariantType::Nil, nil_stub),
+    ("has", &[], VariantType::Nil, nil_stub),
+    ("insert", &[], VariantType::Nil, nil_stub),
+    ("is_empty", &[], VariantType::Nil, nil_stub),
+    ("push_back", &[], VariantType::Nil, nil_stub),
+    ("remove_at", &[], VariantType::Nil, nil_stub),
+    ("resize", &[], VariantType::Nil, nil_stub),
+    ("reverse", &[], VariantType::Nil, nil_stub),
+    ("rfind", &[], VariantType::Nil, nil_stub),
+    ("set", &[], VariantType::Nil, nil_stub),
     ("size", &[], VariantType::Nil, nil_stub),
+    ("slice", &[], VariantType::Nil, nil_stub),
+    ("sort", &[], VariantType::Nil, nil_stub),
+    ("to_byte_array", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_468_ROWS: &[Row] = &[
     ("append", &[], VariantType::Nil, nil_stub),
@@ -4648,131 +4620,6 @@ const SCAFFOLD_470_ROWS: &[Row] = &[
     ("to_byte_array", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_471_ROWS: &[Row] = &[
-    ("append", &[], VariantType::Nil, nil_stub),
-    ("append_array", &[], VariantType::Nil, nil_stub),
-    ("bsearch", &[], VariantType::Nil, nil_stub),
-    ("clear", &[], VariantType::Nil, nil_stub),
-    ("count", &[], VariantType::Nil, nil_stub),
-    ("duplicate", &[], VariantType::Nil, nil_stub),
-    ("erase", &[], VariantType::Nil, nil_stub),
-    ("fill", &[], VariantType::Nil, nil_stub),
-    ("find", &[], VariantType::Nil, nil_stub),
-    ("get", &[], VariantType::Nil, nil_stub),
-    ("has", &[], VariantType::Nil, nil_stub),
-    ("insert", &[], VariantType::Nil, nil_stub),
-    ("is_empty", &[], VariantType::Nil, nil_stub),
-    ("push_back", &[], VariantType::Nil, nil_stub),
-    ("remove_at", &[], VariantType::Nil, nil_stub),
-    ("resize", &[], VariantType::Nil, nil_stub),
-    ("reverse", &[], VariantType::Nil, nil_stub),
-    ("rfind", &[], VariantType::Nil, nil_stub),
-    ("set", &[], VariantType::Nil, nil_stub),
-    ("size", &[], VariantType::Nil, nil_stub),
-    ("slice", &[], VariantType::Nil, nil_stub),
-    ("sort", &[], VariantType::Nil, nil_stub),
-    ("to_byte_array", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_472_ROWS: &[Row] = &[
-    ("append", &[], VariantType::Nil, nil_stub),
-    ("append_array", &[], VariantType::Nil, nil_stub),
-    ("bsearch", &[], VariantType::Nil, nil_stub),
-    ("clear", &[], VariantType::Nil, nil_stub),
-    ("count", &[], VariantType::Nil, nil_stub),
-    ("duplicate", &[], VariantType::Nil, nil_stub),
-    ("erase", &[], VariantType::Nil, nil_stub),
-    ("fill", &[], VariantType::Nil, nil_stub),
-    ("find", &[], VariantType::Nil, nil_stub),
-    ("get", &[], VariantType::Nil, nil_stub),
-    ("has", &[], VariantType::Nil, nil_stub),
-    ("insert", &[], VariantType::Nil, nil_stub),
-    ("is_empty", &[], VariantType::Nil, nil_stub),
-    ("push_back", &[], VariantType::Nil, nil_stub),
-    ("remove_at", &[], VariantType::Nil, nil_stub),
-    ("resize", &[], VariantType::Nil, nil_stub),
-    ("reverse", &[], VariantType::Nil, nil_stub),
-    ("rfind", &[], VariantType::Nil, nil_stub),
-    ("set", &[], VariantType::Nil, nil_stub),
-    ("size", &[], VariantType::Nil, nil_stub),
-    ("slice", &[], VariantType::Nil, nil_stub),
-    ("sort", &[], VariantType::Nil, nil_stub),
-    ("to_byte_array", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_473_ROWS: &[Row] = &[
-    ("append", &[], VariantType::Nil, nil_stub),
-    ("append_array", &[], VariantType::Nil, nil_stub),
-    ("bsearch", &[], VariantType::Nil, nil_stub),
-    ("clear", &[], VariantType::Nil, nil_stub),
-    ("count", &[], VariantType::Nil, nil_stub),
-    ("duplicate", &[], VariantType::Nil, nil_stub),
-    ("erase", &[], VariantType::Nil, nil_stub),
-    ("fill", &[], VariantType::Nil, nil_stub),
-    ("find", &[], VariantType::Nil, nil_stub),
-    ("get", &[], VariantType::Nil, nil_stub),
-    ("has", &[], VariantType::Nil, nil_stub),
-    ("insert", &[], VariantType::Nil, nil_stub),
-    ("is_empty", &[], VariantType::Nil, nil_stub),
-    ("push_back", &[], VariantType::Nil, nil_stub),
-    ("remove_at", &[], VariantType::Nil, nil_stub),
-    ("resize", &[], VariantType::Nil, nil_stub),
-    ("reverse", &[], VariantType::Nil, nil_stub),
-    ("rfind", &[], VariantType::Nil, nil_stub),
-    ("set", &[], VariantType::Nil, nil_stub),
-    ("size", &[], VariantType::Nil, nil_stub),
-    ("slice", &[], VariantType::Nil, nil_stub),
-    ("sort", &[], VariantType::Nil, nil_stub),
-    ("to_byte_array", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_474_ROWS: &[Row] = &[
-    ("append", &[], VariantType::Nil, nil_stub),
-    ("append_array", &[], VariantType::Nil, nil_stub),
-    ("bsearch", &[], VariantType::Nil, nil_stub),
-    ("clear", &[], VariantType::Nil, nil_stub),
-    ("count", &[], VariantType::Nil, nil_stub),
-    ("duplicate", &[], VariantType::Nil, nil_stub),
-    ("erase", &[], VariantType::Nil, nil_stub),
-    ("fill", &[], VariantType::Nil, nil_stub),
-    ("find", &[], VariantType::Nil, nil_stub),
-    ("get", &[], VariantType::Nil, nil_stub),
-    ("has", &[], VariantType::Nil, nil_stub),
-    ("insert", &[], VariantType::Nil, nil_stub),
-    ("is_empty", &[], VariantType::Nil, nil_stub),
-    ("push_back", &[], VariantType::Nil, nil_stub),
-    ("remove_at", &[], VariantType::Nil, nil_stub),
-    ("resize", &[], VariantType::Nil, nil_stub),
-    ("reverse", &[], VariantType::Nil, nil_stub),
-    ("rfind", &[], VariantType::Nil, nil_stub),
-    ("set", &[], VariantType::Nil, nil_stub),
-    ("size", &[], VariantType::Nil, nil_stub),
-    ("slice", &[], VariantType::Nil, nil_stub),
-    ("sort", &[], VariantType::Nil, nil_stub),
-    ("to_byte_array", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_475_ROWS: &[Row] = &[
-    ("append", &[], VariantType::Nil, nil_stub),
-    ("append_array", &[], VariantType::Nil, nil_stub),
-    ("bsearch", &[], VariantType::Nil, nil_stub),
-    ("clear", &[], VariantType::Nil, nil_stub),
-    ("count", &[], VariantType::Nil, nil_stub),
-    ("duplicate", &[], VariantType::Nil, nil_stub),
-    ("erase", &[], VariantType::Nil, nil_stub),
-    ("fill", &[], VariantType::Nil, nil_stub),
-    ("find", &[], VariantType::Nil, nil_stub),
-    ("get", &[], VariantType::Nil, nil_stub),
-    ("has", &[], VariantType::Nil, nil_stub),
-    ("insert", &[], VariantType::Nil, nil_stub),
-    ("is_empty", &[], VariantType::Nil, nil_stub),
-    ("push_back", &[], VariantType::Nil, nil_stub),
-    ("remove_at", &[], VariantType::Nil, nil_stub),
-    ("resize", &[], VariantType::Nil, nil_stub),
-    ("reverse", &[], VariantType::Nil, nil_stub),
-    ("rfind", &[], VariantType::Nil, nil_stub),
-    ("set", &[], VariantType::Nil, nil_stub),
-    ("size", &[], VariantType::Nil, nil_stub),
-    ("slice", &[], VariantType::Nil, nil_stub),
-    ("sort", &[], VariantType::Nil, nil_stub),
-    ("to_byte_array", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_476_ROWS: &[Row] = &[
     ("get_available_packet_count", &[], VariantType::Nil, nil_stub),
     ("get_packet", &[], VariantType::Nil, nil_stub),
     ("get_packet_error", &[], VariantType::Nil, nil_stub),
@@ -4780,21 +4627,21 @@ const SCAFFOLD_476_ROWS: &[Row] = &[
     ("put_packet", &[], VariantType::Nil, nil_stub),
     ("put_var", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_477_ROWS: &[Row] = &[
+const SCAFFOLD_472_ROWS: &[Row] = &[
     ("connect_to_peer", &[], VariantType::Nil, nil_stub),
     ("disconnect_from_peer", &[], VariantType::Nil, nil_stub),
     ("get_status", &[], VariantType::Nil, nil_stub),
     ("poll", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_478_ROWS: &[Row] = &[
+const SCAFFOLD_473_ROWS: &[Row] = &[
     ("_get_available_packet_count", &[], VariantType::Nil, nil_stub),
     ("_get_max_packet_size", &[], VariantType::Nil, nil_stub),
     ("_get_packet", &[], VariantType::Nil, nil_stub),
     ("_put_packet", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_479_ROWS: &[Row] = &[
+const SCAFFOLD_474_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_480_ROWS: &[Row] = &[
+const SCAFFOLD_475_ROWS: &[Row] = &[
     ("bind", &[], VariantType::Nil, nil_stub),
     ("close", &[], VariantType::Nil, nil_stub),
     ("connect_to_host", &[], VariantType::Nil, nil_stub),
@@ -4809,19 +4656,19 @@ const SCAFFOLD_480_ROWS: &[Row] = &[
     ("set_dest_address", &[], VariantType::Nil, nil_stub),
     ("wait", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_476_ROWS: &[Row] = &[
+];
+const SCAFFOLD_477_ROWS: &[Row] = &[
+];
+const SCAFFOLD_478_ROWS: &[Row] = &[
+];
+const SCAFFOLD_479_ROWS: &[Row] = &[
+];
+const SCAFFOLD_480_ROWS: &[Row] = &[
+];
 const SCAFFOLD_481_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_482_ROWS: &[Row] = &[
-];
-const SCAFFOLD_483_ROWS: &[Row] = &[
-];
-const SCAFFOLD_484_ROWS: &[Row] = &[
-];
-const SCAFFOLD_485_ROWS: &[Row] = &[
-];
-const SCAFFOLD_486_ROWS: &[Row] = &[
-];
-const SCAFFOLD_487_ROWS: &[Row] = &[
     ("get_param", &[], VariantType::Nil, nil_stub),
     ("get_param_max", &[], VariantType::Nil, nil_stub),
     ("get_param_min", &[], VariantType::Nil, nil_stub),
@@ -4833,18 +4680,18 @@ const SCAFFOLD_487_ROWS: &[Row] = &[
     ("set_param_texture", &[], VariantType::Nil, nil_stub),
     ("set_particle_flag", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_488_ROWS: &[Row] = &[
+const SCAFFOLD_483_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_489_ROWS: &[Row] = &[
+const SCAFFOLD_484_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_490_ROWS: &[Row] = &[
+const SCAFFOLD_485_ROWS: &[Row] = &[
     ("correct_posture", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_491_ROWS: &[Row] = &[
+const SCAFFOLD_486_ROWS: &[Row] = &[
     ("get_joint", &[], VariantType::Nil, nil_stub),
     ("is_simulating_physics", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_492_ROWS: &[Row] = &[
+const SCAFFOLD_487_ROWS: &[Row] = &[
     ("_integrate_forces", &[], VariantType::Nil, nil_stub),
     ("apply_central_impulse", &[], VariantType::Nil, nil_stub),
     ("apply_impulse", &[], VariantType::Nil, nil_stub),
@@ -4853,30 +4700,30 @@ const SCAFFOLD_492_ROWS: &[Row] = &[
     ("get_simulate_physics", &[], VariantType::Nil, nil_stub),
     ("is_simulating_physics", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_493_ROWS: &[Row] = &[
+const SCAFFOLD_488_ROWS: &[Row] = &[
     ("is_simulating_physics", &[], VariantType::Nil, nil_stub),
     ("physical_bones_add_collision_exception", &[], VariantType::Nil, nil_stub),
     ("physical_bones_remove_collision_exception", &[], VariantType::Nil, nil_stub),
     ("physical_bones_start_simulation", &[], VariantType::Nil, nil_stub),
     ("physical_bones_stop_simulation", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_489_ROWS: &[Row] = &[
+];
+const SCAFFOLD_490_ROWS: &[Row] = &[
+];
+const SCAFFOLD_491_ROWS: &[Row] = &[
+];
+const SCAFFOLD_492_ROWS: &[Row] = &[
+    ("get_collision_count", &[], VariantType::Nil, nil_stub),
+    ("get_point_on_colliding_shape", &[], VariantType::Nil, nil_stub),
+    ("get_point_on_queried_shape", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_493_ROWS: &[Row] = &[
+    ("get_collision_count", &[], VariantType::Nil, nil_stub),
+    ("get_point_on_colliding_shape", &[], VariantType::Nil, nil_stub),
+    ("get_point_on_queried_shape", &[], VariantType::Nil, nil_stub),
+];
 const SCAFFOLD_494_ROWS: &[Row] = &[
-];
-const SCAFFOLD_495_ROWS: &[Row] = &[
-];
-const SCAFFOLD_496_ROWS: &[Row] = &[
-];
-const SCAFFOLD_497_ROWS: &[Row] = &[
-    ("get_collision_count", &[], VariantType::Nil, nil_stub),
-    ("get_point_on_colliding_shape", &[], VariantType::Nil, nil_stub),
-    ("get_point_on_queried_shape", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_498_ROWS: &[Row] = &[
-    ("get_collision_count", &[], VariantType::Nil, nil_stub),
-    ("get_point_on_colliding_shape", &[], VariantType::Nil, nil_stub),
-    ("get_point_on_queried_shape", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_499_ROWS: &[Row] = &[
     ("_add_constant_central_force", &[], VariantType::Nil, nil_stub),
     ("_add_constant_force", &[], VariantType::Nil, nil_stub),
     ("_add_constant_torque", &[], VariantType::Nil, nil_stub),
@@ -4926,7 +4773,7 @@ const SCAFFOLD_499_ROWS: &[Row] = &[
     ("_set_sleep_state", &[], VariantType::Nil, nil_stub),
     ("_set_transform", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_500_ROWS: &[Row] = &[
+const SCAFFOLD_495_ROWS: &[Row] = &[
     ("_add_constant_central_force", &[], VariantType::Nil, nil_stub),
     ("_add_constant_force", &[], VariantType::Nil, nil_stub),
     ("_add_constant_torque", &[], VariantType::Nil, nil_stub),
@@ -4978,7 +4825,7 @@ const SCAFFOLD_500_ROWS: &[Row] = &[
     ("_set_sleep_state", &[], VariantType::Nil, nil_stub),
     ("_set_transform", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_501_ROWS: &[Row] = &[
+const SCAFFOLD_496_ROWS: &[Row] = &[
     ("_cast_motion", &[], VariantType::Nil, nil_stub),
     ("_collide_shape", &[], VariantType::Nil, nil_stub),
     ("_intersect_point", &[], VariantType::Nil, nil_stub),
@@ -4987,7 +4834,7 @@ const SCAFFOLD_501_ROWS: &[Row] = &[
     ("_rest_info", &[], VariantType::Nil, nil_stub),
     ("is_body_excluded_from_query", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_502_ROWS: &[Row] = &[
+const SCAFFOLD_497_ROWS: &[Row] = &[
     ("_cast_motion", &[], VariantType::Nil, nil_stub),
     ("_collide_shape", &[], VariantType::Nil, nil_stub),
     ("_get_closest_point_to_object_volume", &[], VariantType::Nil, nil_stub),
@@ -4997,9 +4844,34 @@ const SCAFFOLD_502_ROWS: &[Row] = &[
     ("_rest_info", &[], VariantType::Nil, nil_stub),
     ("is_body_excluded_from_query", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_498_ROWS: &[Row] = &[
+];
+const SCAFFOLD_499_ROWS: &[Row] = &[
+];
+const SCAFFOLD_500_ROWS: &[Row] = &[
+    ("get_collider", &[], VariantType::Nil, nil_stub),
+    ("get_collider_id", &[], VariantType::Nil, nil_stub),
+    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("get_intersection_count", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_501_ROWS: &[Row] = &[
+    ("get_collider", &[], VariantType::Nil, nil_stub),
+    ("get_collider_id", &[], VariantType::Nil, nil_stub),
+    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("get_intersection_count", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_502_ROWS: &[Row] = &[
+];
 const SCAFFOLD_503_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_504_ROWS: &[Row] = &[
+    ("get_collider", &[], VariantType::Nil, nil_stub),
+    ("get_collider_id", &[], VariantType::Nil, nil_stub),
+    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
+    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
+    ("get_intersection_count", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_505_ROWS: &[Row] = &[
     ("get_collider", &[], VariantType::Nil, nil_stub),
@@ -5009,38 +4881,13 @@ const SCAFFOLD_505_ROWS: &[Row] = &[
     ("get_intersection_count", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_506_ROWS: &[Row] = &[
-    ("get_collider", &[], VariantType::Nil, nil_stub),
-    ("get_collider_id", &[], VariantType::Nil, nil_stub),
-    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
-    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
-    ("get_intersection_count", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_507_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_508_ROWS: &[Row] = &[
-];
-const SCAFFOLD_509_ROWS: &[Row] = &[
-    ("get_collider", &[], VariantType::Nil, nil_stub),
-    ("get_collider_id", &[], VariantType::Nil, nil_stub),
-    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
-    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
-    ("get_intersection_count", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_510_ROWS: &[Row] = &[
-    ("get_collider", &[], VariantType::Nil, nil_stub),
-    ("get_collider_id", &[], VariantType::Nil, nil_stub),
-    ("get_collider_rid", &[], VariantType::Nil, nil_stub),
-    ("get_collider_shape", &[], VariantType::Nil, nil_stub),
-    ("get_intersection_count", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_511_ROWS: &[Row] = &[
-];
-const SCAFFOLD_512_ROWS: &[Row] = &[
-];
-const SCAFFOLD_513_ROWS: &[Row] = &[
     ("create", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_514_ROWS: &[Row] = &[
+const SCAFFOLD_509_ROWS: &[Row] = &[
     ("_area_add_shape", &[], VariantType::Nil, nil_stub),
     ("_area_attach_canvas_instance_id", &[], VariantType::Nil, nil_stub),
     ("_area_attach_object_instance_id", &[], VariantType::Nil, nil_stub),
@@ -5182,11 +5029,11 @@ const SCAFFOLD_514_ROWS: &[Row] = &[
     ("body_test_motion_is_excluding_body", &[], VariantType::Nil, nil_stub),
     ("body_test_motion_is_excluding_object", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_515_ROWS: &[Row] = &[
+const SCAFFOLD_510_ROWS: &[Row] = &[
     ("register_server", &[], VariantType::Nil, nil_stub),
     ("set_default_server", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_516_ROWS: &[Row] = &[
+const SCAFFOLD_511_ROWS: &[Row] = &[
     ("_area_add_shape", &[], VariantType::Nil, nil_stub),
     ("_area_attach_object_instance_id", &[], VariantType::Nil, nil_stub),
     ("_area_clear_shapes", &[], VariantType::Nil, nil_stub),
@@ -5386,17 +5233,27 @@ const SCAFFOLD_516_ROWS: &[Row] = &[
     ("body_test_motion_is_excluding_body", &[], VariantType::Nil, nil_stub),
     ("body_test_motion_is_excluding_object", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_517_ROWS: &[Row] = &[
+const SCAFFOLD_512_ROWS: &[Row] = &[
     ("register_server", &[], VariantType::Nil, nil_stub),
     ("set_default_server", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_518_ROWS: &[Row] = &[
+const SCAFFOLD_513_ROWS: &[Row] = &[
     ("_set_aabb", &[], VariantType::Nil, nil_stub),
     ("_set_normal", &[], VariantType::Nil, nil_stub),
     ("_set_vertex", &[], VariantType::Nil, nil_stub),
     ("set_aabb", &[], VariantType::Nil, nil_stub),
     ("set_normal", &[], VariantType::Nil, nil_stub),
     ("set_vertex", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_514_ROWS: &[Row] = &[
+];
+const SCAFFOLD_515_ROWS: &[Row] = &[
+];
+const SCAFFOLD_516_ROWS: &[Row] = &[
+];
+const SCAFFOLD_517_ROWS: &[Row] = &[
+];
+const SCAFFOLD_518_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_519_ROWS: &[Row] = &[
 ];
@@ -5411,29 +5268,6 @@ const SCAFFOLD_523_ROWS: &[Row] = &[
 const SCAFFOLD_524_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_525_ROWS: &[Row] = &[
-];
-const SCAFFOLD_526_ROWS: &[Row] = &[
-];
-const SCAFFOLD_527_ROWS: &[Row] = &[
-];
-const SCAFFOLD_528_ROWS: &[Row] = &[
-];
-const SCAFFOLD_529_ROWS: &[Row] = &[
-    ("distance_to", &[], VariantType::Nil, nil_stub),
-    ("get_center", &[], VariantType::Nil, nil_stub),
-    ("has_point", &[], VariantType::Nil, nil_stub),
-    ("intersect_3", &[], VariantType::Nil, nil_stub),
-    ("intersects_ray", &[], VariantType::Nil, nil_stub),
-    ("intersects_segment", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("is_finite", &[], VariantType::Nil, nil_stub),
-    ("is_point_over", &[], VariantType::Nil, nil_stub),
-    ("normalized", &[], VariantType::Nil, nil_stub),
-    ("project", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_530_ROWS: &[Row] = &[
-];
-const SCAFFOLD_531_ROWS: &[Row] = &[
     ("add_bone", &[], VariantType::Nil, nil_stub),
     ("clear_bones", &[], VariantType::Nil, nil_stub),
     ("erase_bone", &[], VariantType::Nil, nil_stub),
@@ -5443,9 +5277,9 @@ const SCAFFOLD_531_ROWS: &[Row] = &[
     ("set_bone_path", &[], VariantType::Nil, nil_stub),
     ("set_bone_weights", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_532_ROWS: &[Row] = &[
+const SCAFFOLD_526_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_533_ROWS: &[Row] = &[
+const SCAFFOLD_527_ROWS: &[Row] = &[
     ("find_path", &[], VariantType::Nil, nil_stub),
     ("get_bounds", &[], VariantType::Nil, nil_stub),
     ("get_closest_point", &[], VariantType::Nil, nil_stub),
@@ -5455,9 +5289,9 @@ const SCAFFOLD_533_ROWS: &[Row] = &[
     ("set_point_penalty", &[], VariantType::Nil, nil_stub),
     ("setup", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_534_ROWS: &[Row] = &[
+const SCAFFOLD_528_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_535_ROWS: &[Row] = &[
+const SCAFFOLD_529_ROWS: &[Row] = &[
     ("activate_item_by_event", &[], VariantType::Nil, nil_stub),
     ("add_check_item", &[], VariantType::Nil, nil_stub),
     ("add_check_shortcut", &[], VariantType::Nil, nil_stub),
@@ -5535,69 +5369,37 @@ const SCAFFOLD_535_ROWS: &[Row] = &[
     ("toggle_item_checked", &[], VariantType::Nil, nil_stub),
     ("toggle_item_multistate", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_536_ROWS: &[Row] = &[
+const SCAFFOLD_530_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_537_ROWS: &[Row] = &[
+const SCAFFOLD_531_ROWS: &[Row] = &[
     ("create_from_image", &[], VariantType::Nil, nil_stub),
     ("get_compression_mode", &[], VariantType::Nil, nil_stub),
     ("is_keeping_all_compressed_buffers", &[], VariantType::Nil, nil_stub),
     ("set_basisu_compressor_params", &[], VariantType::Nil, nil_stub),
     ("set_keep_all_compressed_buffers", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_532_ROWS: &[Row] = &[
+];
+const SCAFFOLD_533_ROWS: &[Row] = &[
+];
+const SCAFFOLD_534_ROWS: &[Row] = &[
+];
+const SCAFFOLD_535_ROWS: &[Row] = &[
+];
+const SCAFFOLD_536_ROWS: &[Row] = &[
+];
+const SCAFFOLD_537_ROWS: &[Row] = &[
+];
 const SCAFFOLD_538_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_539_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_540_ROWS: &[Row] = &[
-    ("create_depth_correction", &[], VariantType::Nil, nil_stub),
-    ("create_fit_aabb", &[], VariantType::Nil, nil_stub),
-    ("create_for_hmd", &[], VariantType::Nil, nil_stub),
-    ("create_frustum", &[], VariantType::Nil, nil_stub),
-    ("create_frustum_aspect", &[], VariantType::Nil, nil_stub),
-    ("create_light_atlas_rect", &[], VariantType::Nil, nil_stub),
-    ("create_orthogonal", &[], VariantType::Nil, nil_stub),
-    ("create_orthogonal_aspect", &[], VariantType::Nil, nil_stub),
-    ("create_perspective", &[], VariantType::Nil, nil_stub),
-    ("create_perspective_hmd", &[], VariantType::Nil, nil_stub),
-    ("determinant", &[], VariantType::Nil, nil_stub),
-    ("flipped_y", &[], VariantType::Nil, nil_stub),
-    ("get_aspect", &[], VariantType::Nil, nil_stub),
-    ("get_far_plane_half_extents", &[], VariantType::Nil, nil_stub),
-    ("get_fov", &[], VariantType::Nil, nil_stub),
-    ("get_fovy", &[], VariantType::Nil, nil_stub),
-    ("get_lod_multiplier", &[], VariantType::Nil, nil_stub),
-    ("get_pixels_per_meter", &[], VariantType::Nil, nil_stub),
-    ("get_projection_plane", &[], VariantType::Nil, nil_stub),
-    ("get_viewport_half_extents", &[], VariantType::Nil, nil_stub),
-    ("get_z_far", &[], VariantType::Nil, nil_stub),
-    ("get_z_near", &[], VariantType::Nil, nil_stub),
-    ("inverse", &[], VariantType::Nil, nil_stub),
-    ("is_orthogonal", &[], VariantType::Nil, nil_stub),
-    ("jitter_offseted", &[], VariantType::Nil, nil_stub),
-    ("perspective_znear_adjusted", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_541_ROWS: &[Row] = &[
+    ("set_as_mix", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_542_ROWS: &[Row] = &[
-    ("angle_to", &[], VariantType::Nil, nil_stub),
-    ("dot", &[], VariantType::Nil, nil_stub),
-    ("exp", &[], VariantType::Nil, nil_stub),
-    ("from_euler", &[], VariantType::Nil, nil_stub),
-    ("get_angle", &[], VariantType::Nil, nil_stub),
-    ("get_axis", &[], VariantType::Nil, nil_stub),
-    ("get_euler", &[], VariantType::Nil, nil_stub),
-    ("inverse", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("is_finite", &[], VariantType::Nil, nil_stub),
-    ("is_normalized", &[], VariantType::Nil, nil_stub),
-    ("length", &[], VariantType::Nil, nil_stub),
-    ("length_squared", &[], VariantType::Nil, nil_stub),
-    ("log", &[], VariantType::Nil, nil_stub),
-    ("normalized", &[], VariantType::Nil, nil_stub),
-    ("slerp", &[], VariantType::Nil, nil_stub),
-    ("slerpni", &[], VariantType::Nil, nil_stub),
-    ("spherical_cubic_interpolate", &[], VariantType::Nil, nil_stub),
-    ("spherical_cubic_interpolate_in_time", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_543_ROWS: &[Row] = &[
 ];
@@ -5610,61 +5412,44 @@ const SCAFFOLD_546_ROWS: &[Row] = &[
 const SCAFFOLD_547_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_548_ROWS: &[Row] = &[
-];
-const SCAFFOLD_549_ROWS: &[Row] = &[
-    ("set_as_mix", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_550_ROWS: &[Row] = &[
-];
-const SCAFFOLD_551_ROWS: &[Row] = &[
-];
-const SCAFFOLD_552_ROWS: &[Row] = &[
-];
-const SCAFFOLD_553_ROWS: &[Row] = &[
-];
-const SCAFFOLD_554_ROWS: &[Row] = &[
-];
-const SCAFFOLD_555_ROWS: &[Row] = &[
-];
-const SCAFFOLD_556_ROWS: &[Row] = &[
     ("get_spirv", &[], VariantType::Nil, nil_stub),
     ("get_version_list", &[], VariantType::Nil, nil_stub),
     ("set_bytecode", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_557_ROWS: &[Row] = &[
+const SCAFFOLD_549_ROWS: &[Row] = &[
     ("get_stage_bytecode", &[], VariantType::Nil, nil_stub),
     ("get_stage_compile_error", &[], VariantType::Nil, nil_stub),
     ("set_stage_bytecode", &[], VariantType::Nil, nil_stub),
     ("set_stage_compile_error", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_558_ROWS: &[Row] = &[
+const SCAFFOLD_550_ROWS: &[Row] = &[
     ("get_stage_source", &[], VariantType::Nil, nil_stub),
     ("set_stage_source", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_559_ROWS: &[Row] = &[
+const SCAFFOLD_551_ROWS: &[Row] = &[
     ("add_shareable_format", &[], VariantType::Nil, nil_stub),
     ("remove_shareable_format", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_560_ROWS: &[Row] = &[
+const SCAFFOLD_552_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_561_ROWS: &[Row] = &[
+const SCAFFOLD_553_ROWS: &[Row] = &[
     ("add_id", &[], VariantType::Nil, nil_stub),
     ("clear_ids", &[], VariantType::Nil, nil_stub),
     ("get_ids", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_562_ROWS: &[Row] = &[
+const SCAFFOLD_554_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_563_ROWS: &[Row] = &[
+const SCAFFOLD_555_ROWS: &[Row] = &[
     ("get_id", &[], VariantType::Nil, nil_stub),
     ("is_valid", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_564_ROWS: &[Row] = &[
+const SCAFFOLD_556_ROWS: &[Row] = &[
     ("_value_changed", &[], VariantType::Nil, nil_stub),
     ("set_value_no_signal", &[], VariantType::Nil, nil_stub),
     ("share", &[], VariantType::Nil, nil_stub),
     ("unshare", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_565_ROWS: &[Row] = &[
+const SCAFFOLD_557_ROWS: &[Row] = &[
     ("add_exception", &[], VariantType::Nil, nil_stub),
     ("add_exception_rid", &[], VariantType::Nil, nil_stub),
     ("clear_exceptions", &[], VariantType::Nil, nil_stub),
@@ -5680,71 +5465,38 @@ const SCAFFOLD_565_ROWS: &[Row] = &[
     ("remove_exception_rid", &[], VariantType::Nil, nil_stub),
     ("set_collision_mask_value", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_566_ROWS: &[Row] = &[
-    ("abs", &[], VariantType::Nil, nil_stub),
-    ("encloses", &[], VariantType::Nil, nil_stub),
-    ("expand", &[], VariantType::Nil, nil_stub),
-    ("get_area", &[], VariantType::Nil, nil_stub),
-    ("get_center", &[], VariantType::Nil, nil_stub),
-    ("get_support", &[], VariantType::Nil, nil_stub),
-    ("grow", &[], VariantType::Nil, nil_stub),
-    ("grow_individual", &[], VariantType::Nil, nil_stub),
-    ("grow_side", &[], VariantType::Nil, nil_stub),
-    ("has_area", &[], VariantType::Nil, nil_stub),
-    ("has_point", &[], VariantType::Nil, nil_stub),
-    ("intersection", &[], VariantType::Nil, nil_stub),
-    ("intersects", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("is_finite", &[], VariantType::Nil, nil_stub),
-    ("merge", &[], VariantType::Nil, nil_stub),
+const SCAFFOLD_558_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_567_ROWS: &[Row] = &[
-    ("abs", &[], VariantType::Nil, nil_stub),
-    ("encloses", &[], VariantType::Nil, nil_stub),
-    ("expand", &[], VariantType::Nil, nil_stub),
-    ("get_area", &[], VariantType::Nil, nil_stub),
-    ("get_center", &[], VariantType::Nil, nil_stub),
-    ("grow", &[], VariantType::Nil, nil_stub),
-    ("grow_individual", &[], VariantType::Nil, nil_stub),
-    ("grow_side", &[], VariantType::Nil, nil_stub),
-    ("has_area", &[], VariantType::Nil, nil_stub),
-    ("has_point", &[], VariantType::Nil, nil_stub),
-    ("intersection", &[], VariantType::Nil, nil_stub),
-    ("intersects", &[], VariantType::Nil, nil_stub),
-    ("merge", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_568_ROWS: &[Row] = &[
-];
-const SCAFFOLD_569_ROWS: &[Row] = &[
+const SCAFFOLD_559_ROWS: &[Row] = &[
     ("force_update_cache", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_570_ROWS: &[Row] = &[
+const SCAFFOLD_560_ROWS: &[Row] = &[
     ("force_update_cache", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_571_ROWS: &[Row] = &[
+const SCAFFOLD_561_ROWS: &[Row] = &[
     ("get_camera_attributes", &[], VariantType::Nil, nil_stub),
     ("get_environment", &[], VariantType::Nil, nil_stub),
     ("get_render_scene_buffers", &[], VariantType::Nil, nil_stub),
     ("get_render_scene_data", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_572_ROWS: &[Row] = &[
+const SCAFFOLD_562_ROWS: &[Row] = &[
     ("_get_camera_attributes", &[], VariantType::Nil, nil_stub),
     ("_get_environment", &[], VariantType::Nil, nil_stub),
     ("_get_render_scene_buffers", &[], VariantType::Nil, nil_stub),
     ("_get_render_scene_data", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_573_ROWS: &[Row] = &[
+const SCAFFOLD_563_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_574_ROWS: &[Row] = &[
+const SCAFFOLD_564_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_575_ROWS: &[Row] = &[
+const SCAFFOLD_565_ROWS: &[Row] = &[
     ("_configure", &[], VariantType::Nil, nil_stub),
     ("_set_anisotropic_filtering_level", &[], VariantType::Nil, nil_stub),
     ("_set_fsr_sharpness", &[], VariantType::Nil, nil_stub),
     ("_set_texture_mipmap_bias", &[], VariantType::Nil, nil_stub),
     ("_set_use_debanding", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_576_ROWS: &[Row] = &[
+const SCAFFOLD_566_ROWS: &[Row] = &[
     ("clear_context", &[], VariantType::Nil, nil_stub),
     ("create_texture", &[], VariantType::Nil, nil_stub),
     ("create_texture_from_format", &[], VariantType::Nil, nil_stub),
@@ -5773,7 +5525,7 @@ const SCAFFOLD_576_ROWS: &[Row] = &[
     ("get_view_count", &[], VariantType::Nil, nil_stub),
     ("has_texture", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_577_ROWS: &[Row] = &[
+const SCAFFOLD_567_ROWS: &[Row] = &[
     ("get_cam_projection", &[], VariantType::Nil, nil_stub),
     ("get_cam_transform", &[], VariantType::Nil, nil_stub),
     ("get_uniform_buffer", &[], VariantType::Nil, nil_stub),
@@ -5781,7 +5533,7 @@ const SCAFFOLD_577_ROWS: &[Row] = &[
     ("get_view_eye_offset", &[], VariantType::Nil, nil_stub),
     ("get_view_projection", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_578_ROWS: &[Row] = &[
+const SCAFFOLD_568_ROWS: &[Row] = &[
     ("_get_cam_projection", &[], VariantType::Nil, nil_stub),
     ("_get_cam_transform", &[], VariantType::Nil, nil_stub),
     ("_get_uniform_buffer", &[], VariantType::Nil, nil_stub),
@@ -5789,9 +5541,9 @@ const SCAFFOLD_578_ROWS: &[Row] = &[
     ("_get_view_eye_offset", &[], VariantType::Nil, nil_stub),
     ("_get_view_projection", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_579_ROWS: &[Row] = &[
+const SCAFFOLD_569_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_580_ROWS: &[Row] = &[
+const SCAFFOLD_570_ROWS: &[Row] = &[
     ("barrier", &[], VariantType::Nil, nil_stub),
     ("blas_build", &[], VariantType::Nil, nil_stub),
     ("blas_create", &[], VariantType::Nil, nil_stub),
@@ -5929,7 +5681,7 @@ const SCAFFOLD_580_ROWS: &[Row] = &[
     ("vertex_buffer_create", &[], VariantType::Nil, nil_stub),
     ("vertex_format_create", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_581_ROWS: &[Row] = &[
+const SCAFFOLD_571_ROWS: &[Row] = &[
     ("area_light_create", &[], VariantType::Nil, nil_stub),
     ("bake_render_uv2", &[], VariantType::Nil, nil_stub),
     ("call_on_render_thread", &[], VariantType::Nil, nil_stub),
@@ -6471,7 +6223,7 @@ const SCAFFOLD_581_ROWS: &[Row] = &[
     ("voxel_gi_set_quality", &[], VariantType::Nil, nil_stub),
     ("voxel_gi_set_use_two_bounces", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_582_ROWS: &[Row] = &[
+const SCAFFOLD_572_ROWS: &[Row] = &[
     ("_exists", &[], VariantType::Nil, nil_stub),
     ("_get_classes_used", &[], VariantType::Nil, nil_stub),
     ("_get_dependencies", &[], VariantType::Nil, nil_stub),
@@ -6484,12 +6236,34 @@ const SCAFFOLD_582_ROWS: &[Row] = &[
     ("_recognize_path", &[], VariantType::Nil, nil_stub),
     ("_rename_dependencies", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_583_ROWS: &[Row] = &[
+const SCAFFOLD_573_ROWS: &[Row] = &[
     ("_get_recognized_extensions", &[], VariantType::Nil, nil_stub),
     ("_recognize", &[], VariantType::Nil, nil_stub),
     ("_recognize_path", &[], VariantType::Nil, nil_stub),
     ("_save", &[], VariantType::Nil, nil_stub),
     ("_set_uid", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_574_ROWS: &[Row] = &[
+];
+const SCAFFOLD_575_ROWS: &[Row] = &[
+];
+const SCAFFOLD_576_ROWS: &[Row] = &[
+];
+const SCAFFOLD_577_ROWS: &[Row] = &[
+];
+const SCAFFOLD_578_ROWS: &[Row] = &[
+];
+const SCAFFOLD_579_ROWS: &[Row] = &[
+];
+const SCAFFOLD_580_ROWS: &[Row] = &[
+];
+const SCAFFOLD_581_ROWS: &[Row] = &[
+];
+const SCAFFOLD_582_ROWS: &[Row] = &[
+];
+const SCAFFOLD_583_ROWS: &[Row] = &[
+    ("load_from_buffer", &[], VariantType::Nil, nil_stub),
+    ("load_from_file", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_584_ROWS: &[Row] = &[
 ];
@@ -6506,28 +6280,6 @@ const SCAFFOLD_589_ROWS: &[Row] = &[
 const SCAFFOLD_590_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_591_ROWS: &[Row] = &[
-];
-const SCAFFOLD_592_ROWS: &[Row] = &[
-];
-const SCAFFOLD_593_ROWS: &[Row] = &[
-    ("load_from_buffer", &[], VariantType::Nil, nil_stub),
-    ("load_from_file", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_594_ROWS: &[Row] = &[
-];
-const SCAFFOLD_595_ROWS: &[Row] = &[
-];
-const SCAFFOLD_596_ROWS: &[Row] = &[
-];
-const SCAFFOLD_597_ROWS: &[Row] = &[
-];
-const SCAFFOLD_598_ROWS: &[Row] = &[
-];
-const SCAFFOLD_599_ROWS: &[Row] = &[
-];
-const SCAFFOLD_600_ROWS: &[Row] = &[
-];
-const SCAFFOLD_601_ROWS: &[Row] = &[
     ("add_resource", &[], VariantType::Nil, nil_stub),
     ("get_resource", &[], VariantType::Nil, nil_stub),
     ("get_resource_list", &[], VariantType::Nil, nil_stub),
@@ -6535,7 +6287,7 @@ const SCAFFOLD_601_ROWS: &[Row] = &[
     ("remove_resource", &[], VariantType::Nil, nil_stub),
     ("rename_resource", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_602_ROWS: &[Row] = &[
+const SCAFFOLD_592_ROWS: &[Row] = &[
     ("is_position_enabled", &[], VariantType::Nil, nil_stub),
     ("is_rotation_enabled", &[], VariantType::Nil, nil_stub),
     ("is_scale_enabled", &[], VariantType::Nil, nil_stub),
@@ -6543,12 +6295,12 @@ const SCAFFOLD_602_ROWS: &[Row] = &[
     ("set_rotation_enabled", &[], VariantType::Nil, nil_stub),
     ("set_scale_enabled", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_603_ROWS: &[Row] = &[
+const SCAFFOLD_593_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_604_ROWS: &[Row] = &[
+const SCAFFOLD_594_ROWS: &[Row] = &[
     ("_process_custom_fx", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_605_ROWS: &[Row] = &[
+const SCAFFOLD_595_ROWS: &[Row] = &[
     ("add_hr", &[], VariantType::Nil, nil_stub),
     ("add_image", &[], VariantType::Nil, nil_stub),
     ("add_text", &[], VariantType::Nil, nil_stub),
@@ -6629,9 +6381,9 @@ const SCAFFOLD_605_ROWS: &[Row] = &[
     ("set_table_column_name", &[], VariantType::Nil, nil_stub),
     ("update_image", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_606_ROWS: &[Row] = &[
+const SCAFFOLD_596_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_607_ROWS: &[Row] = &[
+const SCAFFOLD_597_ROWS: &[Row] = &[
     ("clear", &[], VariantType::Nil, nil_stub),
     ("complete_auth", &[], VariantType::Nil, nil_stub),
     ("disconnect_peer", &[], VariantType::Nil, nil_stub),
@@ -6639,13 +6391,13 @@ const SCAFFOLD_607_ROWS: &[Row] = &[
     ("send_auth", &[], VariantType::Nil, nil_stub),
     ("send_bytes", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_608_ROWS: &[Row] = &[
+const SCAFFOLD_598_ROWS: &[Row] = &[
     ("get_painted_scene", &[], VariantType::Nil, nil_stub),
     ("register_scene_provider", &[], VariantType::Nil, nil_stub),
     ("set_painted_scene", &[], VariantType::Nil, nil_stub),
     ("unregister_scene_provider", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_609_ROWS: &[Row] = &[
+const SCAFFOLD_599_ROWS: &[Row] = &[
     ("add_property", &[], VariantType::Nil, nil_stub),
     ("get_properties", &[], VariantType::Nil, nil_stub),
     ("has_property", &[], VariantType::Nil, nil_stub),
@@ -6660,34 +6412,9 @@ const SCAFFOLD_609_ROWS: &[Row] = &[
     ("property_set_watch", &[], VariantType::Nil, nil_stub),
     ("remove_property", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_610_ROWS: &[Row] = &[
-    ("get_base_scene_state", &[], VariantType::Nil, nil_stub),
-    ("get_connection_binds", &[], VariantType::Nil, nil_stub),
-    ("get_connection_count", &[], VariantType::Nil, nil_stub),
-    ("get_connection_flags", &[], VariantType::Nil, nil_stub),
-    ("get_connection_method", &[], VariantType::Nil, nil_stub),
-    ("get_connection_signal", &[], VariantType::Nil, nil_stub),
-    ("get_connection_source", &[], VariantType::Nil, nil_stub),
-    ("get_connection_target", &[], VariantType::Nil, nil_stub),
-    ("get_connection_unbinds", &[], VariantType::Nil, nil_stub),
-    ("get_node_count", &[], VariantType::Nil, nil_stub),
-    ("get_node_groups", &[], VariantType::Nil, nil_stub),
-    ("get_node_index", &[], VariantType::Nil, nil_stub),
-    ("get_node_instance", &[], VariantType::Nil, nil_stub),
-    ("get_node_instance_placeholder", &[], VariantType::Nil, nil_stub),
-    ("get_node_name", &[], VariantType::Nil, nil_stub),
-    ("get_node_owner_path", &[], VariantType::Nil, nil_stub),
-    ("get_node_path", &[], VariantType::Nil, nil_stub),
-    ("get_node_property_count", &[], VariantType::Nil, nil_stub),
-    ("get_node_property_name", &[], VariantType::Nil, nil_stub),
-    ("get_node_property_value", &[], VariantType::Nil, nil_stub),
-    ("get_node_type", &[], VariantType::Nil, nil_stub),
-    ("get_path", &[], VariantType::Nil, nil_stub),
-    ("is_node_instance_placeholder", &[], VariantType::Nil, nil_stub),
+const SCAFFOLD_600_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_611_ROWS: &[Row] = &[
-];
-const SCAFFOLD_612_ROWS: &[Row] = &[
+const SCAFFOLD_601_ROWS: &[Row] = &[
     ("format", &[], VariantType::Nil, nil_stub),
     ("get_frame_count", &[], VariantType::Nil, nil_stub),
     ("get_frame_file", &[], VariantType::Nil, nil_stub),
@@ -6705,10 +6432,10 @@ const SCAFFOLD_612_ROWS: &[Row] = &[
     ("get_member_variable_value", &[], VariantType::Nil, nil_stub),
     ("is_empty", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_613_ROWS: &[Row] = &[
+const SCAFFOLD_602_ROWS: &[Row] = &[
     ("config", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_614_ROWS: &[Row] = &[
+const SCAFFOLD_603_ROWS: &[Row] = &[
     ("clear_docs_from_script", &[], VariantType::Nil, nil_stub),
     ("close_file", &[], VariantType::Nil, nil_stub),
     ("get_breakpoints", &[], VariantType::Nil, nil_stub),
@@ -6726,11 +6453,11 @@ const SCAFFOLD_614_ROWS: &[Row] = &[
     ("unregister_syntax_highlighter", &[], VariantType::Nil, nil_stub),
     ("update_docs_from_script", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_615_ROWS: &[Row] = &[
+const SCAFFOLD_604_ROWS: &[Row] = &[
     ("add_syntax_highlighter", &[], VariantType::Nil, nil_stub),
     ("get_base_editor", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_616_ROWS: &[Row] = &[
+const SCAFFOLD_605_ROWS: &[Row] = &[
     ("_can_instantiate", &[], VariantType::Nil, nil_stub),
     ("_editor_can_reload_from_file", &[], VariantType::Nil, nil_stub),
     ("_get_base_script", &[], VariantType::Nil, nil_stub),
@@ -6769,9 +6496,9 @@ const SCAFFOLD_616_ROWS: &[Row] = &[
     ("_set_source_code", &[], VariantType::Nil, nil_stub),
     ("_update_exports", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_617_ROWS: &[Row] = &[
+const SCAFFOLD_606_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_618_ROWS: &[Row] = &[
+const SCAFFOLD_607_ROWS: &[Row] = &[
     ("_add_global_constant", &[], VariantType::Nil, nil_stub),
     ("_add_named_global_constant", &[], VariantType::Nil, nil_stub),
     ("_auto_indent_code", &[], VariantType::Nil, nil_stub),
@@ -6833,20 +6560,20 @@ const SCAFFOLD_618_ROWS: &[Row] = &[
     ("_validate", &[], VariantType::Nil, nil_stub),
     ("_validate_path", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_619_ROWS: &[Row] = &[
+const SCAFFOLD_608_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_620_ROWS: &[Row] = &[
+const SCAFFOLD_609_ROWS: &[Row] = &[
     ("ensure_control_visible", &[], VariantType::Nil, nil_stub),
     ("get_h_scroll_bar", &[], VariantType::Nil, nil_stub),
     ("get_v_scroll_bar", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_621_ROWS: &[Row] = &[
+const SCAFFOLD_610_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_622_ROWS: &[Row] = &[
+const SCAFFOLD_611_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_623_ROWS: &[Row] = &[
+const SCAFFOLD_612_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_624_ROWS: &[Row] = &[
+const SCAFFOLD_613_ROWS: &[Row] = &[
     ("get_default_texture_parameter", &[], VariantType::Nil, nil_stub),
     ("get_mode", &[], VariantType::Nil, nil_stub),
     ("get_shader_uniform_list", &[], VariantType::Nil, nil_stub),
@@ -6854,20 +6581,20 @@ const SCAFFOLD_624_ROWS: &[Row] = &[
     ("set_default_texture_parameter", &[], VariantType::Nil, nil_stub),
     ("set_include_path", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_625_ROWS: &[Row] = &[
+const SCAFFOLD_614_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_626_ROWS: &[Row] = &[
+const SCAFFOLD_615_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_627_ROWS: &[Row] = &[
+const SCAFFOLD_616_ROWS: &[Row] = &[
     ("get_built_in_include_file", &[], VariantType::Nil, nil_stub),
     ("has_built_in_include_file", &[], VariantType::Nil, nil_stub),
     ("list_built_in_include_files", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_628_ROWS: &[Row] = &[
+const SCAFFOLD_617_ROWS: &[Row] = &[
     ("get_shader_parameter", &[], VariantType::Nil, nil_stub),
     ("set_shader_parameter", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_629_ROWS: &[Row] = &[
+const SCAFFOLD_618_ROWS: &[Row] = &[
     ("add_exception", &[], VariantType::Nil, nil_stub),
     ("add_exception_rid", &[], VariantType::Nil, nil_stub),
     ("clear_exceptions", &[], VariantType::Nil, nil_stub),
@@ -6886,24 +6613,12 @@ const SCAFFOLD_629_ROWS: &[Row] = &[
     ("remove_exception_rid", &[], VariantType::Nil, nil_stub),
     ("set_collision_mask_value", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_630_ROWS: &[Row] = &[
+const SCAFFOLD_619_ROWS: &[Row] = &[
     ("get_as_text", &[], VariantType::Nil, nil_stub),
     ("has_valid_event", &[], VariantType::Nil, nil_stub),
     ("matches_event", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_631_ROWS: &[Row] = &[
-    ("connect", &[], VariantType::Nil, nil_stub),
-    ("disconnect", &[], VariantType::Nil, nil_stub),
-    ("emit", &[], VariantType::Nil, nil_stub),
-    ("get_connections", &[], VariantType::Nil, nil_stub),
-    ("get_name", &[], VariantType::Nil, nil_stub),
-    ("get_object", &[], VariantType::Nil, nil_stub),
-    ("get_object_id", &[], VariantType::Nil, nil_stub),
-    ("has_connections", &[], VariantType::Nil, nil_stub),
-    ("is_connected", &[], VariantType::Nil, nil_stub),
-    ("is_null", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_632_ROWS: &[Row] = &[
+const SCAFFOLD_620_ROWS: &[Row] = &[
     ("execute_modifications", &[], VariantType::Nil, nil_stub),
     ("get_bone", &[], VariantType::Nil, nil_stub),
     ("get_bone_count", &[], VariantType::Nil, nil_stub),
@@ -6913,7 +6628,7 @@ const SCAFFOLD_632_ROWS: &[Row] = &[
     ("set_bone_local_pose_override", &[], VariantType::Nil, nil_stub),
     ("set_modification_stack", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_633_ROWS: &[Row] = &[
+const SCAFFOLD_621_ROWS: &[Row] = &[
     ("add_bone", &[], VariantType::Nil, nil_stub),
     ("advance", &[], VariantType::Nil, nil_stub),
     ("clear_bones", &[], VariantType::Nil, nil_stub),
@@ -6965,13 +6680,13 @@ const SCAFFOLD_633_ROWS: &[Row] = &[
     ("set_bone_skin_scale", &[], VariantType::Nil, nil_stub),
     ("unparent_bone_and_rest", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_634_ROWS: &[Row] = &[
+const SCAFFOLD_622_ROWS: &[Row] = &[
     ("get_parent_skeleton", &[], VariantType::Nil, nil_stub),
     ("is_running", &[], VariantType::Nil, nil_stub),
     ("start", &[], VariantType::Nil, nil_stub),
     ("stop", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_635_ROWS: &[Row] = &[
+const SCAFFOLD_623_ROWS: &[Row] = &[
     ("_draw_editor_gizmo", &[], VariantType::Nil, nil_stub),
     ("_execute", &[], VariantType::Nil, nil_stub),
     ("_setup_modification", &[], VariantType::Nil, nil_stub),
@@ -6982,7 +6697,7 @@ const SCAFFOLD_635_ROWS: &[Row] = &[
     ("set_editor_draw_gizmo", &[], VariantType::Nil, nil_stub),
     ("set_is_setup", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_636_ROWS: &[Row] = &[
+const SCAFFOLD_624_ROWS: &[Row] = &[
     ("get_ccdik_joint_bone2d_node", &[], VariantType::Nil, nil_stub),
     ("get_ccdik_joint_bone_index", &[], VariantType::Nil, nil_stub),
     ("get_ccdik_joint_constraint_angle_invert", &[], VariantType::Nil, nil_stub),
@@ -6998,7 +6713,7 @@ const SCAFFOLD_636_ROWS: &[Row] = &[
     ("set_ccdik_joint_enable_constraint", &[], VariantType::Nil, nil_stub),
     ("set_ccdik_joint_rotate_from_joint", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_637_ROWS: &[Row] = &[
+const SCAFFOLD_625_ROWS: &[Row] = &[
     ("get_fabrik_joint_bone2d_node", &[], VariantType::Nil, nil_stub),
     ("get_fabrik_joint_bone_index", &[], VariantType::Nil, nil_stub),
     ("get_fabrik_joint_magnet_position", &[], VariantType::Nil, nil_stub),
@@ -7008,7 +6723,7 @@ const SCAFFOLD_637_ROWS: &[Row] = &[
     ("set_fabrik_joint_magnet_position", &[], VariantType::Nil, nil_stub),
     ("set_fabrik_joint_use_target_rotation", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_638_ROWS: &[Row] = &[
+const SCAFFOLD_626_ROWS: &[Row] = &[
     ("get_collision_mask", &[], VariantType::Nil, nil_stub),
     ("get_jiggle_joint_bone2d_node", &[], VariantType::Nil, nil_stub),
     ("get_jiggle_joint_bone_index", &[], VariantType::Nil, nil_stub),
@@ -7031,7 +6746,7 @@ const SCAFFOLD_638_ROWS: &[Row] = &[
     ("set_jiggle_joint_use_gravity", &[], VariantType::Nil, nil_stub),
     ("set_use_colliders", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_639_ROWS: &[Row] = &[
+const SCAFFOLD_627_ROWS: &[Row] = &[
     ("get_additional_rotation", &[], VariantType::Nil, nil_stub),
     ("get_constraint_angle_invert", &[], VariantType::Nil, nil_stub),
     ("get_constraint_angle_max", &[], VariantType::Nil, nil_stub),
@@ -7043,18 +6758,18 @@ const SCAFFOLD_639_ROWS: &[Row] = &[
     ("set_constraint_angle_min", &[], VariantType::Nil, nil_stub),
     ("set_enable_constraint", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_640_ROWS: &[Row] = &[
+const SCAFFOLD_628_ROWS: &[Row] = &[
     ("fetch_physical_bones", &[], VariantType::Nil, nil_stub),
     ("get_physical_bone_node", &[], VariantType::Nil, nil_stub),
     ("set_physical_bone_node", &[], VariantType::Nil, nil_stub),
     ("start_simulation", &[], VariantType::Nil, nil_stub),
     ("stop_simulation", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_641_ROWS: &[Row] = &[
+const SCAFFOLD_629_ROWS: &[Row] = &[
     ("get_held_modification_stack", &[], VariantType::Nil, nil_stub),
     ("set_held_modification_stack", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_642_ROWS: &[Row] = &[
+const SCAFFOLD_630_ROWS: &[Row] = &[
     ("get_joint_one_bone2d_node", &[], VariantType::Nil, nil_stub),
     ("get_joint_one_bone_idx", &[], VariantType::Nil, nil_stub),
     ("get_joint_two_bone2d_node", &[], VariantType::Nil, nil_stub),
@@ -7064,7 +6779,7 @@ const SCAFFOLD_642_ROWS: &[Row] = &[
     ("set_joint_two_bone2d_node", &[], VariantType::Nil, nil_stub),
     ("set_joint_two_bone_idx", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_643_ROWS: &[Row] = &[
+const SCAFFOLD_631_ROWS: &[Row] = &[
     ("add_modification", &[], VariantType::Nil, nil_stub),
     ("delete_modification", &[], VariantType::Nil, nil_stub),
     ("enable_all_modifications", &[], VariantType::Nil, nil_stub),
@@ -7075,14 +6790,14 @@ const SCAFFOLD_643_ROWS: &[Row] = &[
     ("set_modification", &[], VariantType::Nil, nil_stub),
     ("setup", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_644_ROWS: &[Row] = &[
+const SCAFFOLD_632_ROWS: &[Row] = &[
     ("_process_modification", &[], VariantType::Nil, nil_stub),
     ("_process_modification_with_delta", &[], VariantType::Nil, nil_stub),
     ("_skeleton_changed", &[], VariantType::Nil, nil_stub),
     ("_validate_bone_names", &[], VariantType::Nil, nil_stub),
     ("get_skeleton", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_645_ROWS: &[Row] = &[
+const SCAFFOLD_633_ROWS: &[Row] = &[
     ("find_bone", &[], VariantType::Nil, nil_stub),
     ("get_bone_name", &[], VariantType::Nil, nil_stub),
     ("get_bone_parent", &[], VariantType::Nil, nil_stub),
@@ -7105,9 +6820,9 @@ const SCAFFOLD_645_ROWS: &[Row] = &[
     ("set_tail_direction", &[], VariantType::Nil, nil_stub),
     ("set_texture", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_646_ROWS: &[Row] = &[
+const SCAFFOLD_634_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_647_ROWS: &[Row] = &[
+const SCAFFOLD_635_ROWS: &[Row] = &[
     ("add_bind", &[], VariantType::Nil, nil_stub),
     ("add_named_bind", &[], VariantType::Nil, nil_stub),
     ("clear_binds", &[], VariantType::Nil, nil_stub),
@@ -7120,29 +6835,29 @@ const SCAFFOLD_647_ROWS: &[Row] = &[
     ("set_bind_name", &[], VariantType::Nil, nil_stub),
     ("set_bind_pose", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_648_ROWS: &[Row] = &[
+const SCAFFOLD_636_ROWS: &[Row] = &[
     ("get_skeleton", &[], VariantType::Nil, nil_stub),
     ("get_skin", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_649_ROWS: &[Row] = &[
+const SCAFFOLD_637_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_650_ROWS: &[Row] = &[
+const SCAFFOLD_638_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_651_ROWS: &[Row] = &[
+const SCAFFOLD_639_ROWS: &[Row] = &[
     ("is_connection_available", &[], VariantType::Nil, nil_stub),
     ("is_listening", &[], VariantType::Nil, nil_stub),
     ("stop", &[], VariantType::Nil, nil_stub),
     ("take_socket_connection", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_652_ROWS: &[Row] = &[
+const SCAFFOLD_640_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_653_ROWS: &[Row] = &[
+const SCAFFOLD_641_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_654_ROWS: &[Row] = &[
+const SCAFFOLD_642_ROWS: &[Row] = &[
     ("apply", &[], VariantType::Nil, nil_stub),
     ("get_line_edit", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_655_ROWS: &[Row] = &[
+const SCAFFOLD_643_ROWS: &[Row] = &[
     ("get_path_3d", &[], VariantType::Nil, nil_stub),
     ("get_tilt_fade_in", &[], VariantType::Nil, nil_stub),
     ("get_tilt_fade_out", &[], VariantType::Nil, nil_stub),
@@ -7152,21 +6867,21 @@ const SCAFFOLD_655_ROWS: &[Row] = &[
     ("set_tilt_fade_in", &[], VariantType::Nil, nil_stub),
     ("set_tilt_fade_out", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_656_ROWS: &[Row] = &[
+const SCAFFOLD_644_ROWS: &[Row] = &[
     ("clamp_split_offset", &[], VariantType::Nil, nil_stub),
     ("get_drag_area_control", &[], VariantType::Nil, nil_stub),
     ("get_drag_area_controls", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_657_ROWS: &[Row] = &[
+const SCAFFOLD_645_ROWS: &[Row] = &[
     ("get_skeleton", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_658_ROWS: &[Row] = &[
+const SCAFFOLD_646_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_659_ROWS: &[Row] = &[
+const SCAFFOLD_647_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_660_ROWS: &[Row] = &[
+const SCAFFOLD_648_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_661_ROWS: &[Row] = &[
+const SCAFFOLD_649_ROWS: &[Row] = &[
     ("are_all_child_collisions_enabled", &[], VariantType::Nil, nil_stub),
     ("clear_collisions", &[], VariantType::Nil, nil_stub),
     ("clear_exclude_collisions", &[], VariantType::Nil, nil_stub),
@@ -7245,7 +6960,7 @@ const SCAFFOLD_661_ROWS: &[Row] = &[
     ("set_stiffness", &[], VariantType::Nil, nil_stub),
     ("set_stiffness_damping_curve", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_662_ROWS: &[Row] = &[
+const SCAFFOLD_650_ROWS: &[Row] = &[
     ("add_animation", &[], VariantType::Nil, nil_stub),
     ("add_frame", &[], VariantType::Nil, nil_stub),
     ("clear", &[], VariantType::Nil, nil_stub),
@@ -7267,12 +6982,12 @@ const SCAFFOLD_662_ROWS: &[Row] = &[
     ("set_animation_speed", &[], VariantType::Nil, nil_stub),
     ("set_frame", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_663_ROWS: &[Row] = &[
+const SCAFFOLD_651_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_664_ROWS: &[Row] = &[
+const SCAFFOLD_652_ROWS: &[Row] = &[
     ("get_rect", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_665_ROWS: &[Row] = &[
+const SCAFFOLD_653_ROWS: &[Row] = &[
     ("get_16", &[], VariantType::Nil, nil_stub),
     ("get_32", &[], VariantType::Nil, nil_stub),
     ("get_64", &[], VariantType::Nil, nil_stub),
@@ -7307,7 +7022,7 @@ const SCAFFOLD_665_ROWS: &[Row] = &[
     ("put_utf8_string", &[], VariantType::Nil, nil_stub),
     ("put_var", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_666_ROWS: &[Row] = &[
+const SCAFFOLD_654_ROWS: &[Row] = &[
     ("clear", &[], VariantType::Nil, nil_stub),
     ("duplicate", &[], VariantType::Nil, nil_stub),
     ("get_position", &[], VariantType::Nil, nil_stub),
@@ -7315,25 +7030,25 @@ const SCAFFOLD_666_ROWS: &[Row] = &[
     ("resize", &[], VariantType::Nil, nil_stub),
     ("seek", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_667_ROWS: &[Row] = &[
+const SCAFFOLD_655_ROWS: &[Row] = &[
     ("_get_available_bytes", &[], VariantType::Nil, nil_stub),
     ("_get_data", &[], VariantType::Nil, nil_stub),
     ("_get_partial_data", &[], VariantType::Nil, nil_stub),
     ("_put_data", &[], VariantType::Nil, nil_stub),
     ("_put_partial_data", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_668_ROWS: &[Row] = &[
+const SCAFFOLD_656_ROWS: &[Row] = &[
     ("clear", &[], VariantType::Nil, nil_stub),
     ("finish", &[], VariantType::Nil, nil_stub),
     ("start_compression", &[], VariantType::Nil, nil_stub),
     ("start_decompression", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_669_ROWS: &[Row] = &[
+const SCAFFOLD_657_ROWS: &[Row] = &[
     ("disconnect_from_host", &[], VariantType::Nil, nil_stub),
     ("get_status", &[], VariantType::Nil, nil_stub),
     ("poll", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_670_ROWS: &[Row] = &[
+const SCAFFOLD_658_ROWS: &[Row] = &[
     ("bind", &[], VariantType::Nil, nil_stub),
     ("connect_to_host", &[], VariantType::Nil, nil_stub),
     ("get_connected_host", &[], VariantType::Nil, nil_stub),
@@ -7341,7 +7056,7 @@ const SCAFFOLD_670_ROWS: &[Row] = &[
     ("get_local_port", &[], VariantType::Nil, nil_stub),
     ("set_no_delay", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_671_ROWS: &[Row] = &[
+const SCAFFOLD_659_ROWS: &[Row] = &[
     ("accept_stream", &[], VariantType::Nil, nil_stub),
     ("connect_to_stream", &[], VariantType::Nil, nil_stub),
     ("disconnect_from_stream", &[], VariantType::Nil, nil_stub),
@@ -7349,15 +7064,15 @@ const SCAFFOLD_671_ROWS: &[Row] = &[
     ("get_stream", &[], VariantType::Nil, nil_stub),
     ("poll", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_672_ROWS: &[Row] = &[
+const SCAFFOLD_660_ROWS: &[Row] = &[
     ("bind", &[], VariantType::Nil, nil_stub),
     ("connect_to_host", &[], VariantType::Nil, nil_stub),
     ("get_connected_path", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_673_ROWS: &[Row] = &[
+const SCAFFOLD_661_ROWS: &[Row] = &[
     ("load", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_674_ROWS: &[Row] = &[
+const SCAFFOLD_662_ROWS: &[Row] = &[
     ("begins_with", &[], VariantType::Nil, nil_stub),
     ("bigrams", &[], VariantType::Nil, nil_stub),
     ("bin_to_int", &[], VariantType::Nil, nil_stub),
@@ -7475,119 +7190,7 @@ const SCAFFOLD_674_ROWS: &[Row] = &[
     ("xml_escape", &[], VariantType::Nil, nil_stub),
     ("xml_unescape", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_675_ROWS: &[Row] = &[
-    ("begins_with", &[], VariantType::Nil, nil_stub),
-    ("bigrams", &[], VariantType::Nil, nil_stub),
-    ("bin_to_int", &[], VariantType::Nil, nil_stub),
-    ("c_escape", &[], VariantType::Nil, nil_stub),
-    ("c_unescape", &[], VariantType::Nil, nil_stub),
-    ("capitalize", &[], VariantType::Nil, nil_stub),
-    ("casecmp_to", &[], VariantType::Nil, nil_stub),
-    ("contains", &[], VariantType::Nil, nil_stub),
-    ("containsn", &[], VariantType::Nil, nil_stub),
-    ("count", &[], VariantType::Nil, nil_stub),
-    ("countn", &[], VariantType::Nil, nil_stub),
-    ("dedent", &[], VariantType::Nil, nil_stub),
-    ("ends_with", &[], VariantType::Nil, nil_stub),
-    ("erase", &[], VariantType::Nil, nil_stub),
-    ("filecasecmp_to", &[], VariantType::Nil, nil_stub),
-    ("filenocasecmp_to", &[], VariantType::Nil, nil_stub),
-    ("find", &[], VariantType::Nil, nil_stub),
-    ("findn", &[], VariantType::Nil, nil_stub),
-    ("format", &[], VariantType::Nil, nil_stub),
-    ("get_base_dir", &[], VariantType::Nil, nil_stub),
-    ("get_basename", &[], VariantType::Nil, nil_stub),
-    ("get_extension", &[], VariantType::Nil, nil_stub),
-    ("get_file", &[], VariantType::Nil, nil_stub),
-    ("get_slice", &[], VariantType::Nil, nil_stub),
-    ("get_slice_count", &[], VariantType::Nil, nil_stub),
-    ("get_slicec", &[], VariantType::Nil, nil_stub),
-    ("hash", &[], VariantType::Nil, nil_stub),
-    ("hex_decode", &[], VariantType::Nil, nil_stub),
-    ("hex_to_int", &[], VariantType::Nil, nil_stub),
-    ("indent", &[], VariantType::Nil, nil_stub),
-    ("insert", &[], VariantType::Nil, nil_stub),
-    ("is_absolute_path", &[], VariantType::Nil, nil_stub),
-    ("is_empty", &[], VariantType::Nil, nil_stub),
-    ("is_relative_path", &[], VariantType::Nil, nil_stub),
-    ("is_subsequence_of", &[], VariantType::Nil, nil_stub),
-    ("is_subsequence_ofn", &[], VariantType::Nil, nil_stub),
-    ("is_valid_ascii_identifier", &[], VariantType::Nil, nil_stub),
-    ("is_valid_filename", &[], VariantType::Nil, nil_stub),
-    ("is_valid_float", &[], VariantType::Nil, nil_stub),
-    ("is_valid_hex_number", &[], VariantType::Nil, nil_stub),
-    ("is_valid_html_color", &[], VariantType::Nil, nil_stub),
-    ("is_valid_identifier", &[], VariantType::Nil, nil_stub),
-    ("is_valid_int", &[], VariantType::Nil, nil_stub),
-    ("is_valid_ip_address", &[], VariantType::Nil, nil_stub),
-    ("is_valid_unicode_identifier", &[], VariantType::Nil, nil_stub),
-    ("join", &[], VariantType::Nil, nil_stub),
-    ("json_escape", &[], VariantType::Nil, nil_stub),
-    ("left", &[], VariantType::Nil, nil_stub),
-    ("length", &[], VariantType::Nil, nil_stub),
-    ("lpad", &[], VariantType::Nil, nil_stub),
-    ("lstrip", &[], VariantType::Nil, nil_stub),
-    ("match", &[], VariantType::Nil, nil_stub),
-    ("matchn", &[], VariantType::Nil, nil_stub),
-    ("md5_buffer", &[], VariantType::Nil, nil_stub),
-    ("md5_text", &[], VariantType::Nil, nil_stub),
-    ("naturalcasecmp_to", &[], VariantType::Nil, nil_stub),
-    ("naturalnocasecmp_to", &[], VariantType::Nil, nil_stub),
-    ("nocasecmp_to", &[], VariantType::Nil, nil_stub),
-    ("pad_decimals", &[], VariantType::Nil, nil_stub),
-    ("pad_zeros", &[], VariantType::Nil, nil_stub),
-    ("path_join", &[], VariantType::Nil, nil_stub),
-    ("remove_char", &[], VariantType::Nil, nil_stub),
-    ("remove_chars", &[], VariantType::Nil, nil_stub),
-    ("repeat", &[], VariantType::Nil, nil_stub),
-    ("replace", &[], VariantType::Nil, nil_stub),
-    ("replace_char", &[], VariantType::Nil, nil_stub),
-    ("replace_chars", &[], VariantType::Nil, nil_stub),
-    ("replacen", &[], VariantType::Nil, nil_stub),
-    ("reverse", &[], VariantType::Nil, nil_stub),
-    ("rfind", &[], VariantType::Nil, nil_stub),
-    ("rfindn", &[], VariantType::Nil, nil_stub),
-    ("right", &[], VariantType::Nil, nil_stub),
-    ("rpad", &[], VariantType::Nil, nil_stub),
-    ("rsplit", &[], VariantType::Nil, nil_stub),
-    ("rstrip", &[], VariantType::Nil, nil_stub),
-    ("sha1_buffer", &[], VariantType::Nil, nil_stub),
-    ("sha1_text", &[], VariantType::Nil, nil_stub),
-    ("sha256_buffer", &[], VariantType::Nil, nil_stub),
-    ("sha256_text", &[], VariantType::Nil, nil_stub),
-    ("similarity", &[], VariantType::Nil, nil_stub),
-    ("simplify_path", &[], VariantType::Nil, nil_stub),
-    ("split", &[], VariantType::Nil, nil_stub),
-    ("split_floats", &[], VariantType::Nil, nil_stub),
-    ("strip_edges", &[], VariantType::Nil, nil_stub),
-    ("strip_escapes", &[], VariantType::Nil, nil_stub),
-    ("substr", &[], VariantType::Nil, nil_stub),
-    ("to_ascii_buffer", &[], VariantType::Nil, nil_stub),
-    ("to_camel_case", &[], VariantType::Nil, nil_stub),
-    ("to_float", &[], VariantType::Nil, nil_stub),
-    ("to_int", &[], VariantType::Nil, nil_stub),
-    ("to_kebab_case", &[], VariantType::Nil, nil_stub),
-    ("to_lower", &[], VariantType::Nil, nil_stub),
-    ("to_multibyte_char_buffer", &[], VariantType::Nil, nil_stub),
-    ("to_pascal_case", &[], VariantType::Nil, nil_stub),
-    ("to_snake_case", &[], VariantType::Nil, nil_stub),
-    ("to_upper", &[], VariantType::Nil, nil_stub),
-    ("to_utf16_buffer", &[], VariantType::Nil, nil_stub),
-    ("to_utf32_buffer", &[], VariantType::Nil, nil_stub),
-    ("to_utf8_buffer", &[], VariantType::Nil, nil_stub),
-    ("to_wchar_buffer", &[], VariantType::Nil, nil_stub),
-    ("trim_prefix", &[], VariantType::Nil, nil_stub),
-    ("trim_suffix", &[], VariantType::Nil, nil_stub),
-    ("unicode_at", &[], VariantType::Nil, nil_stub),
-    ("uri_decode", &[], VariantType::Nil, nil_stub),
-    ("uri_encode", &[], VariantType::Nil, nil_stub),
-    ("uri_file_decode", &[], VariantType::Nil, nil_stub),
-    ("validate_filename", &[], VariantType::Nil, nil_stub),
-    ("validate_node_name", &[], VariantType::Nil, nil_stub),
-    ("xml_escape", &[], VariantType::Nil, nil_stub),
-    ("xml_unescape", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_676_ROWS: &[Row] = &[
+const SCAFFOLD_663_ROWS: &[Row] = &[
     ("_draw", &[], VariantType::Nil, nil_stub),
     ("_get_draw_rect", &[], VariantType::Nil, nil_stub),
     ("_get_minimum_size", &[], VariantType::Nil, nil_stub),
@@ -7602,9 +7205,9 @@ const SCAFFOLD_676_ROWS: &[Row] = &[
     ("set_content_margin_all", &[], VariantType::Nil, nil_stub),
     ("test_mask", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_677_ROWS: &[Row] = &[
+const SCAFFOLD_664_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_678_ROWS: &[Row] = &[
+const SCAFFOLD_665_ROWS: &[Row] = &[
     ("get_border_width", &[], VariantType::Nil, nil_stub),
     ("get_border_width_min", &[], VariantType::Nil, nil_stub),
     ("get_corner_radius", &[], VariantType::Nil, nil_stub),
@@ -7616,9 +7219,9 @@ const SCAFFOLD_678_ROWS: &[Row] = &[
     ("set_expand_margin", &[], VariantType::Nil, nil_stub),
     ("set_expand_margin_all", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_679_ROWS: &[Row] = &[
+const SCAFFOLD_666_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_680_ROWS: &[Row] = &[
+const SCAFFOLD_667_ROWS: &[Row] = &[
     ("get_expand_margin", &[], VariantType::Nil, nil_stub),
     ("get_texture_margin", &[], VariantType::Nil, nil_stub),
     ("set_expand_margin", &[], VariantType::Nil, nil_stub),
@@ -7626,15 +7229,15 @@ const SCAFFOLD_680_ROWS: &[Row] = &[
     ("set_texture_margin", &[], VariantType::Nil, nil_stub),
     ("set_texture_margin_all", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_681_ROWS: &[Row] = &[
+const SCAFFOLD_668_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_682_ROWS: &[Row] = &[
+const SCAFFOLD_669_ROWS: &[Row] = &[
     ("_propagate_input_event", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_683_ROWS: &[Row] = &[
+const SCAFFOLD_670_ROWS: &[Row] = &[
     ("set_delay", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_684_ROWS: &[Row] = &[
+const SCAFFOLD_671_ROWS: &[Row] = &[
     ("_clear_highlighting_cache", &[], VariantType::Nil, nil_stub),
     ("_get_line_syntax_highlighting", &[], VariantType::Nil, nil_stub),
     ("_update_cache", &[], VariantType::Nil, nil_stub),
@@ -7643,14 +7246,14 @@ const SCAFFOLD_684_ROWS: &[Row] = &[
     ("get_text_edit", &[], VariantType::Nil, nil_stub),
     ("update_cache", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_685_ROWS: &[Row] = &[
+const SCAFFOLD_672_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_686_ROWS: &[Row] = &[
+const SCAFFOLD_673_ROWS: &[Row] = &[
     ("get_local_port", &[], VariantType::Nil, nil_stub),
     ("listen", &[], VariantType::Nil, nil_stub),
     ("take_connection", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_687_ROWS: &[Row] = &[
+const SCAFFOLD_674_ROWS: &[Row] = &[
     ("client", &[], VariantType::Nil, nil_stub),
     ("client_unsafe", &[], VariantType::Nil, nil_stub),
     ("get_common_name_override", &[], VariantType::Nil, nil_stub),
@@ -7661,7 +7264,7 @@ const SCAFFOLD_687_ROWS: &[Row] = &[
     ("is_unsafe_client", &[], VariantType::Nil, nil_stub),
     ("server", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_688_ROWS: &[Row] = &[
+const SCAFFOLD_675_ROWS: &[Row] = &[
     ("add_tab", &[], VariantType::Nil, nil_stub),
     ("clear_tabs", &[], VariantType::Nil, nil_stub),
     ("ensure_tab_visible", &[], VariantType::Nil, nil_stub),
@@ -7695,7 +7298,7 @@ const SCAFFOLD_688_ROWS: &[Row] = &[
     ("set_tab_title", &[], VariantType::Nil, nil_stub),
     ("set_tab_tooltip", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_689_ROWS: &[Row] = &[
+const SCAFFOLD_676_ROWS: &[Row] = &[
     ("get_current_tab_control", &[], VariantType::Nil, nil_stub),
     ("get_popup", &[], VariantType::Nil, nil_stub),
     ("get_previous_tab", &[], VariantType::Nil, nil_stub),
@@ -7724,7 +7327,7 @@ const SCAFFOLD_689_ROWS: &[Row] = &[
     ("set_tab_title", &[], VariantType::Nil, nil_stub),
     ("set_tab_tooltip", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_690_ROWS: &[Row] = &[
+const SCAFFOLD_677_ROWS: &[Row] = &[
     ("_backspace", &[], VariantType::Nil, nil_stub),
     ("_copy", &[], VariantType::Nil, nil_stub),
     ("_cut", &[], VariantType::Nil, nil_stub),
@@ -7887,7 +7490,7 @@ const SCAFFOLD_690_ROWS: &[Row] = &[
     ("tag_saved_version", &[], VariantType::Nil, nil_stub),
     ("undo", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_691_ROWS: &[Row] = &[
+const SCAFFOLD_678_ROWS: &[Row] = &[
     ("add_object", &[], VariantType::Nil, nil_stub),
     ("add_string", &[], VariantType::Nil, nil_stub),
     ("clear", &[], VariantType::Nil, nil_stub),
@@ -7910,7 +7513,7 @@ const SCAFFOLD_691_ROWS: &[Row] = &[
     ("set_bidi_override", &[], VariantType::Nil, nil_stub),
     ("tab_align", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_692_ROWS: &[Row] = &[
+const SCAFFOLD_679_ROWS: &[Row] = &[
     ("add_object", &[], VariantType::Nil, nil_stub),
     ("add_string", &[], VariantType::Nil, nil_stub),
     ("clear", &[], VariantType::Nil, nil_stub),
@@ -7948,7 +7551,7 @@ const SCAFFOLD_692_ROWS: &[Row] = &[
     ("set_dropcap", &[], VariantType::Nil, nil_stub),
     ("tab_align", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_693_ROWS: &[Row] = &[
+const SCAFFOLD_680_ROWS: &[Row] = &[
     ("create_font", &[], VariantType::Nil, nil_stub),
     ("create_font_linked_variation", &[], VariantType::Nil, nil_stub),
     ("create_shaped_text", &[], VariantType::Nil, nil_stub),
@@ -8195,11 +7798,11 @@ const SCAFFOLD_693_ROWS: &[Row] = &[
     ("strip_diacritics", &[], VariantType::Nil, nil_stub),
     ("tag_to_name", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_694_ROWS: &[Row] = &[
+const SCAFFOLD_681_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_695_ROWS: &[Row] = &[
+const SCAFFOLD_682_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_696_ROWS: &[Row] = &[
+const SCAFFOLD_683_ROWS: &[Row] = &[
     ("_cleanup", &[], VariantType::Nil, nil_stub),
     ("_create_font", &[], VariantType::Nil, nil_stub),
     ("_create_font_linked_variation", &[], VariantType::Nil, nil_stub),
@@ -8452,9 +8055,9 @@ const SCAFFOLD_696_ROWS: &[Row] = &[
     ("_tag_to_name", &[], VariantType::Nil, nil_stub),
     ("_unreference_oversampling_level", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_697_ROWS: &[Row] = &[
+const SCAFFOLD_684_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_698_ROWS: &[Row] = &[
+const SCAFFOLD_685_ROWS: &[Row] = &[
     ("add_interface", &[], VariantType::Nil, nil_stub),
     ("find_interface", &[], VariantType::Nil, nil_stub),
     ("get_interface", &[], VariantType::Nil, nil_stub),
@@ -8464,16 +8067,16 @@ const SCAFFOLD_698_ROWS: &[Row] = &[
     ("remove_interface", &[], VariantType::Nil, nil_stub),
     ("set_primary_interface", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_699_ROWS: &[Row] = &[
+const SCAFFOLD_686_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_700_ROWS: &[Row] = &[
+const SCAFFOLD_687_ROWS: &[Row] = &[
     ("create_placeholder", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_701_ROWS: &[Row] = &[
+const SCAFFOLD_688_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_702_ROWS: &[Row] = &[
+const SCAFFOLD_689_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_703_ROWS: &[Row] = &[
+const SCAFFOLD_690_ROWS: &[Row] = &[
     ("_get_data", &[], VariantType::Nil, nil_stub),
     ("_get_depth", &[], VariantType::Nil, nil_stub),
     ("_get_format", &[], VariantType::Nil, nil_stub),
@@ -8488,15 +8091,15 @@ const SCAFFOLD_703_ROWS: &[Row] = &[
     ("get_width", &[], VariantType::Nil, nil_stub),
     ("has_mipmaps", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_704_ROWS: &[Row] = &[
+const SCAFFOLD_691_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_705_ROWS: &[Row] = &[
+const SCAFFOLD_692_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_706_ROWS: &[Row] = &[
+const SCAFFOLD_693_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_707_ROWS: &[Row] = &[
+const SCAFFOLD_694_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_708_ROWS: &[Row] = &[
+const SCAFFOLD_695_ROWS: &[Row] = &[
     ("_get_format", &[], VariantType::Nil, nil_stub),
     ("_get_height", &[], VariantType::Nil, nil_stub),
     ("_get_layer_data", &[], VariantType::Nil, nil_stub),
@@ -8512,19 +8115,19 @@ const SCAFFOLD_708_ROWS: &[Row] = &[
     ("get_width", &[], VariantType::Nil, nil_stub),
     ("has_mipmaps", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_709_ROWS: &[Row] = &[
+const SCAFFOLD_696_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_710_ROWS: &[Row] = &[
+const SCAFFOLD_697_ROWS: &[Row] = &[
     ("get_stretch_margin", &[], VariantType::Nil, nil_stub),
     ("set_stretch_margin", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_711_ROWS: &[Row] = &[
+const SCAFFOLD_698_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_712_ROWS: &[Row] = &[
+const SCAFFOLD_699_ROWS: &[Row] = &[
     ("flush_texture_streaming", &[], VariantType::Nil, nil_stub),
     ("get_memory_budget_bytes_used", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_713_ROWS: &[Row] = &[
+const SCAFFOLD_700_ROWS: &[Row] = &[
     ("add_type", &[], VariantType::Nil, nil_stub),
     ("clear", &[], VariantType::Nil, nil_stub),
     ("clear_color", &[], VariantType::Nil, nil_stub),
@@ -8596,11 +8199,11 @@ const SCAFFOLD_713_ROWS: &[Row] = &[
     ("set_theme_item", &[], VariantType::Nil, nil_stub),
     ("set_type_variation", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_714_ROWS: &[Row] = &[
+const SCAFFOLD_701_ROWS: &[Row] = &[
     ("get_default_theme", &[], VariantType::Nil, nil_stub),
     ("get_project_theme", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_715_ROWS: &[Row] = &[
+const SCAFFOLD_702_ROWS: &[Row] = &[
     ("add_collision_polygon", &[], VariantType::Nil, nil_stub),
     ("add_occluder_polygon", &[], VariantType::Nil, nil_stub),
     ("get_collision_polygon_one_way_margin", &[], VariantType::Nil, nil_stub),
@@ -8634,7 +8237,7 @@ const SCAFFOLD_715_ROWS: &[Row] = &[
     ("set_occluder_polygons_count", &[], VariantType::Nil, nil_stub),
     ("set_terrain_peering_bit", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_716_ROWS: &[Row] = &[
+const SCAFFOLD_703_ROWS: &[Row] = &[
     ("_tile_data_runtime_update", &[], VariantType::Nil, nil_stub),
     ("_use_tile_data_runtime_update", &[], VariantType::Nil, nil_stub),
     ("add_layer", &[], VariantType::Nil, nil_stub),
@@ -8689,7 +8292,7 @@ const SCAFFOLD_716_ROWS: &[Row] = &[
     ("set_pattern", &[], VariantType::Nil, nil_stub),
     ("update_internals", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_717_ROWS: &[Row] = &[
+const SCAFFOLD_704_ROWS: &[Row] = &[
     ("_tile_data_runtime_update", &[], VariantType::Nil, nil_stub),
     ("_update_cells", &[], VariantType::Nil, nil_stub),
     ("_use_tile_data_runtime_update", &[], VariantType::Nil, nil_stub),
@@ -8723,7 +8326,7 @@ const SCAFFOLD_717_ROWS: &[Row] = &[
     ("set_pattern", &[], VariantType::Nil, nil_stub),
     ("update_internals", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_718_ROWS: &[Row] = &[
+const SCAFFOLD_705_ROWS: &[Row] = &[
     ("get_cell_alternative_tile", &[], VariantType::Nil, nil_stub),
     ("get_cell_atlas_coords", &[], VariantType::Nil, nil_stub),
     ("get_cell_source_id", &[], VariantType::Nil, nil_stub),
@@ -8735,7 +8338,7 @@ const SCAFFOLD_718_ROWS: &[Row] = &[
     ("set_cell", &[], VariantType::Nil, nil_stub),
     ("set_size", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_719_ROWS: &[Row] = &[
+const SCAFFOLD_706_ROWS: &[Row] = &[
     ("add_custom_data_layer", &[], VariantType::Nil, nil_stub),
     ("add_navigation_layer", &[], VariantType::Nil, nil_stub),
     ("add_occlusion_layer", &[], VariantType::Nil, nil_stub),
@@ -8817,7 +8420,7 @@ const SCAFFOLD_719_ROWS: &[Row] = &[
     ("set_terrain_name", &[], VariantType::Nil, nil_stub),
     ("set_terrain_set_mode", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_720_ROWS: &[Row] = &[
+const SCAFFOLD_707_ROWS: &[Row] = &[
     ("clear_tiles_outside_texture", &[], VariantType::Nil, nil_stub),
     ("create_alternative_tile", &[], VariantType::Nil, nil_stub),
     ("create_tile", &[], VariantType::Nil, nil_stub),
@@ -8850,7 +8453,7 @@ const SCAFFOLD_720_ROWS: &[Row] = &[
     ("set_tile_animation_separation", &[], VariantType::Nil, nil_stub),
     ("set_tile_animation_speed", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_721_ROWS: &[Row] = &[
+const SCAFFOLD_708_ROWS: &[Row] = &[
     ("create_scene_tile", &[], VariantType::Nil, nil_stub),
     ("get_next_scene_tile_id", &[], VariantType::Nil, nil_stub),
     ("get_scene_tile_display_placeholder", &[], VariantType::Nil, nil_stub),
@@ -8863,7 +8466,7 @@ const SCAFFOLD_721_ROWS: &[Row] = &[
     ("set_scene_tile_id", &[], VariantType::Nil, nil_stub),
     ("set_scene_tile_scene", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_722_ROWS: &[Row] = &[
+const SCAFFOLD_709_ROWS: &[Row] = &[
     ("get_alternative_tile_id", &[], VariantType::Nil, nil_stub),
     ("get_alternative_tiles_count", &[], VariantType::Nil, nil_stub),
     ("get_tile_id", &[], VariantType::Nil, nil_stub),
@@ -8871,57 +8474,19 @@ const SCAFFOLD_722_ROWS: &[Row] = &[
     ("has_alternative_tile", &[], VariantType::Nil, nil_stub),
     ("has_tile", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_723_ROWS: &[Row] = &[
+const SCAFFOLD_710_ROWS: &[Row] = &[
     ("is_stopped", &[], VariantType::Nil, nil_stub),
     ("start", &[], VariantType::Nil, nil_stub),
     ("stop", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_724_ROWS: &[Row] = &[
+const SCAFFOLD_711_ROWS: &[Row] = &[
     ("is_pressed", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_725_ROWS: &[Row] = &[
+const SCAFFOLD_712_ROWS: &[Row] = &[
     ("clear", &[], VariantType::Nil, nil_stub),
     ("get_current_length", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_726_ROWS: &[Row] = &[
-    ("affine_inverse", &[], VariantType::Nil, nil_stub),
-    ("basis_xform", &[], VariantType::Nil, nil_stub),
-    ("basis_xform_inv", &[], VariantType::Nil, nil_stub),
-    ("determinant", &[], VariantType::Nil, nil_stub),
-    ("get_origin", &[], VariantType::Nil, nil_stub),
-    ("get_rotation", &[], VariantType::Nil, nil_stub),
-    ("get_scale", &[], VariantType::Nil, nil_stub),
-    ("get_skew", &[], VariantType::Nil, nil_stub),
-    ("interpolate_with", &[], VariantType::Nil, nil_stub),
-    ("inverse", &[], VariantType::Nil, nil_stub),
-    ("is_conformal", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("is_finite", &[], VariantType::Nil, nil_stub),
-    ("looking_at", &[], VariantType::Nil, nil_stub),
-    ("orthonormalized", &[], VariantType::Nil, nil_stub),
-    ("rotated", &[], VariantType::Nil, nil_stub),
-    ("rotated_local", &[], VariantType::Nil, nil_stub),
-    ("scaled", &[], VariantType::Nil, nil_stub),
-    ("scaled_local", &[], VariantType::Nil, nil_stub),
-    ("translated", &[], VariantType::Nil, nil_stub),
-    ("translated_local", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_727_ROWS: &[Row] = &[
-    ("affine_inverse", &[], VariantType::Nil, nil_stub),
-    ("interpolate_with", &[], VariantType::Nil, nil_stub),
-    ("inverse", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("is_finite", &[], VariantType::Nil, nil_stub),
-    ("looking_at", &[], VariantType::Nil, nil_stub),
-    ("orthonormalized", &[], VariantType::Nil, nil_stub),
-    ("rotated", &[], VariantType::Nil, nil_stub),
-    ("rotated_local", &[], VariantType::Nil, nil_stub),
-    ("scaled", &[], VariantType::Nil, nil_stub),
-    ("scaled_local", &[], VariantType::Nil, nil_stub),
-    ("translated", &[], VariantType::Nil, nil_stub),
-    ("translated_local", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_728_ROWS: &[Row] = &[
+const SCAFFOLD_713_ROWS: &[Row] = &[
     ("_get_message", &[], VariantType::Nil, nil_stub),
     ("_get_plural_message", &[], VariantType::Nil, nil_stub),
     ("add_message", &[], VariantType::Nil, nil_stub),
@@ -8933,7 +8498,7 @@ const SCAFFOLD_728_ROWS: &[Row] = &[
     ("get_plural_message", &[], VariantType::Nil, nil_stub),
     ("get_translated_message_list", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_729_ROWS: &[Row] = &[
+const SCAFFOLD_714_ROWS: &[Row] = &[
     ("clear", &[], VariantType::Nil, nil_stub),
     ("create_item", &[], VariantType::Nil, nil_stub),
     ("deselect_all", &[], VariantType::Nil, nil_stub),
@@ -8975,7 +8540,7 @@ const SCAFFOLD_729_ROWS: &[Row] = &[
     ("set_column_title_tooltip_text", &[], VariantType::Nil, nil_stub),
     ("set_selected", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_730_ROWS: &[Row] = &[
+const SCAFFOLD_715_ROWS: &[Row] = &[
     ("add_button", &[], VariantType::Nil, nil_stub),
     ("add_child", &[], VariantType::Nil, nil_stub),
     ("call_recursive", &[], VariantType::Nil, nil_stub),
@@ -9094,15 +8659,15 @@ const SCAFFOLD_730_ROWS: &[Row] = &[
     ("set_tooltip_text", &[], VariantType::Nil, nil_stub),
     ("uncollapse_tree", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_731_ROWS: &[Row] = &[
+const SCAFFOLD_716_ROWS: &[Row] = &[
     ("create_from_faces", &[], VariantType::Nil, nil_stub),
     ("get_faces", &[], VariantType::Nil, nil_stub),
     ("intersect_ray", &[], VariantType::Nil, nil_stub),
     ("intersect_segment", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_732_ROWS: &[Row] = &[
+const SCAFFOLD_717_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_733_ROWS: &[Row] = &[
+const SCAFFOLD_718_ROWS: &[Row] = &[
     ("get_end_bone", &[], VariantType::Nil, nil_stub),
     ("get_end_bone_direction", &[], VariantType::Nil, nil_stub),
     ("get_end_bone_length", &[], VariantType::Nil, nil_stub),
@@ -9132,7 +8697,7 @@ const SCAFFOLD_733_ROWS: &[Row] = &[
     ("set_target_node", &[], VariantType::Nil, nil_stub),
     ("set_use_virtual_end", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_734_ROWS: &[Row] = &[
+const SCAFFOLD_719_ROWS: &[Row] = &[
     ("get_local_port", &[], VariantType::Nil, nil_stub),
     ("is_connection_available", &[], VariantType::Nil, nil_stub),
     ("is_listening", &[], VariantType::Nil, nil_stub),
@@ -9141,11 +8706,11 @@ const SCAFFOLD_734_ROWS: &[Row] = &[
     ("stop", &[], VariantType::Nil, nil_stub),
     ("take_connection", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_735_ROWS: &[Row] = &[
+const SCAFFOLD_720_ROWS: &[Row] = &[
     ("listen", &[], VariantType::Nil, nil_stub),
     ("take_connection", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_736_ROWS: &[Row] = &[
+const SCAFFOLD_721_ROWS: &[Row] = &[
     ("add_device", &[], VariantType::Nil, nil_stub),
     ("add_port_mapping", &[], VariantType::Nil, nil_stub),
     ("clear_devices", &[], VariantType::Nil, nil_stub),
@@ -9158,222 +8723,32 @@ const SCAFFOLD_736_ROWS: &[Row] = &[
     ("remove_device", &[], VariantType::Nil, nil_stub),
     ("set_device", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_737_ROWS: &[Row] = &[
+const SCAFFOLD_722_ROWS: &[Row] = &[
     ("add_port_mapping", &[], VariantType::Nil, nil_stub),
     ("delete_port_mapping", &[], VariantType::Nil, nil_stub),
     ("is_valid_gateway", &[], VariantType::Nil, nil_stub),
     ("query_external_address", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_738_ROWS: &[Row] = &[
+const SCAFFOLD_723_ROWS: &[Row] = &[
     ("get_cache", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_739_ROWS: &[Row] = &[
+const SCAFFOLD_724_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_740_ROWS: &[Row] = &[
+const SCAFFOLD_725_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_741_ROWS: &[Row] = &[
+const SCAFFOLD_726_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_742_ROWS: &[Row] = &[
+const SCAFFOLD_727_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_743_ROWS: &[Row] = &[
+const SCAFFOLD_728_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_744_ROWS: &[Row] = &[
+const SCAFFOLD_729_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_745_ROWS: &[Row] = &[
+const SCAFFOLD_730_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_746_ROWS: &[Row] = &[
-    ("abs", &[], VariantType::Nil, nil_stub),
-    ("angle", &[], VariantType::Nil, nil_stub),
-    ("angle_to", &[], VariantType::Nil, nil_stub),
-    ("angle_to_point", &[], VariantType::Nil, nil_stub),
-    ("aspect", &[], VariantType::Nil, nil_stub),
-    ("bezier_derivative", &[], VariantType::Nil, nil_stub),
-    ("bezier_interpolate", &[], VariantType::Nil, nil_stub),
-    ("bounce", &[], VariantType::Nil, nil_stub),
-    ("ceil", &[], VariantType::Nil, nil_stub),
-    ("clamp", &[], VariantType::Nil, nil_stub),
-    ("clampf", &[], VariantType::Nil, nil_stub),
-    ("cross", &[], VariantType::Nil, nil_stub),
-    ("cubic_interpolate", &[], VariantType::Nil, nil_stub),
-    ("cubic_interpolate_in_time", &[], VariantType::Nil, nil_stub),
-    ("direction_to", &[], VariantType::Nil, nil_stub),
-    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
-    ("distance_to", &[], VariantType::Nil, nil_stub),
-    ("dot", &[], VariantType::Nil, nil_stub),
-    ("floor", &[], VariantType::Nil, nil_stub),
-    ("from_angle", &[], VariantType::Nil, nil_stub),
-    ("inverse", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("is_finite", &[], VariantType::Nil, nil_stub),
-    ("is_normalized", &[], VariantType::Nil, nil_stub),
-    ("is_zero_approx", &[], VariantType::Nil, nil_stub),
-    ("length", &[], VariantType::Nil, nil_stub),
-    ("length_squared", &[], VariantType::Nil, nil_stub),
-    ("lerp", &[], VariantType::Nil, nil_stub),
-    ("limit_length", &[], VariantType::Nil, nil_stub),
-    ("max", &[], VariantType::Nil, nil_stub),
-    ("max_axis_index", &[], VariantType::Nil, nil_stub),
-    ("maxf", &[], VariantType::Nil, nil_stub),
-    ("min", &[], VariantType::Nil, nil_stub),
-    ("min_axis_index", &[], VariantType::Nil, nil_stub),
-    ("minf", &[], VariantType::Nil, nil_stub),
-    ("move_toward", &[], VariantType::Nil, nil_stub),
-    ("normalized", &[], VariantType::Nil, nil_stub),
-    ("orthogonal", &[], VariantType::Nil, nil_stub),
-    ("posmod", &[], VariantType::Nil, nil_stub),
-    ("posmodv", &[], VariantType::Nil, nil_stub),
-    ("project", &[], VariantType::Nil, nil_stub),
-    ("reflect", &[], VariantType::Nil, nil_stub),
-    ("rotated", &[], VariantType::Nil, nil_stub),
-    ("round", &[], VariantType::Nil, nil_stub),
-    ("sign", &[], VariantType::Nil, nil_stub),
-    ("slerp", &[], VariantType::Nil, nil_stub),
-    ("slide", &[], VariantType::Nil, nil_stub),
-    ("snapped", &[], VariantType::Nil, nil_stub),
-    ("snappedf", &[], VariantType::Nil, nil_stub),
+const SCAFFOLD_731_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_747_ROWS: &[Row] = &[
-    ("abs", &[], VariantType::Nil, nil_stub),
-    ("aspect", &[], VariantType::Nil, nil_stub),
-    ("clamp", &[], VariantType::Nil, nil_stub),
-    ("clampi", &[], VariantType::Nil, nil_stub),
-    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
-    ("distance_to", &[], VariantType::Nil, nil_stub),
-    ("length", &[], VariantType::Nil, nil_stub),
-    ("length_squared", &[], VariantType::Nil, nil_stub),
-    ("max", &[], VariantType::Nil, nil_stub),
-    ("max_axis_index", &[], VariantType::Nil, nil_stub),
-    ("maxi", &[], VariantType::Nil, nil_stub),
-    ("min", &[], VariantType::Nil, nil_stub),
-    ("min_axis_index", &[], VariantType::Nil, nil_stub),
-    ("mini", &[], VariantType::Nil, nil_stub),
-    ("sign", &[], VariantType::Nil, nil_stub),
-    ("snapped", &[], VariantType::Nil, nil_stub),
-    ("snappedi", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_748_ROWS: &[Row] = &[
-    ("abs", &[], VariantType::Nil, nil_stub),
-    ("angle_to", &[], VariantType::Nil, nil_stub),
-    ("bezier_derivative", &[], VariantType::Nil, nil_stub),
-    ("bezier_interpolate", &[], VariantType::Nil, nil_stub),
-    ("bounce", &[], VariantType::Nil, nil_stub),
-    ("ceil", &[], VariantType::Nil, nil_stub),
-    ("clamp", &[], VariantType::Nil, nil_stub),
-    ("clampf", &[], VariantType::Nil, nil_stub),
-    ("cross", &[], VariantType::Nil, nil_stub),
-    ("cubic_interpolate", &[], VariantType::Nil, nil_stub),
-    ("cubic_interpolate_in_time", &[], VariantType::Nil, nil_stub),
-    ("direction_to", &[], VariantType::Nil, nil_stub),
-    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
-    ("distance_to", &[], VariantType::Nil, nil_stub),
-    ("dot", &[], VariantType::Nil, nil_stub),
-    ("floor", &[], VariantType::Nil, nil_stub),
-    ("inverse", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("is_finite", &[], VariantType::Nil, nil_stub),
-    ("is_normalized", &[], VariantType::Nil, nil_stub),
-    ("is_zero_approx", &[], VariantType::Nil, nil_stub),
-    ("length", &[], VariantType::Nil, nil_stub),
-    ("length_squared", &[], VariantType::Nil, nil_stub),
-    ("lerp", &[], VariantType::Nil, nil_stub),
-    ("limit_length", &[], VariantType::Nil, nil_stub),
-    ("max", &[], VariantType::Nil, nil_stub),
-    ("max_axis_index", &[], VariantType::Nil, nil_stub),
-    ("maxf", &[], VariantType::Nil, nil_stub),
-    ("min", &[], VariantType::Nil, nil_stub),
-    ("min_axis_index", &[], VariantType::Nil, nil_stub),
-    ("minf", &[], VariantType::Nil, nil_stub),
-    ("move_toward", &[], VariantType::Nil, nil_stub),
-    ("normalized", &[], VariantType::Nil, nil_stub),
-    ("octahedron_decode", &[], VariantType::Nil, nil_stub),
-    ("octahedron_encode", &[], VariantType::Nil, nil_stub),
-    ("outer", &[], VariantType::Nil, nil_stub),
-    ("posmod", &[], VariantType::Nil, nil_stub),
-    ("posmodv", &[], VariantType::Nil, nil_stub),
-    ("project", &[], VariantType::Nil, nil_stub),
-    ("reflect", &[], VariantType::Nil, nil_stub),
-    ("rotated", &[], VariantType::Nil, nil_stub),
-    ("round", &[], VariantType::Nil, nil_stub),
-    ("sign", &[], VariantType::Nil, nil_stub),
-    ("signed_angle_to", &[], VariantType::Nil, nil_stub),
-    ("slerp", &[], VariantType::Nil, nil_stub),
-    ("slide", &[], VariantType::Nil, nil_stub),
-    ("snapped", &[], VariantType::Nil, nil_stub),
-    ("snappedf", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_749_ROWS: &[Row] = &[
-    ("abs", &[], VariantType::Nil, nil_stub),
-    ("clamp", &[], VariantType::Nil, nil_stub),
-    ("clampi", &[], VariantType::Nil, nil_stub),
-    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
-    ("distance_to", &[], VariantType::Nil, nil_stub),
-    ("length", &[], VariantType::Nil, nil_stub),
-    ("length_squared", &[], VariantType::Nil, nil_stub),
-    ("max", &[], VariantType::Nil, nil_stub),
-    ("max_axis_index", &[], VariantType::Nil, nil_stub),
-    ("maxi", &[], VariantType::Nil, nil_stub),
-    ("min", &[], VariantType::Nil, nil_stub),
-    ("min_axis_index", &[], VariantType::Nil, nil_stub),
-    ("mini", &[], VariantType::Nil, nil_stub),
-    ("sign", &[], VariantType::Nil, nil_stub),
-    ("snapped", &[], VariantType::Nil, nil_stub),
-    ("snappedi", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_750_ROWS: &[Row] = &[
-    ("abs", &[], VariantType::Nil, nil_stub),
-    ("ceil", &[], VariantType::Nil, nil_stub),
-    ("clamp", &[], VariantType::Nil, nil_stub),
-    ("clampf", &[], VariantType::Nil, nil_stub),
-    ("cubic_interpolate", &[], VariantType::Nil, nil_stub),
-    ("cubic_interpolate_in_time", &[], VariantType::Nil, nil_stub),
-    ("direction_to", &[], VariantType::Nil, nil_stub),
-    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
-    ("distance_to", &[], VariantType::Nil, nil_stub),
-    ("dot", &[], VariantType::Nil, nil_stub),
-    ("floor", &[], VariantType::Nil, nil_stub),
-    ("inverse", &[], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[], VariantType::Nil, nil_stub),
-    ("is_finite", &[], VariantType::Nil, nil_stub),
-    ("is_normalized", &[], VariantType::Nil, nil_stub),
-    ("is_zero_approx", &[], VariantType::Nil, nil_stub),
-    ("length", &[], VariantType::Nil, nil_stub),
-    ("length_squared", &[], VariantType::Nil, nil_stub),
-    ("lerp", &[], VariantType::Nil, nil_stub),
-    ("max", &[], VariantType::Nil, nil_stub),
-    ("max_axis_index", &[], VariantType::Nil, nil_stub),
-    ("maxf", &[], VariantType::Nil, nil_stub),
-    ("min", &[], VariantType::Nil, nil_stub),
-    ("min_axis_index", &[], VariantType::Nil, nil_stub),
-    ("minf", &[], VariantType::Nil, nil_stub),
-    ("normalized", &[], VariantType::Nil, nil_stub),
-    ("posmod", &[], VariantType::Nil, nil_stub),
-    ("posmodv", &[], VariantType::Nil, nil_stub),
-    ("round", &[], VariantType::Nil, nil_stub),
-    ("sign", &[], VariantType::Nil, nil_stub),
-    ("snapped", &[], VariantType::Nil, nil_stub),
-    ("snappedf", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_751_ROWS: &[Row] = &[
-    ("abs", &[], VariantType::Nil, nil_stub),
-    ("clamp", &[], VariantType::Nil, nil_stub),
-    ("clampi", &[], VariantType::Nil, nil_stub),
-    ("distance_squared_to", &[], VariantType::Nil, nil_stub),
-    ("distance_to", &[], VariantType::Nil, nil_stub),
-    ("length", &[], VariantType::Nil, nil_stub),
-    ("length_squared", &[], VariantType::Nil, nil_stub),
-    ("max", &[], VariantType::Nil, nil_stub),
-    ("max_axis_index", &[], VariantType::Nil, nil_stub),
-    ("maxi", &[], VariantType::Nil, nil_stub),
-    ("min", &[], VariantType::Nil, nil_stub),
-    ("min_axis_index", &[], VariantType::Nil, nil_stub),
-    ("mini", &[], VariantType::Nil, nil_stub),
-    ("sign", &[], VariantType::Nil, nil_stub),
-    ("snapped", &[], VariantType::Nil, nil_stub),
-    ("snappedi", &[], VariantType::Nil, nil_stub),
-];
-const SCAFFOLD_752_ROWS: &[Row] = &[
-];
-const SCAFFOLD_753_ROWS: &[Row] = &[
+const SCAFFOLD_732_ROWS: &[Row] = &[
     ("get_contact_body", &[], VariantType::Nil, nil_stub),
     ("get_contact_normal", &[], VariantType::Nil, nil_stub),
     ("get_contact_point", &[], VariantType::Nil, nil_stub),
@@ -9381,10 +8756,10 @@ const SCAFFOLD_753_ROWS: &[Row] = &[
     ("get_skidinfo", &[], VariantType::Nil, nil_stub),
     ("is_in_contact", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_754_ROWS: &[Row] = &[
+const SCAFFOLD_733_ROWS: &[Row] = &[
     ("_instantiate_playback", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_755_ROWS: &[Row] = &[
+const SCAFFOLD_734_ROWS: &[Row] = &[
     ("_get_channels", &[], VariantType::Nil, nil_stub),
     ("_get_length", &[], VariantType::Nil, nil_stub),
     ("_get_mix_rate", &[], VariantType::Nil, nil_stub),
@@ -9400,7 +8775,7 @@ const SCAFFOLD_755_ROWS: &[Row] = &[
     ("_update", &[], VariantType::Nil, nil_stub),
     ("mix_audio", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_756_ROWS: &[Row] = &[
+const SCAFFOLD_735_ROWS: &[Row] = &[
     ("get_stream_length", &[], VariantType::Nil, nil_stub),
     ("get_stream_name", &[], VariantType::Nil, nil_stub),
     ("get_video_texture", &[], VariantType::Nil, nil_stub),
@@ -9408,25 +8783,25 @@ const SCAFFOLD_756_ROWS: &[Row] = &[
     ("play", &[], VariantType::Nil, nil_stub),
     ("stop", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_757_ROWS: &[Row] = &[
+const SCAFFOLD_736_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_758_ROWS: &[Row] = &[
+const SCAFFOLD_737_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_759_ROWS: &[Row] = &[
+const SCAFFOLD_738_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_760_ROWS: &[Row] = &[
+const SCAFFOLD_739_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_761_ROWS: &[Row] = &[
+const SCAFFOLD_740_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_762_ROWS: &[Row] = &[
+const SCAFFOLD_741_ROWS: &[Row] = &[
     ("is_on_screen", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_763_ROWS: &[Row] = &[
+const SCAFFOLD_742_ROWS: &[Row] = &[
     ("is_on_screen", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_764_ROWS: &[Row] = &[
+const SCAFFOLD_743_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_765_ROWS: &[Row] = &[
+const SCAFFOLD_744_ROWS: &[Row] = &[
     ("add_node", &[], VariantType::Nil, nil_stub),
     ("add_varying", &[], VariantType::Nil, nil_stub),
     ("attach_node_to_frame", &[], VariantType::Nil, nil_stub),
@@ -9448,7 +8823,7 @@ const SCAFFOLD_765_ROWS: &[Row] = &[
     ("set_mode", &[], VariantType::Nil, nil_stub),
     ("set_node_position", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_766_ROWS: &[Row] = &[
+const SCAFFOLD_745_ROWS: &[Row] = &[
     ("add_node", &[], VariantType::Nil, nil_stub),
     ("attach_node_to_frame", &[], VariantType::Nil, nil_stub),
     ("can_connect_nodes", &[], VariantType::Nil, nil_stub),
@@ -9480,7 +8855,7 @@ const SCAFFOLD_766_ROWS: &[Row] = &[
     ("set_output_port_name", &[], VariantType::Nil, nil_stub),
     ("set_output_port_type", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_767_ROWS: &[Row] = &[
+const SCAFFOLD_746_ROWS: &[Row] = &[
     ("clear_default_input_values", &[], VariantType::Nil, nil_stub),
     ("get_default_input_port", &[], VariantType::Nil, nil_stub),
     ("get_default_input_values", &[], VariantType::Nil, nil_stub),
@@ -9489,37 +8864,37 @@ const SCAFFOLD_767_ROWS: &[Row] = &[
     ("set_default_input_values", &[], VariantType::Nil, nil_stub),
     ("set_input_port_default_value", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_768_ROWS: &[Row] = &[
+const SCAFFOLD_747_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_769_ROWS: &[Row] = &[
+const SCAFFOLD_748_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_770_ROWS: &[Row] = &[
+const SCAFFOLD_749_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_771_ROWS: &[Row] = &[
+const SCAFFOLD_750_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_772_ROWS: &[Row] = &[
+const SCAFFOLD_751_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_773_ROWS: &[Row] = &[
+const SCAFFOLD_752_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_774_ROWS: &[Row] = &[
+const SCAFFOLD_753_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_775_ROWS: &[Row] = &[
+const SCAFFOLD_754_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_776_ROWS: &[Row] = &[
+const SCAFFOLD_755_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_777_ROWS: &[Row] = &[
+const SCAFFOLD_756_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_778_ROWS: &[Row] = &[
+const SCAFFOLD_757_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_779_ROWS: &[Row] = &[
+const SCAFFOLD_758_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_780_ROWS: &[Row] = &[
+const SCAFFOLD_759_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_781_ROWS: &[Row] = &[
+const SCAFFOLD_760_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_782_ROWS: &[Row] = &[
+const SCAFFOLD_761_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_783_ROWS: &[Row] = &[
+const SCAFFOLD_762_ROWS: &[Row] = &[
     ("_get_category", &[], VariantType::Nil, nil_stub),
     ("_get_code", &[], VariantType::Nil, nil_stub),
     ("_get_default_input_port", &[], VariantType::Nil, nil_stub),
@@ -9543,37 +8918,37 @@ const SCAFFOLD_783_ROWS: &[Row] = &[
     ("_is_highend", &[], VariantType::Nil, nil_stub),
     ("get_option_index", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_784_ROWS: &[Row] = &[
+const SCAFFOLD_763_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_785_ROWS: &[Row] = &[
+const SCAFFOLD_764_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_786_ROWS: &[Row] = &[
+const SCAFFOLD_765_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_787_ROWS: &[Row] = &[
+const SCAFFOLD_766_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_788_ROWS: &[Row] = &[
+const SCAFFOLD_767_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_789_ROWS: &[Row] = &[
+const SCAFFOLD_768_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_790_ROWS: &[Row] = &[
+const SCAFFOLD_769_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_791_ROWS: &[Row] = &[
+const SCAFFOLD_770_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_792_ROWS: &[Row] = &[
+const SCAFFOLD_771_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_793_ROWS: &[Row] = &[
+const SCAFFOLD_772_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_794_ROWS: &[Row] = &[
+const SCAFFOLD_773_ROWS: &[Row] = &[
     ("add_attached_node", &[], VariantType::Nil, nil_stub),
     ("remove_attached_node", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_795_ROWS: &[Row] = &[
+const SCAFFOLD_774_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_796_ROWS: &[Row] = &[
+const SCAFFOLD_775_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_797_ROWS: &[Row] = &[
+const SCAFFOLD_776_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_798_ROWS: &[Row] = &[
+const SCAFFOLD_777_ROWS: &[Row] = &[
     ("add_input_port", &[], VariantType::Nil, nil_stub),
     ("add_output_port", &[], VariantType::Nil, nil_stub),
     ("clear_input_ports", &[], VariantType::Nil, nil_stub),
@@ -9596,6 +8971,49 @@ const SCAFFOLD_798_ROWS: &[Row] = &[
     ("set_output_port_type", &[], VariantType::Nil, nil_stub),
     ("set_outputs", &[], VariantType::Nil, nil_stub),
 ];
+const SCAFFOLD_778_ROWS: &[Row] = &[
+];
+const SCAFFOLD_779_ROWS: &[Row] = &[
+];
+const SCAFFOLD_780_ROWS: &[Row] = &[
+];
+const SCAFFOLD_781_ROWS: &[Row] = &[
+    ("get_input_real_name", &[], VariantType::Nil, nil_stub),
+];
+const SCAFFOLD_782_ROWS: &[Row] = &[
+];
+const SCAFFOLD_783_ROWS: &[Row] = &[
+];
+const SCAFFOLD_784_ROWS: &[Row] = &[
+];
+const SCAFFOLD_785_ROWS: &[Row] = &[
+];
+const SCAFFOLD_786_ROWS: &[Row] = &[
+];
+const SCAFFOLD_787_ROWS: &[Row] = &[
+];
+const SCAFFOLD_788_ROWS: &[Row] = &[
+];
+const SCAFFOLD_789_ROWS: &[Row] = &[
+];
+const SCAFFOLD_790_ROWS: &[Row] = &[
+];
+const SCAFFOLD_791_ROWS: &[Row] = &[
+];
+const SCAFFOLD_792_ROWS: &[Row] = &[
+];
+const SCAFFOLD_793_ROWS: &[Row] = &[
+];
+const SCAFFOLD_794_ROWS: &[Row] = &[
+];
+const SCAFFOLD_795_ROWS: &[Row] = &[
+];
+const SCAFFOLD_796_ROWS: &[Row] = &[
+];
+const SCAFFOLD_797_ROWS: &[Row] = &[
+];
+const SCAFFOLD_798_ROWS: &[Row] = &[
+];
 const SCAFFOLD_799_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_800_ROWS: &[Row] = &[
@@ -9603,7 +9021,6 @@ const SCAFFOLD_800_ROWS: &[Row] = &[
 const SCAFFOLD_801_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_802_ROWS: &[Row] = &[
-    ("get_input_real_name", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_803_ROWS: &[Row] = &[
 ];
@@ -9616,6 +9033,7 @@ const SCAFFOLD_806_ROWS: &[Row] = &[
 const SCAFFOLD_807_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_808_ROWS: &[Row] = &[
+    ("get_port_type", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_809_ROWS: &[Row] = &[
 ];
@@ -9658,7 +9076,6 @@ const SCAFFOLD_827_ROWS: &[Row] = &[
 const SCAFFOLD_828_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_829_ROWS: &[Row] = &[
-    ("get_port_type", &[], VariantType::Nil, nil_stub),
 ];
 const SCAFFOLD_830_ROWS: &[Row] = &[
 ];
@@ -9721,48 +9138,6 @@ const SCAFFOLD_858_ROWS: &[Row] = &[
 const SCAFFOLD_859_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_860_ROWS: &[Row] = &[
-];
-const SCAFFOLD_861_ROWS: &[Row] = &[
-];
-const SCAFFOLD_862_ROWS: &[Row] = &[
-];
-const SCAFFOLD_863_ROWS: &[Row] = &[
-];
-const SCAFFOLD_864_ROWS: &[Row] = &[
-];
-const SCAFFOLD_865_ROWS: &[Row] = &[
-];
-const SCAFFOLD_866_ROWS: &[Row] = &[
-];
-const SCAFFOLD_867_ROWS: &[Row] = &[
-];
-const SCAFFOLD_868_ROWS: &[Row] = &[
-];
-const SCAFFOLD_869_ROWS: &[Row] = &[
-];
-const SCAFFOLD_870_ROWS: &[Row] = &[
-];
-const SCAFFOLD_871_ROWS: &[Row] = &[
-];
-const SCAFFOLD_872_ROWS: &[Row] = &[
-];
-const SCAFFOLD_873_ROWS: &[Row] = &[
-];
-const SCAFFOLD_874_ROWS: &[Row] = &[
-];
-const SCAFFOLD_875_ROWS: &[Row] = &[
-];
-const SCAFFOLD_876_ROWS: &[Row] = &[
-];
-const SCAFFOLD_877_ROWS: &[Row] = &[
-];
-const SCAFFOLD_878_ROWS: &[Row] = &[
-];
-const SCAFFOLD_879_ROWS: &[Row] = &[
-];
-const SCAFFOLD_880_ROWS: &[Row] = &[
-];
-const SCAFFOLD_881_ROWS: &[Row] = &[
     ("allocate", &[], VariantType::Nil, nil_stub),
     ("get_bounds", &[], VariantType::Nil, nil_stub),
     ("get_data_cells", &[], VariantType::Nil, nil_stub),
@@ -9771,10 +9146,10 @@ const SCAFFOLD_881_ROWS: &[Row] = &[
     ("get_octree_size", &[], VariantType::Nil, nil_stub),
     ("get_to_cell_xform", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_882_ROWS: &[Row] = &[
+const SCAFFOLD_861_ROWS: &[Row] = &[
     ("get_ref", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_883_ROWS: &[Row] = &[
+const SCAFFOLD_862_ROWS: &[Row] = &[
     ("close", &[], VariantType::Nil, nil_stub),
     ("get_buffered_amount", &[], VariantType::Nil, nil_stub),
     ("get_id", &[], VariantType::Nil, nil_stub),
@@ -9788,7 +9163,7 @@ const SCAFFOLD_883_ROWS: &[Row] = &[
     ("poll", &[], VariantType::Nil, nil_stub),
     ("was_string_packet", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_884_ROWS: &[Row] = &[
+const SCAFFOLD_863_ROWS: &[Row] = &[
     ("_close", &[], VariantType::Nil, nil_stub),
     ("_get_available_packet_count", &[], VariantType::Nil, nil_stub),
     ("_get_buffered_amount", &[], VariantType::Nil, nil_stub),
@@ -9808,7 +9183,7 @@ const SCAFFOLD_884_ROWS: &[Row] = &[
     ("_set_write_mode", &[], VariantType::Nil, nil_stub),
     ("_was_string_packet", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_885_ROWS: &[Row] = &[
+const SCAFFOLD_864_ROWS: &[Row] = &[
     ("add_peer", &[], VariantType::Nil, nil_stub),
     ("create_client", &[], VariantType::Nil, nil_stub),
     ("create_mesh", &[], VariantType::Nil, nil_stub),
@@ -9818,7 +9193,7 @@ const SCAFFOLD_885_ROWS: &[Row] = &[
     ("has_peer", &[], VariantType::Nil, nil_stub),
     ("remove_peer", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_886_ROWS: &[Row] = &[
+const SCAFFOLD_865_ROWS: &[Row] = &[
     ("add_ice_candidate", &[], VariantType::Nil, nil_stub),
     ("close", &[], VariantType::Nil, nil_stub),
     ("create_data_channel", &[], VariantType::Nil, nil_stub),
@@ -9832,7 +9207,7 @@ const SCAFFOLD_886_ROWS: &[Row] = &[
     ("set_local_description", &[], VariantType::Nil, nil_stub),
     ("set_remote_description", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_887_ROWS: &[Row] = &[
+const SCAFFOLD_866_ROWS: &[Row] = &[
     ("_add_ice_candidate", &[], VariantType::Nil, nil_stub),
     ("_close", &[], VariantType::Nil, nil_stub),
     ("_create_data_channel", &[], VariantType::Nil, nil_stub),
@@ -9845,14 +9220,14 @@ const SCAFFOLD_887_ROWS: &[Row] = &[
     ("_set_local_description", &[], VariantType::Nil, nil_stub),
     ("_set_remote_description", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_888_ROWS: &[Row] = &[
+const SCAFFOLD_867_ROWS: &[Row] = &[
     ("create_client", &[], VariantType::Nil, nil_stub),
     ("create_server", &[], VariantType::Nil, nil_stub),
     ("get_peer", &[], VariantType::Nil, nil_stub),
     ("get_peer_address", &[], VariantType::Nil, nil_stub),
     ("get_peer_port", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_889_ROWS: &[Row] = &[
+const SCAFFOLD_868_ROWS: &[Row] = &[
     ("accept_stream", &[], VariantType::Nil, nil_stub),
     ("close", &[], VariantType::Nil, nil_stub),
     ("connect_to_url", &[], VariantType::Nil, nil_stub),
@@ -9870,7 +9245,7 @@ const SCAFFOLD_889_ROWS: &[Row] = &[
     ("set_no_delay", &[], VariantType::Nil, nil_stub),
     ("was_string_packet", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_890_ROWS: &[Row] = &[
+const SCAFFOLD_869_ROWS: &[Row] = &[
     ("get_available_display_refresh_rates", &[], VariantType::Nil, nil_stub),
     ("get_display_refresh_rate", &[], VariantType::Nil, nil_stub),
     ("get_input_source_target_ray_mode", &[], VariantType::Nil, nil_stub),
@@ -9879,50 +9254,50 @@ const SCAFFOLD_890_ROWS: &[Row] = &[
     ("is_session_supported", &[], VariantType::Nil, nil_stub),
     ("set_display_refresh_rate", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_891_ROWS: &[Row] = &[
+const SCAFFOLD_870_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_892_ROWS: &[Row] = &[
+const SCAFFOLD_871_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_893_ROWS: &[Row] = &[
+const SCAFFOLD_872_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_894_ROWS: &[Row] = &[
+const SCAFFOLD_873_ROWS: &[Row] = &[
     ("load", &[], VariantType::Nil, nil_stub),
     ("load_from_string", &[], VariantType::Nil, nil_stub),
     ("save", &[], VariantType::Nil, nil_stub),
     ("save_to_string", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_895_ROWS: &[Row] = &[
+const SCAFFOLD_874_ROWS: &[Row] = &[
     ("get_plane", &[], VariantType::Nil, nil_stub),
     ("get_size", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_896_ROWS: &[Row] = &[
+const SCAFFOLD_875_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_897_ROWS: &[Row] = &[
+const SCAFFOLD_876_ROWS: &[Row] = &[
     ("get_joint_flags", &[], VariantType::Nil, nil_stub),
     ("get_joint_transform", &[], VariantType::Nil, nil_stub),
     ("set_joint_flags", &[], VariantType::Nil, nil_stub),
     ("set_joint_transform", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_898_ROWS: &[Row] = &[
+const SCAFFOLD_877_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_899_ROWS: &[Row] = &[
+const SCAFFOLD_878_ROWS: &[Row] = &[
     ("get_float", &[], VariantType::Nil, nil_stub),
     ("get_input", &[], VariantType::Nil, nil_stub),
     ("get_tracker_hand", &[], VariantType::Nil, nil_stub),
     ("get_vector2", &[], VariantType::Nil, nil_stub),
     ("is_button_pressed", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_900_ROWS: &[Row] = &[
+const SCAFFOLD_879_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_901_ROWS: &[Row] = &[
+const SCAFFOLD_880_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_902_ROWS: &[Row] = &[
+const SCAFFOLD_881_ROWS: &[Row] = &[
     ("get_blend_shape", &[], VariantType::Nil, nil_stub),
     ("set_blend_shape", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_903_ROWS: &[Row] = &[
+const SCAFFOLD_882_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_904_ROWS: &[Row] = &[
+const SCAFFOLD_883_ROWS: &[Row] = &[
     ("get_hand_joint_angular_velocity", &[], VariantType::Nil, nil_stub),
     ("get_hand_joint_flags", &[], VariantType::Nil, nil_stub),
     ("get_hand_joint_linear_velocity", &[], VariantType::Nil, nil_stub),
@@ -9934,7 +9309,7 @@ const SCAFFOLD_904_ROWS: &[Row] = &[
     ("set_hand_joint_radius", &[], VariantType::Nil, nil_stub),
     ("set_hand_joint_transform", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_905_ROWS: &[Row] = &[
+const SCAFFOLD_884_ROWS: &[Row] = &[
     ("get_camera_feed_id", &[], VariantType::Nil, nil_stub),
     ("get_camera_offsets", &[], VariantType::Nil, nil_stub),
     ("get_camera_projections", &[], VariantType::Nil, nil_stub),
@@ -9960,7 +9335,7 @@ const SCAFFOLD_905_ROWS: &[Row] = &[
     ("trigger_haptic_pulse", &[], VariantType::Nil, nil_stub),
     ("uninitialize", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_906_ROWS: &[Row] = &[
+const SCAFFOLD_885_ROWS: &[Row] = &[
     ("_end_frame", &[], VariantType::Nil, nil_stub),
     ("_get_anchor_detection_is_enabled", &[], VariantType::Nil, nil_stub),
     ("_get_camera_feed_id", &[], VariantType::Nil, nil_stub),
@@ -10001,18 +9376,18 @@ const SCAFFOLD_906_ROWS: &[Row] = &[
     ("get_render_target_texture", &[], VariantType::Nil, nil_stub),
     ("get_velocity_texture", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_907_ROWS: &[Row] = &[
+const SCAFFOLD_886_ROWS: &[Row] = &[
     ("get_has_tracking_data", &[], VariantType::Nil, nil_stub),
     ("get_is_active", &[], VariantType::Nil, nil_stub),
     ("get_pose", &[], VariantType::Nil, nil_stub),
     ("trigger_haptic_pulse", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_908_ROWS: &[Row] = &[
+const SCAFFOLD_887_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_909_ROWS: &[Row] = &[
+const SCAFFOLD_888_ROWS: &[Row] = &[
     ("get_adjusted_transform", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_910_ROWS: &[Row] = &[
+const SCAFFOLD_889_ROWS: &[Row] = &[
     ("get_input", &[], VariantType::Nil, nil_stub),
     ("get_pose", &[], VariantType::Nil, nil_stub),
     ("has_pose", &[], VariantType::Nil, nil_stub),
@@ -10020,7 +9395,7 @@ const SCAFFOLD_910_ROWS: &[Row] = &[
     ("set_input", &[], VariantType::Nil, nil_stub),
     ("set_pose", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_911_ROWS: &[Row] = &[
+const SCAFFOLD_890_ROWS: &[Row] = &[
     ("add_interface", &[], VariantType::Nil, nil_stub),
     ("add_tracker", &[], VariantType::Nil, nil_stub),
     ("center_on_hmd", &[], VariantType::Nil, nil_stub),
@@ -10038,12 +9413,12 @@ const SCAFFOLD_911_ROWS: &[Row] = &[
     ("remove_interface", &[], VariantType::Nil, nil_stub),
     ("remove_tracker", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_912_ROWS: &[Row] = &[
+const SCAFFOLD_891_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_913_ROWS: &[Row] = &[
+const SCAFFOLD_892_ROWS: &[Row] = &[
     ("make_vrs_texture", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_914_ROWS: &[Row] = &[
+const SCAFFOLD_893_ROWS: &[Row] = &[
     ("add_directory", &[], VariantType::Nil, nil_stub),
     ("close", &[], VariantType::Nil, nil_stub),
     ("close_file", &[], VariantType::Nil, nil_stub),
@@ -10051,7 +9426,7 @@ const SCAFFOLD_914_ROWS: &[Row] = &[
     ("start_file", &[], VariantType::Nil, nil_stub),
     ("write_file", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_915_ROWS: &[Row] = &[
+const SCAFFOLD_894_ROWS: &[Row] = &[
     ("close", &[], VariantType::Nil, nil_stub),
     ("file_exists", &[], VariantType::Nil, nil_stub),
     ("get_compression_level", &[], VariantType::Nil, nil_stub),
@@ -10059,11 +9434,11 @@ const SCAFFOLD_915_ROWS: &[Row] = &[
     ("open", &[], VariantType::Nil, nil_stub),
     ("read_file", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_916_ROWS: &[Row] = &[
+const SCAFFOLD_895_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_917_ROWS: &[Row] = &[
+const SCAFFOLD_896_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_918_ROWS: &[Row] = &[
+const SCAFFOLD_897_ROWS: &[Row] = &[
 ];
 
 pub(crate) fn register_all() {
@@ -10107,883 +9482,862 @@ pub(crate) fn register_all() {
     reg("AnimationRootNode", "Object", SCAFFOLD_37_ROWS);
     reg("AnimationTree", "Object", SCAFFOLD_38_ROWS);
     reg("AreaLight3D", "Object", SCAFFOLD_39_ROWS);
-    reg("Array", "Object", SCAFFOLD_40_ROWS);
-    reg("ArrayOccluder3D", "Object", SCAFFOLD_41_ROWS);
-    reg("AspectRatioContainer", "Object", SCAFFOLD_42_ROWS);
-    reg("AtlasTexture", "Object", SCAFFOLD_43_ROWS);
-    reg("AudioEffectAmplify", "Object", SCAFFOLD_44_ROWS);
-    reg("AudioEffectBandLimitFilter", "Object", SCAFFOLD_45_ROWS);
-    reg("AudioEffectBandPassFilter", "Object", SCAFFOLD_46_ROWS);
-    reg("AudioEffectCapture", "Object", SCAFFOLD_47_ROWS);
-    reg("AudioEffectChorus", "Object", SCAFFOLD_48_ROWS);
-    reg("AudioEffectCompressor", "Object", SCAFFOLD_49_ROWS);
-    reg("AudioEffectDelay", "Object", SCAFFOLD_50_ROWS);
-    reg("AudioEffectDistortion", "Object", SCAFFOLD_51_ROWS);
-    reg("AudioEffectEQ", "Object", SCAFFOLD_52_ROWS);
-    reg("AudioEffectEQ10", "Object", SCAFFOLD_53_ROWS);
-    reg("AudioEffectEQ21", "Object", SCAFFOLD_54_ROWS);
-    reg("AudioEffectEQ6", "Object", SCAFFOLD_55_ROWS);
-    reg("AudioEffectFilter", "Object", SCAFFOLD_56_ROWS);
-    reg("AudioEffectHardLimiter", "Object", SCAFFOLD_57_ROWS);
-    reg("AudioEffectHighPassFilter", "Object", SCAFFOLD_58_ROWS);
-    reg("AudioEffectHighShelfFilter", "Object", SCAFFOLD_59_ROWS);
-    reg("AudioEffectInstance", "Object", SCAFFOLD_60_ROWS);
-    reg("AudioEffectLimiter", "Object", SCAFFOLD_61_ROWS);
-    reg("AudioEffectLowPassFilter", "Object", SCAFFOLD_62_ROWS);
-    reg("AudioEffectLowShelfFilter", "Object", SCAFFOLD_63_ROWS);
-    reg("AudioEffectNotchFilter", "Object", SCAFFOLD_64_ROWS);
-    reg("AudioEffectPanner", "Object", SCAFFOLD_65_ROWS);
-    reg("AudioEffectPhaser", "Object", SCAFFOLD_66_ROWS);
-    reg("AudioEffectPitchShift", "Object", SCAFFOLD_67_ROWS);
-    reg("AudioEffectRecord", "Object", SCAFFOLD_68_ROWS);
-    reg("AudioEffectReverb", "Object", SCAFFOLD_69_ROWS);
-    reg("AudioEffectSpectrumAnalyzer", "Object", SCAFFOLD_70_ROWS);
-    reg("AudioEffectSpectrumAnalyzerInstance", "Object", SCAFFOLD_71_ROWS);
-    reg("AudioEffectStereoEnhance", "Object", SCAFFOLD_72_ROWS);
-    reg("AudioSample", "Object", SCAFFOLD_73_ROWS);
-    reg("AudioSamplePlayback", "Object", SCAFFOLD_74_ROWS);
-    reg("AudioStreamGenerator", "Object", SCAFFOLD_75_ROWS);
-    reg("AudioStreamGeneratorPlayback", "Object", SCAFFOLD_76_ROWS);
-    reg("AudioStreamInteractive", "Object", SCAFFOLD_77_ROWS);
-    reg("AudioStreamMP3", "Object", SCAFFOLD_78_ROWS);
-    reg("AudioStreamMicrophone", "Object", SCAFFOLD_79_ROWS);
-    reg("AudioStreamOggVorbis", "Object", SCAFFOLD_80_ROWS);
-    reg("AudioStreamPlaybackInteractive", "Object", SCAFFOLD_81_ROWS);
-    reg("AudioStreamPlaybackOggVorbis", "Object", SCAFFOLD_82_ROWS);
-    reg("AudioStreamPlaybackPlaylist", "Object", SCAFFOLD_83_ROWS);
-    reg("AudioStreamPlaybackSynchronized", "Object", SCAFFOLD_84_ROWS);
-    reg("AudioStreamPlaylist", "Object", SCAFFOLD_85_ROWS);
-    reg("AudioStreamPolyphonic", "Object", SCAFFOLD_86_ROWS);
-    reg("AudioStreamSynchronized", "Object", SCAFFOLD_87_ROWS);
-    reg("AwaitTweener", "Object", SCAFFOLD_88_ROWS);
-    reg("BackBufferCopy", "Object", SCAFFOLD_89_ROWS);
-    reg("BaseButton", "Object", SCAFFOLD_90_ROWS);
-    reg("BaseMaterial3D", "Object", SCAFFOLD_91_ROWS);
-    reg("Basis", "Object", SCAFFOLD_92_ROWS);
-    reg("BitMap", "Object", SCAFFOLD_93_ROWS);
-    reg("BlitMaterial", "Object", SCAFFOLD_94_ROWS);
-    reg("Bone2D", "Object", SCAFFOLD_95_ROWS);
-    reg("BoneAttachment3D", "Object", SCAFFOLD_96_ROWS);
-    reg("BoneConstraint3D", "Object", SCAFFOLD_97_ROWS);
-    reg("BoneMap", "Object", SCAFFOLD_98_ROWS);
-    reg("BoneSpaceAdjuster3D", "Object", SCAFFOLD_99_ROWS);
-    reg("BoneTwistDisperser3D", "Object", SCAFFOLD_100_ROWS);
-    reg("BoxOccluder3D", "Object", SCAFFOLD_101_ROWS);
-    reg("BoxShape3D", "Object", SCAFFOLD_102_ROWS);
-    reg("Button", "Object", SCAFFOLD_103_ROWS);
-    reg("ButtonGroup", "Object", SCAFFOLD_104_ROWS);
-    reg("CCDIK3D", "Object", SCAFFOLD_105_ROWS);
-    reg("CPUParticles2D", "Object", SCAFFOLD_106_ROWS);
-    reg("CSGBox3D", "Object", SCAFFOLD_107_ROWS);
-    reg("CSGCombiner3D", "Object", SCAFFOLD_108_ROWS);
-    reg("CSGCylinder3D", "Object", SCAFFOLD_109_ROWS);
-    reg("CSGMesh3D", "Object", SCAFFOLD_110_ROWS);
-    reg("CSGPolygon3D", "Object", SCAFFOLD_111_ROWS);
-    reg("CSGPrimitive3D", "Object", SCAFFOLD_112_ROWS);
-    reg("CSGShape3D", "Object", SCAFFOLD_113_ROWS);
-    reg("CSGSphere3D", "Object", SCAFFOLD_114_ROWS);
-    reg("CSGTorus3D", "Object", SCAFFOLD_115_ROWS);
-    reg("CSharpScript", "Object", SCAFFOLD_116_ROWS);
-    reg("Callable", "Object", SCAFFOLD_117_ROWS);
-    reg("CameraAttributes", "Object", SCAFFOLD_118_ROWS);
-    reg("CameraAttributesPhysical", "Object", SCAFFOLD_119_ROWS);
-    reg("CameraAttributesPractical", "Object", SCAFFOLD_120_ROWS);
-    reg("CameraFeed", "Object", SCAFFOLD_121_ROWS);
-    reg("CameraServer", "Object", SCAFFOLD_122_ROWS);
-    reg("CameraTexture", "Object", SCAFFOLD_123_ROWS);
-    reg("CanvasGroup", "Object", SCAFFOLD_124_ROWS);
-    reg("CanvasItemMaterial", "Object", SCAFFOLD_125_ROWS);
-    reg("CanvasTexture", "Object", SCAFFOLD_126_ROWS);
-    reg("CapsuleShape3D", "Object", SCAFFOLD_127_ROWS);
-    reg("ChainIK3D", "Object", SCAFFOLD_128_ROWS);
-    reg("CharFXTransform", "Object", SCAFFOLD_129_ROWS);
-    reg("CheckBox", "Object", SCAFFOLD_130_ROWS);
-    reg("CheckButton", "Object", SCAFFOLD_131_ROWS);
-    reg("CodeEdit", "Object", SCAFFOLD_132_ROWS);
-    reg("CodeHighlighter", "Object", SCAFFOLD_133_ROWS);
-    reg("CollisionPolygon3D", "Object", SCAFFOLD_134_ROWS);
-    reg("Color", "Object", SCAFFOLD_135_ROWS);
-    reg("ColorPicker", "Object", SCAFFOLD_136_ROWS);
-    reg("ColorPickerButton", "Object", SCAFFOLD_137_ROWS);
-    reg("CompositorEffect", "Object", SCAFFOLD_138_ROWS);
-    reg("CompressedCubemap", "Object", SCAFFOLD_139_ROWS);
-    reg("CompressedCubemapArray", "Object", SCAFFOLD_140_ROWS);
-    reg("CompressedTexture2D", "Object", SCAFFOLD_141_ROWS);
-    reg("CompressedTexture2DArray", "Object", SCAFFOLD_142_ROWS);
-    reg("CompressedTexture3D", "Object", SCAFFOLD_143_ROWS);
-    reg("CompressedTextureLayered", "Object", SCAFFOLD_144_ROWS);
-    reg("ConcavePolygonShape3D", "Object", SCAFFOLD_145_ROWS);
-    reg("ConfirmationDialog", "Object", SCAFFOLD_146_ROWS);
-    reg("ConvertTransformModifier3D", "Object", SCAFFOLD_147_ROWS);
-    reg("ConvexPolygonShape3D", "Object", SCAFFOLD_148_ROWS);
-    reg("CopyTransformModifier3D", "Object", SCAFFOLD_149_ROWS);
-    reg("CryptoKey", "Object", SCAFFOLD_150_ROWS);
-    reg("Cubemap", "Object", SCAFFOLD_151_ROWS);
-    reg("CubemapArray", "Object", SCAFFOLD_152_ROWS);
-    reg("Curve2D", "Object", SCAFFOLD_153_ROWS);
-    reg("CurveTexture", "Object", SCAFFOLD_154_ROWS);
-    reg("CurveXYZTexture", "Object", SCAFFOLD_155_ROWS);
-    reg("CylinderShape3D", "Object", SCAFFOLD_156_ROWS);
-    reg("DPITexture", "Object", SCAFFOLD_157_ROWS);
-    reg("DTLSServer", "Object", SCAFFOLD_158_ROWS);
-    reg("DampedSpringJoint2D", "Object", SCAFFOLD_159_ROWS);
-    reg("Dictionary", "Object", SCAFFOLD_160_ROWS);
-    reg("DirectionalLight2D", "Object", SCAFFOLD_161_ROWS);
-    reg("DisplayServer", "Object", SCAFFOLD_162_ROWS);
-    reg("DrawableTexture2D", "Object", SCAFFOLD_163_ROWS);
-    reg("ENetConnection", "Object", SCAFFOLD_164_ROWS);
-    reg("ENetMultiplayerPeer", "Object", SCAFFOLD_165_ROWS);
-    reg("ENetPacketPeer", "Object", SCAFFOLD_166_ROWS);
-    reg("EditorCommandPalette", "Object", SCAFFOLD_167_ROWS);
-    reg("EditorContextMenuPlugin", "Object", SCAFFOLD_168_ROWS);
-    reg("EditorDebuggerPlugin", "Object", SCAFFOLD_169_ROWS);
-    reg("EditorDebuggerSession", "Object", SCAFFOLD_170_ROWS);
-    reg("EditorDock", "Object", SCAFFOLD_171_ROWS);
-    reg("EditorExportPlatform", "Object", SCAFFOLD_172_ROWS);
-    reg("EditorExportPlatformAndroid", "Object", SCAFFOLD_173_ROWS);
-    reg("EditorExportPlatformAppleEmbedded", "Object", SCAFFOLD_174_ROWS);
-    reg("EditorExportPlatformExtension", "Object", SCAFFOLD_175_ROWS);
-    reg("EditorExportPlatformIOS", "Object", SCAFFOLD_176_ROWS);
-    reg("EditorExportPlatformLinuxBSD", "Object", SCAFFOLD_177_ROWS);
-    reg("EditorExportPlatformMacOS", "Object", SCAFFOLD_178_ROWS);
-    reg("EditorExportPlatformPC", "Object", SCAFFOLD_179_ROWS);
-    reg("EditorExportPlatformVisionOS", "Object", SCAFFOLD_180_ROWS);
-    reg("EditorExportPlatformWeb", "Object", SCAFFOLD_181_ROWS);
-    reg("EditorExportPlatformWindows", "Object", SCAFFOLD_182_ROWS);
-    reg("EditorExportPlugin", "Object", SCAFFOLD_183_ROWS);
-    reg("EditorExportPreset", "Object", SCAFFOLD_184_ROWS);
-    reg("EditorFeatureProfile", "Object", SCAFFOLD_185_ROWS);
-    reg("EditorFileDialog", "Object", SCAFFOLD_186_ROWS);
-    reg("EditorFileSystem", "Object", SCAFFOLD_187_ROWS);
-    reg("EditorFileSystemDirectory", "Object", SCAFFOLD_188_ROWS);
-    reg("EditorFileSystemImportFormatSupportQuery", "Object", SCAFFOLD_189_ROWS);
-    reg("EditorImportPlugin", "Object", SCAFFOLD_190_ROWS);
-    reg("EditorInspector", "Object", SCAFFOLD_191_ROWS);
-    reg("EditorInspectorPlugin", "Object", SCAFFOLD_192_ROWS);
-    reg("EditorInterface", "Object", SCAFFOLD_193_ROWS);
-    reg("EditorNode3DGizmo", "Object", SCAFFOLD_194_ROWS);
-    reg("EditorNode3DGizmoPlugin", "Object", SCAFFOLD_195_ROWS);
-    reg("EditorPaths", "Object", SCAFFOLD_196_ROWS);
-    reg("EditorPlugin", "Object", SCAFFOLD_197_ROWS);
-    reg("EditorProperty", "Object", SCAFFOLD_198_ROWS);
-    reg("EditorResourceConversionPlugin", "Object", SCAFFOLD_199_ROWS);
-    reg("EditorResourcePicker", "Object", SCAFFOLD_200_ROWS);
-    reg("EditorResourcePreview", "Object", SCAFFOLD_201_ROWS);
-    reg("EditorResourcePreviewGenerator", "Object", SCAFFOLD_202_ROWS);
-    reg("EditorResourceTooltipPlugin", "Object", SCAFFOLD_203_ROWS);
-    reg("EditorSceneFormatImporter", "Object", SCAFFOLD_204_ROWS);
-    reg("EditorSceneFormatImporterBlend", "Object", SCAFFOLD_205_ROWS);
-    reg("EditorSceneFormatImporterFBX2GLTF", "Object", SCAFFOLD_206_ROWS);
-    reg("EditorSceneFormatImporterGLTF", "Object", SCAFFOLD_207_ROWS);
-    reg("EditorSceneFormatImporterUFBX", "Object", SCAFFOLD_208_ROWS);
-    reg("EditorScenePostImport", "Object", SCAFFOLD_209_ROWS);
-    reg("EditorScenePostImportPlugin", "Object", SCAFFOLD_210_ROWS);
-    reg("EditorScript", "Object", SCAFFOLD_211_ROWS);
-    reg("EditorScriptPicker", "Object", SCAFFOLD_212_ROWS);
-    reg("EditorSelection", "Object", SCAFFOLD_213_ROWS);
-    reg("EditorSettings", "Object", SCAFFOLD_214_ROWS);
-    reg("EditorSpinSlider", "Object", SCAFFOLD_215_ROWS);
-    reg("EditorSyntaxHighlighter", "Object", SCAFFOLD_216_ROWS);
-    reg("EditorToaster", "Object", SCAFFOLD_217_ROWS);
-    reg("EditorTranslationParserPlugin", "Object", SCAFFOLD_218_ROWS);
-    reg("EditorUndoRedoManager", "Object", SCAFFOLD_219_ROWS);
-    reg("EditorVCSInterface", "Object", SCAFFOLD_220_ROWS);
-    reg("EngineDebugger", "Object", SCAFFOLD_221_ROWS);
-    reg("EngineProfiler", "Object", SCAFFOLD_222_ROWS);
-    reg("ExternalTexture", "Object", SCAFFOLD_223_ROWS);
-    reg("FABRIK3D", "Object", SCAFFOLD_224_ROWS);
-    reg("FBXDocument", "Object", SCAFFOLD_225_ROWS);
-    reg("FBXState", "Object", SCAFFOLD_226_ROWS);
-    reg("FastNoiseLite", "Object", SCAFFOLD_227_ROWS);
-    reg("FileDialog", "Object", SCAFFOLD_228_ROWS);
-    reg("FileSystemDock", "Object", SCAFFOLD_229_ROWS);
-    reg("FlowContainer", "Object", SCAFFOLD_230_ROWS);
-    reg("FogMaterial", "Object", SCAFFOLD_231_ROWS);
-    reg("FoldableContainer", "Object", SCAFFOLD_232_ROWS);
-    reg("FoldableGroup", "Object", SCAFFOLD_233_ROWS);
-    reg("Font", "Object", SCAFFOLD_234_ROWS);
-    reg("FontFile", "Object", SCAFFOLD_235_ROWS);
-    reg("FontVariation", "Object", SCAFFOLD_236_ROWS);
-    reg("FuzzySearch", "Object", SCAFFOLD_237_ROWS);
-    reg("FuzzySearchMatch", "Object", SCAFFOLD_238_ROWS);
-    reg("GDExtension", "Object", SCAFFOLD_239_ROWS);
-    reg("GDExtensionManager", "Object", SCAFFOLD_240_ROWS);
-    reg("GDScriptLanguageProtocol", "Object", SCAFFOLD_241_ROWS);
-    reg("GDScriptSyntaxHighlighter", "Object", SCAFFOLD_242_ROWS);
-    reg("GDScriptTextDocument", "Object", SCAFFOLD_243_ROWS);
-    reg("GDScriptWorkspace", "Object", SCAFFOLD_244_ROWS);
-    reg("GLTFAccessor", "Object", SCAFFOLD_245_ROWS);
-    reg("GLTFAnimation", "Object", SCAFFOLD_246_ROWS);
-    reg("GLTFBufferView", "Object", SCAFFOLD_247_ROWS);
-    reg("GLTFCamera", "Object", SCAFFOLD_248_ROWS);
-    reg("GLTFDocument", "Object", SCAFFOLD_249_ROWS);
-    reg("GLTFDocumentExtension", "Object", SCAFFOLD_250_ROWS);
-    reg("GLTFDocumentExtensionConvertImporterMesh", "Object", SCAFFOLD_251_ROWS);
-    reg("GLTFLight", "Object", SCAFFOLD_252_ROWS);
-    reg("GLTFMesh", "Object", SCAFFOLD_253_ROWS);
-    reg("GLTFNode", "Object", SCAFFOLD_254_ROWS);
-    reg("GLTFObjectModelProperty", "Object", SCAFFOLD_255_ROWS);
-    reg("GLTFPhysicsBody", "Object", SCAFFOLD_256_ROWS);
-    reg("GLTFPhysicsShape", "Object", SCAFFOLD_257_ROWS);
-    reg("GLTFSkeleton", "Object", SCAFFOLD_258_ROWS);
-    reg("GLTFSkin", "Object", SCAFFOLD_259_ROWS);
-    reg("GLTFSpecGloss", "Object", SCAFFOLD_260_ROWS);
-    reg("GLTFState", "Object", SCAFFOLD_261_ROWS);
-    reg("GLTFTexture", "Object", SCAFFOLD_262_ROWS);
-    reg("GLTFTextureSampler", "Object", SCAFFOLD_263_ROWS);
-    reg("GPUParticles2D", "Object", SCAFFOLD_264_ROWS);
-    reg("GPUParticlesAttractor3D", "Object", SCAFFOLD_265_ROWS);
-    reg("GPUParticlesAttractorBox3D", "Object", SCAFFOLD_266_ROWS);
-    reg("GPUParticlesAttractorSphere3D", "Object", SCAFFOLD_267_ROWS);
-    reg("GPUParticlesAttractorVectorField3D", "Object", SCAFFOLD_268_ROWS);
-    reg("GPUParticlesCollision3D", "Object", SCAFFOLD_269_ROWS);
-    reg("GPUParticlesCollisionBox3D", "Object", SCAFFOLD_270_ROWS);
-    reg("GPUParticlesCollisionHeightField3D", "Object", SCAFFOLD_271_ROWS);
-    reg("GPUParticlesCollisionSDF3D", "Object", SCAFFOLD_272_ROWS);
-    reg("GPUParticlesCollisionSphere3D", "Object", SCAFFOLD_273_ROWS);
-    reg("GodotInstance", "Object", SCAFFOLD_274_ROWS);
-    reg("GradientTexture1D", "Object", SCAFFOLD_275_ROWS);
-    reg("GradientTexture2D", "Object", SCAFFOLD_276_ROWS);
-    reg("GraphEdit", "Object", SCAFFOLD_277_ROWS);
-    reg("GraphElement", "Object", SCAFFOLD_278_ROWS);
-    reg("GraphFrame", "Object", SCAFFOLD_279_ROWS);
-    reg("GraphNode", "Object", SCAFFOLD_280_ROWS);
-    reg("GridContainer", "Object", SCAFFOLD_281_ROWS);
-    reg("GridMapEditorPlugin", "Object", SCAFFOLD_282_ROWS);
-    reg("GrooveJoint2D", "Object", SCAFFOLD_283_ROWS);
-    reg("HBoxContainer", "Object", SCAFFOLD_284_ROWS);
-    reg("HFlowContainer", "Object", SCAFFOLD_285_ROWS);
-    reg("HMACContext", "Object", SCAFFOLD_286_ROWS);
-    reg("HScrollBar", "Object", SCAFFOLD_287_ROWS);
-    reg("HSeparator", "Object", SCAFFOLD_288_ROWS);
-    reg("HSlider", "Object", SCAFFOLD_289_ROWS);
-    reg("HSplitContainer", "Object", SCAFFOLD_290_ROWS);
-    reg("HTTPClient", "Object", SCAFFOLD_291_ROWS);
-    reg("HTTPRequest", "Object", SCAFFOLD_292_ROWS);
-    reg("HeightMapShape3D", "Object", SCAFFOLD_293_ROWS);
-    reg("IKModifier3D", "Object", SCAFFOLD_294_ROWS);
-    reg("IP", "Object", SCAFFOLD_295_ROWS);
-    reg("ImageFormatLoader", "Object", SCAFFOLD_296_ROWS);
-    reg("ImageFormatLoaderExtension", "Object", SCAFFOLD_297_ROWS);
-    reg("ImageTexture3D", "Object", SCAFFOLD_298_ROWS);
-    reg("ImageTextureLayered", "Object", SCAFFOLD_299_ROWS);
-    reg("ImporterMesh", "Object", SCAFFOLD_300_ROWS);
-    reg("ImporterMeshInstance3D", "Object", SCAFFOLD_301_ROWS);
-    reg("Input", "Object", SCAFFOLD_302_ROWS);
-    reg("InputEvent", "Object", SCAFFOLD_303_ROWS);
-    reg("InputEventAction", "Object", SCAFFOLD_304_ROWS);
-    reg("InputEventFromWindow", "Object", SCAFFOLD_305_ROWS);
-    reg("InputEventGesture", "Object", SCAFFOLD_306_ROWS);
-    reg("InputEventJoypadButton", "Object", SCAFFOLD_307_ROWS);
-    reg("InputEventJoypadMotion", "Object", SCAFFOLD_308_ROWS);
-    reg("InputEventKey", "Object", SCAFFOLD_309_ROWS);
-    reg("InputEventMIDI", "Object", SCAFFOLD_310_ROWS);
-    reg("InputEventMagnifyGesture", "Object", SCAFFOLD_311_ROWS);
-    reg("InputEventMouse", "Object", SCAFFOLD_312_ROWS);
-    reg("InputEventMouseButton", "Object", SCAFFOLD_313_ROWS);
-    reg("InputEventMouseMotion", "Object", SCAFFOLD_314_ROWS);
-    reg("InputEventPanGesture", "Object", SCAFFOLD_315_ROWS);
-    reg("InputEventScreenDrag", "Object", SCAFFOLD_316_ROWS);
-    reg("InputEventScreenTouch", "Object", SCAFFOLD_317_ROWS);
-    reg("InputEventShortcut", "Object", SCAFFOLD_318_ROWS);
-    reg("InputEventWithModifiers", "Object", SCAFFOLD_319_ROWS);
-    reg("InstancePlaceholder", "Object", SCAFFOLD_320_ROWS);
-    reg("ItemList", "Object", SCAFFOLD_321_ROWS);
-    reg("IterateIK3D", "Object", SCAFFOLD_322_ROWS);
-    reg("JSONRPC", "Object", SCAFFOLD_323_ROWS);
-    reg("JacobianIK3D", "Object", SCAFFOLD_324_ROWS);
-    reg("JavaClass", "Object", SCAFFOLD_325_ROWS);
-    reg("JavaClassWrapper", "Object", SCAFFOLD_326_ROWS);
-    reg("JavaObject", "Object", SCAFFOLD_327_ROWS);
-    reg("JavaScriptBridge", "Object", SCAFFOLD_328_ROWS);
-    reg("JavaScriptObject", "Object", SCAFFOLD_329_ROWS);
-    reg("Joint2D", "Object", SCAFFOLD_330_ROWS);
-    reg("JointLimitation3D", "Object", SCAFFOLD_331_ROWS);
-    reg("JointLimitationCone3D", "Object", SCAFFOLD_332_ROWS);
-    reg("KinematicCollision2D", "Object", SCAFFOLD_333_ROWS);
-    reg("KinematicCollision3D", "Object", SCAFFOLD_334_ROWS);
-    reg("Label", "Object", SCAFFOLD_335_ROWS);
-    reg("LabelSettings", "Object", SCAFFOLD_336_ROWS);
-    reg("Light2D", "Object", SCAFFOLD_337_ROWS);
-    reg("LightOccluder2D", "Object", SCAFFOLD_338_ROWS);
-    reg("LightmapProbe", "Object", SCAFFOLD_339_ROWS);
-    reg("Lightmapper", "Object", SCAFFOLD_340_ROWS);
-    reg("LightmapperRD", "Object", SCAFFOLD_341_ROWS);
-    reg("LimitAngularVelocityModifier3D", "Object", SCAFFOLD_342_ROWS);
-    reg("Line2D", "Object", SCAFFOLD_343_ROWS);
-    reg("LineBase3D", "Object", SCAFFOLD_344_ROWS);
-    reg("LineEdit", "Object", SCAFFOLD_345_ROWS);
-    reg("LinkButton", "Object", SCAFFOLD_346_ROWS);
-    reg("Logger", "Object", SCAFFOLD_347_ROWS);
-    reg("LookAtModifier3D", "Object", SCAFFOLD_348_ROWS);
-    reg("Material", "Object", SCAFFOLD_349_ROWS);
-    reg("MenuBar", "Object", SCAFFOLD_350_ROWS);
-    reg("MenuButton", "Object", SCAFFOLD_351_ROWS);
-    reg("MeshConvexDecompositionSettings", "Object", SCAFFOLD_352_ROWS);
-    reg("MeshDataTool", "Object", SCAFFOLD_353_ROWS);
-    reg("MeshInstance2D", "Object", SCAFFOLD_354_ROWS);
-    reg("MeshTexture", "Object", SCAFFOLD_355_ROWS);
-    reg("MissingNode", "Object", SCAFFOLD_356_ROWS);
-    reg("MissingResource", "Object", SCAFFOLD_357_ROWS);
-    reg("MobileVRInterface", "Object", SCAFFOLD_358_ROWS);
-    reg("ModifierBoneTarget3D", "Object", SCAFFOLD_359_ROWS);
-    reg("MovieWriter", "Object", SCAFFOLD_360_ROWS);
-    reg("MultiMeshInstance2D", "Object", SCAFFOLD_361_ROWS);
-    reg("MultiplayerAPI", "Object", SCAFFOLD_362_ROWS);
-    reg("MultiplayerAPIExtension", "Object", SCAFFOLD_363_ROWS);
-    reg("MultiplayerPeer", "Object", SCAFFOLD_364_ROWS);
-    reg("MultiplayerPeerExtension", "Object", SCAFFOLD_365_ROWS);
-    reg("MultiplayerSpawner", "Object", SCAFFOLD_366_ROWS);
-    reg("MultiplayerSynchronizer", "Object", SCAFFOLD_367_ROWS);
-    reg("NativeMenu", "Object", SCAFFOLD_368_ROWS);
-    reg("NavigationAgent2D", "Object", SCAFFOLD_369_ROWS);
-    reg("NavigationLink2D", "Object", SCAFFOLD_370_ROWS);
-    reg("NavigationMeshGenerator", "Object", SCAFFOLD_371_ROWS);
-    reg("NavigationMeshSourceGeometryData2D", "Object", SCAFFOLD_372_ROWS);
-    reg("NavigationMeshSourceGeometryData3D", "Object", SCAFFOLD_373_ROWS);
-    reg("NavigationObstacle2D", "Object", SCAFFOLD_374_ROWS);
-    reg("NavigationPathQueryParameters2D", "Object", SCAFFOLD_375_ROWS);
-    reg("NavigationPathQueryResult2D", "Object", SCAFFOLD_376_ROWS);
-    reg("NavigationPolygon", "Object", SCAFFOLD_377_ROWS);
-    reg("NavigationRegion2D", "Object", SCAFFOLD_378_ROWS);
-    reg("NavigationServer2D", "Object", SCAFFOLD_379_ROWS);
-    reg("NavigationServer2DManager", "Object", SCAFFOLD_380_ROWS);
-    reg("NavigationServer3DManager", "Object", SCAFFOLD_381_ROWS);
-    reg("NinePatchRect", "Object", SCAFFOLD_382_ROWS);
-    reg("Node3DGizmo", "Object", SCAFFOLD_383_ROWS);
-    reg("NodePath", "Object", SCAFFOLD_384_ROWS);
-    reg("Noise", "Object", SCAFFOLD_385_ROWS);
-    reg("NoiseTexture2D", "Object", SCAFFOLD_386_ROWS);
-    reg("NoiseTexture3D", "Object", SCAFFOLD_387_ROWS);
-    reg("ORMMaterial3D", "Object", SCAFFOLD_388_ROWS);
-    reg("Occluder3D", "Object", SCAFFOLD_389_ROWS);
-    reg("OccluderInstance3D", "Object", SCAFFOLD_390_ROWS);
-    reg("OccluderPolygon2D", "Object", SCAFFOLD_391_ROWS);
-    reg("OfflineMultiplayerPeer", "Object", SCAFFOLD_392_ROWS);
-    reg("OggPacketSequence", "Object", SCAFFOLD_393_ROWS);
-    reg("OggPacketSequencePlayback", "Object", SCAFFOLD_394_ROWS);
-    reg("OpenXRAPIExtension", "Object", SCAFFOLD_395_ROWS);
-    reg("OpenXRAction", "Object", SCAFFOLD_396_ROWS);
-    reg("OpenXRActionBindingModifier", "Object", SCAFFOLD_397_ROWS);
-    reg("OpenXRActionMap", "Object", SCAFFOLD_398_ROWS);
-    reg("OpenXRActionSet", "Object", SCAFFOLD_399_ROWS);
-    reg("OpenXRAnalogThresholdModifier", "Object", SCAFFOLD_400_ROWS);
-    reg("OpenXRAnchorTracker", "Object", SCAFFOLD_401_ROWS);
-    reg("OpenXRAndroidThreadSettingsExtension", "Object", SCAFFOLD_402_ROWS);
-    reg("OpenXRBindingModifier", "Object", SCAFFOLD_403_ROWS);
-    reg("OpenXRBindingModifierEditor", "Object", SCAFFOLD_404_ROWS);
-    reg("OpenXRCompositionLayer", "Object", SCAFFOLD_405_ROWS);
-    reg("OpenXRCompositionLayerCylinder", "Object", SCAFFOLD_406_ROWS);
-    reg("OpenXRCompositionLayerEquirect", "Object", SCAFFOLD_407_ROWS);
-    reg("OpenXRCompositionLayerQuad", "Object", SCAFFOLD_408_ROWS);
-    reg("OpenXRDpadBindingModifier", "Object", SCAFFOLD_409_ROWS);
-    reg("OpenXRExtensionWrapper", "Object", SCAFFOLD_410_ROWS);
-    reg("OpenXRExtensionWrapperExtension", "Object", SCAFFOLD_411_ROWS);
-    reg("OpenXRFoveatedInsetViewport", "Object", SCAFFOLD_412_ROWS);
-    reg("OpenXRFrameSynthesisExtension", "Object", SCAFFOLD_413_ROWS);
-    reg("OpenXRFutureExtension", "Object", SCAFFOLD_414_ROWS);
-    reg("OpenXRFutureResult", "Object", SCAFFOLD_415_ROWS);
-    reg("OpenXRHand", "Object", SCAFFOLD_416_ROWS);
-    reg("OpenXRHapticBase", "Object", SCAFFOLD_417_ROWS);
-    reg("OpenXRHapticVibration", "Object", SCAFFOLD_418_ROWS);
-    reg("OpenXRIPBinding", "Object", SCAFFOLD_419_ROWS);
-    reg("OpenXRIPBindingModifier", "Object", SCAFFOLD_420_ROWS);
-    reg("OpenXRInteractionProfile", "Object", SCAFFOLD_421_ROWS);
-    reg("OpenXRInteractionProfileEditor", "Object", SCAFFOLD_422_ROWS);
-    reg("OpenXRInteractionProfileEditorBase", "Object", SCAFFOLD_423_ROWS);
-    reg("OpenXRInteractionProfileMetadata", "Object", SCAFFOLD_424_ROWS);
-    reg("OpenXRInterface", "Object", SCAFFOLD_425_ROWS);
-    reg("OpenXRMarkerTracker", "Object", SCAFFOLD_426_ROWS);
-    reg("OpenXRPlaneTracker", "Object", SCAFFOLD_427_ROWS);
-    reg("OpenXRRenderModel", "Object", SCAFFOLD_428_ROWS);
-    reg("OpenXRRenderModelExtension", "Object", SCAFFOLD_429_ROWS);
-    reg("OpenXRRenderModelManager", "Object", SCAFFOLD_430_ROWS);
-    reg("OpenXRSpatialAnchorCapability", "Object", SCAFFOLD_431_ROWS);
-    reg("OpenXRSpatialCapabilityConfigurationAnchor", "Object", SCAFFOLD_432_ROWS);
-    reg("OpenXRSpatialCapabilityConfigurationAprilTag", "Object", SCAFFOLD_433_ROWS);
-    reg("OpenXRSpatialCapabilityConfigurationAruco", "Object", SCAFFOLD_434_ROWS);
-    reg("OpenXRSpatialCapabilityConfigurationBaseHeader", "Object", SCAFFOLD_435_ROWS);
-    reg("OpenXRSpatialCapabilityConfigurationMicroQrCode", "Object", SCAFFOLD_436_ROWS);
-    reg("OpenXRSpatialCapabilityConfigurationPlaneTracking", "Object", SCAFFOLD_437_ROWS);
-    reg("OpenXRSpatialCapabilityConfigurationQrCode", "Object", SCAFFOLD_438_ROWS);
-    reg("OpenXRSpatialComponentAnchorList", "Object", SCAFFOLD_439_ROWS);
-    reg("OpenXRSpatialComponentBounded2DList", "Object", SCAFFOLD_440_ROWS);
-    reg("OpenXRSpatialComponentBounded3DList", "Object", SCAFFOLD_441_ROWS);
-    reg("OpenXRSpatialComponentData", "Object", SCAFFOLD_442_ROWS);
-    reg("OpenXRSpatialComponentMarkerList", "Object", SCAFFOLD_443_ROWS);
-    reg("OpenXRSpatialComponentMesh2DList", "Object", SCAFFOLD_444_ROWS);
-    reg("OpenXRSpatialComponentMesh3DList", "Object", SCAFFOLD_445_ROWS);
-    reg("OpenXRSpatialComponentParentList", "Object", SCAFFOLD_446_ROWS);
-    reg("OpenXRSpatialComponentPersistenceList", "Object", SCAFFOLD_447_ROWS);
-    reg("OpenXRSpatialComponentPlaneAlignmentList", "Object", SCAFFOLD_448_ROWS);
-    reg("OpenXRSpatialComponentPlaneSemanticLabelList", "Object", SCAFFOLD_449_ROWS);
-    reg("OpenXRSpatialComponentPolygon2DList", "Object", SCAFFOLD_450_ROWS);
-    reg("OpenXRSpatialContainerExtension", "Object", SCAFFOLD_451_ROWS);
-    reg("OpenXRSpatialContainerSelfRenderingExtension", "Object", SCAFFOLD_452_ROWS);
-    reg("OpenXRSpatialContainerState", "Object", SCAFFOLD_453_ROWS);
-    reg("OpenXRSpatialContextPersistenceConfig", "Object", SCAFFOLD_454_ROWS);
-    reg("OpenXRSpatialEntityExtension", "Object", SCAFFOLD_455_ROWS);
-    reg("OpenXRSpatialEntityTracker", "Object", SCAFFOLD_456_ROWS);
-    reg("OpenXRSpatialMarkerTrackingCapability", "Object", SCAFFOLD_457_ROWS);
-    reg("OpenXRSpatialPlaneTrackingCapability", "Object", SCAFFOLD_458_ROWS);
-    reg("OpenXRSpatialQueryResultData", "Object", SCAFFOLD_459_ROWS);
-    reg("OpenXRStructureBase", "Object", SCAFFOLD_460_ROWS);
-    reg("OpenXRVisibilityMask", "Object", SCAFFOLD_461_ROWS);
-    reg("OptimizedTranslation", "Object", SCAFFOLD_462_ROWS);
-    reg("OptionButton", "Object", SCAFFOLD_463_ROWS);
-    reg("PCKPacker", "Object", SCAFFOLD_464_ROWS);
-    reg("PackedByteArray", "Object", SCAFFOLD_465_ROWS);
-    reg("PackedColorArray", "Object", SCAFFOLD_466_ROWS);
-    reg("PackedDataContainer", "Object", SCAFFOLD_467_ROWS);
-    reg("PackedFloat32Array", "Object", SCAFFOLD_468_ROWS);
-    reg("PackedFloat64Array", "Object", SCAFFOLD_469_ROWS);
-    reg("PackedInt32Array", "Object", SCAFFOLD_470_ROWS);
-    reg("PackedInt64Array", "Object", SCAFFOLD_471_ROWS);
-    reg("PackedStringArray", "Object", SCAFFOLD_472_ROWS);
-    reg("PackedVector2Array", "Object", SCAFFOLD_473_ROWS);
-    reg("PackedVector3Array", "Object", SCAFFOLD_474_ROWS);
-    reg("PackedVector4Array", "Object", SCAFFOLD_475_ROWS);
-    reg("PacketPeer", "Object", SCAFFOLD_476_ROWS);
-    reg("PacketPeerDTLS", "Object", SCAFFOLD_477_ROWS);
-    reg("PacketPeerExtension", "Object", SCAFFOLD_478_ROWS);
-    reg("PacketPeerStream", "Object", SCAFFOLD_479_ROWS);
-    reg("PacketPeerUDP", "Object", SCAFFOLD_480_ROWS);
-    reg("Panel", "Object", SCAFFOLD_481_ROWS);
-    reg("PanelContainer", "Object", SCAFFOLD_482_ROWS);
-    reg("PanoramaSkyMaterial", "Object", SCAFFOLD_483_ROWS);
-    reg("Parallax2D", "Object", SCAFFOLD_484_ROWS);
-    reg("ParallaxBackground", "Object", SCAFFOLD_485_ROWS);
-    reg("ParallaxLayer", "Object", SCAFFOLD_486_ROWS);
-    reg("ParticleProcessMaterial", "Object", SCAFFOLD_487_ROWS);
-    reg("Path2D", "Object", SCAFFOLD_488_ROWS);
-    reg("PathFollow2D", "Object", SCAFFOLD_489_ROWS);
-    reg("PathFollow3D", "Object", SCAFFOLD_490_ROWS);
-    reg("PhysicalBone2D", "Object", SCAFFOLD_491_ROWS);
-    reg("PhysicalBone3D", "Object", SCAFFOLD_492_ROWS);
-    reg("PhysicalBoneSimulator3D", "Object", SCAFFOLD_493_ROWS);
-    reg("PhysicalSkyMaterial", "Object", SCAFFOLD_494_ROWS);
-    reg("PhysicsCastMotionResult2D", "Object", SCAFFOLD_495_ROWS);
-    reg("PhysicsCastMotionResult3D", "Object", SCAFFOLD_496_ROWS);
-    reg("PhysicsCollideShapeResult2D", "Object", SCAFFOLD_497_ROWS);
-    reg("PhysicsCollideShapeResult3D", "Object", SCAFFOLD_498_ROWS);
-    reg("PhysicsDirectBodyState2DExtension", "Object", SCAFFOLD_499_ROWS);
-    reg("PhysicsDirectBodyState3DExtension", "Object", SCAFFOLD_500_ROWS);
-    reg("PhysicsDirectSpaceState2DExtension", "Object", SCAFFOLD_501_ROWS);
-    reg("PhysicsDirectSpaceState3DExtension", "Object", SCAFFOLD_502_ROWS);
-    reg("PhysicsGetRestInfoResult2D", "Object", SCAFFOLD_503_ROWS);
-    reg("PhysicsGetRestInfoResult3D", "Object", SCAFFOLD_504_ROWS);
-    reg("PhysicsIntersectPointResult2D", "Object", SCAFFOLD_505_ROWS);
-    reg("PhysicsIntersectPointResult3D", "Object", SCAFFOLD_506_ROWS);
-    reg("PhysicsIntersectRayResult2D", "Object", SCAFFOLD_507_ROWS);
-    reg("PhysicsIntersectRayResult3D", "Object", SCAFFOLD_508_ROWS);
-    reg("PhysicsIntersectShapeResult2D", "Object", SCAFFOLD_509_ROWS);
-    reg("PhysicsIntersectShapeResult3D", "Object", SCAFFOLD_510_ROWS);
-    reg("PhysicsMaterial", "Object", SCAFFOLD_511_ROWS);
-    reg("PhysicsPointQueryParameters3D", "Object", SCAFFOLD_512_ROWS);
-    reg("PhysicsRayQueryParameters3D", "Object", SCAFFOLD_513_ROWS);
-    reg("PhysicsServer2DExtension", "Object", SCAFFOLD_514_ROWS);
-    reg("PhysicsServer2DManager", "Object", SCAFFOLD_515_ROWS);
-    reg("PhysicsServer3DExtension", "Object", SCAFFOLD_516_ROWS);
-    reg("PhysicsServer3DManager", "Object", SCAFFOLD_517_ROWS);
-    reg("PhysicsServer3DRenderingServerHandler", "Object", SCAFFOLD_518_ROWS);
-    reg("PhysicsShapeQueryParameters3D", "Object", SCAFFOLD_519_ROWS);
-    reg("PinJoint2D", "Object", SCAFFOLD_520_ROWS);
-    reg("PlaceholderCubemap", "Object", SCAFFOLD_521_ROWS);
-    reg("PlaceholderCubemapArray", "Object", SCAFFOLD_522_ROWS);
-    reg("PlaceholderMaterial", "Object", SCAFFOLD_523_ROWS);
-    reg("PlaceholderMesh", "Object", SCAFFOLD_524_ROWS);
-    reg("PlaceholderTexture2D", "Object", SCAFFOLD_525_ROWS);
-    reg("PlaceholderTexture2DArray", "Object", SCAFFOLD_526_ROWS);
-    reg("PlaceholderTexture3D", "Object", SCAFFOLD_527_ROWS);
-    reg("PlaceholderTextureLayered", "Object", SCAFFOLD_528_ROWS);
-    reg("Plane", "Object", SCAFFOLD_529_ROWS);
-    reg("PointLight2D", "Object", SCAFFOLD_530_ROWS);
-    reg("Polygon2D", "Object", SCAFFOLD_531_ROWS);
-    reg("PolygonOccluder3D", "Object", SCAFFOLD_532_ROWS);
-    reg("PolygonPathFinder", "Object", SCAFFOLD_533_ROWS);
-    reg("Popup", "Object", SCAFFOLD_534_ROWS);
-    reg("PopupMenu", "Object", SCAFFOLD_535_ROWS);
-    reg("PopupPanel", "Object", SCAFFOLD_536_ROWS);
-    reg("PortableCompressedTexture2D", "Object", SCAFFOLD_537_ROWS);
-    reg("ProceduralSkyMaterial", "Object", SCAFFOLD_538_ROWS);
-    reg("ProgressBar", "Object", SCAFFOLD_539_ROWS);
-    reg("Projection", "Object", SCAFFOLD_540_ROWS);
-    reg("QuadOccluder3D", "Object", SCAFFOLD_541_ROWS);
-    reg("Quaternion", "Object", SCAFFOLD_542_ROWS);
-    reg("RDAccelerationStructureGeometry", "Object", SCAFFOLD_543_ROWS);
-    reg("RDAccelerationStructureInstance", "Object", SCAFFOLD_544_ROWS);
-    reg("RDAttachmentFormat", "Object", SCAFFOLD_545_ROWS);
-    reg("RDFramebufferPass", "Object", SCAFFOLD_546_ROWS);
-    reg("RDHitGroup", "Object", SCAFFOLD_547_ROWS);
-    reg("RDPipelineColorBlendState", "Object", SCAFFOLD_548_ROWS);
-    reg("RDPipelineColorBlendStateAttachment", "Object", SCAFFOLD_549_ROWS);
-    reg("RDPipelineDepthStencilState", "Object", SCAFFOLD_550_ROWS);
-    reg("RDPipelineMultisampleState", "Object", SCAFFOLD_551_ROWS);
-    reg("RDPipelineRasterizationState", "Object", SCAFFOLD_552_ROWS);
-    reg("RDPipelineShader", "Object", SCAFFOLD_553_ROWS);
-    reg("RDPipelineSpecializationConstant", "Object", SCAFFOLD_554_ROWS);
-    reg("RDSamplerState", "Object", SCAFFOLD_555_ROWS);
-    reg("RDShaderFile", "Object", SCAFFOLD_556_ROWS);
-    reg("RDShaderSPIRV", "Object", SCAFFOLD_557_ROWS);
-    reg("RDShaderSource", "Object", SCAFFOLD_558_ROWS);
-    reg("RDTextureFormat", "Object", SCAFFOLD_559_ROWS);
-    reg("RDTextureView", "Object", SCAFFOLD_560_ROWS);
-    reg("RDUniform", "Object", SCAFFOLD_561_ROWS);
-    reg("RDVertexAttribute", "Object", SCAFFOLD_562_ROWS);
-    reg("RID", "Object", SCAFFOLD_563_ROWS);
-    reg("Range", "Object", SCAFFOLD_564_ROWS);
-    reg("RayCast2D", "Object", SCAFFOLD_565_ROWS);
-    reg("Rect2", "Object", SCAFFOLD_566_ROWS);
-    reg("Rect2i", "Object", SCAFFOLD_567_ROWS);
-    reg("ReferenceRect", "Object", SCAFFOLD_568_ROWS);
-    reg("RemoteTransform2D", "Object", SCAFFOLD_569_ROWS);
-    reg("RemoteTransform3D", "Object", SCAFFOLD_570_ROWS);
-    reg("RenderData", "Object", SCAFFOLD_571_ROWS);
-    reg("RenderDataExtension", "Object", SCAFFOLD_572_ROWS);
-    reg("RenderDataRD", "Object", SCAFFOLD_573_ROWS);
-    reg("RenderSceneBuffersConfiguration", "Object", SCAFFOLD_574_ROWS);
-    reg("RenderSceneBuffersExtension", "Object", SCAFFOLD_575_ROWS);
-    reg("RenderSceneBuffersRD", "Object", SCAFFOLD_576_ROWS);
-    reg("RenderSceneData", "Object", SCAFFOLD_577_ROWS);
-    reg("RenderSceneDataExtension", "Object", SCAFFOLD_578_ROWS);
-    reg("RenderSceneDataRD", "Object", SCAFFOLD_579_ROWS);
-    reg("RenderingDevice", "Object", SCAFFOLD_580_ROWS);
-    reg("RenderingServer", "Object", SCAFFOLD_581_ROWS);
-    reg("ResourceFormatLoader", "Object", SCAFFOLD_582_ROWS);
-    reg("ResourceFormatSaver", "Object", SCAFFOLD_583_ROWS);
-    reg("ResourceImporterBMFont", "Object", SCAFFOLD_584_ROWS);
-    reg("ResourceImporterBitMap", "Object", SCAFFOLD_585_ROWS);
-    reg("ResourceImporterCSVTranslation", "Object", SCAFFOLD_586_ROWS);
-    reg("ResourceImporterDynamicFont", "Object", SCAFFOLD_587_ROWS);
-    reg("ResourceImporterImage", "Object", SCAFFOLD_588_ROWS);
-    reg("ResourceImporterImageFont", "Object", SCAFFOLD_589_ROWS);
-    reg("ResourceImporterLayeredTexture", "Object", SCAFFOLD_590_ROWS);
-    reg("ResourceImporterMP3", "Object", SCAFFOLD_591_ROWS);
-    reg("ResourceImporterOBJ", "Object", SCAFFOLD_592_ROWS);
-    reg("ResourceImporterOggVorbis", "Object", SCAFFOLD_593_ROWS);
-    reg("ResourceImporterSVG", "Object", SCAFFOLD_594_ROWS);
-    reg("ResourceImporterScene", "Object", SCAFFOLD_595_ROWS);
-    reg("ResourceImporterShaderFile", "Object", SCAFFOLD_596_ROWS);
-    reg("ResourceImporterStreamedTexture", "Object", SCAFFOLD_597_ROWS);
-    reg("ResourceImporterTexture", "Object", SCAFFOLD_598_ROWS);
-    reg("ResourceImporterTextureAtlas", "Object", SCAFFOLD_599_ROWS);
-    reg("ResourceImporterWAV", "Object", SCAFFOLD_600_ROWS);
-    reg("ResourcePreloader", "Object", SCAFFOLD_601_ROWS);
-    reg("RetargetModifier3D", "Object", SCAFFOLD_602_ROWS);
-    reg("RibbonTrailMesh", "Object", SCAFFOLD_603_ROWS);
-    reg("RichTextEffect", "Object", SCAFFOLD_604_ROWS);
-    reg("RichTextLabel", "Object", SCAFFOLD_605_ROWS);
-    reg("RootMotionView", "Object", SCAFFOLD_606_ROWS);
-    reg("SceneMultiplayer", "Object", SCAFFOLD_607_ROWS);
-    reg("ScenePaint2DEditor", "Object", SCAFFOLD_608_ROWS);
-    reg("SceneReplicationConfig", "Object", SCAFFOLD_609_ROWS);
-    reg("SceneState", "Object", SCAFFOLD_610_ROWS);
-    reg("SceneTreeTimer", "Object", SCAFFOLD_611_ROWS);
-    reg("ScriptBacktrace", "Object", SCAFFOLD_612_ROWS);
-    reg("ScriptCreateDialog", "Object", SCAFFOLD_613_ROWS);
-    reg("ScriptEditor", "Object", SCAFFOLD_614_ROWS);
-    reg("ScriptEditorBase", "Object", SCAFFOLD_615_ROWS);
-    reg("ScriptExtension", "Object", SCAFFOLD_616_ROWS);
-    reg("ScriptLanguage", "Object", SCAFFOLD_617_ROWS);
-    reg("ScriptLanguageExtension", "Object", SCAFFOLD_618_ROWS);
-    reg("ScrollBar", "Object", SCAFFOLD_619_ROWS);
-    reg("ScrollContainer", "Object", SCAFFOLD_620_ROWS);
-    reg("SeparationRayShape2D", "Object", SCAFFOLD_621_ROWS);
-    reg("SeparationRayShape3D", "Object", SCAFFOLD_622_ROWS);
-    reg("Separator", "Object", SCAFFOLD_623_ROWS);
-    reg("Shader", "Object", SCAFFOLD_624_ROWS);
-    reg("ShaderGlobalsOverride", "Object", SCAFFOLD_625_ROWS);
-    reg("ShaderInclude", "Object", SCAFFOLD_626_ROWS);
-    reg("ShaderIncludeDB", "Object", SCAFFOLD_627_ROWS);
-    reg("ShaderMaterial", "Object", SCAFFOLD_628_ROWS);
-    reg("ShapeCast2D", "Object", SCAFFOLD_629_ROWS);
-    reg("Shortcut", "Object", SCAFFOLD_630_ROWS);
-    reg("Signal", "Object", SCAFFOLD_631_ROWS);
-    reg("Skeleton2D", "Object", SCAFFOLD_632_ROWS);
-    reg("Skeleton3D", "Object", SCAFFOLD_633_ROWS);
-    reg("SkeletonIK3D", "Object", SCAFFOLD_634_ROWS);
-    reg("SkeletonModification2D", "Object", SCAFFOLD_635_ROWS);
-    reg("SkeletonModification2DCCDIK", "Object", SCAFFOLD_636_ROWS);
-    reg("SkeletonModification2DFABRIK", "Object", SCAFFOLD_637_ROWS);
-    reg("SkeletonModification2DJiggle", "Object", SCAFFOLD_638_ROWS);
-    reg("SkeletonModification2DLookAt", "Object", SCAFFOLD_639_ROWS);
-    reg("SkeletonModification2DPhysicalBones", "Object", SCAFFOLD_640_ROWS);
-    reg("SkeletonModification2DStackHolder", "Object", SCAFFOLD_641_ROWS);
-    reg("SkeletonModification2DTwoBoneIK", "Object", SCAFFOLD_642_ROWS);
-    reg("SkeletonModificationStack2D", "Object", SCAFFOLD_643_ROWS);
-    reg("SkeletonModifier3D", "Object", SCAFFOLD_644_ROWS);
-    reg("SkeletonProfile", "Object", SCAFFOLD_645_ROWS);
-    reg("SkeletonProfileHumanoid", "Object", SCAFFOLD_646_ROWS);
-    reg("Skin", "Object", SCAFFOLD_647_ROWS);
-    reg("SkinReference", "Object", SCAFFOLD_648_ROWS);
-    reg("Sky", "Object", SCAFFOLD_649_ROWS);
-    reg("Slider", "Object", SCAFFOLD_650_ROWS);
-    reg("SocketServer", "Object", SCAFFOLD_651_ROWS);
-    reg("SphereOccluder3D", "Object", SCAFFOLD_652_ROWS);
-    reg("SphereShape3D", "Object", SCAFFOLD_653_ROWS);
-    reg("SpinBox", "Object", SCAFFOLD_654_ROWS);
-    reg("SplineIK3D", "Object", SCAFFOLD_655_ROWS);
-    reg("SplitContainer", "Object", SCAFFOLD_656_ROWS);
-    reg("SpringBoneCollision3D", "Object", SCAFFOLD_657_ROWS);
-    reg("SpringBoneCollisionCapsule3D", "Object", SCAFFOLD_658_ROWS);
-    reg("SpringBoneCollisionPlane3D", "Object", SCAFFOLD_659_ROWS);
-    reg("SpringBoneCollisionSphere3D", "Object", SCAFFOLD_660_ROWS);
-    reg("SpringBoneSimulator3D", "Object", SCAFFOLD_661_ROWS);
-    reg("SpriteFrames", "Object", SCAFFOLD_662_ROWS);
-    reg("StandardMaterial3D", "Object", SCAFFOLD_663_ROWS);
-    reg("StatusIndicator", "Object", SCAFFOLD_664_ROWS);
-    reg("StreamPeer", "Object", SCAFFOLD_665_ROWS);
-    reg("StreamPeerBuffer", "Object", SCAFFOLD_666_ROWS);
-    reg("StreamPeerExtension", "Object", SCAFFOLD_667_ROWS);
-    reg("StreamPeerGZIP", "Object", SCAFFOLD_668_ROWS);
-    reg("StreamPeerSocket", "Object", SCAFFOLD_669_ROWS);
-    reg("StreamPeerTCP", "Object", SCAFFOLD_670_ROWS);
-    reg("StreamPeerTLS", "Object", SCAFFOLD_671_ROWS);
-    reg("StreamPeerUDS", "Object", SCAFFOLD_672_ROWS);
-    reg("StreamedTexture2D", "Object", SCAFFOLD_673_ROWS);
-    reg("String", "Object", SCAFFOLD_674_ROWS);
-    reg("StringName", "Object", SCAFFOLD_675_ROWS);
-    reg("StyleBox", "Object", SCAFFOLD_676_ROWS);
-    reg("StyleBoxEmpty", "Object", SCAFFOLD_677_ROWS);
-    reg("StyleBoxFlat", "Object", SCAFFOLD_678_ROWS);
-    reg("StyleBoxLine", "Object", SCAFFOLD_679_ROWS);
-    reg("StyleBoxTexture", "Object", SCAFFOLD_680_ROWS);
-    reg("SubViewport", "Object", SCAFFOLD_681_ROWS);
-    reg("SubViewportContainer", "Object", SCAFFOLD_682_ROWS);
-    reg("SubtweenTweener", "Object", SCAFFOLD_683_ROWS);
-    reg("SyntaxHighlighter", "Object", SCAFFOLD_684_ROWS);
-    reg("SystemFont", "Object", SCAFFOLD_685_ROWS);
-    reg("TCPServer", "Object", SCAFFOLD_686_ROWS);
-    reg("TLSOptions", "Object", SCAFFOLD_687_ROWS);
-    reg("TabBar", "Object", SCAFFOLD_688_ROWS);
-    reg("TabContainer", "Object", SCAFFOLD_689_ROWS);
-    reg("TextEdit", "Object", SCAFFOLD_690_ROWS);
-    reg("TextLine", "Object", SCAFFOLD_691_ROWS);
-    reg("TextParagraph", "Object", SCAFFOLD_692_ROWS);
-    reg("TextServer", "Object", SCAFFOLD_693_ROWS);
-    reg("TextServerAdvanced", "Object", SCAFFOLD_694_ROWS);
-    reg("TextServerDummy", "Object", SCAFFOLD_695_ROWS);
-    reg("TextServerExtension", "Object", SCAFFOLD_696_ROWS);
-    reg("TextServerFallback", "Object", SCAFFOLD_697_ROWS);
-    reg("TextServerManager", "Object", SCAFFOLD_698_ROWS);
-    reg("Texture", "Object", SCAFFOLD_699_ROWS);
-    reg("Texture2DArray", "Object", SCAFFOLD_700_ROWS);
-    reg("Texture2DArrayRD", "Object", SCAFFOLD_701_ROWS);
-    reg("Texture2DRD", "Object", SCAFFOLD_702_ROWS);
-    reg("Texture3D", "Object", SCAFFOLD_703_ROWS);
-    reg("Texture3DRD", "Object", SCAFFOLD_704_ROWS);
-    reg("TextureButton", "Object", SCAFFOLD_705_ROWS);
-    reg("TextureCubemapArrayRD", "Object", SCAFFOLD_706_ROWS);
-    reg("TextureCubemapRD", "Object", SCAFFOLD_707_ROWS);
-    reg("TextureLayered", "Object", SCAFFOLD_708_ROWS);
-    reg("TextureLayeredRD", "Object", SCAFFOLD_709_ROWS);
-    reg("TextureProgressBar", "Object", SCAFFOLD_710_ROWS);
-    reg("TextureRect", "Object", SCAFFOLD_711_ROWS);
-    reg("TextureStreaming", "Object", SCAFFOLD_712_ROWS);
-    reg("Theme", "Object", SCAFFOLD_713_ROWS);
-    reg("ThemeDB", "Object", SCAFFOLD_714_ROWS);
-    reg("TileData", "Object", SCAFFOLD_715_ROWS);
-    reg("TileMap", "Object", SCAFFOLD_716_ROWS);
-    reg("TileMapLayer", "Object", SCAFFOLD_717_ROWS);
-    reg("TileMapPattern", "Object", SCAFFOLD_718_ROWS);
-    reg("TileSet", "Object", SCAFFOLD_719_ROWS);
-    reg("TileSetAtlasSource", "Object", SCAFFOLD_720_ROWS);
-    reg("TileSetScenesCollectionSource", "Object", SCAFFOLD_721_ROWS);
-    reg("TileSetSource", "Object", SCAFFOLD_722_ROWS);
-    reg("Timer", "Object", SCAFFOLD_723_ROWS);
-    reg("TouchScreenButton", "Object", SCAFFOLD_724_ROWS);
-    reg("Trail3D", "Object", SCAFFOLD_725_ROWS);
-    reg("Transform2D", "Object", SCAFFOLD_726_ROWS);
-    reg("Transform3D", "Object", SCAFFOLD_727_ROWS);
-    reg("Translation", "Object", SCAFFOLD_728_ROWS);
-    reg("Tree", "Object", SCAFFOLD_729_ROWS);
-    reg("TreeItem", "Object", SCAFFOLD_730_ROWS);
-    reg("TriangleMesh", "Object", SCAFFOLD_731_ROWS);
-    reg("TubeTrailMesh", "Object", SCAFFOLD_732_ROWS);
-    reg("TwoBoneIK3D", "Object", SCAFFOLD_733_ROWS);
-    reg("UDPServer", "Object", SCAFFOLD_734_ROWS);
-    reg("UDSServer", "Object", SCAFFOLD_735_ROWS);
-    reg("UPNP", "Object", SCAFFOLD_736_ROWS);
-    reg("UPNPDevice", "Object", SCAFFOLD_737_ROWS);
-    reg("UniformSetCacheRD", "Object", SCAFFOLD_738_ROWS);
-    reg("VBoxContainer", "Object", SCAFFOLD_739_ROWS);
-    reg("VFlowContainer", "Object", SCAFFOLD_740_ROWS);
-    reg("VScrollBar", "Object", SCAFFOLD_741_ROWS);
-    reg("VSeparator", "Object", SCAFFOLD_742_ROWS);
-    reg("VSlider", "Object", SCAFFOLD_743_ROWS);
-    reg("VSplitContainer", "Object", SCAFFOLD_744_ROWS);
-    reg("Variant", "Object", SCAFFOLD_745_ROWS);
-    reg("Vector2", "Object", SCAFFOLD_746_ROWS);
-    reg("Vector2i", "Object", SCAFFOLD_747_ROWS);
-    reg("Vector3", "Object", SCAFFOLD_748_ROWS);
-    reg("Vector3i", "Object", SCAFFOLD_749_ROWS);
-    reg("Vector4", "Object", SCAFFOLD_750_ROWS);
-    reg("Vector4i", "Object", SCAFFOLD_751_ROWS);
-    reg("VehicleBody3D", "Object", SCAFFOLD_752_ROWS);
-    reg("VehicleWheel3D", "Object", SCAFFOLD_753_ROWS);
-    reg("VideoStream", "Object", SCAFFOLD_754_ROWS);
-    reg("VideoStreamPlayback", "Object", SCAFFOLD_755_ROWS);
-    reg("VideoStreamPlayer", "Object", SCAFFOLD_756_ROWS);
-    reg("VideoStreamTheora", "Object", SCAFFOLD_757_ROWS);
-    reg("ViewportTexture", "Object", SCAFFOLD_758_ROWS);
-    reg("VirtualJoystick", "Object", SCAFFOLD_759_ROWS);
-    reg("VisibleOnScreenEnabler2D", "Object", SCAFFOLD_760_ROWS);
-    reg("VisibleOnScreenEnabler3D", "Object", SCAFFOLD_761_ROWS);
-    reg("VisibleOnScreenNotifier2D", "Object", SCAFFOLD_762_ROWS);
-    reg("VisibleOnScreenNotifier3D", "Object", SCAFFOLD_763_ROWS);
-    reg("VisionOSXRInterface", "Object", SCAFFOLD_764_ROWS);
-    reg("VisualShader", "Object", SCAFFOLD_765_ROWS);
-    reg("VisualShaderGroup", "Object", SCAFFOLD_766_ROWS);
-    reg("VisualShaderNode", "Object", SCAFFOLD_767_ROWS);
-    reg("VisualShaderNodeBillboard", "Object", SCAFFOLD_768_ROWS);
-    reg("VisualShaderNodeBooleanConstant", "Object", SCAFFOLD_769_ROWS);
-    reg("VisualShaderNodeBooleanParameter", "Object", SCAFFOLD_770_ROWS);
-    reg("VisualShaderNodeClamp", "Object", SCAFFOLD_771_ROWS);
-    reg("VisualShaderNodeColorConstant", "Object", SCAFFOLD_772_ROWS);
-    reg("VisualShaderNodeColorFunc", "Object", SCAFFOLD_773_ROWS);
-    reg("VisualShaderNodeColorOp", "Object", SCAFFOLD_774_ROWS);
-    reg("VisualShaderNodeColorParameter", "Object", SCAFFOLD_775_ROWS);
-    reg("VisualShaderNodeComment", "Object", SCAFFOLD_776_ROWS);
-    reg("VisualShaderNodeCompare", "Object", SCAFFOLD_777_ROWS);
-    reg("VisualShaderNodeConstant", "Object", SCAFFOLD_778_ROWS);
-    reg("VisualShaderNodeCubemap", "Object", SCAFFOLD_779_ROWS);
-    reg("VisualShaderNodeCubemapParameter", "Object", SCAFFOLD_780_ROWS);
-    reg("VisualShaderNodeCurveTexture", "Object", SCAFFOLD_781_ROWS);
-    reg("VisualShaderNodeCurveXYZTexture", "Object", SCAFFOLD_782_ROWS);
-    reg("VisualShaderNodeCustom", "Object", SCAFFOLD_783_ROWS);
-    reg("VisualShaderNodeDerivativeFunc", "Object", SCAFFOLD_784_ROWS);
-    reg("VisualShaderNodeDeterminant", "Object", SCAFFOLD_785_ROWS);
-    reg("VisualShaderNodeDistanceFade", "Object", SCAFFOLD_786_ROWS);
-    reg("VisualShaderNodeDotProduct", "Object", SCAFFOLD_787_ROWS);
-    reg("VisualShaderNodeExpression", "Object", SCAFFOLD_788_ROWS);
-    reg("VisualShaderNodeFaceForward", "Object", SCAFFOLD_789_ROWS);
-    reg("VisualShaderNodeFloatConstant", "Object", SCAFFOLD_790_ROWS);
-    reg("VisualShaderNodeFloatFunc", "Object", SCAFFOLD_791_ROWS);
-    reg("VisualShaderNodeFloatOp", "Object", SCAFFOLD_792_ROWS);
-    reg("VisualShaderNodeFloatParameter", "Object", SCAFFOLD_793_ROWS);
-    reg("VisualShaderNodeFrame", "Object", SCAFFOLD_794_ROWS);
-    reg("VisualShaderNodeFresnel", "Object", SCAFFOLD_795_ROWS);
-    reg("VisualShaderNodeGlobalExpression", "Object", SCAFFOLD_796_ROWS);
-    reg("VisualShaderNodeGroup", "Object", SCAFFOLD_797_ROWS);
-    reg("VisualShaderNodeGroupBase", "Object", SCAFFOLD_798_ROWS);
-    reg("VisualShaderNodeGroupInput", "Object", SCAFFOLD_799_ROWS);
-    reg("VisualShaderNodeGroupOutput", "Object", SCAFFOLD_800_ROWS);
-    reg("VisualShaderNodeIf", "Object", SCAFFOLD_801_ROWS);
-    reg("VisualShaderNodeInput", "Object", SCAFFOLD_802_ROWS);
-    reg("VisualShaderNodeIntConstant", "Object", SCAFFOLD_803_ROWS);
-    reg("VisualShaderNodeIntFunc", "Object", SCAFFOLD_804_ROWS);
-    reg("VisualShaderNodeIntOp", "Object", SCAFFOLD_805_ROWS);
-    reg("VisualShaderNodeIntParameter", "Object", SCAFFOLD_806_ROWS);
-    reg("VisualShaderNodeIs", "Object", SCAFFOLD_807_ROWS);
-    reg("VisualShaderNodeLinearSceneDepth", "Object", SCAFFOLD_808_ROWS);
-    reg("VisualShaderNodeMix", "Object", SCAFFOLD_809_ROWS);
-    reg("VisualShaderNodeMultiplyAdd", "Object", SCAFFOLD_810_ROWS);
-    reg("VisualShaderNodeOuterProduct", "Object", SCAFFOLD_811_ROWS);
-    reg("VisualShaderNodeOutput", "Object", SCAFFOLD_812_ROWS);
-    reg("VisualShaderNodeParameter", "Object", SCAFFOLD_813_ROWS);
-    reg("VisualShaderNodeParameterRef", "Object", SCAFFOLD_814_ROWS);
-    reg("VisualShaderNodeParticleAccelerator", "Object", SCAFFOLD_815_ROWS);
-    reg("VisualShaderNodeParticleBoxEmitter", "Object", SCAFFOLD_816_ROWS);
-    reg("VisualShaderNodeParticleConeVelocity", "Object", SCAFFOLD_817_ROWS);
-    reg("VisualShaderNodeParticleEmit", "Object", SCAFFOLD_818_ROWS);
-    reg("VisualShaderNodeParticleEmitter", "Object", SCAFFOLD_819_ROWS);
-    reg("VisualShaderNodeParticleMeshEmitter", "Object", SCAFFOLD_820_ROWS);
-    reg("VisualShaderNodeParticleMultiplyByAxisAngle", "Object", SCAFFOLD_821_ROWS);
-    reg("VisualShaderNodeParticleOutput", "Object", SCAFFOLD_822_ROWS);
-    reg("VisualShaderNodeParticleRandomness", "Object", SCAFFOLD_823_ROWS);
-    reg("VisualShaderNodeParticleRingEmitter", "Object", SCAFFOLD_824_ROWS);
-    reg("VisualShaderNodeParticleSphereEmitter", "Object", SCAFFOLD_825_ROWS);
-    reg("VisualShaderNodeProximityFade", "Object", SCAFFOLD_826_ROWS);
-    reg("VisualShaderNodeRandomRange", "Object", SCAFFOLD_827_ROWS);
-    reg("VisualShaderNodeRemap", "Object", SCAFFOLD_828_ROWS);
-    reg("VisualShaderNodeReroute", "Object", SCAFFOLD_829_ROWS);
-    reg("VisualShaderNodeResizableBase", "Object", SCAFFOLD_830_ROWS);
-    reg("VisualShaderNodeRotationByAxis", "Object", SCAFFOLD_831_ROWS);
-    reg("VisualShaderNodeSDFRaymarch", "Object", SCAFFOLD_832_ROWS);
-    reg("VisualShaderNodeSDFToScreenUV", "Object", SCAFFOLD_833_ROWS);
-    reg("VisualShaderNodeSample3D", "Object", SCAFFOLD_834_ROWS);
-    reg("VisualShaderNodeScreenNormalWorldSpace", "Object", SCAFFOLD_835_ROWS);
-    reg("VisualShaderNodeScreenUVToSDF", "Object", SCAFFOLD_836_ROWS);
-    reg("VisualShaderNodeSmoothStep", "Object", SCAFFOLD_837_ROWS);
-    reg("VisualShaderNodeStep", "Object", SCAFFOLD_838_ROWS);
-    reg("VisualShaderNodeSwitch", "Object", SCAFFOLD_839_ROWS);
-    reg("VisualShaderNodeTexture", "Object", SCAFFOLD_840_ROWS);
-    reg("VisualShaderNodeTexture2DArray", "Object", SCAFFOLD_841_ROWS);
-    reg("VisualShaderNodeTexture2DArrayParameter", "Object", SCAFFOLD_842_ROWS);
-    reg("VisualShaderNodeTexture2DParameter", "Object", SCAFFOLD_843_ROWS);
-    reg("VisualShaderNodeTexture3D", "Object", SCAFFOLD_844_ROWS);
-    reg("VisualShaderNodeTexture3DParameter", "Object", SCAFFOLD_845_ROWS);
-    reg("VisualShaderNodeTextureParameter", "Object", SCAFFOLD_846_ROWS);
-    reg("VisualShaderNodeTextureParameterTriplanar", "Object", SCAFFOLD_847_ROWS);
-    reg("VisualShaderNodeTextureSDF", "Object", SCAFFOLD_848_ROWS);
-    reg("VisualShaderNodeTextureSDFNormal", "Object", SCAFFOLD_849_ROWS);
-    reg("VisualShaderNodeTransformCompose", "Object", SCAFFOLD_850_ROWS);
-    reg("VisualShaderNodeTransformConstant", "Object", SCAFFOLD_851_ROWS);
-    reg("VisualShaderNodeTransformDecompose", "Object", SCAFFOLD_852_ROWS);
-    reg("VisualShaderNodeTransformFunc", "Object", SCAFFOLD_853_ROWS);
-    reg("VisualShaderNodeTransformOp", "Object", SCAFFOLD_854_ROWS);
-    reg("VisualShaderNodeTransformParameter", "Object", SCAFFOLD_855_ROWS);
-    reg("VisualShaderNodeTransformVecMult", "Object", SCAFFOLD_856_ROWS);
-    reg("VisualShaderNodeUIntConstant", "Object", SCAFFOLD_857_ROWS);
-    reg("VisualShaderNodeUIntFunc", "Object", SCAFFOLD_858_ROWS);
-    reg("VisualShaderNodeUIntOp", "Object", SCAFFOLD_859_ROWS);
-    reg("VisualShaderNodeUIntParameter", "Object", SCAFFOLD_860_ROWS);
-    reg("VisualShaderNodeUVFunc", "Object", SCAFFOLD_861_ROWS);
-    reg("VisualShaderNodeUVPolarCoord", "Object", SCAFFOLD_862_ROWS);
-    reg("VisualShaderNodeVarying", "Object", SCAFFOLD_863_ROWS);
-    reg("VisualShaderNodeVaryingGetter", "Object", SCAFFOLD_864_ROWS);
-    reg("VisualShaderNodeVaryingSetter", "Object", SCAFFOLD_865_ROWS);
-    reg("VisualShaderNodeVec2Constant", "Object", SCAFFOLD_866_ROWS);
-    reg("VisualShaderNodeVec2Parameter", "Object", SCAFFOLD_867_ROWS);
-    reg("VisualShaderNodeVec3Constant", "Object", SCAFFOLD_868_ROWS);
-    reg("VisualShaderNodeVec3Parameter", "Object", SCAFFOLD_869_ROWS);
-    reg("VisualShaderNodeVec4Constant", "Object", SCAFFOLD_870_ROWS);
-    reg("VisualShaderNodeVec4Parameter", "Object", SCAFFOLD_871_ROWS);
-    reg("VisualShaderNodeVectorBase", "Object", SCAFFOLD_872_ROWS);
-    reg("VisualShaderNodeVectorCompose", "Object", SCAFFOLD_873_ROWS);
-    reg("VisualShaderNodeVectorDecompose", "Object", SCAFFOLD_874_ROWS);
-    reg("VisualShaderNodeVectorDistance", "Object", SCAFFOLD_875_ROWS);
-    reg("VisualShaderNodeVectorFunc", "Object", SCAFFOLD_876_ROWS);
-    reg("VisualShaderNodeVectorLen", "Object", SCAFFOLD_877_ROWS);
-    reg("VisualShaderNodeVectorOp", "Object", SCAFFOLD_878_ROWS);
-    reg("VisualShaderNodeVectorRefract", "Object", SCAFFOLD_879_ROWS);
-    reg("VisualShaderNodeWorldPositionFromDepth", "Object", SCAFFOLD_880_ROWS);
-    reg("VoxelGIData", "Object", SCAFFOLD_881_ROWS);
-    reg("WeakRef", "Object", SCAFFOLD_882_ROWS);
-    reg("WebRTCDataChannel", "Object", SCAFFOLD_883_ROWS);
-    reg("WebRTCDataChannelExtension", "Object", SCAFFOLD_884_ROWS);
-    reg("WebRTCMultiplayerPeer", "Object", SCAFFOLD_885_ROWS);
-    reg("WebRTCPeerConnection", "Object", SCAFFOLD_886_ROWS);
-    reg("WebRTCPeerConnectionExtension", "Object", SCAFFOLD_887_ROWS);
-    reg("WebSocketMultiplayerPeer", "Object", SCAFFOLD_888_ROWS);
-    reg("WebSocketPeer", "Object", SCAFFOLD_889_ROWS);
-    reg("WebXRInterface", "Object", SCAFFOLD_890_ROWS);
-    reg("World2D", "Object", SCAFFOLD_891_ROWS);
-    reg("World3D", "Object", SCAFFOLD_892_ROWS);
-    reg("WorldBoundaryShape3D", "Object", SCAFFOLD_893_ROWS);
-    reg("X509Certificate", "Object", SCAFFOLD_894_ROWS);
-    reg("XRAnchor3D", "Object", SCAFFOLD_895_ROWS);
-    reg("XRBodyModifier3D", "Object", SCAFFOLD_896_ROWS);
-    reg("XRBodyTracker", "Object", SCAFFOLD_897_ROWS);
-    reg("XRCamera3D", "Object", SCAFFOLD_898_ROWS);
-    reg("XRController3D", "Object", SCAFFOLD_899_ROWS);
-    reg("XRControllerTracker", "Object", SCAFFOLD_900_ROWS);
-    reg("XRFaceModifier3D", "Object", SCAFFOLD_901_ROWS);
-    reg("XRFaceTracker", "Object", SCAFFOLD_902_ROWS);
-    reg("XRHandModifier3D", "Object", SCAFFOLD_903_ROWS);
-    reg("XRHandTracker", "Object", SCAFFOLD_904_ROWS);
-    reg("XRInterface", "Object", SCAFFOLD_905_ROWS);
-    reg("XRInterfaceExtension", "Object", SCAFFOLD_906_ROWS);
-    reg("XRNode3D", "Object", SCAFFOLD_907_ROWS);
-    reg("XROrigin3D", "Object", SCAFFOLD_908_ROWS);
-    reg("XRPose", "Object", SCAFFOLD_909_ROWS);
-    reg("XRPositionalTracker", "Object", SCAFFOLD_910_ROWS);
-    reg("XRServer", "Object", SCAFFOLD_911_ROWS);
-    reg("XRTracker", "Object", SCAFFOLD_912_ROWS);
-    reg("XRVRS", "Object", SCAFFOLD_913_ROWS);
-    reg("ZIPPacker", "Object", SCAFFOLD_914_ROWS);
-    reg("ZIPReader", "Object", SCAFFOLD_915_ROWS);
-    reg("bool", "Object", SCAFFOLD_916_ROWS);
-    reg("float", "Object", SCAFFOLD_917_ROWS);
-    reg("int", "Object", SCAFFOLD_918_ROWS);
+    reg("ArrayOccluder3D", "Object", SCAFFOLD_40_ROWS);
+    reg("AspectRatioContainer", "Object", SCAFFOLD_41_ROWS);
+    reg("AtlasTexture", "Object", SCAFFOLD_42_ROWS);
+    reg("AudioEffectAmplify", "Object", SCAFFOLD_43_ROWS);
+    reg("AudioEffectBandLimitFilter", "Object", SCAFFOLD_44_ROWS);
+    reg("AudioEffectBandPassFilter", "Object", SCAFFOLD_45_ROWS);
+    reg("AudioEffectCapture", "Object", SCAFFOLD_46_ROWS);
+    reg("AudioEffectChorus", "Object", SCAFFOLD_47_ROWS);
+    reg("AudioEffectCompressor", "Object", SCAFFOLD_48_ROWS);
+    reg("AudioEffectDelay", "Object", SCAFFOLD_49_ROWS);
+    reg("AudioEffectDistortion", "Object", SCAFFOLD_50_ROWS);
+    reg("AudioEffectEQ", "Object", SCAFFOLD_51_ROWS);
+    reg("AudioEffectEQ10", "Object", SCAFFOLD_52_ROWS);
+    reg("AudioEffectEQ21", "Object", SCAFFOLD_53_ROWS);
+    reg("AudioEffectEQ6", "Object", SCAFFOLD_54_ROWS);
+    reg("AudioEffectFilter", "Object", SCAFFOLD_55_ROWS);
+    reg("AudioEffectHardLimiter", "Object", SCAFFOLD_56_ROWS);
+    reg("AudioEffectHighPassFilter", "Object", SCAFFOLD_57_ROWS);
+    reg("AudioEffectHighShelfFilter", "Object", SCAFFOLD_58_ROWS);
+    reg("AudioEffectInstance", "Object", SCAFFOLD_59_ROWS);
+    reg("AudioEffectLimiter", "Object", SCAFFOLD_60_ROWS);
+    reg("AudioEffectLowPassFilter", "Object", SCAFFOLD_61_ROWS);
+    reg("AudioEffectLowShelfFilter", "Object", SCAFFOLD_62_ROWS);
+    reg("AudioEffectNotchFilter", "Object", SCAFFOLD_63_ROWS);
+    reg("AudioEffectPanner", "Object", SCAFFOLD_64_ROWS);
+    reg("AudioEffectPhaser", "Object", SCAFFOLD_65_ROWS);
+    reg("AudioEffectPitchShift", "Object", SCAFFOLD_66_ROWS);
+    reg("AudioEffectRecord", "Object", SCAFFOLD_67_ROWS);
+    reg("AudioEffectReverb", "Object", SCAFFOLD_68_ROWS);
+    reg("AudioEffectSpectrumAnalyzer", "Object", SCAFFOLD_69_ROWS);
+    reg("AudioEffectSpectrumAnalyzerInstance", "Object", SCAFFOLD_70_ROWS);
+    reg("AudioEffectStereoEnhance", "Object", SCAFFOLD_71_ROWS);
+    reg("AudioSample", "Object", SCAFFOLD_72_ROWS);
+    reg("AudioSamplePlayback", "Object", SCAFFOLD_73_ROWS);
+    reg("AudioStreamGenerator", "Object", SCAFFOLD_74_ROWS);
+    reg("AudioStreamGeneratorPlayback", "Object", SCAFFOLD_75_ROWS);
+    reg("AudioStreamInteractive", "Object", SCAFFOLD_76_ROWS);
+    reg("AudioStreamMP3", "Object", SCAFFOLD_77_ROWS);
+    reg("AudioStreamMicrophone", "Object", SCAFFOLD_78_ROWS);
+    reg("AudioStreamOggVorbis", "Object", SCAFFOLD_79_ROWS);
+    reg("AudioStreamPlaybackInteractive", "Object", SCAFFOLD_80_ROWS);
+    reg("AudioStreamPlaybackOggVorbis", "Object", SCAFFOLD_81_ROWS);
+    reg("AudioStreamPlaybackPlaylist", "Object", SCAFFOLD_82_ROWS);
+    reg("AudioStreamPlaybackSynchronized", "Object", SCAFFOLD_83_ROWS);
+    reg("AudioStreamPlaylist", "Object", SCAFFOLD_84_ROWS);
+    reg("AudioStreamPolyphonic", "Object", SCAFFOLD_85_ROWS);
+    reg("AudioStreamSynchronized", "Object", SCAFFOLD_86_ROWS);
+    reg("AwaitTweener", "Object", SCAFFOLD_87_ROWS);
+    reg("BackBufferCopy", "Object", SCAFFOLD_88_ROWS);
+    reg("BaseButton", "Object", SCAFFOLD_89_ROWS);
+    reg("BaseMaterial3D", "Object", SCAFFOLD_90_ROWS);
+    reg("BitMap", "Object", SCAFFOLD_91_ROWS);
+    reg("BlitMaterial", "Object", SCAFFOLD_92_ROWS);
+    reg("Bone2D", "Object", SCAFFOLD_93_ROWS);
+    reg("BoneAttachment3D", "Object", SCAFFOLD_94_ROWS);
+    reg("BoneConstraint3D", "Object", SCAFFOLD_95_ROWS);
+    reg("BoneMap", "Object", SCAFFOLD_96_ROWS);
+    reg("BoneSpaceAdjuster3D", "Object", SCAFFOLD_97_ROWS);
+    reg("BoneTwistDisperser3D", "Object", SCAFFOLD_98_ROWS);
+    reg("BoxOccluder3D", "Object", SCAFFOLD_99_ROWS);
+    reg("BoxShape3D", "Object", SCAFFOLD_100_ROWS);
+    reg("Button", "Object", SCAFFOLD_101_ROWS);
+    reg("ButtonGroup", "Object", SCAFFOLD_102_ROWS);
+    reg("CCDIK3D", "Object", SCAFFOLD_103_ROWS);
+    reg("CPUParticles2D", "Object", SCAFFOLD_104_ROWS);
+    reg("CSGBox3D", "Object", SCAFFOLD_105_ROWS);
+    reg("CSGCombiner3D", "Object", SCAFFOLD_106_ROWS);
+    reg("CSGCylinder3D", "Object", SCAFFOLD_107_ROWS);
+    reg("CSGMesh3D", "Object", SCAFFOLD_108_ROWS);
+    reg("CSGPolygon3D", "Object", SCAFFOLD_109_ROWS);
+    reg("CSGPrimitive3D", "Object", SCAFFOLD_110_ROWS);
+    reg("CSGShape3D", "Object", SCAFFOLD_111_ROWS);
+    reg("CSGSphere3D", "Object", SCAFFOLD_112_ROWS);
+    reg("CSGTorus3D", "Object", SCAFFOLD_113_ROWS);
+    reg("CSharpScript", "Object", SCAFFOLD_114_ROWS);
+    reg("Callable", "Object", SCAFFOLD_115_ROWS);
+    reg("CameraAttributes", "Object", SCAFFOLD_116_ROWS);
+    reg("CameraAttributesPhysical", "Object", SCAFFOLD_117_ROWS);
+    reg("CameraAttributesPractical", "Object", SCAFFOLD_118_ROWS);
+    reg("CameraFeed", "Object", SCAFFOLD_119_ROWS);
+    reg("CameraServer", "Object", SCAFFOLD_120_ROWS);
+    reg("CameraTexture", "Object", SCAFFOLD_121_ROWS);
+    reg("CanvasGroup", "Object", SCAFFOLD_122_ROWS);
+    reg("CanvasItemMaterial", "Object", SCAFFOLD_123_ROWS);
+    reg("CanvasTexture", "Object", SCAFFOLD_124_ROWS);
+    reg("CapsuleShape3D", "Object", SCAFFOLD_125_ROWS);
+    reg("ChainIK3D", "Object", SCAFFOLD_126_ROWS);
+    reg("CharFXTransform", "Object", SCAFFOLD_127_ROWS);
+    reg("CheckBox", "Object", SCAFFOLD_128_ROWS);
+    reg("CheckButton", "Object", SCAFFOLD_129_ROWS);
+    reg("CodeEdit", "Object", SCAFFOLD_130_ROWS);
+    reg("CodeHighlighter", "Object", SCAFFOLD_131_ROWS);
+    reg("CollisionPolygon3D", "Object", SCAFFOLD_132_ROWS);
+    reg("ColorPicker", "Object", SCAFFOLD_133_ROWS);
+    reg("ColorPickerButton", "Object", SCAFFOLD_134_ROWS);
+    reg("CompositorEffect", "Object", SCAFFOLD_135_ROWS);
+    reg("CompressedCubemap", "Object", SCAFFOLD_136_ROWS);
+    reg("CompressedCubemapArray", "Object", SCAFFOLD_137_ROWS);
+    reg("CompressedTexture2D", "Object", SCAFFOLD_138_ROWS);
+    reg("CompressedTexture2DArray", "Object", SCAFFOLD_139_ROWS);
+    reg("CompressedTexture3D", "Object", SCAFFOLD_140_ROWS);
+    reg("CompressedTextureLayered", "Object", SCAFFOLD_141_ROWS);
+    reg("ConcavePolygonShape3D", "Object", SCAFFOLD_142_ROWS);
+    reg("ConfirmationDialog", "Object", SCAFFOLD_143_ROWS);
+    reg("ConvertTransformModifier3D", "Object", SCAFFOLD_144_ROWS);
+    reg("ConvexPolygonShape3D", "Object", SCAFFOLD_145_ROWS);
+    reg("CopyTransformModifier3D", "Object", SCAFFOLD_146_ROWS);
+    reg("CryptoKey", "Object", SCAFFOLD_147_ROWS);
+    reg("Cubemap", "Object", SCAFFOLD_148_ROWS);
+    reg("CubemapArray", "Object", SCAFFOLD_149_ROWS);
+    reg("Curve2D", "Object", SCAFFOLD_150_ROWS);
+    reg("CurveTexture", "Object", SCAFFOLD_151_ROWS);
+    reg("CurveXYZTexture", "Object", SCAFFOLD_152_ROWS);
+    reg("CylinderShape3D", "Object", SCAFFOLD_153_ROWS);
+    reg("DPITexture", "Object", SCAFFOLD_154_ROWS);
+    reg("DTLSServer", "Object", SCAFFOLD_155_ROWS);
+    reg("DampedSpringJoint2D", "Object", SCAFFOLD_156_ROWS);
+    reg("DirectionalLight2D", "Object", SCAFFOLD_157_ROWS);
+    reg("DisplayServer", "Object", SCAFFOLD_158_ROWS);
+    reg("DrawableTexture2D", "Object", SCAFFOLD_159_ROWS);
+    reg("ENetConnection", "Object", SCAFFOLD_160_ROWS);
+    reg("ENetMultiplayerPeer", "Object", SCAFFOLD_161_ROWS);
+    reg("ENetPacketPeer", "Object", SCAFFOLD_162_ROWS);
+    reg("EditorCommandPalette", "Object", SCAFFOLD_163_ROWS);
+    reg("EditorContextMenuPlugin", "Object", SCAFFOLD_164_ROWS);
+    reg("EditorDebuggerPlugin", "Object", SCAFFOLD_165_ROWS);
+    reg("EditorDebuggerSession", "Object", SCAFFOLD_166_ROWS);
+    reg("EditorDock", "Object", SCAFFOLD_167_ROWS);
+    reg("EditorExportPlatform", "Object", SCAFFOLD_168_ROWS);
+    reg("EditorExportPlatformAndroid", "Object", SCAFFOLD_169_ROWS);
+    reg("EditorExportPlatformAppleEmbedded", "Object", SCAFFOLD_170_ROWS);
+    reg("EditorExportPlatformExtension", "Object", SCAFFOLD_171_ROWS);
+    reg("EditorExportPlatformIOS", "Object", SCAFFOLD_172_ROWS);
+    reg("EditorExportPlatformLinuxBSD", "Object", SCAFFOLD_173_ROWS);
+    reg("EditorExportPlatformMacOS", "Object", SCAFFOLD_174_ROWS);
+    reg("EditorExportPlatformPC", "Object", SCAFFOLD_175_ROWS);
+    reg("EditorExportPlatformVisionOS", "Object", SCAFFOLD_176_ROWS);
+    reg("EditorExportPlatformWeb", "Object", SCAFFOLD_177_ROWS);
+    reg("EditorExportPlatformWindows", "Object", SCAFFOLD_178_ROWS);
+    reg("EditorExportPlugin", "Object", SCAFFOLD_179_ROWS);
+    reg("EditorExportPreset", "Object", SCAFFOLD_180_ROWS);
+    reg("EditorFeatureProfile", "Object", SCAFFOLD_181_ROWS);
+    reg("EditorFileDialog", "Object", SCAFFOLD_182_ROWS);
+    reg("EditorFileSystem", "Object", SCAFFOLD_183_ROWS);
+    reg("EditorFileSystemDirectory", "Object", SCAFFOLD_184_ROWS);
+    reg("EditorFileSystemImportFormatSupportQuery", "Object", SCAFFOLD_185_ROWS);
+    reg("EditorImportPlugin", "Object", SCAFFOLD_186_ROWS);
+    reg("EditorInspector", "Object", SCAFFOLD_187_ROWS);
+    reg("EditorInspectorPlugin", "Object", SCAFFOLD_188_ROWS);
+    reg("EditorInterface", "Object", SCAFFOLD_189_ROWS);
+    reg("EditorNode3DGizmo", "Object", SCAFFOLD_190_ROWS);
+    reg("EditorNode3DGizmoPlugin", "Object", SCAFFOLD_191_ROWS);
+    reg("EditorPaths", "Object", SCAFFOLD_192_ROWS);
+    reg("EditorPlugin", "Object", SCAFFOLD_193_ROWS);
+    reg("EditorProperty", "Object", SCAFFOLD_194_ROWS);
+    reg("EditorResourceConversionPlugin", "Object", SCAFFOLD_195_ROWS);
+    reg("EditorResourcePicker", "Object", SCAFFOLD_196_ROWS);
+    reg("EditorResourcePreview", "Object", SCAFFOLD_197_ROWS);
+    reg("EditorResourcePreviewGenerator", "Object", SCAFFOLD_198_ROWS);
+    reg("EditorResourceTooltipPlugin", "Object", SCAFFOLD_199_ROWS);
+    reg("EditorSceneFormatImporter", "Object", SCAFFOLD_200_ROWS);
+    reg("EditorSceneFormatImporterBlend", "Object", SCAFFOLD_201_ROWS);
+    reg("EditorSceneFormatImporterFBX2GLTF", "Object", SCAFFOLD_202_ROWS);
+    reg("EditorSceneFormatImporterGLTF", "Object", SCAFFOLD_203_ROWS);
+    reg("EditorSceneFormatImporterUFBX", "Object", SCAFFOLD_204_ROWS);
+    reg("EditorScenePostImport", "Object", SCAFFOLD_205_ROWS);
+    reg("EditorScenePostImportPlugin", "Object", SCAFFOLD_206_ROWS);
+    reg("EditorScript", "Object", SCAFFOLD_207_ROWS);
+    reg("EditorScriptPicker", "Object", SCAFFOLD_208_ROWS);
+    reg("EditorSelection", "Object", SCAFFOLD_209_ROWS);
+    reg("EditorSettings", "Object", SCAFFOLD_210_ROWS);
+    reg("EditorSpinSlider", "Object", SCAFFOLD_211_ROWS);
+    reg("EditorSyntaxHighlighter", "Object", SCAFFOLD_212_ROWS);
+    reg("EditorToaster", "Object", SCAFFOLD_213_ROWS);
+    reg("EditorTranslationParserPlugin", "Object", SCAFFOLD_214_ROWS);
+    reg("EditorUndoRedoManager", "Object", SCAFFOLD_215_ROWS);
+    reg("EditorVCSInterface", "Object", SCAFFOLD_216_ROWS);
+    reg("EngineDebugger", "Object", SCAFFOLD_217_ROWS);
+    reg("EngineProfiler", "Object", SCAFFOLD_218_ROWS);
+    reg("ExternalTexture", "Object", SCAFFOLD_219_ROWS);
+    reg("FABRIK3D", "Object", SCAFFOLD_220_ROWS);
+    reg("FBXDocument", "Object", SCAFFOLD_221_ROWS);
+    reg("FBXState", "Object", SCAFFOLD_222_ROWS);
+    reg("FastNoiseLite", "Object", SCAFFOLD_223_ROWS);
+    reg("FileDialog", "Object", SCAFFOLD_224_ROWS);
+    reg("FileSystemDock", "Object", SCAFFOLD_225_ROWS);
+    reg("FlowContainer", "Object", SCAFFOLD_226_ROWS);
+    reg("FogMaterial", "Object", SCAFFOLD_227_ROWS);
+    reg("FoldableContainer", "Object", SCAFFOLD_228_ROWS);
+    reg("FoldableGroup", "Object", SCAFFOLD_229_ROWS);
+    reg("Font", "Object", SCAFFOLD_230_ROWS);
+    reg("FontFile", "Object", SCAFFOLD_231_ROWS);
+    reg("FontVariation", "Object", SCAFFOLD_232_ROWS);
+    reg("FuzzySearch", "Object", SCAFFOLD_233_ROWS);
+    reg("FuzzySearchMatch", "Object", SCAFFOLD_234_ROWS);
+    reg("GDExtension", "Object", SCAFFOLD_235_ROWS);
+    reg("GDExtensionManager", "Object", SCAFFOLD_236_ROWS);
+    reg("GDScriptLanguageProtocol", "Object", SCAFFOLD_237_ROWS);
+    reg("GDScriptSyntaxHighlighter", "Object", SCAFFOLD_238_ROWS);
+    reg("GDScriptTextDocument", "Object", SCAFFOLD_239_ROWS);
+    reg("GDScriptWorkspace", "Object", SCAFFOLD_240_ROWS);
+    reg("GLTFAccessor", "Object", SCAFFOLD_241_ROWS);
+    reg("GLTFAnimation", "Object", SCAFFOLD_242_ROWS);
+    reg("GLTFBufferView", "Object", SCAFFOLD_243_ROWS);
+    reg("GLTFCamera", "Object", SCAFFOLD_244_ROWS);
+    reg("GLTFDocument", "Object", SCAFFOLD_245_ROWS);
+    reg("GLTFDocumentExtension", "Object", SCAFFOLD_246_ROWS);
+    reg("GLTFDocumentExtensionConvertImporterMesh", "Object", SCAFFOLD_247_ROWS);
+    reg("GLTFLight", "Object", SCAFFOLD_248_ROWS);
+    reg("GLTFMesh", "Object", SCAFFOLD_249_ROWS);
+    reg("GLTFNode", "Object", SCAFFOLD_250_ROWS);
+    reg("GLTFObjectModelProperty", "Object", SCAFFOLD_251_ROWS);
+    reg("GLTFPhysicsBody", "Object", SCAFFOLD_252_ROWS);
+    reg("GLTFPhysicsShape", "Object", SCAFFOLD_253_ROWS);
+    reg("GLTFSkeleton", "Object", SCAFFOLD_254_ROWS);
+    reg("GLTFSkin", "Object", SCAFFOLD_255_ROWS);
+    reg("GLTFSpecGloss", "Object", SCAFFOLD_256_ROWS);
+    reg("GLTFState", "Object", SCAFFOLD_257_ROWS);
+    reg("GLTFTexture", "Object", SCAFFOLD_258_ROWS);
+    reg("GLTFTextureSampler", "Object", SCAFFOLD_259_ROWS);
+    reg("GPUParticles2D", "Object", SCAFFOLD_260_ROWS);
+    reg("GPUParticlesAttractor3D", "Object", SCAFFOLD_261_ROWS);
+    reg("GPUParticlesAttractorBox3D", "Object", SCAFFOLD_262_ROWS);
+    reg("GPUParticlesAttractorSphere3D", "Object", SCAFFOLD_263_ROWS);
+    reg("GPUParticlesAttractorVectorField3D", "Object", SCAFFOLD_264_ROWS);
+    reg("GPUParticlesCollision3D", "Object", SCAFFOLD_265_ROWS);
+    reg("GPUParticlesCollisionBox3D", "Object", SCAFFOLD_266_ROWS);
+    reg("GPUParticlesCollisionHeightField3D", "Object", SCAFFOLD_267_ROWS);
+    reg("GPUParticlesCollisionSDF3D", "Object", SCAFFOLD_268_ROWS);
+    reg("GPUParticlesCollisionSphere3D", "Object", SCAFFOLD_269_ROWS);
+    reg("GodotInstance", "Object", SCAFFOLD_270_ROWS);
+    reg("GradientTexture1D", "Object", SCAFFOLD_271_ROWS);
+    reg("GradientTexture2D", "Object", SCAFFOLD_272_ROWS);
+    reg("GraphEdit", "Object", SCAFFOLD_273_ROWS);
+    reg("GraphElement", "Object", SCAFFOLD_274_ROWS);
+    reg("GraphFrame", "Object", SCAFFOLD_275_ROWS);
+    reg("GraphNode", "Object", SCAFFOLD_276_ROWS);
+    reg("GridContainer", "Object", SCAFFOLD_277_ROWS);
+    reg("GridMapEditorPlugin", "Object", SCAFFOLD_278_ROWS);
+    reg("GrooveJoint2D", "Object", SCAFFOLD_279_ROWS);
+    reg("HBoxContainer", "Object", SCAFFOLD_280_ROWS);
+    reg("HFlowContainer", "Object", SCAFFOLD_281_ROWS);
+    reg("HMACContext", "Object", SCAFFOLD_282_ROWS);
+    reg("HScrollBar", "Object", SCAFFOLD_283_ROWS);
+    reg("HSeparator", "Object", SCAFFOLD_284_ROWS);
+    reg("HSlider", "Object", SCAFFOLD_285_ROWS);
+    reg("HSplitContainer", "Object", SCAFFOLD_286_ROWS);
+    reg("HTTPClient", "Object", SCAFFOLD_287_ROWS);
+    reg("HTTPRequest", "Object", SCAFFOLD_288_ROWS);
+    reg("HeightMapShape3D", "Object", SCAFFOLD_289_ROWS);
+    reg("IKModifier3D", "Object", SCAFFOLD_290_ROWS);
+    reg("IP", "Object", SCAFFOLD_291_ROWS);
+    reg("ImageFormatLoader", "Object", SCAFFOLD_292_ROWS);
+    reg("ImageFormatLoaderExtension", "Object", SCAFFOLD_293_ROWS);
+    reg("ImageTexture3D", "Object", SCAFFOLD_294_ROWS);
+    reg("ImageTextureLayered", "Object", SCAFFOLD_295_ROWS);
+    reg("ImporterMesh", "Object", SCAFFOLD_296_ROWS);
+    reg("ImporterMeshInstance3D", "Object", SCAFFOLD_297_ROWS);
+    reg("Input", "Object", SCAFFOLD_298_ROWS);
+    reg("InputEvent", "Object", SCAFFOLD_299_ROWS);
+    reg("InputEventAction", "Object", SCAFFOLD_300_ROWS);
+    reg("InputEventFromWindow", "Object", SCAFFOLD_301_ROWS);
+    reg("InputEventGesture", "Object", SCAFFOLD_302_ROWS);
+    reg("InputEventJoypadButton", "Object", SCAFFOLD_303_ROWS);
+    reg("InputEventJoypadMotion", "Object", SCAFFOLD_304_ROWS);
+    reg("InputEventKey", "Object", SCAFFOLD_305_ROWS);
+    reg("InputEventMIDI", "Object", SCAFFOLD_306_ROWS);
+    reg("InputEventMagnifyGesture", "Object", SCAFFOLD_307_ROWS);
+    reg("InputEventMouse", "Object", SCAFFOLD_308_ROWS);
+    reg("InputEventMouseButton", "Object", SCAFFOLD_309_ROWS);
+    reg("InputEventMouseMotion", "Object", SCAFFOLD_310_ROWS);
+    reg("InputEventPanGesture", "Object", SCAFFOLD_311_ROWS);
+    reg("InputEventScreenDrag", "Object", SCAFFOLD_312_ROWS);
+    reg("InputEventScreenTouch", "Object", SCAFFOLD_313_ROWS);
+    reg("InputEventShortcut", "Object", SCAFFOLD_314_ROWS);
+    reg("InputEventWithModifiers", "Object", SCAFFOLD_315_ROWS);
+    reg("InstancePlaceholder", "Object", SCAFFOLD_316_ROWS);
+    reg("ItemList", "Object", SCAFFOLD_317_ROWS);
+    reg("IterateIK3D", "Object", SCAFFOLD_318_ROWS);
+    reg("JSONRPC", "Object", SCAFFOLD_319_ROWS);
+    reg("JacobianIK3D", "Object", SCAFFOLD_320_ROWS);
+    reg("JavaClass", "Object", SCAFFOLD_321_ROWS);
+    reg("JavaClassWrapper", "Object", SCAFFOLD_322_ROWS);
+    reg("JavaObject", "Object", SCAFFOLD_323_ROWS);
+    reg("JavaScriptBridge", "Object", SCAFFOLD_324_ROWS);
+    reg("JavaScriptObject", "Object", SCAFFOLD_325_ROWS);
+    reg("Joint2D", "Object", SCAFFOLD_326_ROWS);
+    reg("JointLimitation3D", "Object", SCAFFOLD_327_ROWS);
+    reg("JointLimitationCone3D", "Object", SCAFFOLD_328_ROWS);
+    reg("KinematicCollision2D", "Object", SCAFFOLD_329_ROWS);
+    reg("KinematicCollision3D", "Object", SCAFFOLD_330_ROWS);
+    reg("Label", "Object", SCAFFOLD_331_ROWS);
+    reg("LabelSettings", "Object", SCAFFOLD_332_ROWS);
+    reg("Light2D", "Object", SCAFFOLD_333_ROWS);
+    reg("LightOccluder2D", "Object", SCAFFOLD_334_ROWS);
+    reg("LightmapProbe", "Object", SCAFFOLD_335_ROWS);
+    reg("Lightmapper", "Object", SCAFFOLD_336_ROWS);
+    reg("LightmapperRD", "Object", SCAFFOLD_337_ROWS);
+    reg("LimitAngularVelocityModifier3D", "Object", SCAFFOLD_338_ROWS);
+    reg("Line2D", "Object", SCAFFOLD_339_ROWS);
+    reg("LineBase3D", "Object", SCAFFOLD_340_ROWS);
+    reg("LineEdit", "Object", SCAFFOLD_341_ROWS);
+    reg("LinkButton", "Object", SCAFFOLD_342_ROWS);
+    reg("Logger", "Object", SCAFFOLD_343_ROWS);
+    reg("LookAtModifier3D", "Object", SCAFFOLD_344_ROWS);
+    reg("Material", "Object", SCAFFOLD_345_ROWS);
+    reg("MenuBar", "Object", SCAFFOLD_346_ROWS);
+    reg("MenuButton", "Object", SCAFFOLD_347_ROWS);
+    reg("MeshConvexDecompositionSettings", "Object", SCAFFOLD_348_ROWS);
+    reg("MeshDataTool", "Object", SCAFFOLD_349_ROWS);
+    reg("MeshInstance2D", "Object", SCAFFOLD_350_ROWS);
+    reg("MeshTexture", "Object", SCAFFOLD_351_ROWS);
+    reg("MissingNode", "Object", SCAFFOLD_352_ROWS);
+    reg("MissingResource", "Object", SCAFFOLD_353_ROWS);
+    reg("MobileVRInterface", "Object", SCAFFOLD_354_ROWS);
+    reg("ModifierBoneTarget3D", "Object", SCAFFOLD_355_ROWS);
+    reg("MovieWriter", "Object", SCAFFOLD_356_ROWS);
+    reg("MultiMeshInstance2D", "Object", SCAFFOLD_357_ROWS);
+    reg("MultiplayerAPI", "Object", SCAFFOLD_358_ROWS);
+    reg("MultiplayerAPIExtension", "Object", SCAFFOLD_359_ROWS);
+    reg("MultiplayerPeer", "Object", SCAFFOLD_360_ROWS);
+    reg("MultiplayerPeerExtension", "Object", SCAFFOLD_361_ROWS);
+    reg("MultiplayerSpawner", "Object", SCAFFOLD_362_ROWS);
+    reg("MultiplayerSynchronizer", "Object", SCAFFOLD_363_ROWS);
+    reg("NativeMenu", "Object", SCAFFOLD_364_ROWS);
+    reg("NavigationAgent2D", "Object", SCAFFOLD_365_ROWS);
+    reg("NavigationLink2D", "Object", SCAFFOLD_366_ROWS);
+    reg("NavigationMeshGenerator", "Object", SCAFFOLD_367_ROWS);
+    reg("NavigationMeshSourceGeometryData2D", "Object", SCAFFOLD_368_ROWS);
+    reg("NavigationMeshSourceGeometryData3D", "Object", SCAFFOLD_369_ROWS);
+    reg("NavigationObstacle2D", "Object", SCAFFOLD_370_ROWS);
+    reg("NavigationPathQueryParameters2D", "Object", SCAFFOLD_371_ROWS);
+    reg("NavigationPathQueryResult2D", "Object", SCAFFOLD_372_ROWS);
+    reg("NavigationPolygon", "Object", SCAFFOLD_373_ROWS);
+    reg("NavigationRegion2D", "Object", SCAFFOLD_374_ROWS);
+    reg("NavigationServer2D", "Object", SCAFFOLD_375_ROWS);
+    reg("NavigationServer2DManager", "Object", SCAFFOLD_376_ROWS);
+    reg("NavigationServer3DManager", "Object", SCAFFOLD_377_ROWS);
+    reg("NinePatchRect", "Object", SCAFFOLD_378_ROWS);
+    reg("Node3DGizmo", "Object", SCAFFOLD_379_ROWS);
+    reg("Noise", "Object", SCAFFOLD_380_ROWS);
+    reg("NoiseTexture2D", "Object", SCAFFOLD_381_ROWS);
+    reg("NoiseTexture3D", "Object", SCAFFOLD_382_ROWS);
+    reg("ORMMaterial3D", "Object", SCAFFOLD_383_ROWS);
+    reg("Occluder3D", "Object", SCAFFOLD_384_ROWS);
+    reg("OccluderInstance3D", "Object", SCAFFOLD_385_ROWS);
+    reg("OccluderPolygon2D", "Object", SCAFFOLD_386_ROWS);
+    reg("OfflineMultiplayerPeer", "Object", SCAFFOLD_387_ROWS);
+    reg("OggPacketSequence", "Object", SCAFFOLD_388_ROWS);
+    reg("OggPacketSequencePlayback", "Object", SCAFFOLD_389_ROWS);
+    reg("OpenXRAPIExtension", "Object", SCAFFOLD_390_ROWS);
+    reg("OpenXRAction", "Object", SCAFFOLD_391_ROWS);
+    reg("OpenXRActionBindingModifier", "Object", SCAFFOLD_392_ROWS);
+    reg("OpenXRActionMap", "Object", SCAFFOLD_393_ROWS);
+    reg("OpenXRActionSet", "Object", SCAFFOLD_394_ROWS);
+    reg("OpenXRAnalogThresholdModifier", "Object", SCAFFOLD_395_ROWS);
+    reg("OpenXRAnchorTracker", "Object", SCAFFOLD_396_ROWS);
+    reg("OpenXRAndroidThreadSettingsExtension", "Object", SCAFFOLD_397_ROWS);
+    reg("OpenXRBindingModifier", "Object", SCAFFOLD_398_ROWS);
+    reg("OpenXRBindingModifierEditor", "Object", SCAFFOLD_399_ROWS);
+    reg("OpenXRCompositionLayer", "Object", SCAFFOLD_400_ROWS);
+    reg("OpenXRCompositionLayerCylinder", "Object", SCAFFOLD_401_ROWS);
+    reg("OpenXRCompositionLayerEquirect", "Object", SCAFFOLD_402_ROWS);
+    reg("OpenXRCompositionLayerQuad", "Object", SCAFFOLD_403_ROWS);
+    reg("OpenXRDpadBindingModifier", "Object", SCAFFOLD_404_ROWS);
+    reg("OpenXRExtensionWrapper", "Object", SCAFFOLD_405_ROWS);
+    reg("OpenXRExtensionWrapperExtension", "Object", SCAFFOLD_406_ROWS);
+    reg("OpenXRFoveatedInsetViewport", "Object", SCAFFOLD_407_ROWS);
+    reg("OpenXRFrameSynthesisExtension", "Object", SCAFFOLD_408_ROWS);
+    reg("OpenXRFutureExtension", "Object", SCAFFOLD_409_ROWS);
+    reg("OpenXRFutureResult", "Object", SCAFFOLD_410_ROWS);
+    reg("OpenXRHand", "Object", SCAFFOLD_411_ROWS);
+    reg("OpenXRHapticBase", "Object", SCAFFOLD_412_ROWS);
+    reg("OpenXRHapticVibration", "Object", SCAFFOLD_413_ROWS);
+    reg("OpenXRIPBinding", "Object", SCAFFOLD_414_ROWS);
+    reg("OpenXRIPBindingModifier", "Object", SCAFFOLD_415_ROWS);
+    reg("OpenXRInteractionProfile", "Object", SCAFFOLD_416_ROWS);
+    reg("OpenXRInteractionProfileEditor", "Object", SCAFFOLD_417_ROWS);
+    reg("OpenXRInteractionProfileEditorBase", "Object", SCAFFOLD_418_ROWS);
+    reg("OpenXRInteractionProfileMetadata", "Object", SCAFFOLD_419_ROWS);
+    reg("OpenXRInterface", "Object", SCAFFOLD_420_ROWS);
+    reg("OpenXRMarkerTracker", "Object", SCAFFOLD_421_ROWS);
+    reg("OpenXRPlaneTracker", "Object", SCAFFOLD_422_ROWS);
+    reg("OpenXRRenderModel", "Object", SCAFFOLD_423_ROWS);
+    reg("OpenXRRenderModelExtension", "Object", SCAFFOLD_424_ROWS);
+    reg("OpenXRRenderModelManager", "Object", SCAFFOLD_425_ROWS);
+    reg("OpenXRSpatialAnchorCapability", "Object", SCAFFOLD_426_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationAnchor", "Object", SCAFFOLD_427_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationAprilTag", "Object", SCAFFOLD_428_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationAruco", "Object", SCAFFOLD_429_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationBaseHeader", "Object", SCAFFOLD_430_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationMicroQrCode", "Object", SCAFFOLD_431_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationPlaneTracking", "Object", SCAFFOLD_432_ROWS);
+    reg("OpenXRSpatialCapabilityConfigurationQrCode", "Object", SCAFFOLD_433_ROWS);
+    reg("OpenXRSpatialComponentAnchorList", "Object", SCAFFOLD_434_ROWS);
+    reg("OpenXRSpatialComponentBounded2DList", "Object", SCAFFOLD_435_ROWS);
+    reg("OpenXRSpatialComponentBounded3DList", "Object", SCAFFOLD_436_ROWS);
+    reg("OpenXRSpatialComponentData", "Object", SCAFFOLD_437_ROWS);
+    reg("OpenXRSpatialComponentMarkerList", "Object", SCAFFOLD_438_ROWS);
+    reg("OpenXRSpatialComponentMesh2DList", "Object", SCAFFOLD_439_ROWS);
+    reg("OpenXRSpatialComponentMesh3DList", "Object", SCAFFOLD_440_ROWS);
+    reg("OpenXRSpatialComponentParentList", "Object", SCAFFOLD_441_ROWS);
+    reg("OpenXRSpatialComponentPersistenceList", "Object", SCAFFOLD_442_ROWS);
+    reg("OpenXRSpatialComponentPlaneAlignmentList", "Object", SCAFFOLD_443_ROWS);
+    reg("OpenXRSpatialComponentPlaneSemanticLabelList", "Object", SCAFFOLD_444_ROWS);
+    reg("OpenXRSpatialComponentPolygon2DList", "Object", SCAFFOLD_445_ROWS);
+    reg("OpenXRSpatialContainerExtension", "Object", SCAFFOLD_446_ROWS);
+    reg("OpenXRSpatialContainerSelfRenderingExtension", "Object", SCAFFOLD_447_ROWS);
+    reg("OpenXRSpatialContainerState", "Object", SCAFFOLD_448_ROWS);
+    reg("OpenXRSpatialContextPersistenceConfig", "Object", SCAFFOLD_449_ROWS);
+    reg("OpenXRSpatialEntityExtension", "Object", SCAFFOLD_450_ROWS);
+    reg("OpenXRSpatialEntityTracker", "Object", SCAFFOLD_451_ROWS);
+    reg("OpenXRSpatialMarkerTrackingCapability", "Object", SCAFFOLD_452_ROWS);
+    reg("OpenXRSpatialPlaneTrackingCapability", "Object", SCAFFOLD_453_ROWS);
+    reg("OpenXRSpatialQueryResultData", "Object", SCAFFOLD_454_ROWS);
+    reg("OpenXRStructureBase", "Object", SCAFFOLD_455_ROWS);
+    reg("OpenXRVisibilityMask", "Object", SCAFFOLD_456_ROWS);
+    reg("OptimizedTranslation", "Object", SCAFFOLD_457_ROWS);
+    reg("OptionButton", "Object", SCAFFOLD_458_ROWS);
+    reg("PCKPacker", "Object", SCAFFOLD_459_ROWS);
+    reg("PackedByteArray", "Object", SCAFFOLD_460_ROWS);
+    reg("PackedColorArray", "Object", SCAFFOLD_461_ROWS);
+    reg("PackedDataContainer", "Object", SCAFFOLD_462_ROWS);
+    reg("PackedFloat32Array", "Object", SCAFFOLD_463_ROWS);
+    reg("PackedFloat64Array", "Object", SCAFFOLD_464_ROWS);
+    reg("PackedInt32Array", "Object", SCAFFOLD_465_ROWS);
+    reg("PackedInt64Array", "Object", SCAFFOLD_466_ROWS);
+    reg("PackedStringArray", "Object", SCAFFOLD_467_ROWS);
+    reg("PackedVector2Array", "Object", SCAFFOLD_468_ROWS);
+    reg("PackedVector3Array", "Object", SCAFFOLD_469_ROWS);
+    reg("PackedVector4Array", "Object", SCAFFOLD_470_ROWS);
+    reg("PacketPeer", "Object", SCAFFOLD_471_ROWS);
+    reg("PacketPeerDTLS", "Object", SCAFFOLD_472_ROWS);
+    reg("PacketPeerExtension", "Object", SCAFFOLD_473_ROWS);
+    reg("PacketPeerStream", "Object", SCAFFOLD_474_ROWS);
+    reg("PacketPeerUDP", "Object", SCAFFOLD_475_ROWS);
+    reg("Panel", "Object", SCAFFOLD_476_ROWS);
+    reg("PanelContainer", "Object", SCAFFOLD_477_ROWS);
+    reg("PanoramaSkyMaterial", "Object", SCAFFOLD_478_ROWS);
+    reg("Parallax2D", "Object", SCAFFOLD_479_ROWS);
+    reg("ParallaxBackground", "Object", SCAFFOLD_480_ROWS);
+    reg("ParallaxLayer", "Object", SCAFFOLD_481_ROWS);
+    reg("ParticleProcessMaterial", "Object", SCAFFOLD_482_ROWS);
+    reg("Path2D", "Object", SCAFFOLD_483_ROWS);
+    reg("PathFollow2D", "Object", SCAFFOLD_484_ROWS);
+    reg("PathFollow3D", "Object", SCAFFOLD_485_ROWS);
+    reg("PhysicalBone2D", "Object", SCAFFOLD_486_ROWS);
+    reg("PhysicalBone3D", "Object", SCAFFOLD_487_ROWS);
+    reg("PhysicalBoneSimulator3D", "Object", SCAFFOLD_488_ROWS);
+    reg("PhysicalSkyMaterial", "Object", SCAFFOLD_489_ROWS);
+    reg("PhysicsCastMotionResult2D", "Object", SCAFFOLD_490_ROWS);
+    reg("PhysicsCastMotionResult3D", "Object", SCAFFOLD_491_ROWS);
+    reg("PhysicsCollideShapeResult2D", "Object", SCAFFOLD_492_ROWS);
+    reg("PhysicsCollideShapeResult3D", "Object", SCAFFOLD_493_ROWS);
+    reg("PhysicsDirectBodyState2DExtension", "Object", SCAFFOLD_494_ROWS);
+    reg("PhysicsDirectBodyState3DExtension", "Object", SCAFFOLD_495_ROWS);
+    reg("PhysicsDirectSpaceState2DExtension", "Object", SCAFFOLD_496_ROWS);
+    reg("PhysicsDirectSpaceState3DExtension", "Object", SCAFFOLD_497_ROWS);
+    reg("PhysicsGetRestInfoResult2D", "Object", SCAFFOLD_498_ROWS);
+    reg("PhysicsGetRestInfoResult3D", "Object", SCAFFOLD_499_ROWS);
+    reg("PhysicsIntersectPointResult2D", "Object", SCAFFOLD_500_ROWS);
+    reg("PhysicsIntersectPointResult3D", "Object", SCAFFOLD_501_ROWS);
+    reg("PhysicsIntersectRayResult2D", "Object", SCAFFOLD_502_ROWS);
+    reg("PhysicsIntersectRayResult3D", "Object", SCAFFOLD_503_ROWS);
+    reg("PhysicsIntersectShapeResult2D", "Object", SCAFFOLD_504_ROWS);
+    reg("PhysicsIntersectShapeResult3D", "Object", SCAFFOLD_505_ROWS);
+    reg("PhysicsMaterial", "Object", SCAFFOLD_506_ROWS);
+    reg("PhysicsPointQueryParameters3D", "Object", SCAFFOLD_507_ROWS);
+    reg("PhysicsRayQueryParameters3D", "Object", SCAFFOLD_508_ROWS);
+    reg("PhysicsServer2DExtension", "Object", SCAFFOLD_509_ROWS);
+    reg("PhysicsServer2DManager", "Object", SCAFFOLD_510_ROWS);
+    reg("PhysicsServer3DExtension", "Object", SCAFFOLD_511_ROWS);
+    reg("PhysicsServer3DManager", "Object", SCAFFOLD_512_ROWS);
+    reg("PhysicsServer3DRenderingServerHandler", "Object", SCAFFOLD_513_ROWS);
+    reg("PhysicsShapeQueryParameters3D", "Object", SCAFFOLD_514_ROWS);
+    reg("PinJoint2D", "Object", SCAFFOLD_515_ROWS);
+    reg("PlaceholderCubemap", "Object", SCAFFOLD_516_ROWS);
+    reg("PlaceholderCubemapArray", "Object", SCAFFOLD_517_ROWS);
+    reg("PlaceholderMaterial", "Object", SCAFFOLD_518_ROWS);
+    reg("PlaceholderMesh", "Object", SCAFFOLD_519_ROWS);
+    reg("PlaceholderTexture2D", "Object", SCAFFOLD_520_ROWS);
+    reg("PlaceholderTexture2DArray", "Object", SCAFFOLD_521_ROWS);
+    reg("PlaceholderTexture3D", "Object", SCAFFOLD_522_ROWS);
+    reg("PlaceholderTextureLayered", "Object", SCAFFOLD_523_ROWS);
+    reg("PointLight2D", "Object", SCAFFOLD_524_ROWS);
+    reg("Polygon2D", "Object", SCAFFOLD_525_ROWS);
+    reg("PolygonOccluder3D", "Object", SCAFFOLD_526_ROWS);
+    reg("PolygonPathFinder", "Object", SCAFFOLD_527_ROWS);
+    reg("Popup", "Object", SCAFFOLD_528_ROWS);
+    reg("PopupMenu", "Object", SCAFFOLD_529_ROWS);
+    reg("PopupPanel", "Object", SCAFFOLD_530_ROWS);
+    reg("PortableCompressedTexture2D", "Object", SCAFFOLD_531_ROWS);
+    reg("ProceduralSkyMaterial", "Object", SCAFFOLD_532_ROWS);
+    reg("ProgressBar", "Object", SCAFFOLD_533_ROWS);
+    reg("QuadOccluder3D", "Object", SCAFFOLD_534_ROWS);
+    reg("RDAccelerationStructureGeometry", "Object", SCAFFOLD_535_ROWS);
+    reg("RDAccelerationStructureInstance", "Object", SCAFFOLD_536_ROWS);
+    reg("RDAttachmentFormat", "Object", SCAFFOLD_537_ROWS);
+    reg("RDFramebufferPass", "Object", SCAFFOLD_538_ROWS);
+    reg("RDHitGroup", "Object", SCAFFOLD_539_ROWS);
+    reg("RDPipelineColorBlendState", "Object", SCAFFOLD_540_ROWS);
+    reg("RDPipelineColorBlendStateAttachment", "Object", SCAFFOLD_541_ROWS);
+    reg("RDPipelineDepthStencilState", "Object", SCAFFOLD_542_ROWS);
+    reg("RDPipelineMultisampleState", "Object", SCAFFOLD_543_ROWS);
+    reg("RDPipelineRasterizationState", "Object", SCAFFOLD_544_ROWS);
+    reg("RDPipelineShader", "Object", SCAFFOLD_545_ROWS);
+    reg("RDPipelineSpecializationConstant", "Object", SCAFFOLD_546_ROWS);
+    reg("RDSamplerState", "Object", SCAFFOLD_547_ROWS);
+    reg("RDShaderFile", "Object", SCAFFOLD_548_ROWS);
+    reg("RDShaderSPIRV", "Object", SCAFFOLD_549_ROWS);
+    reg("RDShaderSource", "Object", SCAFFOLD_550_ROWS);
+    reg("RDTextureFormat", "Object", SCAFFOLD_551_ROWS);
+    reg("RDTextureView", "Object", SCAFFOLD_552_ROWS);
+    reg("RDUniform", "Object", SCAFFOLD_553_ROWS);
+    reg("RDVertexAttribute", "Object", SCAFFOLD_554_ROWS);
+    reg("RID", "Object", SCAFFOLD_555_ROWS);
+    reg("Range", "Object", SCAFFOLD_556_ROWS);
+    reg("RayCast2D", "Object", SCAFFOLD_557_ROWS);
+    reg("ReferenceRect", "Object", SCAFFOLD_558_ROWS);
+    reg("RemoteTransform2D", "Object", SCAFFOLD_559_ROWS);
+    reg("RemoteTransform3D", "Object", SCAFFOLD_560_ROWS);
+    reg("RenderData", "Object", SCAFFOLD_561_ROWS);
+    reg("RenderDataExtension", "Object", SCAFFOLD_562_ROWS);
+    reg("RenderDataRD", "Object", SCAFFOLD_563_ROWS);
+    reg("RenderSceneBuffersConfiguration", "Object", SCAFFOLD_564_ROWS);
+    reg("RenderSceneBuffersExtension", "Object", SCAFFOLD_565_ROWS);
+    reg("RenderSceneBuffersRD", "Object", SCAFFOLD_566_ROWS);
+    reg("RenderSceneData", "Object", SCAFFOLD_567_ROWS);
+    reg("RenderSceneDataExtension", "Object", SCAFFOLD_568_ROWS);
+    reg("RenderSceneDataRD", "Object", SCAFFOLD_569_ROWS);
+    reg("RenderingDevice", "Object", SCAFFOLD_570_ROWS);
+    reg("RenderingServer", "Object", SCAFFOLD_571_ROWS);
+    reg("ResourceFormatLoader", "Object", SCAFFOLD_572_ROWS);
+    reg("ResourceFormatSaver", "Object", SCAFFOLD_573_ROWS);
+    reg("ResourceImporterBMFont", "Object", SCAFFOLD_574_ROWS);
+    reg("ResourceImporterBitMap", "Object", SCAFFOLD_575_ROWS);
+    reg("ResourceImporterCSVTranslation", "Object", SCAFFOLD_576_ROWS);
+    reg("ResourceImporterDynamicFont", "Object", SCAFFOLD_577_ROWS);
+    reg("ResourceImporterImage", "Object", SCAFFOLD_578_ROWS);
+    reg("ResourceImporterImageFont", "Object", SCAFFOLD_579_ROWS);
+    reg("ResourceImporterLayeredTexture", "Object", SCAFFOLD_580_ROWS);
+    reg("ResourceImporterMP3", "Object", SCAFFOLD_581_ROWS);
+    reg("ResourceImporterOBJ", "Object", SCAFFOLD_582_ROWS);
+    reg("ResourceImporterOggVorbis", "Object", SCAFFOLD_583_ROWS);
+    reg("ResourceImporterSVG", "Object", SCAFFOLD_584_ROWS);
+    reg("ResourceImporterScene", "Object", SCAFFOLD_585_ROWS);
+    reg("ResourceImporterShaderFile", "Object", SCAFFOLD_586_ROWS);
+    reg("ResourceImporterStreamedTexture", "Object", SCAFFOLD_587_ROWS);
+    reg("ResourceImporterTexture", "Object", SCAFFOLD_588_ROWS);
+    reg("ResourceImporterTextureAtlas", "Object", SCAFFOLD_589_ROWS);
+    reg("ResourceImporterWAV", "Object", SCAFFOLD_590_ROWS);
+    reg("ResourcePreloader", "Object", SCAFFOLD_591_ROWS);
+    reg("RetargetModifier3D", "Object", SCAFFOLD_592_ROWS);
+    reg("RibbonTrailMesh", "Object", SCAFFOLD_593_ROWS);
+    reg("RichTextEffect", "Object", SCAFFOLD_594_ROWS);
+    reg("RichTextLabel", "Object", SCAFFOLD_595_ROWS);
+    reg("RootMotionView", "Object", SCAFFOLD_596_ROWS);
+    reg("SceneMultiplayer", "Object", SCAFFOLD_597_ROWS);
+    reg("ScenePaint2DEditor", "Object", SCAFFOLD_598_ROWS);
+    reg("SceneReplicationConfig", "Object", SCAFFOLD_599_ROWS);
+    reg("SceneTreeTimer", "Object", SCAFFOLD_600_ROWS);
+    reg("ScriptBacktrace", "Object", SCAFFOLD_601_ROWS);
+    reg("ScriptCreateDialog", "Object", SCAFFOLD_602_ROWS);
+    reg("ScriptEditor", "Object", SCAFFOLD_603_ROWS);
+    reg("ScriptEditorBase", "Object", SCAFFOLD_604_ROWS);
+    reg("ScriptExtension", "Object", SCAFFOLD_605_ROWS);
+    reg("ScriptLanguage", "Object", SCAFFOLD_606_ROWS);
+    reg("ScriptLanguageExtension", "Object", SCAFFOLD_607_ROWS);
+    reg("ScrollBar", "Object", SCAFFOLD_608_ROWS);
+    reg("ScrollContainer", "Object", SCAFFOLD_609_ROWS);
+    reg("SeparationRayShape2D", "Object", SCAFFOLD_610_ROWS);
+    reg("SeparationRayShape3D", "Object", SCAFFOLD_611_ROWS);
+    reg("Separator", "Object", SCAFFOLD_612_ROWS);
+    reg("Shader", "Object", SCAFFOLD_613_ROWS);
+    reg("ShaderGlobalsOverride", "Object", SCAFFOLD_614_ROWS);
+    reg("ShaderInclude", "Object", SCAFFOLD_615_ROWS);
+    reg("ShaderIncludeDB", "Object", SCAFFOLD_616_ROWS);
+    reg("ShaderMaterial", "Object", SCAFFOLD_617_ROWS);
+    reg("ShapeCast2D", "Object", SCAFFOLD_618_ROWS);
+    reg("Shortcut", "Object", SCAFFOLD_619_ROWS);
+    reg("Skeleton2D", "Object", SCAFFOLD_620_ROWS);
+    reg("Skeleton3D", "Object", SCAFFOLD_621_ROWS);
+    reg("SkeletonIK3D", "Object", SCAFFOLD_622_ROWS);
+    reg("SkeletonModification2D", "Object", SCAFFOLD_623_ROWS);
+    reg("SkeletonModification2DCCDIK", "Object", SCAFFOLD_624_ROWS);
+    reg("SkeletonModification2DFABRIK", "Object", SCAFFOLD_625_ROWS);
+    reg("SkeletonModification2DJiggle", "Object", SCAFFOLD_626_ROWS);
+    reg("SkeletonModification2DLookAt", "Object", SCAFFOLD_627_ROWS);
+    reg("SkeletonModification2DPhysicalBones", "Object", SCAFFOLD_628_ROWS);
+    reg("SkeletonModification2DStackHolder", "Object", SCAFFOLD_629_ROWS);
+    reg("SkeletonModification2DTwoBoneIK", "Object", SCAFFOLD_630_ROWS);
+    reg("SkeletonModificationStack2D", "Object", SCAFFOLD_631_ROWS);
+    reg("SkeletonModifier3D", "Object", SCAFFOLD_632_ROWS);
+    reg("SkeletonProfile", "Object", SCAFFOLD_633_ROWS);
+    reg("SkeletonProfileHumanoid", "Object", SCAFFOLD_634_ROWS);
+    reg("Skin", "Object", SCAFFOLD_635_ROWS);
+    reg("SkinReference", "Object", SCAFFOLD_636_ROWS);
+    reg("Sky", "Object", SCAFFOLD_637_ROWS);
+    reg("Slider", "Object", SCAFFOLD_638_ROWS);
+    reg("SocketServer", "Object", SCAFFOLD_639_ROWS);
+    reg("SphereOccluder3D", "Object", SCAFFOLD_640_ROWS);
+    reg("SphereShape3D", "Object", SCAFFOLD_641_ROWS);
+    reg("SpinBox", "Object", SCAFFOLD_642_ROWS);
+    reg("SplineIK3D", "Object", SCAFFOLD_643_ROWS);
+    reg("SplitContainer", "Object", SCAFFOLD_644_ROWS);
+    reg("SpringBoneCollision3D", "Object", SCAFFOLD_645_ROWS);
+    reg("SpringBoneCollisionCapsule3D", "Object", SCAFFOLD_646_ROWS);
+    reg("SpringBoneCollisionPlane3D", "Object", SCAFFOLD_647_ROWS);
+    reg("SpringBoneCollisionSphere3D", "Object", SCAFFOLD_648_ROWS);
+    reg("SpringBoneSimulator3D", "Object", SCAFFOLD_649_ROWS);
+    reg("SpriteFrames", "Object", SCAFFOLD_650_ROWS);
+    reg("StandardMaterial3D", "Object", SCAFFOLD_651_ROWS);
+    reg("StatusIndicator", "Object", SCAFFOLD_652_ROWS);
+    reg("StreamPeer", "Object", SCAFFOLD_653_ROWS);
+    reg("StreamPeerBuffer", "Object", SCAFFOLD_654_ROWS);
+    reg("StreamPeerExtension", "Object", SCAFFOLD_655_ROWS);
+    reg("StreamPeerGZIP", "Object", SCAFFOLD_656_ROWS);
+    reg("StreamPeerSocket", "Object", SCAFFOLD_657_ROWS);
+    reg("StreamPeerTCP", "Object", SCAFFOLD_658_ROWS);
+    reg("StreamPeerTLS", "Object", SCAFFOLD_659_ROWS);
+    reg("StreamPeerUDS", "Object", SCAFFOLD_660_ROWS);
+    reg("StreamedTexture2D", "Object", SCAFFOLD_661_ROWS);
+    reg("String", "Object", SCAFFOLD_662_ROWS);
+    reg("StyleBox", "Object", SCAFFOLD_663_ROWS);
+    reg("StyleBoxEmpty", "Object", SCAFFOLD_664_ROWS);
+    reg("StyleBoxFlat", "Object", SCAFFOLD_665_ROWS);
+    reg("StyleBoxLine", "Object", SCAFFOLD_666_ROWS);
+    reg("StyleBoxTexture", "Object", SCAFFOLD_667_ROWS);
+    reg("SubViewport", "Object", SCAFFOLD_668_ROWS);
+    reg("SubViewportContainer", "Object", SCAFFOLD_669_ROWS);
+    reg("SubtweenTweener", "Object", SCAFFOLD_670_ROWS);
+    reg("SyntaxHighlighter", "Object", SCAFFOLD_671_ROWS);
+    reg("SystemFont", "Object", SCAFFOLD_672_ROWS);
+    reg("TCPServer", "Object", SCAFFOLD_673_ROWS);
+    reg("TLSOptions", "Object", SCAFFOLD_674_ROWS);
+    reg("TabBar", "Object", SCAFFOLD_675_ROWS);
+    reg("TabContainer", "Object", SCAFFOLD_676_ROWS);
+    reg("TextEdit", "Object", SCAFFOLD_677_ROWS);
+    reg("TextLine", "Object", SCAFFOLD_678_ROWS);
+    reg("TextParagraph", "Object", SCAFFOLD_679_ROWS);
+    reg("TextServer", "Object", SCAFFOLD_680_ROWS);
+    reg("TextServerAdvanced", "Object", SCAFFOLD_681_ROWS);
+    reg("TextServerDummy", "Object", SCAFFOLD_682_ROWS);
+    reg("TextServerExtension", "Object", SCAFFOLD_683_ROWS);
+    reg("TextServerFallback", "Object", SCAFFOLD_684_ROWS);
+    reg("TextServerManager", "Object", SCAFFOLD_685_ROWS);
+    reg("Texture", "Object", SCAFFOLD_686_ROWS);
+    reg("Texture2DArray", "Object", SCAFFOLD_687_ROWS);
+    reg("Texture2DArrayRD", "Object", SCAFFOLD_688_ROWS);
+    reg("Texture2DRD", "Object", SCAFFOLD_689_ROWS);
+    reg("Texture3D", "Object", SCAFFOLD_690_ROWS);
+    reg("Texture3DRD", "Object", SCAFFOLD_691_ROWS);
+    reg("TextureButton", "Object", SCAFFOLD_692_ROWS);
+    reg("TextureCubemapArrayRD", "Object", SCAFFOLD_693_ROWS);
+    reg("TextureCubemapRD", "Object", SCAFFOLD_694_ROWS);
+    reg("TextureLayered", "Object", SCAFFOLD_695_ROWS);
+    reg("TextureLayeredRD", "Object", SCAFFOLD_696_ROWS);
+    reg("TextureProgressBar", "Object", SCAFFOLD_697_ROWS);
+    reg("TextureRect", "Object", SCAFFOLD_698_ROWS);
+    reg("TextureStreaming", "Object", SCAFFOLD_699_ROWS);
+    reg("Theme", "Object", SCAFFOLD_700_ROWS);
+    reg("ThemeDB", "Object", SCAFFOLD_701_ROWS);
+    reg("TileData", "Object", SCAFFOLD_702_ROWS);
+    reg("TileMap", "Object", SCAFFOLD_703_ROWS);
+    reg("TileMapLayer", "Object", SCAFFOLD_704_ROWS);
+    reg("TileMapPattern", "Object", SCAFFOLD_705_ROWS);
+    reg("TileSet", "Object", SCAFFOLD_706_ROWS);
+    reg("TileSetAtlasSource", "Object", SCAFFOLD_707_ROWS);
+    reg("TileSetScenesCollectionSource", "Object", SCAFFOLD_708_ROWS);
+    reg("TileSetSource", "Object", SCAFFOLD_709_ROWS);
+    reg("Timer", "Object", SCAFFOLD_710_ROWS);
+    reg("TouchScreenButton", "Object", SCAFFOLD_711_ROWS);
+    reg("Trail3D", "Object", SCAFFOLD_712_ROWS);
+    reg("Translation", "Object", SCAFFOLD_713_ROWS);
+    reg("Tree", "Object", SCAFFOLD_714_ROWS);
+    reg("TreeItem", "Object", SCAFFOLD_715_ROWS);
+    reg("TriangleMesh", "Object", SCAFFOLD_716_ROWS);
+    reg("TubeTrailMesh", "Object", SCAFFOLD_717_ROWS);
+    reg("TwoBoneIK3D", "Object", SCAFFOLD_718_ROWS);
+    reg("UDPServer", "Object", SCAFFOLD_719_ROWS);
+    reg("UDSServer", "Object", SCAFFOLD_720_ROWS);
+    reg("UPNP", "Object", SCAFFOLD_721_ROWS);
+    reg("UPNPDevice", "Object", SCAFFOLD_722_ROWS);
+    reg("UniformSetCacheRD", "Object", SCAFFOLD_723_ROWS);
+    reg("VBoxContainer", "Object", SCAFFOLD_724_ROWS);
+    reg("VFlowContainer", "Object", SCAFFOLD_725_ROWS);
+    reg("VScrollBar", "Object", SCAFFOLD_726_ROWS);
+    reg("VSeparator", "Object", SCAFFOLD_727_ROWS);
+    reg("VSlider", "Object", SCAFFOLD_728_ROWS);
+    reg("VSplitContainer", "Object", SCAFFOLD_729_ROWS);
+    reg("Variant", "Object", SCAFFOLD_730_ROWS);
+    reg("VehicleBody3D", "Object", SCAFFOLD_731_ROWS);
+    reg("VehicleWheel3D", "Object", SCAFFOLD_732_ROWS);
+    reg("VideoStream", "Object", SCAFFOLD_733_ROWS);
+    reg("VideoStreamPlayback", "Object", SCAFFOLD_734_ROWS);
+    reg("VideoStreamPlayer", "Object", SCAFFOLD_735_ROWS);
+    reg("VideoStreamTheora", "Object", SCAFFOLD_736_ROWS);
+    reg("ViewportTexture", "Object", SCAFFOLD_737_ROWS);
+    reg("VirtualJoystick", "Object", SCAFFOLD_738_ROWS);
+    reg("VisibleOnScreenEnabler2D", "Object", SCAFFOLD_739_ROWS);
+    reg("VisibleOnScreenEnabler3D", "Object", SCAFFOLD_740_ROWS);
+    reg("VisibleOnScreenNotifier2D", "Object", SCAFFOLD_741_ROWS);
+    reg("VisibleOnScreenNotifier3D", "Object", SCAFFOLD_742_ROWS);
+    reg("VisionOSXRInterface", "Object", SCAFFOLD_743_ROWS);
+    reg("VisualShader", "Object", SCAFFOLD_744_ROWS);
+    reg("VisualShaderGroup", "Object", SCAFFOLD_745_ROWS);
+    reg("VisualShaderNode", "Object", SCAFFOLD_746_ROWS);
+    reg("VisualShaderNodeBillboard", "Object", SCAFFOLD_747_ROWS);
+    reg("VisualShaderNodeBooleanConstant", "Object", SCAFFOLD_748_ROWS);
+    reg("VisualShaderNodeBooleanParameter", "Object", SCAFFOLD_749_ROWS);
+    reg("VisualShaderNodeClamp", "Object", SCAFFOLD_750_ROWS);
+    reg("VisualShaderNodeColorConstant", "Object", SCAFFOLD_751_ROWS);
+    reg("VisualShaderNodeColorFunc", "Object", SCAFFOLD_752_ROWS);
+    reg("VisualShaderNodeColorOp", "Object", SCAFFOLD_753_ROWS);
+    reg("VisualShaderNodeColorParameter", "Object", SCAFFOLD_754_ROWS);
+    reg("VisualShaderNodeComment", "Object", SCAFFOLD_755_ROWS);
+    reg("VisualShaderNodeCompare", "Object", SCAFFOLD_756_ROWS);
+    reg("VisualShaderNodeConstant", "Object", SCAFFOLD_757_ROWS);
+    reg("VisualShaderNodeCubemap", "Object", SCAFFOLD_758_ROWS);
+    reg("VisualShaderNodeCubemapParameter", "Object", SCAFFOLD_759_ROWS);
+    reg("VisualShaderNodeCurveTexture", "Object", SCAFFOLD_760_ROWS);
+    reg("VisualShaderNodeCurveXYZTexture", "Object", SCAFFOLD_761_ROWS);
+    reg("VisualShaderNodeCustom", "Object", SCAFFOLD_762_ROWS);
+    reg("VisualShaderNodeDerivativeFunc", "Object", SCAFFOLD_763_ROWS);
+    reg("VisualShaderNodeDeterminant", "Object", SCAFFOLD_764_ROWS);
+    reg("VisualShaderNodeDistanceFade", "Object", SCAFFOLD_765_ROWS);
+    reg("VisualShaderNodeDotProduct", "Object", SCAFFOLD_766_ROWS);
+    reg("VisualShaderNodeExpression", "Object", SCAFFOLD_767_ROWS);
+    reg("VisualShaderNodeFaceForward", "Object", SCAFFOLD_768_ROWS);
+    reg("VisualShaderNodeFloatConstant", "Object", SCAFFOLD_769_ROWS);
+    reg("VisualShaderNodeFloatFunc", "Object", SCAFFOLD_770_ROWS);
+    reg("VisualShaderNodeFloatOp", "Object", SCAFFOLD_771_ROWS);
+    reg("VisualShaderNodeFloatParameter", "Object", SCAFFOLD_772_ROWS);
+    reg("VisualShaderNodeFrame", "Object", SCAFFOLD_773_ROWS);
+    reg("VisualShaderNodeFresnel", "Object", SCAFFOLD_774_ROWS);
+    reg("VisualShaderNodeGlobalExpression", "Object", SCAFFOLD_775_ROWS);
+    reg("VisualShaderNodeGroup", "Object", SCAFFOLD_776_ROWS);
+    reg("VisualShaderNodeGroupBase", "Object", SCAFFOLD_777_ROWS);
+    reg("VisualShaderNodeGroupInput", "Object", SCAFFOLD_778_ROWS);
+    reg("VisualShaderNodeGroupOutput", "Object", SCAFFOLD_779_ROWS);
+    reg("VisualShaderNodeIf", "Object", SCAFFOLD_780_ROWS);
+    reg("VisualShaderNodeInput", "Object", SCAFFOLD_781_ROWS);
+    reg("VisualShaderNodeIntConstant", "Object", SCAFFOLD_782_ROWS);
+    reg("VisualShaderNodeIntFunc", "Object", SCAFFOLD_783_ROWS);
+    reg("VisualShaderNodeIntOp", "Object", SCAFFOLD_784_ROWS);
+    reg("VisualShaderNodeIntParameter", "Object", SCAFFOLD_785_ROWS);
+    reg("VisualShaderNodeIs", "Object", SCAFFOLD_786_ROWS);
+    reg("VisualShaderNodeLinearSceneDepth", "Object", SCAFFOLD_787_ROWS);
+    reg("VisualShaderNodeMix", "Object", SCAFFOLD_788_ROWS);
+    reg("VisualShaderNodeMultiplyAdd", "Object", SCAFFOLD_789_ROWS);
+    reg("VisualShaderNodeOuterProduct", "Object", SCAFFOLD_790_ROWS);
+    reg("VisualShaderNodeOutput", "Object", SCAFFOLD_791_ROWS);
+    reg("VisualShaderNodeParameter", "Object", SCAFFOLD_792_ROWS);
+    reg("VisualShaderNodeParameterRef", "Object", SCAFFOLD_793_ROWS);
+    reg("VisualShaderNodeParticleAccelerator", "Object", SCAFFOLD_794_ROWS);
+    reg("VisualShaderNodeParticleBoxEmitter", "Object", SCAFFOLD_795_ROWS);
+    reg("VisualShaderNodeParticleConeVelocity", "Object", SCAFFOLD_796_ROWS);
+    reg("VisualShaderNodeParticleEmit", "Object", SCAFFOLD_797_ROWS);
+    reg("VisualShaderNodeParticleEmitter", "Object", SCAFFOLD_798_ROWS);
+    reg("VisualShaderNodeParticleMeshEmitter", "Object", SCAFFOLD_799_ROWS);
+    reg("VisualShaderNodeParticleMultiplyByAxisAngle", "Object", SCAFFOLD_800_ROWS);
+    reg("VisualShaderNodeParticleOutput", "Object", SCAFFOLD_801_ROWS);
+    reg("VisualShaderNodeParticleRandomness", "Object", SCAFFOLD_802_ROWS);
+    reg("VisualShaderNodeParticleRingEmitter", "Object", SCAFFOLD_803_ROWS);
+    reg("VisualShaderNodeParticleSphereEmitter", "Object", SCAFFOLD_804_ROWS);
+    reg("VisualShaderNodeProximityFade", "Object", SCAFFOLD_805_ROWS);
+    reg("VisualShaderNodeRandomRange", "Object", SCAFFOLD_806_ROWS);
+    reg("VisualShaderNodeRemap", "Object", SCAFFOLD_807_ROWS);
+    reg("VisualShaderNodeReroute", "Object", SCAFFOLD_808_ROWS);
+    reg("VisualShaderNodeResizableBase", "Object", SCAFFOLD_809_ROWS);
+    reg("VisualShaderNodeRotationByAxis", "Object", SCAFFOLD_810_ROWS);
+    reg("VisualShaderNodeSDFRaymarch", "Object", SCAFFOLD_811_ROWS);
+    reg("VisualShaderNodeSDFToScreenUV", "Object", SCAFFOLD_812_ROWS);
+    reg("VisualShaderNodeSample3D", "Object", SCAFFOLD_813_ROWS);
+    reg("VisualShaderNodeScreenNormalWorldSpace", "Object", SCAFFOLD_814_ROWS);
+    reg("VisualShaderNodeScreenUVToSDF", "Object", SCAFFOLD_815_ROWS);
+    reg("VisualShaderNodeSmoothStep", "Object", SCAFFOLD_816_ROWS);
+    reg("VisualShaderNodeStep", "Object", SCAFFOLD_817_ROWS);
+    reg("VisualShaderNodeSwitch", "Object", SCAFFOLD_818_ROWS);
+    reg("VisualShaderNodeTexture", "Object", SCAFFOLD_819_ROWS);
+    reg("VisualShaderNodeTexture2DArray", "Object", SCAFFOLD_820_ROWS);
+    reg("VisualShaderNodeTexture2DArrayParameter", "Object", SCAFFOLD_821_ROWS);
+    reg("VisualShaderNodeTexture2DParameter", "Object", SCAFFOLD_822_ROWS);
+    reg("VisualShaderNodeTexture3D", "Object", SCAFFOLD_823_ROWS);
+    reg("VisualShaderNodeTexture3DParameter", "Object", SCAFFOLD_824_ROWS);
+    reg("VisualShaderNodeTextureParameter", "Object", SCAFFOLD_825_ROWS);
+    reg("VisualShaderNodeTextureParameterTriplanar", "Object", SCAFFOLD_826_ROWS);
+    reg("VisualShaderNodeTextureSDF", "Object", SCAFFOLD_827_ROWS);
+    reg("VisualShaderNodeTextureSDFNormal", "Object", SCAFFOLD_828_ROWS);
+    reg("VisualShaderNodeTransformCompose", "Object", SCAFFOLD_829_ROWS);
+    reg("VisualShaderNodeTransformConstant", "Object", SCAFFOLD_830_ROWS);
+    reg("VisualShaderNodeTransformDecompose", "Object", SCAFFOLD_831_ROWS);
+    reg("VisualShaderNodeTransformFunc", "Object", SCAFFOLD_832_ROWS);
+    reg("VisualShaderNodeTransformOp", "Object", SCAFFOLD_833_ROWS);
+    reg("VisualShaderNodeTransformParameter", "Object", SCAFFOLD_834_ROWS);
+    reg("VisualShaderNodeTransformVecMult", "Object", SCAFFOLD_835_ROWS);
+    reg("VisualShaderNodeUIntConstant", "Object", SCAFFOLD_836_ROWS);
+    reg("VisualShaderNodeUIntFunc", "Object", SCAFFOLD_837_ROWS);
+    reg("VisualShaderNodeUIntOp", "Object", SCAFFOLD_838_ROWS);
+    reg("VisualShaderNodeUIntParameter", "Object", SCAFFOLD_839_ROWS);
+    reg("VisualShaderNodeUVFunc", "Object", SCAFFOLD_840_ROWS);
+    reg("VisualShaderNodeUVPolarCoord", "Object", SCAFFOLD_841_ROWS);
+    reg("VisualShaderNodeVarying", "Object", SCAFFOLD_842_ROWS);
+    reg("VisualShaderNodeVaryingGetter", "Object", SCAFFOLD_843_ROWS);
+    reg("VisualShaderNodeVaryingSetter", "Object", SCAFFOLD_844_ROWS);
+    reg("VisualShaderNodeVec2Constant", "Object", SCAFFOLD_845_ROWS);
+    reg("VisualShaderNodeVec2Parameter", "Object", SCAFFOLD_846_ROWS);
+    reg("VisualShaderNodeVec3Constant", "Object", SCAFFOLD_847_ROWS);
+    reg("VisualShaderNodeVec3Parameter", "Object", SCAFFOLD_848_ROWS);
+    reg("VisualShaderNodeVec4Constant", "Object", SCAFFOLD_849_ROWS);
+    reg("VisualShaderNodeVec4Parameter", "Object", SCAFFOLD_850_ROWS);
+    reg("VisualShaderNodeVectorBase", "Object", SCAFFOLD_851_ROWS);
+    reg("VisualShaderNodeVectorCompose", "Object", SCAFFOLD_852_ROWS);
+    reg("VisualShaderNodeVectorDecompose", "Object", SCAFFOLD_853_ROWS);
+    reg("VisualShaderNodeVectorDistance", "Object", SCAFFOLD_854_ROWS);
+    reg("VisualShaderNodeVectorFunc", "Object", SCAFFOLD_855_ROWS);
+    reg("VisualShaderNodeVectorLen", "Object", SCAFFOLD_856_ROWS);
+    reg("VisualShaderNodeVectorOp", "Object", SCAFFOLD_857_ROWS);
+    reg("VisualShaderNodeVectorRefract", "Object", SCAFFOLD_858_ROWS);
+    reg("VisualShaderNodeWorldPositionFromDepth", "Object", SCAFFOLD_859_ROWS);
+    reg("VoxelGIData", "Object", SCAFFOLD_860_ROWS);
+    reg("WeakRef", "Object", SCAFFOLD_861_ROWS);
+    reg("WebRTCDataChannel", "Object", SCAFFOLD_862_ROWS);
+    reg("WebRTCDataChannelExtension", "Object", SCAFFOLD_863_ROWS);
+    reg("WebRTCMultiplayerPeer", "Object", SCAFFOLD_864_ROWS);
+    reg("WebRTCPeerConnection", "Object", SCAFFOLD_865_ROWS);
+    reg("WebRTCPeerConnectionExtension", "Object", SCAFFOLD_866_ROWS);
+    reg("WebSocketMultiplayerPeer", "Object", SCAFFOLD_867_ROWS);
+    reg("WebSocketPeer", "Object", SCAFFOLD_868_ROWS);
+    reg("WebXRInterface", "Object", SCAFFOLD_869_ROWS);
+    reg("World2D", "Object", SCAFFOLD_870_ROWS);
+    reg("World3D", "Object", SCAFFOLD_871_ROWS);
+    reg("WorldBoundaryShape3D", "Object", SCAFFOLD_872_ROWS);
+    reg("X509Certificate", "Object", SCAFFOLD_873_ROWS);
+    reg("XRAnchor3D", "Object", SCAFFOLD_874_ROWS);
+    reg("XRBodyModifier3D", "Object", SCAFFOLD_875_ROWS);
+    reg("XRBodyTracker", "Object", SCAFFOLD_876_ROWS);
+    reg("XRCamera3D", "Object", SCAFFOLD_877_ROWS);
+    reg("XRController3D", "Object", SCAFFOLD_878_ROWS);
+    reg("XRControllerTracker", "Object", SCAFFOLD_879_ROWS);
+    reg("XRFaceModifier3D", "Object", SCAFFOLD_880_ROWS);
+    reg("XRFaceTracker", "Object", SCAFFOLD_881_ROWS);
+    reg("XRHandModifier3D", "Object", SCAFFOLD_882_ROWS);
+    reg("XRHandTracker", "Object", SCAFFOLD_883_ROWS);
+    reg("XRInterface", "Object", SCAFFOLD_884_ROWS);
+    reg("XRInterfaceExtension", "Object", SCAFFOLD_885_ROWS);
+    reg("XRNode3D", "Object", SCAFFOLD_886_ROWS);
+    reg("XROrigin3D", "Object", SCAFFOLD_887_ROWS);
+    reg("XRPose", "Object", SCAFFOLD_888_ROWS);
+    reg("XRPositionalTracker", "Object", SCAFFOLD_889_ROWS);
+    reg("XRServer", "Object", SCAFFOLD_890_ROWS);
+    reg("XRTracker", "Object", SCAFFOLD_891_ROWS);
+    reg("XRVRS", "Object", SCAFFOLD_892_ROWS);
+    reg("ZIPPacker", "Object", SCAFFOLD_893_ROWS);
+    reg("ZIPReader", "Object", SCAFFOLD_894_ROWS);
+    reg("bool", "Object", SCAFFOLD_895_ROWS);
+    reg("float", "Object", SCAFFOLD_896_ROWS);
+    reg("int", "Object", SCAFFOLD_897_ROWS);
 }
