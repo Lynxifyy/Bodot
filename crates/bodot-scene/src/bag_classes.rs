@@ -298,6 +298,7 @@ pub fn init_bag_classes() {
     crate::shape_2d::init_shape_2d_classes();
     crate::joints_3d::init_joint_3d_classes();
     bodot_servers::init_server_classes();
+    text_server_impl::init_text_server_class();
     bodot_servers::physics_2d::init_physics_2d_classes();
     bodot_servers::physics_3d::init_physics_3d_classes();
     crate::curve_3d::init_curve_classes();
@@ -7074,6 +7075,33 @@ mod curve2d_tests {
     use super::*;
 
     #[test]
+    fn text_server_font_registry() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let server = Object::new("TextServer").unwrap();
+        let mut server = server.lock().unwrap();
+        assert_eq!(server.call("get_name", &[]).unwrap(), gs("Bodot TextServer"));
+        let font = server.call("create_font", &[]).unwrap();
+        server
+            .call("font_set_ascent", &[font.clone(), Variant::Float(9.0)])
+            .unwrap();
+        assert_eq!(
+            server.call("font_get_ascent", &[font.clone()]).unwrap(),
+            Variant::Float(9.0)
+        );
+        assert_eq!(
+            server.call("font_get_face_count", &[font]).unwrap(),
+            Variant::Int(1)
+        );
+        let shaped = server.call("create_shaped_text", &[]).unwrap();
+        assert_eq!(
+            server.call("shaped_text_get_width", &[shaped]).unwrap(),
+            Variant::Float(0.0)
+        );
+    }
+
+    #[test]
     fn scene_state_defaults() {
         let _guard = crate::test_serial();
         init_node_classes();
@@ -7397,4 +7425,440 @@ fn m_ss_conn_unbinds(object: &mut Object, args: &[Variant]) -> Result<Variant, S
 
 fn m_ss_base(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     Ok(Variant::Nil)
+}
+
+mod text_server_impl {
+    use super::*;
+    use std::collections::HashSet;
+    use std::sync::OnceLock;
+    use bodot_core::rid::{Rid, RidAllocator};
+    use crate::{arg_f, arg_i};
+
+    fn nil_stub(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+        Ok(Variant::Nil)
+    }
+
+
+
+
+
+#[derive(Default, Clone)]
+struct FontData {
+    ascent: f64,
+    descent: f64,
+    embolden: f64,
+    fixed_size: i64,
+    antialiasing: i64,
+    chars: HashSet<char>,
+}
+
+#[derive(Default, Clone)]
+struct ShapedData {
+    width: f64,
+    ascent: f64,
+}
+
+static FONTS: OnceLock<RidAllocator<FontData>> = OnceLock::new();
+static SHAPED: OnceLock<RidAllocator<ShapedData>> = OnceLock::new();
+
+fn fonts() -> &'static RidAllocator<FontData> {
+    FONTS.get_or_init(RidAllocator::new)
+}
+
+fn shaped() -> &'static RidAllocator<ShapedData> {
+    SHAPED.get_or_init(RidAllocator::new)
+}
+
+fn rid_arg(args: &[Variant], index: usize) -> Option<Rid> {
+    match args.get(index) {
+        Some(Variant::Rid(rid)) => Some(*rid),
+        _ => None,
+    }
+}
+
+fn m_ts_create_font(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Rid(fonts().allocate(FontData {
+        antialiasing: 1,
+        ..FontData::default()
+    })))
+}
+
+
+fn m_ts_name(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(gs("Bodot TextServer"))
+}
+
+
+fn m_ts_has_feature(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+fn m_ts_features(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::PackedStringArray(
+        bodot_core::variant::PackedStringArray::new(),
+    ))
+}
+
+fn m_ts_rtl(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(false))
+}
+
+fn m_ts_create_shaped(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Rid(shaped().allocate(ShapedData::default())))
+}
+
+fn m_ts_shaped_clear(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    if let Some(rid) = rid_arg(args, 0) {
+        shaped().free(rid);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_ts_shaped_width(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let width = rid_arg(args, 0)
+        .and_then(|rid| shaped().get(rid).map(|data| data.width))
+        .unwrap_or(0.0);
+    Ok(Variant::Float(width))
+}
+
+fn m_ts_shaped_ascent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let ascent = rid_arg(args, 0)
+        .and_then(|rid| shaped().get(rid).map(|data| data.ascent))
+        .unwrap_or(0.0);
+    Ok(Variant::Float(ascent))
+}
+
+fn m_ts_face_count(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let exists = rid_arg(args, 0).map(|rid| fonts().contains(rid)).unwrap_or(false);
+    Ok(Variant::Int(if exists { 1 } else { 0 }))
+}
+
+fn m_ts_has_char(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let has = rid_arg(args, 0)
+        .and_then(|rid| fonts().with(rid, |font| font.chars.contains(&(arg_i(args, 1, 0) as u32 as u8 as char))))
+        .unwrap_or(false);
+    Ok(Variant::Bool(has))
+}
+fn m_ts_set_ascent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    if let Some(rid) = rid_arg(args, 0) {
+        let value = arg_f(args, 1, 0.0);
+        fonts().with_mut(rid, |font| font.ascent = value);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_ts_get_ascent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = rid_arg(args, 0)
+        .and_then(|rid| fonts().with(rid, |font| font.ascent))
+        .unwrap_or(0.0);
+    Ok(Variant::Float(value))
+}
+fn m_ts_set_descent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    if let Some(rid) = rid_arg(args, 0) {
+        let value = arg_f(args, 1, 0.0);
+        fonts().with_mut(rid, |font| font.descent = value);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_ts_get_descent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = rid_arg(args, 0)
+        .and_then(|rid| fonts().with(rid, |font| font.descent))
+        .unwrap_or(0.0);
+    Ok(Variant::Float(value))
+}
+
+fn m_ts_set_embolden(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    if let Some(rid) = rid_arg(args, 0) {
+        let value = arg_f(args, 1, 0.0);
+        fonts().with_mut(rid, |font| font.embolden = value);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_ts_get_embolden(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = rid_arg(args, 0)
+        .and_then(|rid| fonts().with(rid, |font| font.embolden))
+        .unwrap_or(0.0);
+    Ok(Variant::Float(value))
+}
+fn m_ts_set_fixed_size(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    if let Some(rid) = rid_arg(args, 0) {
+        let value = arg_i(args, 1, 0);
+        fonts().with_mut(rid, |font| font.fixed_size = value);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_ts_get_fixed_size(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = rid_arg(args, 0)
+        .and_then(|rid| fonts().with(rid, |font| font.fixed_size))
+        .unwrap_or(0);
+    Ok(Variant::Int(value))
+}
+fn m_ts_set_antialiasing(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    if let Some(rid) = rid_arg(args, 0) {
+        let value = arg_i(args, 1, 0);
+        fonts().with_mut(rid, |font| font.antialiasing = value);
+    }
+    Ok(Variant::Nil)
+}
+
+fn m_ts_get_antialiasing(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let value = rid_arg(args, 0)
+        .and_then(|rid| fonts().with(rid, |font| font.antialiasing))
+        .unwrap_or(0);
+    Ok(Variant::Int(value))
+}
+
+const TEXT_SERVER_ROWS: &[Row] = &[
+    ("create_font", &[], VariantType::Rid, m_ts_create_font),
+    ("create_font_linked_variation", &[], VariantType::Nil, nil_stub),
+    ("create_shaped_text", &[], VariantType::Rid, m_ts_create_shaped),
+    ("draw_hex_code_box", &[], VariantType::Nil, nil_stub),
+    ("font_clear_glyphs", &[], VariantType::Nil, nil_stub),
+    ("font_clear_kerning_map", &[], VariantType::Nil, nil_stub),
+    ("font_clear_size_cache", &[], VariantType::Nil, nil_stub),
+    ("font_clear_system_fallback_cache", &[], VariantType::Nil, nil_stub),
+    ("font_clear_textures", &[], VariantType::Nil, nil_stub),
+    ("font_draw_glyph", &[], VariantType::Nil, nil_stub),
+    ("font_draw_glyph_outline", &[], VariantType::Nil, nil_stub),
+    ("font_get_antialiasing", &[("font_rid", VariantType::Rid)], VariantType::Int, m_ts_get_antialiasing),
+    ("font_get_ascent", &[("font_rid", VariantType::Rid)], VariantType::Float, m_ts_get_ascent),
+    ("font_get_baseline_offset", &[], VariantType::Nil, nil_stub),
+    ("font_get_char_from_glyph_index", &[], VariantType::Nil, nil_stub),
+    ("font_get_descent", &[("font_rid", VariantType::Rid)], VariantType::Float, m_ts_get_descent),
+    ("font_get_disable_embedded_bitmaps", &[], VariantType::Nil, nil_stub),
+    ("font_get_embolden", &[("font_rid", VariantType::Rid)], VariantType::Float, m_ts_get_embolden),
+    ("font_get_face_count", &[("font_rid", VariantType::Rid)], VariantType::Int, m_ts_face_count),
+    ("font_get_face_index", &[], VariantType::Nil, nil_stub),
+    ("font_get_fixed_size", &[("font_rid", VariantType::Rid)], VariantType::Int, m_ts_get_fixed_size),
+    ("font_get_fixed_size_scale_mode", &[], VariantType::Nil, nil_stub),
+    ("font_get_generate_mipmaps", &[], VariantType::Nil, nil_stub),
+    ("font_get_global_oversampling", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_advance", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_contours", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_index", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_list", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_offset", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_size", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_texture_idx", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_texture_rid", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_texture_size", &[], VariantType::Nil, nil_stub),
+    ("font_get_glyph_uv_rect", &[], VariantType::Nil, nil_stub),
+    ("font_get_hinting", &[], VariantType::Nil, nil_stub),
+    ("font_get_keep_rounding_remainders", &[], VariantType::Nil, nil_stub),
+    ("font_get_kerning", &[], VariantType::Nil, nil_stub),
+    ("font_get_kerning_list", &[], VariantType::Nil, nil_stub),
+    ("font_get_language_support_override", &[], VariantType::Nil, nil_stub),
+    ("font_get_language_support_overrides", &[], VariantType::Nil, nil_stub),
+    ("font_get_msdf_pixel_range", &[], VariantType::Nil, nil_stub),
+    ("font_get_msdf_size", &[], VariantType::Nil, nil_stub),
+    ("font_get_name", &[], VariantType::Nil, nil_stub),
+    ("font_get_opentype_feature_overrides", &[], VariantType::Nil, nil_stub),
+    ("font_get_ot_name_strings", &[], VariantType::Nil, nil_stub),
+    ("font_get_oversampling", &[], VariantType::Nil, nil_stub),
+    ("font_get_palette_colors", &[], VariantType::Nil, nil_stub),
+    ("font_get_palette_count", &[], VariantType::Nil, nil_stub),
+    ("font_get_palette_custom_colors", &[], VariantType::Nil, nil_stub),
+    ("font_get_palette_name", &[], VariantType::Nil, nil_stub),
+    ("font_get_scale", &[], VariantType::Nil, nil_stub),
+    ("font_get_script_support_override", &[], VariantType::Nil, nil_stub),
+    ("font_get_script_support_overrides", &[], VariantType::Nil, nil_stub),
+    ("font_get_size_cache_info", &[], VariantType::Nil, nil_stub),
+    ("font_get_size_cache_list", &[], VariantType::Nil, nil_stub),
+    ("font_get_spacing", &[], VariantType::Nil, nil_stub),
+    ("font_get_stretch", &[], VariantType::Nil, nil_stub),
+    ("font_get_style", &[], VariantType::Nil, nil_stub),
+    ("font_get_style_name", &[], VariantType::Nil, nil_stub),
+    ("font_get_subpixel_positioning", &[], VariantType::Nil, nil_stub),
+    ("font_get_supported_chars", &[], VariantType::Nil, nil_stub),
+    ("font_get_supported_glyphs", &[], VariantType::Nil, nil_stub),
+    ("font_get_texture_count", &[], VariantType::Nil, nil_stub),
+    ("font_get_texture_image", &[], VariantType::Nil, nil_stub),
+    ("font_get_texture_offsets", &[], VariantType::Nil, nil_stub),
+    ("font_get_transform", &[], VariantType::Nil, nil_stub),
+    ("font_get_underline_position", &[], VariantType::Nil, nil_stub),
+    ("font_get_underline_thickness", &[], VariantType::Nil, nil_stub),
+    ("font_get_used_palette", &[], VariantType::Nil, nil_stub),
+    ("font_get_variation_coordinates", &[], VariantType::Nil, nil_stub),
+    ("font_get_weight", &[], VariantType::Nil, nil_stub),
+    ("font_has_char", &[("font_rid", VariantType::Rid), ("char", VariantType::Int)], VariantType::Bool, m_ts_has_char),
+    ("font_is_allow_system_fallback", &[], VariantType::Nil, nil_stub),
+    ("font_is_force_autohinter", &[], VariantType::Nil, nil_stub),
+    ("font_is_language_supported", &[], VariantType::Nil, nil_stub),
+    ("font_is_modulate_color_glyphs", &[], VariantType::Nil, nil_stub),
+    ("font_is_multichannel_signed_distance_field", &[], VariantType::Nil, nil_stub),
+    ("font_is_script_supported", &[], VariantType::Nil, nil_stub),
+    ("font_remove_glyph", &[], VariantType::Nil, nil_stub),
+    ("font_remove_kerning", &[], VariantType::Nil, nil_stub),
+    ("font_remove_language_support_override", &[], VariantType::Nil, nil_stub),
+    ("font_remove_script_support_override", &[], VariantType::Nil, nil_stub),
+    ("font_remove_size_cache", &[], VariantType::Nil, nil_stub),
+    ("font_remove_texture", &[], VariantType::Nil, nil_stub),
+    ("font_render_glyph", &[], VariantType::Nil, nil_stub),
+    ("font_render_range", &[], VariantType::Nil, nil_stub),
+    ("font_set_allow_system_fallback", &[], VariantType::Nil, nil_stub),
+    ("font_set_antialiasing", &[("font_rid", VariantType::Rid), ("antialiasing", VariantType::Int)], VariantType::Nil, m_ts_set_antialiasing),
+    ("font_set_ascent", &[("font_rid", VariantType::Rid), ("ascent", VariantType::Float)], VariantType::Nil, m_ts_set_ascent),
+    ("font_set_baseline_offset", &[], VariantType::Nil, nil_stub),
+    ("font_set_data", &[], VariantType::Nil, nil_stub),
+    ("font_set_descent", &[("font_rid", VariantType::Rid), ("descent", VariantType::Float)], VariantType::Nil, m_ts_set_descent),
+    ("font_set_disable_embedded_bitmaps", &[], VariantType::Nil, nil_stub),
+    ("font_set_embolden", &[("font_rid", VariantType::Rid), ("strength", VariantType::Float)], VariantType::Nil, m_ts_set_embolden),
+    ("font_set_face_index", &[], VariantType::Nil, nil_stub),
+    ("font_set_fixed_size", &[("font_rid", VariantType::Rid), ("size", VariantType::Int)], VariantType::Nil, m_ts_set_fixed_size),
+    ("font_set_fixed_size_scale_mode", &[], VariantType::Nil, nil_stub),
+    ("font_set_force_autohinter", &[], VariantType::Nil, nil_stub),
+    ("font_set_generate_mipmaps", &[], VariantType::Nil, nil_stub),
+    ("font_set_global_oversampling", &[], VariantType::Nil, nil_stub),
+    ("font_set_glyph_advance", &[], VariantType::Nil, nil_stub),
+    ("font_set_glyph_offset", &[], VariantType::Nil, nil_stub),
+    ("font_set_glyph_size", &[], VariantType::Nil, nil_stub),
+    ("font_set_glyph_texture_idx", &[], VariantType::Nil, nil_stub),
+    ("font_set_glyph_uv_rect", &[], VariantType::Nil, nil_stub),
+    ("font_set_hinting", &[], VariantType::Nil, nil_stub),
+    ("font_set_keep_rounding_remainders", &[], VariantType::Nil, nil_stub),
+    ("font_set_kerning", &[], VariantType::Nil, nil_stub),
+    ("font_set_language_support_override", &[], VariantType::Nil, nil_stub),
+    ("font_set_modulate_color_glyphs", &[], VariantType::Nil, nil_stub),
+    ("font_set_msdf_pixel_range", &[], VariantType::Nil, nil_stub),
+    ("font_set_msdf_size", &[], VariantType::Nil, nil_stub),
+    ("font_set_multichannel_signed_distance_field", &[], VariantType::Nil, nil_stub),
+    ("font_set_name", &[], VariantType::Nil, nil_stub),
+    ("font_set_opentype_feature_overrides", &[], VariantType::Nil, nil_stub),
+    ("font_set_oversampling", &[], VariantType::Nil, nil_stub),
+    ("font_set_palette_custom_colors", &[], VariantType::Nil, nil_stub),
+    ("font_set_scale", &[], VariantType::Nil, nil_stub),
+    ("font_set_script_support_override", &[], VariantType::Nil, nil_stub),
+    ("font_set_spacing", &[], VariantType::Nil, nil_stub),
+    ("font_set_stretch", &[], VariantType::Nil, nil_stub),
+    ("font_set_style", &[], VariantType::Nil, nil_stub),
+    ("font_set_style_name", &[], VariantType::Nil, nil_stub),
+    ("font_set_subpixel_positioning", &[], VariantType::Nil, nil_stub),
+    ("font_set_texture_image", &[], VariantType::Nil, nil_stub),
+    ("font_set_texture_offsets", &[], VariantType::Nil, nil_stub),
+    ("font_set_transform", &[], VariantType::Nil, nil_stub),
+    ("font_set_underline_position", &[], VariantType::Nil, nil_stub),
+    ("font_set_underline_thickness", &[], VariantType::Nil, nil_stub),
+    ("font_set_used_palette", &[], VariantType::Nil, nil_stub),
+    ("font_set_variation_coordinates", &[], VariantType::Nil, nil_stub),
+    ("font_set_weight", &[], VariantType::Nil, nil_stub),
+    ("font_supported_feature_list", &[], VariantType::Nil, nil_stub),
+    ("font_supported_variation_list", &[], VariantType::Nil, nil_stub),
+    ("format_number", &[], VariantType::Nil, nil_stub),
+    ("free_rid", &[], VariantType::Nil, nil_stub),
+    ("get_features", &[], VariantType::PackedStringArray, m_ts_features),
+    ("get_hex_code_box_size", &[], VariantType::Nil, nil_stub),
+    ("get_name", &[], VariantType::String, m_ts_name),
+    ("get_short_name", &[], VariantType::Nil, nil_stub),
+    ("get_support_data", &[], VariantType::Nil, nil_stub),
+    ("get_support_data_filename", &[], VariantType::Nil, nil_stub),
+    ("get_support_data_info", &[], VariantType::Nil, nil_stub),
+    ("has", &[], VariantType::Nil, nil_stub),
+    ("has_feature", &[("feature", VariantType::String)], VariantType::Bool, m_ts_has_feature),
+    ("is_confusable", &[], VariantType::Nil, nil_stub),
+    ("is_locale_right_to_left", &[("locale", VariantType::String)], VariantType::Bool, m_ts_rtl),
+    ("is_locale_using_support_data", &[], VariantType::Nil, nil_stub),
+    ("is_valid_identifier", &[], VariantType::Nil, nil_stub),
+    ("is_valid_letter", &[], VariantType::Nil, nil_stub),
+    ("load_support_data", &[], VariantType::Nil, nil_stub),
+    ("name_to_tag", &[], VariantType::Nil, nil_stub),
+    ("parse_number", &[], VariantType::Nil, nil_stub),
+    ("parse_structured_text", &[], VariantType::Nil, nil_stub),
+    ("percent_sign", &[], VariantType::Nil, nil_stub),
+    ("save_support_data", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_run_count", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_run_direction", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_run_font_rid", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_run_font_size", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_run_glyph_range", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_run_language", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_run_object", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_run_range", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_run_text", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_span_count", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_span_embedded_object", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_span_meta", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_span_object", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_span_text", &[], VariantType::Nil, nil_stub),
+    ("shaped_get_text", &[], VariantType::Nil, nil_stub),
+    ("shaped_set_span_update_font", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_add_object", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_add_string", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_clear", &[("shaped_text", VariantType::Rid)], VariantType::Nil, m_ts_shaped_clear),
+    ("shaped_text_closest_character_pos", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_draw", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_draw_outline", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_duplicate", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_fit_to_width", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_ascent", &[("shaped_text", VariantType::Rid)], VariantType::Float, m_ts_shaped_ascent),
+    ("shaped_text_get_carets", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_character_breaks", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_custom_ellipsis", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_custom_punctuation", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_descent", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_direction", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_dominant_direction_in_range", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_ellipsis_glyph_count", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_ellipsis_glyphs", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_ellipsis_pos", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_glyph_count", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_glyphs", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_grapheme_bounds", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_inferred_direction", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_line_breaks", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_line_breaks_adv", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_object_glyph", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_object_range", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_object_rect", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_objects", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_orientation", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_parent", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_preserve_control", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_preserve_invalid", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_range", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_selection", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_size", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_spacing", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_trim_pos", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_underline_position", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_underline_thickness", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_width", &[("shaped_text", VariantType::Rid)], VariantType::Float, m_ts_shaped_width),
+    ("shaped_text_get_word_breaks", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_has_object", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_has_visible_chars", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_hit_test_grapheme", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_hit_test_position", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_is_ready", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_next_character_pos", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_next_grapheme_pos", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_overrun_trim_to_width", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_prev_character_pos", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_prev_grapheme_pos", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_resize_object", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_set_bidi_override", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_set_custom_ellipsis", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_set_custom_punctuation", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_set_direction", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_set_orientation", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_set_preserve_control", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_set_preserve_invalid", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_set_spacing", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_shape", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_sort_logical", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_substr", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_tab_align", &[], VariantType::Nil, nil_stub),
+    ("spoof_check", &[], VariantType::Nil, nil_stub),
+    ("string_get_character_breaks", &[], VariantType::Nil, nil_stub),
+    ("string_get_word_breaks", &[], VariantType::Nil, nil_stub),
+    ("string_to_lower", &[], VariantType::Nil, nil_stub),
+    ("string_to_title", &[], VariantType::Nil, nil_stub),
+    ("string_to_upper", &[], VariantType::Nil, nil_stub),
+    ("strip_diacritics", &[], VariantType::Nil, nil_stub),
+    ("tag_to_name", &[], VariantType::Nil, nil_stub),];
+
+pub fn init_text_server_class() {
+    reg("TextServer", "Object", TEXT_SERVER_ROWS);
+}
 }
