@@ -85,15 +85,16 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             per_class_tables.setdefault(class_name, set()).update(
                 PROPERTY_ROW_RE.findall(table)
             )
-        file_classes = CLASSINFO_RE.findall(text)
-        file_methods = METHODDEF_RE.findall(text)
-        if len(file_classes) == 1 and file_methods:
+        sections = CLASSINFO_RE.split(text)
+        for index in range(1, len(sections) - 1, 2):
+            class_name = sections[index]
+            body = sections[index + 1]
             entry = registered.setdefault(
-                file_classes[0], {"methods": set(), "properties": set(), "files": set()}
+                class_name, {"methods": set(), "properties": set(), "files": set()}
             )
-            entry["methods"].update(file_methods)
+            entry["methods"].update(METHODDEF_RE.findall(body))
             entry["files"].add(str(path))
-        for class_name in file_classes:
+        for class_name in CLASSINFO_RE.findall(text):
             registered.setdefault(
                 class_name, {"methods": set(), "properties": set(), "files": set()}
             )["files"].add(str(path))
