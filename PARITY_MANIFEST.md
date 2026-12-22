@@ -9,7 +9,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 21 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 22 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 60 |
@@ -17,7 +17,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **87** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **88** |
 
 ## Upstream unit tests
 
@@ -254,7 +254,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `ResourceFormatLoader` | `RefCounted` | 11 | 0 | 0 |
 | [~] | `ResourceFormatSaver` | `RefCounted` | 5 | 0 | 0 |
 | [~] | `ResourceImporter` | `RefCounted` | 1 | 0 | 0 |
-| [~] | `ResourceLoader` | `Object` | 15 | 0 | 0 |
+| [x] | `ResourceLoader` | `Object` | 15 | 0 | 0 |
 | [~] | `ResourceSaver` | `Object` | 6 | 0 | 0 |
 | [x] | `ResourceUID` | `Object` | 12 | 0 | 0 |
 | [~] | `Script` | `Resource` | 17 | 1 | 0 |

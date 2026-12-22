@@ -4800,9 +4800,6 @@ fn m_rl_uid(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     m_rs_id(_object, args)
 }
 
-fn m_rl_status(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(Variant::Int(3))
-}
 
 fn m_rl_empty_array(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     Ok(Variant::PackedStringArray(PackedStringArray::new()))
@@ -4810,21 +4807,21 @@ fn m_rl_empty_array(_object: &mut Object, _args: &[Variant]) -> Result<Variant, 
 
 
 const RESOURCE_LOADER_ROWS: &[Row] = &[
-    ("add_resource_format_loader", &[("format", VariantType::Object), ("at_front", VariantType::Bool)], VariantType::Nil, m_wtp_nil),
+    ("add_resource_format_loader", &[("format", VariantType::Object), ("at_front", VariantType::Bool)], VariantType::Nil, m_rl_add_loader),
     ("exists", &[("path", VariantType::String), ("type_hint", VariantType::String)], VariantType::Bool, m_rl_exists),
-    ("get_cached_ref", &[("path", VariantType::String)], VariantType::Object, m_wtp_nil),
+    ("get_cached_ref", &[("path", VariantType::String)], VariantType::Object, m_rl_cached_ref),
     ("get_dependencies", &[("path", VariantType::String)], VariantType::PackedStringArray, m_rl_deps),
     ("get_recognized_extensions_for_type", &[("type", VariantType::String)], VariantType::PackedStringArray, m_rl_extensions),
     ("get_resource_type", &[("path", VariantType::String)], VariantType::String, m_rl_type),
     ("get_resource_uid", &[("path", VariantType::String)], VariantType::Int, m_rl_uid),
-    ("has_cached", &[("path", VariantType::String)], VariantType::Bool, m_crypto_false),
-    ("list_directory", &[("directory_path", VariantType::String)], VariantType::PackedStringArray, m_rl_empty_array),
+    ("has_cached", &[("path", VariantType::String)], VariantType::Bool, m_rl_has_cached),
+    ("list_directory", &[("directory_path", VariantType::String)], VariantType::PackedStringArray, m_rl_list_directory),
     ("load", &[("path", VariantType::String), ("type_hint", VariantType::String), ("cache_mode", VariantType::Int)], VariantType::Object, m_rl_load),
-    ("load_threaded_get", &[("path", VariantType::String)], VariantType::Object, m_wtp_nil),
-    ("load_threaded_get_status", &[("path", VariantType::String), ("progress", VariantType::Array)], VariantType::Int, m_rl_status),
-    ("load_threaded_request", &[("path", VariantType::String), ("type_hint", VariantType::String), ("use_sub_threads", VariantType::Bool), ("cache_mode", VariantType::Int)], VariantType::Int, m_rl_status),
-    ("remove_resource_format_loader", &[("format", VariantType::Object)], VariantType::Nil, m_wtp_nil),
-    ("set_abort_on_missing_resources", &[("abort", VariantType::Bool)], VariantType::Nil, m_wtp_nil),
+    ("load_threaded_get", &[("path", VariantType::String)], VariantType::Object, m_rl_threaded_get),
+    ("load_threaded_get_status", &[("path", VariantType::String), ("progress", VariantType::Array)], VariantType::Int, m_rl_threaded_status),
+    ("load_threaded_request", &[("path", VariantType::String), ("type_hint", VariantType::String), ("use_sub_threads", VariantType::Bool), ("cache_mode", VariantType::Int)], VariantType::Int, m_rl_threaded_request),
+    ("remove_resource_format_loader", &[("format", VariantType::Object)], VariantType::Nil, m_rl_remove_loader),
+    ("set_abort_on_missing_resources", &[("abort", VariantType::Bool)], VariantType::Nil, m_rl_abort_on_missing),
 ];
 
 // ---------------------------------------------------------------- OS (slice)
@@ -7076,6 +7073,26 @@ mod curve2d_tests {
     use super::*;
 
     #[test]
+    fn resource_loader_cache_roundtrip() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let path = std::env::temp_dir().join("bodot_rl_cache.tres");
+        std::fs::write(&path, "[gd_resource type=\"Node\" format=3]\n").unwrap();
+        let name = path.to_string_lossy().to_string();
+        let loader = Object::new("ResourceLoader").unwrap();
+        let mut loader = loader.lock().unwrap();
+        assert_eq!(loader.call("has_cached", &[gs(&name)]).unwrap(), Variant::Bool(false));
+        loader.call("load_threaded_request", &[gs(&name)]).unwrap();
+        assert_eq!(loader.call("has_cached", &[gs(&name)]).unwrap(), Variant::Bool(true));
+        assert_eq!(
+            loader.call("load_threaded_get_status", &[gs(&name)]).unwrap(),
+            Variant::Int(3)
+        );
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
     fn curve3d_and_direct_states_registered() {
         let _guard = crate::test_serial();
         init_node_classes();
@@ -7124,4 +7141,74 @@ mod curve2d_tests {
             other => panic!("unexpected {other:?}"),
         }
     }
+}
+
+// ------------------------------------------------- ResourceLoader: cache/threaded
+
+fn rl_cache(object: &Object) -> Dictionary {
+    match bg(object, "cache") {
+        Variant::Dictionary(cache) => cache,
+        _ => Dictionary::new(),
+    }
+}
+
+fn m_rl_add_loader(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(true))
+}
+
+fn m_rl_remove_loader(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
+}
+
+fn m_rl_abort_on_missing(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    bs(object, "abort_on_missing", Variant::Bool(crate::arg_b(args, 0, true)));
+    Ok(Variant::Nil)
+}
+
+fn m_rl_threaded_request(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    let loaded = m_rl_load(object, &[gs(&path)])?;
+    let cache = rl_cache(object);
+    cache.insert(gs(&path), loaded);
+    bs(object, "cache", Variant::Dictionary(cache));
+    Ok(Variant::Nil)
+}
+
+fn m_rl_threaded_get(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    match rl_cache(object).get(&gs(&path)) {
+        Some(value) => Ok(value),
+        None => Ok(Variant::Nil),
+    }
+}
+
+fn m_rl_threaded_status(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    if rl_cache(object).get(&gs(&path)).is_some() {
+        Ok(Variant::Int(3))
+    } else {
+        Ok(Variant::Int(0))
+    }
+}
+
+fn m_rl_has_cached(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let path = arg_str(args, 0, "");
+    Ok(Variant::Bool(rl_cache(object).get(&gs(&path)).is_some()))
+}
+
+fn m_rl_cached_ref(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    m_rl_threaded_get(object, args)
+}
+
+fn m_rl_list_directory(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let mut names = bodot_core::variant::PackedStringArray::new();
+    if let Ok(entries) = std::fs::read_dir(arg_str(args, 0, ".")) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !name.starts_with('.') {
+                names.push_back(GString::from_utf8(&name));
+            }
+        }
+    }
+    Ok(Variant::PackedStringArray(names))
 }

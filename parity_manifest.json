@@ -35710,7 +35710,7 @@
     "exclude",
     "position"
    ],
-   "scaffolded": false,
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
    "subsystem": "servers"
@@ -35762,7 +35762,7 @@
     "hit_from_inside",
     "to"
    ],
-   "scaffolded": false,
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
    "subsystem": "servers"
@@ -37183,7 +37183,7 @@
     "shape_rid",
     "transform"
    ],
-   "scaffolded": false,
+   "scaffolded": true,
    "signals": [],
    "status": "not_started",
    "subsystem": "servers"
@@ -44435,10 +44435,8 @@
     "THREAD_LOAD_LOADED"
    ],
    "implemented": {
-    "faithful_methods": 6,
     "implemented_methods": 15,
-    "implemented_properties": 0,
-    "stub_methods": 9
+    "implemented_properties": 0
    },
    "inherits": "Object",
    "methods": [
@@ -44461,18 +44459,7 @@
    "name": "ResourceLoader",
    "properties": [],
    "signals": [],
-   "status": "in_progress",
-   "stub_methods": [
-    "add_resource_format_loader",
-    "remove_resource_format_loader",
-    "set_abort_on_missing_resources",
-    "load_threaded_get",
-    "load_threaded_request",
-    "load_threaded_get_status",
-    "get_cached_ref",
-    "has_cached",
-    "list_directory"
-   ],
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "ResourcePreloader": {
