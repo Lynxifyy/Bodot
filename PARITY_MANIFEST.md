@@ -154,16 +154,16 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `AStar2D` | `RefCounted` | 26 | 1 | 0 |
 | [~] | `AStar3D` | `RefCounted` | 26 | 1 | 0 |
 | [~] | `AStarGrid2D` | `RefCounted` | 17 | 9 | 0 |
-| [~] | `Array` | `` | 51 | 0 | 0 |
-| [~] | `Basis` | `` | 21 | 3 | 0 |
+| [ ] | `Array` | `` | 51 | 0 | 0 |
+| [ ] | `Basis` | `` | 21 | 3 | 0 |
 | [~] | `Callable` | `` | 21 | 0 | 0 |
 | [x] | `ClassDB` | `Object` | 31 | 0 | 0 |
-| [~] | `Color` | `` | 26 | 14 | 0 |
+| [ ] | `Color` | `` | 26 | 14 | 0 |
 | [x] | `ConfigFile` | `RefCounted` | 17 | 0 | 0 |
 | [~] | `Crypto` | `RefCounted` | 9 | 0 | 0 |
 | [~] | `CryptoKey` | `Resource` | 5 | 0 | 0 |
 | [~] | `DTLSServer` | `RefCounted` | 2 | 0 | 0 |
-| [~] | `Dictionary` | `` | 34 | 0 | 0 |
+| [ ] | `Dictionary` | `` | 34 | 0 | 0 |
 | [~] | `DirAccess` | `RefCounted` | 38 | 2 | 0 |
 | [x] | `EncodedObjectAsID` | `RefCounted` | 0 | 1 | 0 |
 | [x] | `Engine` | `Object` | 27 | 7 | 0 |
@@ -216,7 +216,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `Marshalls` | `Object` | 6 | 0 | 0 |
 | [~] | `MissingResource` | `Resource` | 0 | 2 | 0 |
 | [x] | `Mutex` | `RefCounted` | 3 | 0 | 0 |
-| [~] | `NodePath` | `` | 11 | 0 | 0 |
+| [ ] | `NodePath` | `` | 11 | 0 | 0 |
 | [~] | `OS` | `Object` | 78 | 3 | 0 |
 | [~] | `Object` | `` | 62 | 0 | 2 |
 | [~] | `OptimizedTranslation` | `Translation` | 1 | 0 | 0 |
@@ -239,14 +239,14 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `PacketPeerStream` | `PacketPeer` | 0 | 3 | 0 |
 | [~] | `PacketPeerUDP` | `PacketPeer` | 13 | 0 | 0 |
 | [~] | `Performance` | `Object` | 8 | 0 | 0 |
-| [~] | `Plane` | `` | 11 | 5 | 0 |
+| [ ] | `Plane` | `` | 11 | 5 | 0 |
 | [~] | `ProjectSettings` | `Object` | 21 | 973 | 1 |
-| [~] | `Projection` | `` | 26 | 4 | 0 |
-| [~] | `Quaternion` | `` | 19 | 4 | 0 |
+| [ ] | `Projection` | `` | 26 | 4 | 0 |
+| [ ] | `Quaternion` | `` | 19 | 4 | 0 |
 | [~] | `RID` | `` | 2 | 0 | 0 |
 | [x] | `RandomNumberGenerator` | `RefCounted` | 7 | 2 | 0 |
-| [~] | `Rect2` | `` | 16 | 3 | 0 |
-| [~] | `Rect2i` | `` | 13 | 3 | 0 |
+| [ ] | `Rect2` | `` | 16 | 3 | 0 |
+| [ ] | `Rect2i` | `` | 13 | 3 | 0 |
 | [~] | `RefCounted` | `Object` | 4 | 0 | 0 |
 | [~] | `RegEx` | `RefCounted` | 10 | 0 | 0 |
 | [~] | `RegExMatch` | `RefCounted` | 4 | 3 | 0 |
@@ -264,7 +264,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `ScriptLanguageExtension` | `ScriptLanguage` | 60 | 0 | 0 |
 | [x] | `Semaphore` | `RefCounted` | 3 | 0 | 0 |
 | [~] | `Shortcut` | `Resource` | 3 | 1 | 0 |
-| [~] | `Signal` | `` | 10 | 0 | 0 |
+| [ ] | `Signal` | `` | 10 | 0 | 0 |
 | [~] | `SocketServer` | `RefCounted` | 4 | 0 | 0 |
 | [~] | `StreamPeer` | `RefCounted` | 33 | 1 | 0 |
 | [~] | `StreamPeerBuffer` | `StreamPeer` | 6 | 1 | 0 |
@@ -275,13 +275,13 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `StreamPeerTLS` | `StreamPeer` | 6 | 0 | 0 |
 | [~] | `StreamPeerUDS` | `StreamPeerSocket` | 3 | 0 | 0 |
 | [~] | `String` | `` | 116 | 0 | 0 |
-| [~] | `StringName` | `` | 110 | 0 | 0 |
+| [ ] | `StringName` | `` | 110 | 0 | 0 |
 | [~] | `TCPServer` | `SocketServer` | 3 | 0 | 0 |
 | [~] | `TLSOptions` | `RefCounted` | 9 | 0 | 0 |
 | [x] | `Thread` | `RefCounted` | 7 | 0 | 0 |
 | [x] | `Time` | `Object` | 21 | 0 | 0 |
-| [~] | `Transform2D` | `` | 21 | 3 | 0 |
-| [~] | `Transform3D` | `` | 13 | 2 | 0 |
+| [ ] | `Transform2D` | `` | 21 | 3 | 0 |
+| [ ] | `Transform3D` | `` | 13 | 2 | 0 |
 | [~] | `Translation` | `Resource` | 10 | 2 | 0 |
 | [~] | `TranslationDomain` | `RefCounted` | 13 | 10 | 0 |
 | [~] | `TranslationServer` | `Object` | 32 | 1 | 0 |
@@ -292,12 +292,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `UPNPDevice` | `RefCounted` | 4 | 6 | 0 |
 | [~] | `UndoRedo` | `Object` | 21 | 1 | 1 |
 | [x] | `Variant` | `` | 0 | 0 | 0 |
-| [~] | `Vector2` | `` | 49 | 2 | 0 |
-| [~] | `Vector2i` | `` | 17 | 2 | 0 |
-| [~] | `Vector3` | `` | 48 | 3 | 0 |
-| [~] | `Vector3i` | `` | 16 | 3 | 0 |
-| [~] | `Vector4` | `` | 32 | 4 | 0 |
-| [~] | `Vector4i` | `` | 16 | 4 | 0 |
+| [ ] | `Vector2` | `` | 49 | 2 | 0 |
+| [ ] | `Vector2i` | `` | 17 | 2 | 0 |
+| [ ] | `Vector3` | `` | 48 | 3 | 0 |
+| [ ] | `Vector3i` | `` | 16 | 3 | 0 |
+| [ ] | `Vector4` | `` | 32 | 4 | 0 |
+| [ ] | `Vector4i` | `` | 16 | 4 | 0 |
 | [~] | `VisionOSXRInterface` | `XRInterface` | 0 | 4 | 0 |
 | [~] | `WeakRef` | `RefCounted` | 1 | 0 | 0 |
 | [~] | `WebRTCPeerConnection` | `RefCounted` | 12 | 0 | 3 |
@@ -786,7 +786,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `RigidBody2D` | `PhysicsBody2D` | 15 | 23 | 5 |
 | [~] | `RigidBody3D` | `PhysicsBody3D` | 16 | 23 | 5 |
 | [~] | `RootMotionView` | `VisualInstance3D` | 0 | 5 | 0 |
-| [~] | `SceneState` | `RefCounted` | 23 | 0 | 0 |
+| [ ] | `SceneState` | `RefCounted` | 23 | 0 | 0 |
 | [~] | `SceneTree` | `MainLoop` | 26 | 11 | 9 |
 | [~] | `SceneTreeTimer` | `RefCounted` | 0 | 1 | 1 |
 | [~] | `ScrollBar` | `Range` | 0 | 3 | 1 |

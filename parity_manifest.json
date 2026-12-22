@@ -3446,10 +3446,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 51,
-    "implemented_properties": 0,
-    "stub_methods": 51
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -3509,7 +3507,7 @@
    "properties": [],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "ArrayMesh": {
@@ -6014,15 +6012,8 @@
     "IDENTITY"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 21,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "x",
-     "y",
-     "z"
-    ],
-    "stub_methods": 21
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -6056,7 +6047,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "BitMap": {
@@ -9414,26 +9405,8 @@
     "YELLOW_GREEN"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 26,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "a",
-     "a8",
-     "b",
-     "b8",
-     "g",
-     "g8",
-     "h",
-     "ok_hsl_h",
-     "ok_hsl_l",
-     "ok_hsl_s",
-     "r",
-     "r8",
-     "s",
-     "v"
-    ],
-    "stub_methods": 26
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -9483,7 +9456,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "ColorPalette": {
@@ -11269,10 +11242,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 34,
-    "implemented_properties": 0,
-    "stub_methods": 34
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -11315,7 +11286,7 @@
    "properties": [],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "DirAccess": {
@@ -29435,10 +29406,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 11,
-    "implemented_properties": 0,
-    "stub_methods": 11
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -29458,7 +29427,7 @@
    "properties": [],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Noise": {
@@ -37619,17 +37588,8 @@
     "PLANE_YZ"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 11,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "d",
-     "normal",
-     "x",
-     "y",
-     "z"
-    ],
-    "stub_methods": 11
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -37655,7 +37615,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "PlaneMesh": {
@@ -39371,16 +39331,8 @@
     "ZERO"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 26,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "w",
-     "x",
-     "y",
-     "z"
-    ],
-    "stub_methods": 26
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -39420,7 +39372,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "PropertyTweener": {
@@ -39504,16 +39456,8 @@
     "IDENTITY"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 19,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "w",
-     "x",
-     "y",
-     "z"
-    ],
-    "stub_methods": 19
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -39546,7 +39490,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "RDAccelerationStructureGeometry": {
@@ -40539,15 +40483,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 16,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "end",
-     "position",
-     "size"
-    ],
-    "stub_methods": 16
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -40576,7 +40513,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Rect2i": {
@@ -40586,15 +40523,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 13,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "end",
-     "position",
-     "size"
-    ],
-    "stub_methods": 13
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -40620,7 +40550,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "RectangleShape2D": {
@@ -45459,10 +45389,8 @@
     "GEN_EDIT_STATE_MAIN_INHERITED"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 23,
-    "implemented_properties": 0,
-    "stub_methods": 23
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "RefCounted",
    "methods": [
@@ -45494,7 +45422,7 @@
    "properties": [],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "scene"
   },
   "SceneTree": {
@@ -46740,10 +46668,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 10,
-    "implemented_properties": 0,
-    "stub_methods": 10
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -46762,7 +46688,7 @@
    "properties": [],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Skeleton2D": {
@@ -49406,10 +49332,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 110,
-    "implemented_properties": 0,
-    "stub_methods": 110
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -49528,7 +49452,7 @@
    "properties": [],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "StyleBox": {
@@ -54222,15 +54146,8 @@
     "IDENTITY"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 21,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "origin",
-     "x",
-     "y"
-    ],
-    "stub_methods": 21
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -54264,7 +54181,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Transform3D": {
@@ -54279,14 +54196,8 @@
     "IDENTITY"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 13,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "basis",
-     "origin"
-    ],
-    "stub_methods": 13
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -54311,7 +54222,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Translation": {
@@ -55600,14 +55511,8 @@
     "ZERO"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 49,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "x",
-     "y"
-    ],
-    "stub_methods": 49
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -55668,7 +55573,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Vector2i": {
@@ -55689,14 +55594,8 @@
     "ZERO"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 17,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "x",
-     "y"
-    ],
-    "stub_methods": 17
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -55725,7 +55624,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Vector3": {
@@ -55754,15 +55653,8 @@
     "ZERO"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 48,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "x",
-     "y",
-     "z"
-    ],
-    "stub_methods": 48
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -55823,7 +55715,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Vector3i": {
@@ -55847,15 +55739,8 @@
     "ZERO"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 16,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "x",
-     "y",
-     "z"
-    ],
-    "stub_methods": 16
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -55884,7 +55769,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Vector4": {
@@ -55902,16 +55787,8 @@
     "ZERO"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 32,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "w",
-     "x",
-     "y",
-     "z"
-    ],
-    "stub_methods": 32
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -55957,7 +55834,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "Vector4i": {
@@ -55976,16 +55853,8 @@
     "ZERO"
    ],
    "implemented": {
-    "faithful_methods": 0,
-    "implemented_methods": 16,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "w",
-     "x",
-     "y",
-     "z"
-    ],
-    "stub_methods": 16
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "",
    "methods": [
@@ -56015,7 +55884,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "core"
   },
   "VehicleBody3D": {
