@@ -3242,6 +3242,9 @@
    "subsystem": "scene"
   },
   "Area2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_2d_nodes.rs"
+   ],
    "brief": "",
    "constants": [
     "SPACE_OVERRIDE_COMBINE",
@@ -3311,6 +3314,10 @@
    "subsystem": "scene"
   },
   "Area3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_3d_nodes.rs",
+    "crates/bodot-servers/src/physics_3d/mod.rs"
+   ],
    "brief": "",
    "constants": [
     "SPACE_OVERRIDE_COMBINE",
@@ -3433,6 +3440,9 @@
    "subsystem": "scene"
   },
   "Array": {
+   "backed_by": [
+    "crates/bodot-core/src/variant.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -4633,6 +4643,9 @@
    "subsystem": "servers"
   },
   "AudioServer": {
+   "backed_by": [
+    "crates/bodot-scene/src/audio_server.rs"
+   ],
    "brief": "",
    "constants": [
     "PLAYBACK_TYPE_DEFAULT",
@@ -6043,6 +6056,9 @@
    "subsystem": "scene"
   },
   "Basis": {
+   "backed_by": [
+    "crates/bodot-core/src/math/basis.rs"
+   ],
    "brief": "",
    "constants": [
     "FLIP_X",
@@ -6511,6 +6527,9 @@
    "subsystem": "scene"
   },
   "BoxContainer": {
+   "backed_by": [
+    "crates/bodot-scene/src/containers.rs"
+   ],
    "brief": "",
    "constants": [
     "ALIGNMENT_BEGIN",
@@ -7468,6 +7487,9 @@
    "subsystem": "scene"
   },
   "Camera2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/camera_2d.rs"
+   ],
    "brief": "",
    "constants": [
     "ANCHOR_MODE_DRAG_CENTER",
@@ -7542,6 +7564,9 @@
    "subsystem": "scene"
   },
   "Camera3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/camera_3d.rs"
+   ],
    "brief": "",
    "constants": [
     "DOPPLER_TRACKING_DISABLED",
@@ -7885,6 +7910,9 @@
    "subsystem": "scene"
   },
   "CanvasItem": {
+   "backed_by": [
+    "crates/bodot-scene/src/canvas_item.rs"
+   ],
    "brief": "",
    "constants": [
     "CLIP_CHILDREN_AND_DRAW",
@@ -8106,6 +8134,9 @@
    "subsystem": "scene"
   },
   "CanvasLayer": {
+   "backed_by": [
+    "crates/bodot-scene/src/camera_2d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -8265,6 +8296,9 @@
    "subsystem": "scene"
   },
   "CenterContainer": {
+   "backed_by": [
+    "crates/bodot-scene/src/containers.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -8383,6 +8417,9 @@
    "subsystem": "scene"
   },
   "CharacterBody2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_2d_nodes.rs"
+   ],
    "brief": "",
    "constants": [
     "MOTION_MODE_FLOATING",
@@ -8468,6 +8505,9 @@
    "subsystem": "scene"
   },
   "CharacterBody3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_3d_nodes.rs"
+   ],
    "brief": "",
    "constants": [
     "MOTION_MODE_FLOATING",
@@ -8979,6 +9019,9 @@
    "subsystem": "scene"
   },
   "CollisionObject2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_2d_nodes.rs"
+   ],
    "brief": "",
    "constants": [
     "DISABLE_MODE_KEEP_ACTIVE",
@@ -9079,6 +9122,9 @@
    "subsystem": "scene"
   },
   "CollisionObject3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_3d_nodes.rs"
+   ],
    "brief": "",
    "constants": [
     "DISABLE_MODE_KEEP_ACTIVE",
@@ -9162,6 +9208,9 @@
    "subsystem": "scene"
   },
   "CollisionPolygon2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_2d_nodes.rs"
+   ],
    "brief": "",
    "constants": [
     "BUILD_SEGMENTS",
@@ -9225,6 +9274,9 @@
    "subsystem": "scene"
   },
   "CollisionShape2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_2d_nodes.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -9251,6 +9303,9 @@
    "subsystem": "scene"
   },
   "CollisionShape3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_3d_nodes.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -9282,6 +9337,9 @@
    "subsystem": "scene"
   },
   "Color": {
+   "backed_by": [
+    "crates/bodot-core/src/math/color.rs"
+   ],
    "brief": "",
    "constants": [
     "ALICE_BLUE",
@@ -9974,6 +10032,9 @@
    "subsystem": "scene"
   },
   "ConfigFile": {
+   "backed_by": [
+    "crates/bodot-core/src/io/config_file.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -10039,6 +10100,9 @@
    "subsystem": "scene"
   },
   "Container": {
+   "backed_by": [
+    "crates/bodot-scene/src/containers.rs"
+   ],
    "brief": "",
    "constants": [
     "NOTIFICATION_PRE_SORT_CHILDREN",
@@ -10078,6 +10142,9 @@
    "subsystem": "scene"
   },
   "Control": {
+   "backed_by": [
+    "crates/bodot-scene/src/control.rs"
+   ],
    "brief": "",
    "constants": [
     "ANCHOR_BEGIN",
@@ -10996,6 +11063,9 @@
    "subsystem": "scene"
   },
   "Curve3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/curve_3d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -11297,6 +11367,9 @@
    "subsystem": "scene"
   },
   "Dictionary": {
+   "backed_by": [
+    "crates/bodot-core/src/variant.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -11386,6 +11459,9 @@
    "subsystem": "core"
   },
   "DirAccess": {
+   "backed_by": [
+    "crates/bodot-core/src/io/fs.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -11478,6 +11554,9 @@
    "subsystem": "scene"
   },
   "DirectionalLight3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/light_3d.rs"
+   ],
    "brief": "",
    "constants": [
     "SHADOW_ORTHOGONAL",
@@ -18081,6 +18160,9 @@
    "subsystem": "core"
   },
   "Engine": {
+   "backed_by": [
+    "crates/bodot-core/src/engine.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -18226,6 +18308,9 @@
    "subsystem": "core"
   },
   "Environment": {
+   "backed_by": [
+    "crates/bodot-scene/src/environment.rs"
+   ],
    "brief": "",
    "constants": [
     "AMBIENT_SOURCE_BG",
@@ -18375,6 +18460,9 @@
    "subsystem": "scene"
   },
   "Expression": {
+   "backed_by": [
+    "crates/bodot-core/src/math/expression.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -18573,6 +18661,9 @@
    "subsystem": "modules"
   },
   "FileAccess": {
+   "backed_by": [
+    "crates/bodot-core/src/io/fs.rs"
+   ],
    "brief": "",
    "constants": [
     "COMPRESSION_BROTLI",
@@ -21559,6 +21650,9 @@
    "subsystem": "core"
   },
   "GeometryInstance3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/visual_instance_3d.rs"
+   ],
    "brief": "",
    "constants": [
     "GI_MODE_DISABLED",
@@ -22139,6 +22233,9 @@
    "subsystem": "scene"
   },
   "GridMap": {
+   "backed_by": [
+    "crates/bodot-scene/src/grid_map.rs"
+   ],
    "brief": "",
    "constants": [
     "DEBUG_VISIBILITY_MODE_DEFAULT",
@@ -22827,6 +22924,9 @@
    "subsystem": "core"
   },
   "Image": {
+   "backed_by": [
+    "crates/bodot-core/src/io/image.rs"
+   ],
    "brief": "",
    "constants": [
     "ALPHA_BIT",
@@ -23111,6 +23211,9 @@
    "subsystem": "core"
   },
   "ImageTexture": {
+   "backed_by": [
+    "crates/bodot-scene/src/sprite_2d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -23189,6 +23292,9 @@
    "subsystem": "scene"
   },
   "ImmediateMesh": {
+   "backed_by": [
+    "crates/bodot-scene/src/surface_tool.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -24676,6 +24782,10 @@
    "subsystem": "scene"
   },
   "Joint3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/joints_3d.rs",
+    "crates/bodot-servers/src/physics_3d/joints.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -25146,6 +25256,9 @@
    "subsystem": "scene"
   },
   "Light3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/light_3d.rs"
+   ],
    "brief": "",
    "constants": [
     "BAKE_DISABLED",
@@ -25961,6 +26074,9 @@
    "subsystem": "core"
   },
   "MarginContainer": {
+   "backed_by": [
+    "crates/bodot-scene/src/containers.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -26197,6 +26313,9 @@
    "subsystem": "scene"
   },
   "Mesh": {
+   "backed_by": [
+    "crates/bodot-scene/src/mesh_3d.rs"
+   ],
    "brief": "",
    "constants": [
     "ARRAY_BONES",
@@ -26488,6 +26607,9 @@
    "subsystem": "scene"
   },
   "MeshInstance3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/mesh_3d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -26523,6 +26645,9 @@
    "subsystem": "scene"
   },
   "MeshLibrary": {
+   "backed_by": [
+    "crates/bodot-scene/src/mesh_library.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -26786,6 +26911,9 @@
    "subsystem": "servers"
   },
   "MultiMesh": {
+   "backed_by": [
+    "crates/bodot-scene/src/multimesh.rs"
+   ],
    "brief": "",
    "constants": [
     "INTERP_QUALITY_FAST",
@@ -26859,6 +26987,9 @@
    "subsystem": "scene"
   },
   "MultiMeshInstance3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/multimesh.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -28657,6 +28788,9 @@
    "subsystem": "servers"
   },
   "NavigationServer3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/navigation_server.rs"
+   ],
    "brief": "",
    "constants": [
     "INFO_ACTIVE_MAPS",
@@ -28921,6 +29055,10 @@
    "subsystem": "scene"
   },
   "Node": {
+   "backed_by": [
+    "crates/bodot-core/src/object.rs",
+    "crates/bodot-scene/src/scene_state.rs"
+   ],
    "brief": "",
    "constants": [
     "AUTO_TRANSLATE_MODE_ALWAYS",
@@ -29237,6 +29375,9 @@
    "subsystem": "scene"
   },
   "Node2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/node.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -29283,6 +29424,9 @@
    "subsystem": "scene"
   },
   "Node3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/node_3d.rs"
+   ],
    "brief": "",
    "constants": [
     "NOTIFICATION_ENTER_WORLD",
@@ -29425,6 +29569,9 @@
    "subsystem": "scene"
   },
   "NodePath": {
+   "backed_by": [
+    "crates/bodot-core/src/node_path.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -29764,6 +29911,9 @@
    "subsystem": "core"
   },
   "Object": {
+   "backed_by": [
+    "crates/bodot-core/src/object.rs"
+   ],
    "brief": "",
    "constants": [
     "CONNECT_APPEND_SOURCE_OBJECT",
@@ -30073,6 +30223,9 @@
    "subsystem": "modules"
   },
   "OmniLight3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/light_3d.rs"
+   ],
    "brief": "",
    "constants": [
     "SHADOW_CUBE",
@@ -33291,6 +33444,9 @@
    "subsystem": "core"
   },
   "PackedScene": {
+   "backed_by": [
+    "crates/bodot-scene/src/packed_scene.rs"
+   ],
    "brief": "",
    "constants": [
     "GEN_EDIT_STATE_DISABLED",
@@ -34261,6 +34417,9 @@
    "subsystem": "scene"
   },
   "Path3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/curve_3d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -35811,6 +35970,9 @@
    "subsystem": "servers"
   },
   "PhysicsServer2D": {
+   "backed_by": [
+    "crates/bodot-servers/src/physics_2d/mod.rs"
+   ],
    "brief": "",
    "constants": [
     "AREA_BODY_ADDED",
@@ -36352,6 +36514,9 @@
    "subsystem": "servers"
   },
   "PhysicsServer3D": {
+   "backed_by": [
+    "crates/bodot-servers/src/physics_3d/mod.rs"
+   ],
    "brief": "",
    "constants": [
     "AREA_BODY_ADDED",
@@ -37597,6 +37762,9 @@
    "subsystem": "scene"
   },
   "Plane": {
+   "backed_by": [
+    "crates/bodot-core/src/math/misc.rs"
+   ],
    "brief": "",
    "constants": [
     "PLANE_XY",
@@ -38203,6 +38371,9 @@
    "subsystem": "scene"
   },
   "PrimitiveMesh": {
+   "backed_by": [
+    "crates/bodot-scene/src/primitive_mesh.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -38330,6 +38501,9 @@
    "subsystem": "scene"
   },
   "ProjectSettings": {
+   "backed_by": [
+    "crates/bodot-core/src/io/project.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -39348,6 +39522,9 @@
    "subsystem": "core"
   },
   "Projection": {
+   "backed_by": [
+    "crates/bodot-core/src/math/misc.rs"
+   ],
    "brief": "",
    "constants": [
     "IDENTITY",
@@ -39513,6 +39690,9 @@
    "subsystem": "scene"
   },
   "Quaternion": {
+   "backed_by": [
+    "crates/bodot-core/src/math/basis.rs"
+   ],
    "brief": "",
    "constants": [
     "IDENTITY"
@@ -40523,6 +40703,9 @@
    "subsystem": "scene"
   },
   "RayCast3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/ray_cast_3d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -40565,6 +40748,9 @@
    "subsystem": "scene"
   },
   "Rect2": {
+   "backed_by": [
+    "crates/bodot-core/src/math/rect.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -40627,6 +40813,9 @@
    "subsystem": "core"
   },
   "Rect2i": {
+   "backed_by": [
+    "crates/bodot-core/src/math/rect.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -40805,6 +40994,9 @@
    "subsystem": "scene"
   },
   "RegEx": {
+   "backed_by": [
+    "crates/bodot-core/src/regexp.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -40834,6 +41026,9 @@
    "subsystem": "core"
   },
   "RegExMatch": {
+   "backed_by": [
+    "crates/bodot-core/src/regexp.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -44567,6 +44762,9 @@
    "subsystem": "editor"
   },
   "ResourceLoader": {
+   "backed_by": [
+    "crates/bodot-core/src/io/resource_loader.rs"
+   ],
    "brief": "",
    "constants": [
     "CACHE_MODE_IGNORE",
@@ -44654,6 +44852,9 @@
    "subsystem": "scene"
   },
   "ResourceSaver": {
+   "backed_by": [
+    "crates/bodot-core/src/io/resource_loader.rs"
+   ],
    "brief": "",
    "constants": [
     "FLAG_BUNDLE_RESOURCES",
@@ -45116,6 +45317,9 @@
    "subsystem": "scene"
   },
   "RigidBody2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_2d_nodes.rs"
+   ],
    "brief": "",
    "constants": [
     "CCD_MODE_CAST_RAY",
@@ -45214,6 +45418,9 @@
    "subsystem": "scene"
   },
   "RigidBody3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_3d_nodes.rs"
+   ],
    "brief": "",
    "constants": [
     "CENTER_OF_MASS_MODE_AUTO",
@@ -45489,6 +45696,9 @@
    "subsystem": "modules"
   },
   "SceneState": {
+   "backed_by": [
+    "crates/bodot-scene/src/scene_state.rs"
+   ],
    "brief": "",
    "constants": [
     "GEN_EDIT_STATE_DISABLED",
@@ -45561,6 +45771,9 @@
    "subsystem": "scene"
   },
   "SceneTree": {
+   "backed_by": [
+    "crates/bodot-scene/src/scene_tree.rs"
+   ],
    "brief": "",
    "constants": [
     "GROUP_CALL_DEFAULT",
@@ -45691,6 +45904,9 @@
    "subsystem": "scene"
   },
   "Script": {
+   "backed_by": [
+    "crates/bodot-modules/src/gdscript/ast.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -46564,6 +46780,9 @@
    "subsystem": "scene"
   },
   "Shape2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/shape_2d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -46599,6 +46818,9 @@
    "subsystem": "scene"
   },
   "Shape3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/shape_3d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -46704,6 +46926,9 @@
    "subsystem": "scene"
   },
   "ShapeCast3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/shape_cast_3d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -46782,6 +47007,9 @@
    "subsystem": "core"
   },
   "Signal": {
+   "backed_by": [
+    "crates/bodot-core/src/variant.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -47939,6 +48167,10 @@
    "subsystem": "core"
   },
   "SoftBody3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/soft_body_3d.rs",
+    "crates/bodot-servers/src/physics_3d/soft_body.rs"
+   ],
    "brief": "",
    "constants": [
     "DISABLE_MODE_KEEP_ACTIVE",
@@ -48210,6 +48442,9 @@
    "subsystem": "scene"
   },
   "SpotLight3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/light_3d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -48233,6 +48468,9 @@
    "subsystem": "scene"
   },
   "SpringArm3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/ray_cast_3d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -48551,6 +48789,9 @@
    "subsystem": "scene"
   },
   "Sprite2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/sprite_2d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -48748,6 +48989,9 @@
    "subsystem": "scene"
   },
   "StaticBody2D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_2d_nodes.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -48770,6 +49014,9 @@
    "subsystem": "scene"
   },
   "StaticBody3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/physics_3d_nodes.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -49438,6 +49685,9 @@
    "subsystem": "core"
   },
   "StringName": {
+   "backed_by": [
+    "crates/bodot-core/src/string_name.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -50040,6 +50290,9 @@
    "subsystem": "scene"
   },
   "SurfaceTool": {
+   "backed_by": [
+    "crates/bodot-scene/src/surface_tool.rs"
+   ],
    "brief": "",
    "constants": [
     "CUSTOM_MAX",
@@ -54356,6 +54609,9 @@
    "subsystem": "scene"
   },
   "Transform2D": {
+   "backed_by": [
+    "crates/bodot-core/src/math/transform.rs"
+   ],
    "brief": "",
    "constants": [
     "FLIP_X",
@@ -54432,6 +54688,9 @@
    "subsystem": "core"
   },
   "Transform3D": {
+   "backed_by": [
+    "crates/bodot-core/src/math/transform.rs"
+   ],
    "brief": "",
    "constants": [
     "FLIP_X",
@@ -55760,6 +56019,9 @@
    "subsystem": "core"
   },
   "Vector2": {
+   "backed_by": [
+    "crates/bodot-core/src/math/vectors.rs"
+   ],
    "brief": "",
    "constants": [
     "AXIS_X",
@@ -55896,6 +56158,9 @@
    "subsystem": "core"
   },
   "Vector2i": {
+   "backed_by": [
+    "crates/bodot-core/src/math/vectors.rs"
+   ],
    "brief": "",
    "constants": [
     "AXIS_X",
@@ -55969,6 +56234,9 @@
    "subsystem": "core"
   },
   "Vector3": {
+   "backed_by": [
+    "crates/bodot-core/src/math/vectors.rs"
+   ],
    "brief": "",
    "constants": [
     "AXIS_X",
@@ -56114,6 +56382,9 @@
    "subsystem": "core"
   },
   "Vector3i": {
+   "backed_by": [
+    "crates/bodot-core/src/math/vectors.rs"
+   ],
    "brief": "",
    "constants": [
     "AXIS_X",
@@ -56190,6 +56461,9 @@
    "subsystem": "core"
   },
   "Vector4": {
+   "backed_by": [
+    "crates/bodot-core/src/math/vectors.rs"
+   ],
    "brief": "",
    "constants": [
     "AXIS_W",
@@ -56294,6 +56568,9 @@
    "subsystem": "core"
   },
   "Vector4i": {
+   "backed_by": [
+    "crates/bodot-core/src/math/vectors.rs"
+   ],
    "brief": "",
    "constants": [
     "AXIS_W",
@@ -56617,6 +56894,9 @@
    "subsystem": "modules"
   },
   "Viewport": {
+   "backed_by": [
+    "crates/bodot-scene/src/scene_tree.rs"
+   ],
    "brief": "",
    "constants": [
     "ANISOTROPY_16X",
@@ -57146,6 +57426,9 @@
    "subsystem": "core"
   },
   "VisualInstance3D": {
+   "backed_by": [
+    "crates/bodot-scene/src/visual_instance_3d.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
@@ -61265,6 +61548,9 @@
    "subsystem": "scene"
   },
   "WorldEnvironment": {
+   "backed_by": [
+    "crates/bodot-scene/src/environment.rs"
+   ],
    "brief": "",
    "constants": [],
    "implemented": {
