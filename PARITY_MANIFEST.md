@@ -382,9 +382,9 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `PhysicsIntersectShapeResult2D` | `RefCounted` | 5 | 1 | 0 |
 | [~] | `PhysicsIntersectShapeResult3D` | `RefCounted` | 5 | 1 | 0 |
 | [~] | `PhysicsPointQueryParameters2D` | `RefCounted` | 0 | 6 | 0 |
-| [~] | `PhysicsPointQueryParameters3D` | `RefCounted` | 0 | 5 | 0 |
+| [ ] | `PhysicsPointQueryParameters3D` | `RefCounted` | 0 | 5 | 0 |
 | [~] | `PhysicsRayQueryParameters2D` | `RefCounted` | 1 | 7 | 0 |
-| [~] | `PhysicsRayQueryParameters3D` | `RefCounted` | 1 | 8 | 0 |
+| [ ] | `PhysicsRayQueryParameters3D` | `RefCounted` | 1 | 8 | 0 |
 | [x] | `PhysicsServer2D` | `Object` | 119 | 0 | 0 |
 | [~] | `PhysicsServer2DExtension` | `PhysicsServer2D` | 140 | 0 | 0 |
 | [~] | `PhysicsServer2DManager` | `Object` | 2 | 0 | 0 |
@@ -393,7 +393,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `PhysicsServer3DManager` | `Object` | 2 | 0 | 0 |
 | [~] | `PhysicsServer3DRenderingServerHandler` | `Object` | 6 | 0 | 0 |
 | [~] | `PhysicsShapeQueryParameters2D` | `RefCounted` | 0 | 9 | 0 |
-| [~] | `PhysicsShapeQueryParameters3D` | `RefCounted` | 0 | 9 | 0 |
+| [ ] | `PhysicsShapeQueryParameters3D` | `RefCounted` | 0 | 9 | 0 |
 | [~] | `PhysicsTestMotionParameters2D` | `RefCounted` | 0 | 7 | 0 |
 | [~] | `PhysicsTestMotionParameters3D` | `RefCounted` | 0 | 8 | 0 |
 | [~] | `PhysicsTestMotionResult2D` | `RefCounted` | 13 | 0 | 0 |

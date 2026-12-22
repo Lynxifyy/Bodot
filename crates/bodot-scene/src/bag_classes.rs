@@ -267,6 +267,37 @@ fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
 /// Registers the small engine singletons.
 pub fn init_bag_classes() {
     bodot_core::io::image::init_image_class();
+    crate::camera_2d::init_camera_classes();
+    crate::light_3d::init_light_3d_classes();
+    crate::navigation_server::init_navigation_server_classes();
+    crate::containers::init_container_classes();
+    crate::sprite_2d::init_texture_classes();
+    crate::animation::init_animation_classes();
+    crate::animation_player::init_animation_player_classes();
+    crate::sprite_3d::init_sprite_3d_classes();
+    crate::physics_2d_nodes::init_physics_2d_node_classes();
+    crate::surface_tool::init_surface_tool_classes();
+    crate::visual_instance_3d::init_visual_instance_3d_classes();
+    crate::audio_server::init_audio_server_classes();
+    crate::audio::init_audio_classes();
+    crate::physics_3d_motion::init_physics_3d_motion_classes();
+    crate::tween::init_tween_classes();
+    crate::camera_3d::init_camera_3d_classes();
+    crate::navigation::init_navigation_classes();
+    crate::gi_probes::init_gi_classes();
+    crate::primitive_mesh::init_primitive_mesh_classes();
+    crate::shape_3d::init_shape_3d_classes();
+    crate::particles_3d::init_particles_3d_classes();
+    crate::ray_cast_3d::init_ray_cast_classes();
+    crate::multimesh::init_multimesh_classes();
+    crate::misc_classes::init_misc_classes();
+    crate::physics_3d_nodes::init_physics_3d_node_classes();
+    crate::environment::init_environment_classes();
+    crate::mesh_3d::init_mesh_3d_classes();
+    crate::soft_body_3d::init_soft_body_3d_classes();
+    crate::shape_2d::init_shape_2d_classes();
+    crate::joints_3d::init_joint_3d_classes();
+    bodot_servers::init_server_classes();
     bodot_servers::physics_2d::init_physics_2d_classes();
     bodot_servers::physics_3d::init_physics_3d_classes();
     crate::curve_3d::init_curve_classes();

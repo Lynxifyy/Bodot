@@ -35698,14 +35698,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "collide_with_areas",
-     "collide_with_bodies",
-     "collision_mask",
-     "exclude",
-     "position"
-    ]
+    "implemented_properties": 0
    },
    "inherits": "RefCounted",
    "methods": [],
@@ -35719,7 +35712,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "servers"
   },
   "PhysicsRayQueryParameters2D": {
@@ -35751,18 +35744,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 1,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "collide_with_areas",
-     "collide_with_bodies",
-     "collision_mask",
-     "exclude",
-     "from",
-     "hit_back_faces",
-     "hit_from_inside",
-     "to"
-    ]
+    "implemented_methods": 0,
+    "implemented_properties": 0
    },
    "inherits": "RefCounted",
    "methods": [
@@ -35781,7 +35764,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "servers"
   },
   "PhysicsServer2D": {
@@ -37184,18 +37167,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "collide_with_areas",
-     "collide_with_bodies",
-     "collision_mask",
-     "exclude",
-     "margin",
-     "motion",
-     "shape",
-     "shape_rid",
-     "transform"
-    ]
+    "implemented_properties": 0
    },
    "inherits": "RefCounted",
    "methods": [],
@@ -37213,7 +37185,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "not_started",
    "subsystem": "servers"
   },
   "PhysicsTestMotionParameters2D": {
