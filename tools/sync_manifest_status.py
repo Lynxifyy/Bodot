@@ -38,6 +38,7 @@ PROPERTY_RE = re.compile(
 )
 TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
 # `reg("Name", "Parent", NAME_ROWS)` tables in bag_classes.rs.
+METHODDEF_RE = re.compile(r'method_with_defaults\(\s*"([^"]+)"')
 CLASSINFO_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"')
 BAG_REG_RE = re.compile(r'(?:reg|reg_props)\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*([A-Z0-9_]+_ROWS)')
 BAG_ROW_RE = re.compile(r'\("([a-z0-9_]+)",\s*&\[')
@@ -84,7 +85,15 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             per_class_tables.setdefault(class_name, set()).update(
                 PROPERTY_ROW_RE.findall(table)
             )
-        for class_name in CLASSINFO_RE.findall(text):
+        file_classes = CLASSINFO_RE.findall(text)
+        file_methods = METHODDEF_RE.findall(text)
+        if len(file_classes) == 1 and file_methods:
+            entry = registered.setdefault(
+                file_classes[0], {"methods": set(), "properties": set(), "files": set()}
+            )
+            entry["methods"].update(file_methods)
+            entry["files"].add(str(path))
+        for class_name in file_classes:
             registered.setdefault(
                 class_name, {"methods": set(), "properties": set(), "files": set()}
             )["files"].add(str(path))
