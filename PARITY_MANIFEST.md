@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 22 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 60 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **88** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **89** |
 
 ## Upstream unit tests
 
@@ -786,7 +786,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `RigidBody2D` | `PhysicsBody2D` | 15 | 23 | 5 |
 | [~] | `RigidBody3D` | `PhysicsBody3D` | 16 | 23 | 5 |
 | [~] | `RootMotionView` | `VisualInstance3D` | 0 | 5 | 0 |
-| [ ] | `SceneState` | `RefCounted` | 23 | 0 | 0 |
+| [x] | `SceneState` | `RefCounted` | 23 | 0 | 0 |
 | [~] | `SceneTree` | `MainLoop` | 26 | 11 | 9 |
 | [~] | `SceneTreeTimer` | `RefCounted` | 0 | 1 | 1 |
 | [~] | `ScrollBar` | `Range` | 0 | 3 | 1 |

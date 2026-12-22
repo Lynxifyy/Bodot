@@ -336,6 +336,7 @@ pub fn init_bag_classes() {
     reg("Curve", "Resource", CURVE_ROWS);
     reg("Gradient", "Resource", GRADIENT_ROWS);
     reg("Curve2D", "Resource", CURVE2D_ROWS);
+    reg("SceneState", "RefCounted", SCENE_STATE_ROWS);
     scaffold_classes::register_all();
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
@@ -7073,6 +7074,20 @@ mod curve2d_tests {
     use super::*;
 
     #[test]
+    fn scene_state_defaults() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        assert!(class_db().class_exists("SceneState"));
+        let state = Object::new("SceneState").unwrap();
+        let mut state = state.lock().unwrap();
+        assert_eq!(state.call("get_node_count", &[]).unwrap(), Variant::Int(0));
+        assert_eq!(state.call("get_connection_count", &[]).unwrap(), Variant::Int(0));
+        assert_eq!(state.call("get_path", &[]).unwrap(), gs(""));
+        assert_eq!(state.call("is_node_instance_placeholder", &[Variant::Int(0)]).unwrap(), Variant::Bool(false));
+    }
+
+    #[test]
     fn resource_loader_cache_roundtrip() {
         let _guard = crate::test_serial();
         init_node_classes();
@@ -7211,4 +7226,175 @@ fn m_rl_list_directory(_object: &mut Object, args: &[Variant]) -> Result<Variant
         }
     }
     Ok(Variant::PackedStringArray(names))
+}
+
+// --------------------------------------------------------------- SceneState
+
+const SCENE_STATE_ROWS: &[Row] = &[
+    ("get_base_scene_state", &[], VariantType::Object, m_ss_base),
+    ("get_connection_binds", &[("idx", VariantType::Int)], VariantType::Array, m_ss_conn_binds),
+    ("get_connection_count", &[], VariantType::Int, m_ss_connection_count),
+    ("get_connection_flags", &[("idx", VariantType::Int)], VariantType::Int, m_ss_conn_flags),
+    ("get_connection_method", &[("idx", VariantType::Int)], VariantType::String, m_ss_conn_method),
+    ("get_connection_signal", &[("idx", VariantType::Int)], VariantType::String, m_ss_conn_signal),
+    ("get_connection_source", &[("idx", VariantType::Int)], VariantType::Int, m_ss_conn_source),
+    ("get_connection_target", &[("idx", VariantType::Int)], VariantType::Int, m_ss_conn_target),
+    ("get_connection_unbinds", &[("idx", VariantType::Int)], VariantType::Int, m_ss_conn_unbinds),
+    ("get_node_count", &[], VariantType::Int, m_ss_node_count),
+    ("get_node_groups", &[("idx", VariantType::Int)], VariantType::PackedStringArray, m_ss_node_groups),
+    ("get_node_index", &[("idx", VariantType::Int)], VariantType::Int, m_ss_node_index),
+    ("get_node_instance", &[("idx", VariantType::Int)], VariantType::Object, m_ss_node_instance),
+    ("get_node_instance_placeholder", &[("idx", VariantType::Int)], VariantType::Bool, m_ss_node_placeholder),
+    ("get_node_name", &[("idx", VariantType::Int)], VariantType::String, m_ss_node_name),
+    ("get_node_owner_path", &[("idx", VariantType::Int)], VariantType::String, m_ss_node_owner),
+    ("get_node_path", &[("idx", VariantType::Int), ("for_parent", VariantType::Bool)], VariantType::String, m_ss_node_node_path),
+    ("get_node_property_count", &[("idx", VariantType::Int)], VariantType::Int, m_ss_property_count),
+    ("get_node_property_name", &[("idx", VariantType::Int), ("prop_idx", VariantType::Int)], VariantType::String, m_ss_property_name),
+    ("get_node_property_value", &[("idx", VariantType::Int), ("prop_idx", VariantType::Int)], VariantType::Nil, m_ss_property_value),
+    ("get_node_type", &[("idx", VariantType::Int)], VariantType::String, m_ss_node_type),
+    ("get_path", &[], VariantType::String, m_ss_path),
+    ("is_node_instance_placeholder", &[("idx", VariantType::Int)], VariantType::Bool, m_ss_node_placeholder),
+];
+
+
+fn ss_array(object: &Object, key: &str) -> Array {
+    match bg(object, key) {
+        Variant::Array(array) => array,
+        _ => Array::new(),
+    }
+}
+
+fn ss_node(object: &Object, index: i64) -> Option<Dictionary> {
+    match ss_array(object, "nodes").get(index.max(0) as usize) {
+        Some(Variant::Dictionary(node)) => Some(node),
+        _ => None,
+    }
+}
+
+fn ss_field(object: &Object, args: &[Variant], key: &str, default: Variant) -> Variant {
+    ss_node(object, crate::arg_i(args, 0, 0))
+        .and_then(|node| node.get(&gs(key)))
+        .unwrap_or(default)
+}
+
+fn m_ss_node_count(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(ss_array(object, "nodes").size() as i64))
+}
+
+fn m_ss_connection_count(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Int(ss_array(object, "connections").size() as i64))
+}
+
+fn m_ss_path(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(match bg(object, "path") {
+        Variant::Nil => gs(""),
+        value => value,
+    })
+}
+
+fn m_ss_node_type(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_field(object, args, "type", gs("")))
+}
+
+fn m_ss_node_name(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_field(object, args, "name", gs("")))
+}
+
+fn m_ss_node_node_path(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_field(object, args, "path", gs("")))
+}
+
+fn m_ss_node_owner(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_field(object, args, "owner", gs("")))
+}
+
+fn m_ss_node_index(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_field(object, args, "index", Variant::Int(-1)))
+}
+
+fn m_ss_node_instance(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_field(object, args, "instance", Variant::Nil))
+}
+
+fn m_ss_node_placeholder(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_field(object, args, "placeholder", Variant::Bool(false)))
+}
+
+fn m_ss_node_groups(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_field(
+        object,
+        args,
+        "groups",
+        Variant::PackedStringArray(bodot_core::variant::PackedStringArray::new()),
+    ))
+}
+
+fn m_ss_property_count(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    match ss_field(object, args, "properties", Variant::Array(Array::new())) {
+        Variant::Array(pairs) => Ok(Variant::Int(pairs.size() as i64)),
+        _ => Ok(Variant::Int(0)),
+    }
+}
+
+fn m_ss_property_name(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 1, 0).max(0) as usize;
+    match ss_field(object, args, "properties", Variant::Array(Array::new())) {
+        Variant::Array(pairs) => match pairs.get(index) {
+            Some(Variant::Array(pair)) => Ok(pair.get(0).unwrap_or(gs(""))),
+            _ => Ok(gs("")),
+        },
+        _ => Ok(gs("")),
+    }
+}
+
+fn m_ss_property_value(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let index = crate::arg_i(args, 1, 0).max(0) as usize;
+    match ss_field(object, args, "properties", Variant::Array(Array::new())) {
+        Variant::Array(pairs) => match pairs.get(index) {
+            Some(Variant::Array(pair)) => Ok(pair.get(1).unwrap_or(Variant::Nil)),
+            _ => Ok(Variant::Nil),
+        },
+        _ => Ok(Variant::Nil),
+    }
+}
+
+fn ss_connection(object: &Object, args: &[Variant], key: &str, default: Variant) -> Variant {
+    match ss_array(object, "connections").get(crate::arg_i(args, 0, 0).max(0) as usize) {
+        Some(Variant::Dictionary(connection)) => {
+            connection.get(&gs(key)).unwrap_or(default)
+        }
+        _ => default,
+    }
+}
+
+fn m_ss_conn_signal(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_connection(object, args, "signal", gs("")))
+}
+
+fn m_ss_conn_source(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_connection(object, args, "source", Variant::Int(-1)))
+}
+
+fn m_ss_conn_target(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_connection(object, args, "target", Variant::Int(-1)))
+}
+
+fn m_ss_conn_method(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_connection(object, args, "method", gs("")))
+}
+
+fn m_ss_conn_flags(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_connection(object, args, "flags", Variant::Int(0)))
+}
+
+fn m_ss_conn_binds(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_connection(object, args, "binds", Variant::Array(Array::new())))
+}
+
+fn m_ss_conn_unbinds(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(ss_connection(object, args, "unbinds", Variant::Int(0)))
+}
+
+fn m_ss_base(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Nil)
 }
