@@ -3444,6 +3444,7 @@
     "crates/bodot-core/src/variant.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
@@ -6005,6 +6006,7 @@
     "crates/bodot-core/src/math/basis.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "FLIP_X",
     "FLIP_Y",
@@ -9256,6 +9258,7 @@
     "crates/bodot-core/src/math/color.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "ALICE_BLUE",
     "ANTIQUE_WHITE",
@@ -11240,6 +11243,7 @@
     "crates/bodot-core/src/variant.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
@@ -29404,6 +29408,7 @@
     "crates/bodot-core/src/node_path.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
@@ -37575,6 +37580,7 @@
     "crates/bodot-core/src/math/misc.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "PLANE_XY",
     "PLANE_XZ",
@@ -39313,6 +39319,7 @@
     "crates/bodot-core/src/math/misc.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "IDENTITY",
     "PLANE_BOTTOM",
@@ -39445,6 +39452,7 @@
     "crates/bodot-core/src/math/basis.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "IDENTITY"
    ],
@@ -40474,6 +40482,7 @@
     "crates/bodot-core/src/math/rect.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
@@ -40514,6 +40523,7 @@
     "crates/bodot-core/src/math/rect.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
@@ -46659,6 +46669,7 @@
     "crates/bodot-core/src/variant.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
@@ -49323,6 +49334,7 @@
     "crates/bodot-core/src/string_name.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
@@ -54133,6 +54145,7 @@
     "crates/bodot-core/src/math/transform.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "FLIP_X",
     "FLIP_Y",
@@ -54182,6 +54195,7 @@
     "crates/bodot-core/src/math/transform.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "FLIP_X",
     "FLIP_Y",
@@ -55492,6 +55506,7 @@
     "crates/bodot-core/src/math/vectors.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "AXIS_X",
     "AXIS_Y",
@@ -55574,6 +55589,7 @@
     "crates/bodot-core/src/math/vectors.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "AXIS_X",
     "AXIS_Y",
@@ -55625,6 +55641,7 @@
     "crates/bodot-core/src/math/vectors.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "AXIS_X",
     "AXIS_Y",
@@ -55716,6 +55733,7 @@
     "crates/bodot-core/src/math/vectors.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "AXIS_X",
     "AXIS_Y",
@@ -55770,6 +55788,7 @@
     "crates/bodot-core/src/math/vectors.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "AXIS_W",
     "AXIS_X",
@@ -55835,6 +55854,7 @@
     "crates/bodot-core/src/math/vectors.rs"
    ],
    "brief": "",
+   "builtin": true,
    "constants": [
     "AXIS_W",
     "AXIS_X",

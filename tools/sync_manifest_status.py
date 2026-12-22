@@ -292,9 +292,10 @@ def main() -> int:
     deviating = sum(
         len(entry.get("deviations", [])) for entry in manifest["classes"].values()
     )
+    builtins = sum(1 for entry in manifest["classes"].values() if entry.get("builtin"))
     summary = (
         f"registered classes: {len(registered)}  "
-        f"not started: {counts['not_started']}  "
+        f"not started: {counts['not_started'] - builtins}  builtins: {builtins}  "
         f"in progress: {counts['in_progress']}  "
         f"verified: {counts['parity_verified']}  "
         f"stub methods: {stubbed}  deviations: {deviating}"
