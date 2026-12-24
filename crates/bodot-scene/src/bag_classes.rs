@@ -7084,10 +7084,10 @@ mod curve2d_tests {
         assert_eq!(server.call("get_name", &[]).unwrap(), gs("Bodot TextServer"));
         let font = server.call("create_font", &[]).unwrap();
         server
-            .call("font_set_ascent", &[font.clone(), Variant::Float(9.0)])
+            .call("font_set_ascent", &[font.clone(), Variant::Int(16), Variant::Float(9.0)])
             .unwrap();
         assert_eq!(
-            server.call("font_get_ascent", &[font.clone()]).unwrap(),
+            server.call("font_get_ascent", &[font.clone(), Variant::Int(16)]).unwrap(),
             Variant::Float(9.0)
         );
         assert_eq!(
@@ -7444,8 +7444,8 @@ mod text_server_impl {
 
 #[derive(Default, Clone)]
 struct FontData {
-    ascent: f64,
-    descent: f64,
+    ascent: std::collections::HashMap<i64, f64>,
+    descent: std::collections::HashMap<i64, f64>,
     embolden: f64,
     fixed_size: i64,
     antialiasing: i64,
@@ -7541,29 +7541,35 @@ fn m_ts_has_char(_object: &mut Object, args: &[Variant]) -> Result<Variant, Stri
 }
 fn m_ts_set_ascent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     if let Some(rid) = rid_arg(args, 0) {
-        let value = arg_f(args, 1, 0.0);
-        fonts().with_mut(rid, |font| font.ascent = value);
+        let size = arg_i(args, 1, 0);
+        let value = arg_f(args, 2, 0.0);
+        fonts().with_mut(rid, |font| { font.ascent.insert(size, value); });
     }
     Ok(Variant::Nil)
 }
 
 fn m_ts_get_ascent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let size = arg_i(args, 1, 0);
     let value = rid_arg(args, 0)
-        .and_then(|rid| fonts().with(rid, |font| font.ascent))
+        .and_then(|rid| fonts().with(rid, |font| font.ascent.get(&size).copied()))
+        .flatten()
         .unwrap_or(0.0);
     Ok(Variant::Float(value))
 }
 fn m_ts_set_descent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     if let Some(rid) = rid_arg(args, 0) {
-        let value = arg_f(args, 1, 0.0);
-        fonts().with_mut(rid, |font| font.descent = value);
+        let size = arg_i(args, 1, 0);
+        let value = arg_f(args, 2, 0.0);
+        fonts().with_mut(rid, |font| { font.descent.insert(size, value); });
     }
     Ok(Variant::Nil)
 }
 
 fn m_ts_get_descent(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let size = arg_i(args, 1, 0);
     let value = rid_arg(args, 0)
-        .and_then(|rid| fonts().with(rid, |font| font.descent))
+        .and_then(|rid| fonts().with(rid, |font| font.descent.get(&size).copied()))
+        .flatten()
         .unwrap_or(0.0);
     Ok(Variant::Float(value))
 }
@@ -7624,10 +7630,10 @@ const TEXT_SERVER_ROWS: &[Row] = &[
     ("font_draw_glyph", &[], VariantType::Nil, nil_stub),
     ("font_draw_glyph_outline", &[], VariantType::Nil, nil_stub),
     ("font_get_antialiasing", &[("font_rid", VariantType::Rid)], VariantType::Int, m_ts_get_antialiasing),
-    ("font_get_ascent", &[("font_rid", VariantType::Rid)], VariantType::Float, m_ts_get_ascent),
+    ("font_get_ascent", &[("font_rid", VariantType::Rid), ("size", VariantType::Int)], VariantType::Float, m_ts_get_ascent),
     ("font_get_baseline_offset", &[], VariantType::Nil, nil_stub),
     ("font_get_char_from_glyph_index", &[], VariantType::Nil, nil_stub),
-    ("font_get_descent", &[("font_rid", VariantType::Rid)], VariantType::Float, m_ts_get_descent),
+    ("font_get_descent", &[("font_rid", VariantType::Rid), ("size", VariantType::Int)], VariantType::Float, m_ts_get_descent),
     ("font_get_disable_embedded_bitmaps", &[], VariantType::Nil, nil_stub),
     ("font_get_embolden", &[("font_rid", VariantType::Rid)], VariantType::Float, m_ts_get_embolden),
     ("font_get_face_count", &[("font_rid", VariantType::Rid)], VariantType::Int, m_ts_face_count),
@@ -7700,10 +7706,10 @@ const TEXT_SERVER_ROWS: &[Row] = &[
     ("font_render_range", &[], VariantType::Nil, nil_stub),
     ("font_set_allow_system_fallback", &[], VariantType::Nil, nil_stub),
     ("font_set_antialiasing", &[("font_rid", VariantType::Rid), ("antialiasing", VariantType::Int)], VariantType::Nil, m_ts_set_antialiasing),
-    ("font_set_ascent", &[("font_rid", VariantType::Rid), ("ascent", VariantType::Float)], VariantType::Nil, m_ts_set_ascent),
+    ("font_set_ascent", &[("font_rid", VariantType::Rid), ("size", VariantType::Int), ("ascent", VariantType::Float)], VariantType::Nil, m_ts_set_ascent),
     ("font_set_baseline_offset", &[], VariantType::Nil, nil_stub),
     ("font_set_data", &[], VariantType::Nil, nil_stub),
-    ("font_set_descent", &[("font_rid", VariantType::Rid), ("descent", VariantType::Float)], VariantType::Nil, m_ts_set_descent),
+    ("font_set_descent", &[("font_rid", VariantType::Rid), ("size", VariantType::Int), ("descent", VariantType::Float)], VariantType::Nil, m_ts_set_descent),
     ("font_set_disable_embedded_bitmaps", &[], VariantType::Nil, nil_stub),
     ("font_set_embolden", &[("font_rid", VariantType::Rid), ("strength", VariantType::Float)], VariantType::Nil, m_ts_set_embolden),
     ("font_set_face_index", &[], VariantType::Nil, nil_stub),
