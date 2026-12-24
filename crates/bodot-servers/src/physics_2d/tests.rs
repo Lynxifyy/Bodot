@@ -914,3 +914,49 @@ fn ccd_stops_a_fast_body_at_a_thin_floor() {
     let y = position(ball).y;
     assert!(y < 200.0, "ccd body tunnelled to {y}");
 }
+
+fn settle_hundred_circles() -> Vec<Vector2> {
+    let (_guard, space) = setup();
+    add_body(
+        space,
+        body_mode::STATIC,
+        Vector2::new(0.0, 200.0),
+        rectangle(2000.0, 20.0),
+    );
+    let mut circles = Vec::new();
+    for row in 0..10 {
+        for column in 0..10 {
+            let body = add_body(
+                space,
+                body_mode::RIGID,
+                Vector2::new(
+                    column as real * 30.0 - 135.0,
+                    100.0 - row as real * 30.0,
+                ),
+                circle(10.0),
+            );
+            circles.push(body);
+        }
+    }
+    run(10.0);
+    circles.iter().map(|rid| position(*rid)).collect()
+}
+
+#[test]
+fn hundred_circles_settle_deterministically() {
+    let first = settle_hundred_circles();
+    let deepest = first
+        .iter()
+        .map(|position| position.y)
+        .fold(real::NEG_INFINITY, real::max);
+    // The floor's top edge is y = 190 and the circles have radius 10, so a resting
+    // centre sits at 180; anything past 182 has sunk more than 2 px into the slab.
+    assert!(deepest < 182.0, "a circle sank into the floor: {deepest}");
+    let second = settle_hundred_circles();
+    let mut worst: real = 0.0;
+    for (a, b) in first.iter().zip(second.iter()) {
+        worst = worst.max((*a - *b).length());
+    }
+    println!("worst drift between runs {worst:e}");
+    assert!(worst < 1e-3, "settling must be deterministic, drift {worst}");
+}
