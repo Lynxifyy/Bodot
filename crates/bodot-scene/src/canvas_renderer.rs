@@ -274,13 +274,170 @@ fn snapshot(handle: &ObjectHandle) -> Option<ItemSnapshot> {
 
 /// Draws the whole subtree under `root` (the root itself included) into a new
 /// framebuffer of `size`, using `canvas_transform` (world -> screen).
+/// The primitives `render_tree` draws through, so the same traversal can either
+/// rasterize or record a command list.
+pub trait CanvasSink {
+    fn fill_rect(&mut self, rect: Rect2, color: Color);
+    fn stroke_rect(&mut self, rect: Rect2, color: Color, width: f32);
+    fn draw_line(&mut self, from: Vector2, to: Vector2, color: Color, width: f32);
+    fn draw_polyline(&mut self, points: &[Vector2], color: Color, width: f32);
+    fn fill_circle(&mut self, center: Vector2, radius: f32, color: Color);
+    fn stroke_circle(&mut self, center: Vector2, radius: f32, color: Color, width: f32);
+    fn blit_region(
+        &mut self,
+        image: &ImageState,
+        dest: Rect2,
+        src: Rect2,
+        modulate: Color,
+        flip_h: bool,
+        flip_v: bool,
+    );
+}
+
+impl CanvasSink for CanvasRenderer {
+    fn fill_rect(&mut self, rect: Rect2, color: Color) {
+        CanvasRenderer::fill_rect(self, rect, color);
+    }
+    fn stroke_rect(&mut self, rect: Rect2, color: Color, width: f32) {
+        CanvasRenderer::stroke_rect(self, rect, color, width);
+    }
+    fn draw_line(&mut self, from: Vector2, to: Vector2, color: Color, width: f32) {
+        CanvasRenderer::draw_line(self, from, to, color, width);
+    }
+    fn draw_polyline(&mut self, points: &[Vector2], color: Color, width: f32) {
+        CanvasRenderer::draw_polyline(self, points, color, width);
+    }
+    fn fill_circle(&mut self, center: Vector2, radius: f32, color: Color) {
+        CanvasRenderer::fill_circle(self, center, radius, color);
+    }
+    fn stroke_circle(&mut self, center: Vector2, radius: f32, color: Color, width: f32) {
+        CanvasRenderer::stroke_circle(self, center, radius, color, width);
+    }
+    fn blit_region(
+        &mut self,
+        image: &ImageState,
+        dest: Rect2,
+        src: Rect2,
+        modulate: Color,
+        flip_h: bool,
+        flip_v: bool,
+    ) {
+        CanvasRenderer::blit_region(self, image, dest, src, modulate, flip_h, flip_v);
+    }
+}
+
+/// One primitive with all transforms and modulation already applied.
+#[derive(Clone, Debug)]
+pub enum RecordedCommand {
+    FillRect { rect: Rect2, color: Color },
+    StrokeRect { rect: Rect2, color: Color, width: f32 },
+    Line { from: Vector2, to: Vector2, color: Color, width: f32 },
+    Polyline { points: Vec<Vector2>, color: Color, width: f32 },
+    FillCircle { center: Vector2, radius: f32, color: Color },
+    StrokeCircle { center: Vector2, radius: f32, color: Color, width: f32 },
+    Blit { image: ImageState, dest: Rect2, src: Rect2, modulate: Color, flip_h: bool, flip_v: bool },
+}
+
+/// A recorded command buffer, the input a GPU backend would consume.
+#[derive(Clone, Debug, Default)]
+pub struct DrawList {
+    pub commands: Vec<RecordedCommand>,
+}
+
+impl DrawList {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn len(&self) -> usize {
+        self.commands.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.commands.is_empty()
+    }
+
+    /// Rasterizes the recorded commands with the software renderer.
+    pub fn replay(&self, renderer: &mut CanvasRenderer) {
+        for command in &self.commands {
+            match command {
+                RecordedCommand::FillRect { rect, color } => renderer.fill_rect(*rect, *color),
+                RecordedCommand::StrokeRect { rect, color, width } => {
+                    renderer.stroke_rect(*rect, *color, *width)
+                }
+                RecordedCommand::Line { from, to, color, width } => {
+                    renderer.draw_line(*from, *to, *color, *width)
+                }
+                RecordedCommand::Polyline { points, color, width } => {
+                    renderer.draw_polyline(points, *color, *width)
+                }
+                RecordedCommand::FillCircle { center, radius, color } => {
+                    renderer.fill_circle(*center, *radius, *color)
+                }
+                RecordedCommand::StrokeCircle { center, radius, color, width } => {
+                    renderer.stroke_circle(*center, *radius, *color, *width)
+                }
+                RecordedCommand::Blit { image, dest, src, modulate, flip_h, flip_v } => {
+                    renderer.blit_region(image, *dest, *src, *modulate, *flip_h, *flip_v)
+                }
+            }
+        }
+    }
+}
+
+impl CanvasSink for DrawList {
+    fn fill_rect(&mut self, rect: Rect2, color: Color) {
+        self.commands.push(RecordedCommand::FillRect { rect, color });
+    }
+    fn stroke_rect(&mut self, rect: Rect2, color: Color, width: f32) {
+        self.commands.push(RecordedCommand::StrokeRect { rect, color, width });
+    }
+    fn draw_line(&mut self, from: Vector2, to: Vector2, color: Color, width: f32) {
+        self.commands.push(RecordedCommand::Line { from, to, color, width });
+    }
+    fn draw_polyline(&mut self, points: &[Vector2], color: Color, width: f32) {
+        self.commands.push(RecordedCommand::Polyline { points: points.to_vec(), color, width });
+    }
+    fn fill_circle(&mut self, center: Vector2, radius: f32, color: Color) {
+        self.commands.push(RecordedCommand::FillCircle { center, radius, color });
+    }
+    fn stroke_circle(&mut self, center: Vector2, radius: f32, color: Color, width: f32) {
+        self.commands.push(RecordedCommand::StrokeCircle { center, radius, color, width });
+    }
+    fn blit_region(
+        &mut self,
+        image: &ImageState,
+        dest: Rect2,
+        src: Rect2,
+        modulate: Color,
+        flip_h: bool,
+        flip_v: bool,
+    ) {
+        self.commands.push(RecordedCommand::Blit {
+            image: image.clone(),
+            dest,
+            src,
+            modulate,
+            flip_h,
+            flip_v,
+        });
+    }
+}
+
 pub fn render_tree(root: &ObjectHandle, canvas_transform: Transform2D, size: (i32, i32)) -> CanvasRenderer {
     let mut renderer = CanvasRenderer::new(size.0, size.1);
     draw_node(root, canvas_transform, &mut renderer);
     renderer
 }
 
-fn draw_node(handle: &ObjectHandle, parent_transform: Transform2D, renderer: &mut CanvasRenderer) {
+/// Records the same primitives `render_tree` rasterizes, without drawing them.
+pub fn record_tree(root: &ObjectHandle, canvas_transform: Transform2D) -> DrawList {
+    let mut list = DrawList::new();
+    draw_node(root, canvas_transform, &mut list);
+    list
+}
+
+fn draw_node(handle: &ObjectHandle, parent_transform: Transform2D, renderer: &mut dyn CanvasSink) {
     let Some(item) = snapshot(handle) else {
         return;
     };
@@ -304,7 +461,7 @@ fn draw_node(handle: &ObjectHandle, parent_transform: Transform2D, renderer: &mu
     }
 }
 
-fn draw_command(command: &DrawCommand, transform: Transform2D, modulate: Color, renderer: &mut CanvasRenderer) {
+fn draw_command(command: &DrawCommand, transform: Transform2D, modulate: Color, renderer: &mut dyn CanvasSink) {
     let modulate_color = |color: Color| {
         Color::new(
             color.r * modulate.r,
@@ -378,7 +535,7 @@ fn draw_command(command: &DrawCommand, transform: Transform2D, modulate: Color, 
     }
 }
 
-fn draw_sprite(sprite: &Sprite2DState, transform: Transform2D, modulate: Color, renderer: &mut CanvasRenderer) {
+fn draw_sprite(sprite: &Sprite2DState, transform: Transform2D, modulate: Color, renderer: &mut dyn CanvasSink) {
     if sprite.texture == 0 {
         return;
     }
@@ -438,6 +595,54 @@ mod tests {
         let texture = crate::sprite_2d::make_image_texture(&image);
         let sprite = crate::sprite_2d::make_sprite(&texture).unwrap();
         (sprite, image)
+    }
+
+    #[test]
+    fn thousand_nodes_record_a_draw_list() {
+        let root = node2d();
+        for index in 0..1000 {
+            let child = node2d();
+            {
+                let mut object = child.lock().unwrap();
+                object
+                    .call(
+                        "draw_rect",
+                        &[
+                            Variant::Rect2(Rect2::new(
+                                Vector2::new(
+                                    (index % 40) as f32 * 4.0,
+                                    (index / 40) as f32 * 4.0,
+                                ),
+                                Vector2::new(2.0, 2.0),
+                            )),
+                            Variant::Color(Color::new(0.0, 0.5, 0.0, 1.0)),
+                            Variant::Bool(true),
+                            Variant::Float(1.0),
+                            Variant::Bool(false),
+                        ],
+                    )
+                    .unwrap();
+            }
+            crate::node::attach_child(&mut root.lock().unwrap(), &child).unwrap();
+        }
+        let canvas = Transform2D::IDENTITY;
+        let list = record_tree(&root, canvas);
+        assert_eq!(list.len(), 1000, "one filled rect per node");
+        match &list.commands[0] {
+            RecordedCommand::FillRect { rect, .. } => {
+                assert_eq!(rect.position, Vector2::ZERO);
+                assert_eq!(rect.size, Vector2::new(2.0, 2.0));
+            }
+            other => panic!("expected a filled rect, got {other:?}"),
+        }
+        let mut replayed = CanvasRenderer::new(160, 200);
+        list.replay(&mut replayed);
+        let direct = render_tree(&root, canvas, (160, 200));
+        assert_eq!(
+            replayed.to_image().data,
+            direct.to_image().data,
+            "replaying the recorded list must match direct rendering"
+        );
     }
 
     #[test]
