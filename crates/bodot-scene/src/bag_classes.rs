@@ -196,6 +196,59 @@ fn reg_rows(name: &str, parent: &str, rows: &[Row]) {
 }
 
 
+fn default_for(ty: VariantType) -> Variant {
+    match ty {
+        VariantType::Bool => Variant::Bool(false),
+        VariantType::Int => Variant::Int(0),
+        VariantType::Float => Variant::Float(0.0),
+        VariantType::String | VariantType::StringName => Variant::String(GString::from_utf8("")),
+        VariantType::Array => Variant::Array(Array::new()),
+        VariantType::Dictionary => Variant::Dictionary(Dictionary::new()),
+        VariantType::PackedStringArray => {
+            Variant::PackedStringArray(bodot_core::variant::PackedStringArray::new())
+        }
+        _ => Variant::Nil,
+    }
+}
+
+/// Registers a class whose properties are backed by state values with typed defaults.
+/// Falls back to the Object parent when the upstream parent is not registered.
+fn reg_props_full(
+    name: &str,
+    parent: &str,
+    rows: &[Row],
+    props: &[(&'static str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)],
+    ctor: fn() -> Box<dyn std::any::Any + Send + Sync>,
+) {
+    if class_db().class_exists(name) {
+        return;
+    }
+    let build = |parent: &str| -> Result<(), bodot_core::error::Error> {
+        let mut builder = BagState::register(ClassInfo::new(name, Some(parent))).constructor(ctor);
+        for (method_name, args, return_type, handler) in rows {
+            builder = builder.method(method_with_defaults(
+                method_name,
+                args,
+                &vec![Variant::Nil; args.len()],
+                *return_type,
+                *handler,
+            ));
+        }
+        for (property, ty, getter, setter) in props {
+            builder.properties.push(bodot_core::object::PropertyDef {
+                info: bodot_core::object::PropertyInfo::new(property, *ty),
+                getter: Some(*getter),
+                setter: Some(*setter),
+                default: None,
+            });
+        }
+        register_class(builder)
+    };
+    if build(parent).is_err() {
+        build("Object").expect("bag class");
+    }
+}
+
 /// Registers a class with metadata-only properties (no accessors yet).
 fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
     if class_db().class_exists(name) {
@@ -7073,6 +7126,19 @@ const CURVE2D_ROWS: &[Row] = &[
 #[cfg(test)]
 mod curve2d_tests {
     use super::*;
+
+    #[test]
+    fn scaffold_properties_roundtrip() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let timer = Object::new("Timer").unwrap();
+        let mut timer = timer.lock().unwrap();
+        assert_eq!(timer.get("wait_time"), Variant::Float(0.0));
+        timer.set("wait_time", Variant::Float(2.5));
+        assert_eq!(timer.get("wait_time"), Variant::Float(2.5));
+        assert_eq!(timer.get("one_shot"), Variant::Bool(false));
+    }
 
     #[test]
     fn text_server_font_registry() {
