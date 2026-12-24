@@ -1662,3 +1662,28 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
 - `Geometry2D.make_atlas` packs rectangles with a shelf algorithm and returns
   `{points, size}`; `offset_polygon` offsets vertices along the edge-normal
   bisector with a miter clamp. Stubs 10 -> 8.
+
+## 2026-12-19 — Physics settling, resource round trip, draw list
+
+- Physics 3D positional correction re-measures each contact every pass (4
+  passes, 5 cm cap per pass) and the velocity solver runs 12 iterations. A
+  10x10 stack of 1 m boxes previously left one box 0.156 m inside the floor;
+  it now stays above the slab and two independent 600-frame runs agree within
+  1e-3. Physics 2D needed no solver change: 100 circles settle at 180.5 on a
+  190-top slab, exactly reproducible.
+- Resource serialization now treats a referenced resource with an **empty**
+  `resource_path` as a sub-resource (text) or internal resource (binary).
+  Previously it was written as `[ext_resource path=""]`, which cannot be
+  loaded. Property lists are de-duplicated by name and `Nil` values are
+  skipped, so scaffolded duplicate rows no longer produce repeated keys.
+  Sub-resource ids in text files are numbered `1_1, 1_2, ...` to match the
+  references written into properties (they were off by one).
+- `ResourceSaver.save` sets the saved object's `resource_path` before
+  serializing, as Godot does, so re-saving a loaded resource reproduces the
+  file byte for byte.
+- Divergence: `ImageTexture` stores no `image` property in Godot either, so a
+  built-in ImageTexture round-trips as an empty texture; real textures are
+  external `.png` resources.
+- `render_tree` now draws through a `CanvasSink`; `record_tree` produces a
+  `DrawList` of resolved primitives (1000 nodes -> 1000 commands) and
+  `DrawList::replay` rasterizes it pixel-identically.

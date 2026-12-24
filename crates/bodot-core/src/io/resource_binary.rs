@@ -346,7 +346,7 @@ impl BinaryResource {
                 if !is_resource {
                     continue;
                 }
-                if built_in {
+                if built_in || path.is_empty() {
                     let index = internals.len();
                     internals.push(child.clone());
                     refs.insert(child_id, RefKind::Internal(index));
@@ -365,7 +365,7 @@ impl BinaryResource {
         }
 
         let mut internal_docs = Vec::new();
-        for handle in internals.iter().skip(1) {
+        for (index, handle) in internals.iter().skip(1).enumerate() {
             let (unique_id, class) = {
                 let obj = handle.lock().unwrap_or_else(|e| e.into_inner());
                 (
@@ -373,8 +373,13 @@ impl BinaryResource {
                     obj.get_class().to_string(),
                 )
             };
+            let local_id = if unique_id.is_empty() {
+                index.to_string()
+            } else {
+                unique_id
+            };
             internal_docs.push(InternalResource {
-                path: format!("local://{unique_id}"),
+                path: format!("local://{local_id}"),
                 type_name: class,
                 properties: encode_properties(handle, &refs)?,
             });

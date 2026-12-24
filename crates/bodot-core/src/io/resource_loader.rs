@@ -217,6 +217,12 @@ impl ResourceSaver {
     /// Saves a resource; the extension selects the format.
     pub fn save(object: &ObjectHandle, path: &str) -> Result<()> {
         init_resource_classes();
+        {
+            let mut object = object.lock().unwrap_or_else(|e| e.into_inner());
+            if object.is_resource() && object.get_path() != path {
+                object.set_path(path);
+            }
+        }
         let ext = extension(path);
         let registered = savers()
             .read()
@@ -367,16 +373,34 @@ fn resolve_text_properties(
 }
 
 /// Builds a `.tres` document from a live object graph.
+fn storage_properties(object: &crate::object::Object) -> Vec<(String, Variant)> {
+    let mut seen = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    for property in object.get_property_list() {
+        if !property.usage.has(crate::object::PropertyUsage::STORAGE) {
+            continue;
+        }
+        let name = property.name.to_string();
+        if !seen.insert(name.clone()) {
+            continue;
+        }
+        let value = object.get(name.as_str());
+        if matches!(value, Variant::Nil) {
+            continue;
+        }
+        out.push((name, value));
+    }
+    out
+}
+
 fn object_to_text_document(object: &ObjectHandle, path: &str) -> Result<TextDocument> {
     let (main_id, main_class, main_props) = {
         let obj = object.lock().unwrap_or_else(|e| e.into_inner());
-        let props: Vec<(String, Variant)> = obj
-            .get_property_list()
-            .into_iter()
-            .filter(|p| p.usage.has(crate::object::PropertyUsage::STORAGE))
-            .map(|p| (p.name.to_string(), obj.get(p.name.as_str())))
-            .collect();
-        (obj.get_instance_id().get_id(), obj.get_class().to_string(), props)
+        (
+            obj.get_instance_id().get_id(),
+            obj.get_class().to_string(),
+            storage_properties(&obj),
+        )
     };
     let mut internals: Vec<ObjectHandle> = vec![object.clone()];
     let mut externals: Vec<ExternalResource> = Vec::new();
@@ -391,10 +415,9 @@ fn object_to_text_document(object: &ObjectHandle, path: &str) -> Result<TextDocu
         };
         let values: Vec<Variant> = {
             let obj = handle.lock().unwrap_or_else(|e| e.into_inner());
-            obj.get_property_list()
+            storage_properties(&obj)
                 .into_iter()
-                .filter(|p| p.usage.has(crate::object::PropertyUsage::STORAGE))
-                .map(|p| obj.get(p.name.as_str()))
+                .map(|(_, value)| value)
                 .collect()
         };
         let mut refs = Vec::new();
@@ -422,7 +445,7 @@ fn object_to_text_document(object: &ObjectHandle, path: &str) -> Result<TextDocu
             if !is_resource {
                 continue;
             }
-            if built_in {
+            if built_in || child_path.is_empty() {
                 let id = format!("1_{}", internals.len());
                 ids.insert(child_id, id);
                 internals.push(child.clone());
@@ -461,12 +484,7 @@ fn object_to_text_document(object: &ObjectHandle, path: &str) -> Result<TextDocu
     for handle in internals.iter().skip(1) {
         let (unique_id, class, props) = {
             let obj = handle.lock().unwrap_or_else(|e| e.into_inner());
-            let props: Vec<(String, Variant)> = obj
-                .get_property_list()
-                .into_iter()
-                .filter(|p| p.usage.has(crate::object::PropertyUsage::STORAGE))
-                .map(|p| (p.name.to_string(), obj.get(p.name.as_str())))
-                .collect();
+            let props = storage_properties(&obj);
             (
                 obj.resource().scene_unique_id.clone(),
                 obj.get_class().to_string(),
@@ -474,7 +492,7 @@ fn object_to_text_document(object: &ObjectHandle, path: &str) -> Result<TextDocu
             )
         };
         let id = if unique_id.is_empty() {
-            format!("1_{}", doc.sub_resources.len())
+            format!("1_{}", doc.sub_resources.len() + 1)
         } else {
             unique_id
         };
