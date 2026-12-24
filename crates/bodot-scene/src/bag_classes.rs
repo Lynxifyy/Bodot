@@ -7148,6 +7148,58 @@ mod curve2d_tests {
     }
 
     #[test]
+    fn text_server_line_breaks() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let server = Object::new("TextServer").unwrap();
+        let mut server = server.lock().unwrap();
+        let shaped = server.call("create_shaped_text", &[]).unwrap();
+        let words: String = (0..200).fold(String::new(), |mut acc, index| {
+            acc.push_str(&format!("word{index} "));
+            acc
+        });
+        let added = server
+            .call(
+                "shaped_text_add_string",
+                &[
+                    shaped.clone(),
+                    Variant::String(GString::from_utf8(&words)),
+                    Variant::Array(Array::new()),
+                    Variant::Int(16),
+                    Variant::Dictionary(Dictionary::new()),
+                    Variant::String(GString::from_utf8("en")),
+                    Variant::Nil,
+                ],
+            )
+            .unwrap();
+        assert_eq!(added, Variant::Bool(true));
+        let mut counts = Vec::new();
+        for width in [100.0, 200.0, 400.0] {
+            let breaks = server
+                .call(
+                    "shaped_text_get_line_breaks",
+                    &[
+                        shaped.clone(),
+                        Variant::Float(width),
+                        Variant::Int(0),
+                        Variant::Int(0),
+                    ],
+                )
+                .unwrap();
+            let count = match breaks {
+                Variant::PackedInt32Array(ranges) => ranges.0.len() / 2,
+                _ => 0,
+            };
+            counts.push(count);
+        }
+        assert!(
+            counts[0] > counts[1] && counts[1] > counts[2],
+            "line counts should fall as width grows: {counts:?}"
+        );
+    }
+
+    #[test]
     fn scaffold_properties_roundtrip() {
         let _guard = crate::test_serial();
         init_node_classes();
@@ -7540,8 +7592,89 @@ struct FontData {
 
 #[derive(Default, Clone)]
 struct ShapedData {
+    text: String,
+    size: i64,
     width: f64,
     ascent: f64,
+}
+
+fn break_lines(text: &str, width: f64, advance: f64, from: usize) -> Vec<(i64, i64)> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut lines = Vec::new();
+    let mut start = from.min(chars.len());
+    while start < chars.len() {
+        let mut last_space = None;
+        let mut index = start;
+        let mut used = 0.0;
+        while index < chars.len() && chars[index] != '\n' {
+            used += advance;
+            if chars[index] == ' ' {
+                last_space = Some(index);
+            }
+            index += 1;
+            if used > width {
+                break;
+            }
+        }
+        let mut end = if index < chars.len() && chars[index] == '\n' {
+            index + 1
+        } else if used > width {
+            match last_space {
+                Some(space) if space > start => space + 1,
+                _ => index,
+            }
+        } else {
+            index
+        };
+        if end <= start {
+            end = start + 1;
+        }
+        lines.push((start as i64, end as i64));
+        start = end;
+        while start < chars.len() && chars[start] == '\n' {
+            start += 1;
+        }
+    }
+    lines
+}
+
+fn m_ts_add_string(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let Some(rid) = rid_arg(args, 0) else {
+        return Ok(Variant::Bool(false));
+    };
+    let text = match args.get(1) {
+        Some(Variant::String(value)) => value.to_string(),
+        _ => String::new(),
+    };
+    let size = arg_i(args, 3, 16);
+    let ok = shaped()
+        .with_mut(rid, |data| {
+            data.text.push_str(&text);
+            data.size = size;
+            data.ascent = size as f64 * 0.8;
+            data.width = data.text.chars().count() as f64 * (size as f64 * 0.5);
+        })
+        .is_some();
+    Ok(Variant::Bool(ok))
+}
+
+fn m_ts_line_breaks(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let empty = || Variant::PackedInt32Array(bodot_core::variant::PackedInt32Array(Vec::new()));
+    let Some(rid) = rid_arg(args, 0) else {
+        return Ok(empty());
+    };
+    let width = arg_f(args, 1, 0.0);
+    let start = arg_i(args, 2, 0).max(0) as usize;
+    let Some(data) = shaped().get(rid) else {
+        return Ok(empty());
+    };
+    let advance = (data.size as f64 * 0.5).max(0.001);
+    let mut out = Vec::new();
+    for (line_start, line_end) in break_lines(&data.text, width, advance, start) {
+        out.push(line_start as i32);
+        out.push(line_end as i32);
+    }
+    Ok(Variant::PackedInt32Array(bodot_core::variant::PackedInt32Array(out)))
 }
 
 static FONTS: OnceLock<RidAllocator<FontData>> = OnceLock::new();
@@ -7877,7 +8010,7 @@ const TEXT_SERVER_ROWS: &[Row] = &[
     ("shaped_get_text", &[], VariantType::Nil, nil_stub),
     ("shaped_set_span_update_font", &[], VariantType::Nil, nil_stub),
     ("shaped_text_add_object", &[], VariantType::Nil, nil_stub),
-    ("shaped_text_add_string", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_add_string", &[("shaped", VariantType::Rid), ("text", VariantType::String), ("fonts", VariantType::Array), ("size", VariantType::Int), ("opentype_features", VariantType::Dictionary), ("language", VariantType::String), ("meta", VariantType::Nil)], VariantType::Bool, m_ts_add_string),
     ("shaped_text_clear", &[("shaped_text", VariantType::Rid)], VariantType::Nil, m_ts_shaped_clear),
     ("shaped_text_closest_character_pos", &[], VariantType::Nil, nil_stub),
     ("shaped_text_draw", &[], VariantType::Nil, nil_stub),
@@ -7899,7 +8032,7 @@ const TEXT_SERVER_ROWS: &[Row] = &[
     ("shaped_text_get_glyphs", &[], VariantType::Nil, nil_stub),
     ("shaped_text_get_grapheme_bounds", &[], VariantType::Nil, nil_stub),
     ("shaped_text_get_inferred_direction", &[], VariantType::Nil, nil_stub),
-    ("shaped_text_get_line_breaks", &[], VariantType::Nil, nil_stub),
+    ("shaped_text_get_line_breaks", &[("shaped", VariantType::Rid), ("width", VariantType::Float), ("start", VariantType::Int), ("break_flags", VariantType::Int)], VariantType::PackedInt32Array, m_ts_line_breaks),
     ("shaped_text_get_line_breaks_adv", &[], VariantType::Nil, nil_stub),
     ("shaped_text_get_object_glyph", &[], VariantType::Nil, nil_stub),
     ("shaped_text_get_object_range", &[], VariantType::Nil, nil_stub),

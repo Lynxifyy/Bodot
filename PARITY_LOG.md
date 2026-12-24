@@ -4,6 +4,16 @@ Every intentional behavioral difference from `godotengine/godot@4.8-stable` is r
 with the upstream file it concerns, the reason, and what would be required to remove it.
 Anything not listed is intended to match upstream exactly.
 
+### `TextServer` glyph advances and line breaking
+- Upstream: `servers/text_server.cpp` asks the font backend for per-glyph advances, kerning
+  and shaping; `TextServerAdvanced` breaks lines on Unicode line-break classes.
+- Bodot: every glyph advances `0.5 * font_size`; `shaped_text_get_line_breaks` wraps greedily
+  on ASCII spaces and `\n`, breaking at the last space that fits.
+- Reason: no font rasterizer or shaping backend is linked yet, so a fixed advance is the only
+  width model that exists. The wrap algorithm is the part that carries parity; the metric is
+  provisional.
+- Removable: link a shaping backend (HarfBuzz) and read real advances in `m_ts_add_string`.
+
 ## `bodot-core`
 
 ### `Basis::affine_inverse` on a singular matrix
