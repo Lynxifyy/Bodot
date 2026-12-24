@@ -545,20 +545,37 @@ fn step_space(space_rid: Rid, space: &Space3D, delta: f32) {
             }
         }
     }
-    for _ in 0..8 {
+    for _ in 0..12 {
         for (i, j, contact) in &contacts {
             resolve_contact(&mut entries, *i, *j, contact);
         }
     }
-    for (i, j, contact) in &contacts {
-        let (inverse_a, inverse_b) = (entries[*i].1.inverse_mass(), entries[*j].1.inverse_mass());
-        let total = inverse_a + inverse_b;
-        if total <= 0.0 {
-            continue;
+    // Depths shrink as the correction runs, so re-measure them each pass instead of
+    // reusing the depth from the start of the step. The per-pass cap stops a deep
+    // overlap from launching the pair apart.
+    for _ in 0..4 {
+        let mut corrected = 0;
+        for (i, j, _) in &contacts {
+            let Some(contact) = collide::body_contact(&entries[*i].1, &entries[*j].1) else {
+                continue;
+            };
+            let (inverse_a, inverse_b) = (entries[*i].1.inverse_mass(), entries[*j].1.inverse_mass());
+            let total = inverse_a + inverse_b;
+            if total <= 0.0 {
+                continue;
+            }
+            let depth = (contact.depth - 0.002).clamp(0.0, 0.05);
+            if depth <= 0.0 {
+                continue;
+            }
+            let correction = contact.normal * (depth * 0.6 / total);
+            entries[*i].1.transform.origin -= correction * inverse_a;
+            entries[*j].1.transform.origin += correction * inverse_b;
+            corrected += 1;
         }
-        let correction = contact.normal * (contact.depth * 0.8 / total);
-        entries[*i].1.transform.origin -= correction * inverse_a;
-        entries[*j].1.transform.origin += correction * inverse_b;
+        if corrected == 0 {
+            break;
+        }
     }
     let mut reported = vec![0i64; entries.len()];
     for (i, j, _) in &contacts {
@@ -2714,6 +2731,114 @@ mod tests {
             call("free_rid", &[Variant::Rid(shape)]);
             assert!(shape_data(shape).is_none(), "{name} must free through free_rid");
         }
+    }
+
+    fn settle_hundred_boxes() -> Vec<Vector3> {
+        let space = rid_of(call("space_create", &[]));
+        let ground_shape = rid_of(call("box_shape_create", &[]));
+        call(
+            "shape_set_data",
+            &[
+                Variant::Rid(ground_shape),
+                shape_variant_box(Vector3::new(40.0, 1.0, 40.0)),
+            ],
+        );
+        let ground = rid_of(call("body_create", &[]));
+        call("body_set_mode", &[Variant::Rid(ground), Variant::Int(body_mode::STATIC)]);
+        call("body_set_space", &[Variant::Rid(ground), Variant::Rid(space)]);
+        call(
+            "body_set_transform",
+            &[
+                Variant::Rid(ground),
+                Variant::Transform3D(Transform3D::new(
+                    Basis::IDENTITY,
+                    Vector3::new(0.0, -0.5, 0.0),
+                )),
+            ],
+        );
+        call(
+            "body_add_shape",
+            &[
+                Variant::Rid(ground),
+                Variant::Rid(ground_shape),
+                Variant::Transform3D(Transform3D::IDENTITY),
+            ],
+        );
+        let mut boxes = Vec::new();
+        for row in 0..10 {
+            for column in 0..10 {
+                let shape = rid_of(call("box_shape_create", &[]));
+                call(
+                    "shape_set_data",
+                    &[
+                        Variant::Rid(shape),
+                        shape_variant_box(Vector3::new(1.0, 1.0, 1.0)),
+                    ],
+                );
+                let body = rid_of(call("body_create", &[]));
+                call("body_set_mode", &[Variant::Rid(body), Variant::Int(body_mode::RIGID)]);
+                call("body_set_space", &[Variant::Rid(body), Variant::Rid(space)]);
+                call(
+                    "body_set_transform",
+                    &[
+                        Variant::Rid(body),
+                        Variant::Transform3D(Transform3D::new(
+                            Basis::IDENTITY,
+                            Vector3::new(
+                                column as f32 * 1.5 - 6.75,
+                                0.5 + row as f32 * 1.5,
+                                0.0,
+                            ),
+                        )),
+                    ],
+                );
+                call(
+                    "body_add_shape",
+                    &[
+                        Variant::Rid(body),
+                        Variant::Rid(shape),
+                        Variant::Transform3D(Transform3D::IDENTITY),
+                    ],
+                );
+                boxes.push(body);
+            }
+        }
+        for _ in 0..600 {
+            step(1.0 / 60.0);
+        }
+        boxes
+            .iter()
+            .map(|body| {
+                let Variant::Transform3D(transform) =
+                    call("body_get_state", &[Variant::Rid(*body), Variant::Int(body_state::TRANSFORM)])
+                else {
+                    panic!("expected a transform");
+                };
+                transform.origin
+            })
+            .collect()
+    }
+
+    #[test]
+    fn hundred_boxes_settle_on_a_plane() {
+        let first = {
+            let _guard = lock();
+            settle_hundred_boxes()
+        };
+        let lowest = first
+            .iter()
+            .map(|origin| origin.y)
+            .fold(f32::INFINITY, f32::min);
+        assert!(lowest > 0.4, "a box tunnelled through the plane: {lowest}");
+        let second = {
+            let _guard = lock();
+            settle_hundred_boxes()
+        };
+        let mut worst = 0.0f32;
+        for (a, b) in first.iter().zip(second.iter()) {
+            worst = worst.max((*a - *b).length());
+        }
+        assert!(worst < 1e-3, "settling must be deterministic, drift {worst:e}");
     }
 
     #[test]
