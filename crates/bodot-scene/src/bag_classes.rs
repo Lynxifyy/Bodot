@@ -7128,6 +7128,26 @@ mod curve2d_tests {
     use super::*;
 
     #[test]
+    fn property_defaults_across_classes() {
+        let _guard = crate::test_serial();
+        init_node_classes();
+        init_bag_classes();
+        let cases: &[(&str, &str, Variant)] = &[
+            ("Label", "text", Variant::String(GString::from_utf8("hi"))),
+            ("Button", "disabled", Variant::Bool(true)),
+            ("ProgressBar", "value", Variant::Float(42.0)),
+            ("LineEdit", "max_length", Variant::Int(12)),
+            ("Timer", "autostart", Variant::Bool(true)),
+        ];
+        for (class, property, value) in cases {
+            let object = Object::new(class).unwrap();
+            let mut object = object.lock().unwrap();
+            object.set(property, value.clone());
+            assert_eq!(&object.get(property), value, "{class}.{property}");
+        }
+    }
+
+    #[test]
     fn scaffold_properties_roundtrip() {
         let _guard = crate::test_serial();
         init_node_classes();
