@@ -571,6 +571,13 @@ pub fn register_image_class() {
             ))
             .method(method("convert", &[("format", VariantType::Int)], VariantType::Nil, m_convert))
             .method(method("save_png", &[("path", VariantType::String)], VariantType::Int, m_save_png))
+            .method(method(
+                "load_png_from_buffer",
+                &[("buffer", VariantType::PackedByteArray)],
+                VariantType::Int,
+                m_load_png_from_buffer,
+            ))
+            .method(method("load", &[("path", VariantType::String)], VariantType::Int, m_load))
             .method(method("flip_x", &[], VariantType::Nil, m_flip_x))
             .method(method("flip_y", &[], VariantType::Nil, m_flip_y))
             .method(method(
@@ -774,6 +781,44 @@ fn m_save_png(object: &mut Object, args: &[Variant]) -> std::result::Result<Vari
     let png = crate::io::png::encode_png(&state).map_err(|e| format!("{e:?}"))?;
     crate::io::fs::FileAccess::write_file(&path, &png).map_err(|e| format!("{e:?}"))?;
     Ok(Variant::Int(Error::Ok as i64))
+}
+
+fn m_load_png_from_buffer(
+    object: &mut Object,
+    args: &[Variant],
+) -> std::result::Result<Variant, String> {
+    let Some(Variant::PackedByteArray(buffer)) = args.first() else {
+        return Ok(Variant::Int(Error::InvalidParameter as i64));
+    };
+    match crate::io::png::decode_png(&buffer.0) {
+        Ok(image) => {
+            *image_mut(object)? = image;
+            Ok(Variant::Int(Error::Ok as i64))
+        }
+        Err(error) => Ok(Variant::Int(error as i64)),
+    }
+}
+
+fn m_load(object: &mut Object, args: &[Variant]) -> std::result::Result<Variant, String> {
+    let Some(path) = args.first().map(|value| value.as_string().to_string()) else {
+        return Ok(Variant::Int(Error::InvalidParameter as i64));
+    };
+    if !path.to_ascii_lowercase().ends_with(".png") {
+        return Ok(Variant::Int(Error::FileUnrecognized as i64));
+    }
+    let mut file = match crate::io::fs::FileAccess::open(&path, crate::io::fs::Mode::Read) {
+        Ok(file) => file,
+        Err(error) => return Ok(Variant::Int(error as i64)),
+    };
+    let length = file.get_length() as usize;
+    let bytes = file.get_buffer(length);
+    match crate::io::png::decode_png(&bytes) {
+        Ok(image) => {
+            *image_mut(object)? = image;
+            Ok(Variant::Int(Error::Ok as i64))
+        }
+        Err(error) => Ok(Variant::Int(error as i64)),
+    }
 }
 
 fn m_flip_x(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {

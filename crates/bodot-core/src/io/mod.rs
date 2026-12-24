@@ -3,6 +3,7 @@
 pub mod config_file;
 pub mod fs;
 pub mod image;
+pub mod inflate;
 pub mod resource_loader;
 pub mod resource_binary;
 pub mod marshalls;

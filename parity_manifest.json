@@ -21065,7 +21065,7 @@
     "USED_CHANNELS_RGBA"
    ],
    "implemented": {
-    "implemented_methods": 21,
+    "implemented_methods": 23,
     "implemented_properties": 1,
     "missing_methods": [
      "adjust_bcs",
@@ -21094,14 +21094,12 @@
      "is_compressed",
      "is_invisible",
      "linear_to_srgb",
-     "load",
      "load_bmp_from_buffer",
      "load_dds_from_buffer",
      "load_exr_from_buffer",
      "load_from_file",
      "load_jpg_from_buffer",
      "load_ktx_from_buffer",
-     "load_png_from_buffer",
      "load_svg_from_buffer",
      "load_svg_from_string",
      "load_tga_from_buffer",

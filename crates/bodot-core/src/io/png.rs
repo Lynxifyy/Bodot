@@ -1,8 +1,8 @@
 //! Minimal PNG encoder (`Image::save_png`): RGBA8 output with a zlib stream made of
 //! stored (uncompressed) deflate blocks, so no compression dependency is needed.
 //!
-//! Decoding PNG (needs an inflater) and the other `save_png_*` variants are tracked in
-//! ROADMAP.md.
+//! The decoder handles 8-bit non-interlaced greyscale, RGB, greyscale+alpha and RGBA
+//! images and converts them to RGBA8.
 
 use crate::error::{Error, Result};
 use crate::io::image::{ImageFormat, ImageState};
@@ -25,15 +25,7 @@ fn crc32(data: &[u8]) -> u32 {
     crc ^ 0xffff_ffff
 }
 
-fn adler32(data: &[u8]) -> u32 {
-    let mut a = 1u32;
-    let mut b = 0u32;
-    for byte in data {
-        a = (a + *byte as u32) % 65521;
-        b = (b + a) % 65521;
-    }
-    (b << 16) | a
-}
+use crate::io::inflate::adler32;
 
 fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], payload: &[u8]) {
     out.extend_from_slice(&(payload.len() as u32).to_be_bytes());
@@ -107,12 +99,164 @@ pub fn encode_png(image: &ImageState) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+
+fn paeth(a: u8, b: u8, c: u8) -> u8 {
+    let p = a as i32 + b as i32 - c as i32;
+    let pa = (p - a as i32).abs();
+    let pb = (p - b as i32).abs();
+    let pc = (p - c as i32).abs();
+    if pa <= pb && pa <= pc {
+        a
+    } else if pb <= pc {
+        b
+    } else {
+        c
+    }
+}
+
+fn unfilter(raw: &[u8], out: &mut [u8], width: usize, height: usize, channels: usize) {
+    let stride = width * channels;
+    for y in 0..height {
+        let base = y * (stride + 1);
+        let filter = raw[base];
+        let line = &raw[base + 1..base + 1 + stride];
+        let (previous, current) = out.split_at_mut(y * stride);
+        let above = if y == 0 {
+            None
+        } else {
+            Some(&previous[(y - 1) * stride..])
+        };
+        for x in 0..stride {
+            let left = if x >= channels { current[x - channels] } else { 0 };
+            let up = above.map(|line| line[x]).unwrap_or(0);
+            let corner = if x >= channels {
+                above.map(|line| line[x - channels]).unwrap_or(0)
+            } else {
+                0
+            };
+            current[x] = match filter {
+                0 => line[x],
+                1 => line[x].wrapping_add(left),
+                2 => line[x].wrapping_add(up),
+                3 => line[x].wrapping_add(((left as u16 + up as u16) / 2) as u8),
+                4 => line[x].wrapping_add(paeth(left, up, corner)),
+                _ => line[x],
+            };
+        }
+    }
+}
+
+/// Decodes a PNG file into an RGBA8 image.
+pub fn decode_png(bytes: &[u8]) -> Result<ImageState> {
+    if bytes.len() < 8 || bytes[..8] != SIGNATURE {
+        return Err(Error::FileUnrecognized);
+    }
+    let mut pos = 8;
+    let mut width = 0usize;
+    let mut height = 0usize;
+    let mut depth = 8u8;
+    let mut color = 6u8;
+    let mut interlace = 0u8;
+    let mut data = Vec::new();
+    while pos + 8 <= bytes.len() {
+        let length = u32::from_be_bytes([bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]])
+            as usize;
+        let kind = &bytes[pos + 4..pos + 8];
+        let payload = bytes.get(pos + 8..pos + 8 + length).ok_or(Error::FileCorrupt)?;
+        match kind {
+            b"IHDR" => {
+                if payload.len() < 13 {
+                    return Err(Error::FileCorrupt);
+                }
+                width = u32::from_be_bytes([payload[0], payload[1], payload[2], payload[3]]) as usize;
+                height = u32::from_be_bytes([payload[4], payload[5], payload[6], payload[7]]) as usize;
+                depth = payload[8];
+                color = payload[9];
+                interlace = payload[12];
+            }
+            b"IDAT" => data.extend_from_slice(payload),
+            b"IEND" => break,
+            _ => {}
+        }
+        pos += 12 + length;
+    }
+    if depth != 8 || interlace != 0 || width == 0 || height == 0 {
+        return Err(Error::Unavailable);
+    }
+    let channels = match color {
+        0 => 1,
+        2 => 3,
+        4 => 2,
+        6 => 4,
+        _ => return Err(Error::Unavailable),
+    };
+    let raw = crate::io::inflate::inflate_zlib(&data)?;
+    let stride = width * channels;
+    if raw.len() < height * (stride + 1) {
+        return Err(Error::FileCorrupt);
+    }
+    let mut pixels = vec![0u8; height * stride];
+    unfilter(&raw, &mut pixels, width, height, channels);
+    let mut rgba = Vec::with_capacity(width * height * 4);
+    for pixel in pixels.chunks_exact(channels) {
+        match channels {
+            1 => rgba.extend_from_slice(&[pixel[0], pixel[0], pixel[0], 255]),
+            2 => rgba.extend_from_slice(&[pixel[0], pixel[0], pixel[0], pixel[1]]),
+            3 => rgba.extend_from_slice(&[pixel[0], pixel[1], pixel[2], 255]),
+            _ => rgba.extend_from_slice(pixel),
+        }
+    }
+    Ok(ImageState {
+        width: width as i32,
+        height: height as i32,
+        mipmaps: false,
+        format: ImageFormat::Rgba8 as i32,
+        data: rgba,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::io::image::make_image;
     use crate::math::Color;
     use crate::variant::Variant;
+
+    fn gradient(width: i32, height: i32) -> ImageState {
+        let mut data = Vec::with_capacity((width * height * 4) as usize);
+        for y in 0..height {
+            for x in 0..width {
+                data.push((x % 256) as u8);
+                data.push((y % 256) as u8);
+                data.push(((x + y) % 256) as u8);
+                data.push(((x * 7 + y * 13) % 256) as u8);
+            }
+        }
+        ImageState {
+            width,
+            height,
+            mipmaps: false,
+            format: ImageFormat::Rgba8 as i32,
+            data,
+        }
+    }
+
+    #[test]
+    fn png_roundtrip_is_byte_identical() {
+        for (width, height) in [(1, 1), (16, 9), (1024, 1024)] {
+            let image = gradient(width, height);
+            let encoded = encode_png(&image).unwrap();
+            let decoded = decode_png(&encoded).unwrap();
+            assert_eq!(decoded.width, width);
+            assert_eq!(decoded.height, height);
+            assert_eq!(decoded.data, image.data, "{width}x{height} differs");
+        }
+    }
+
+    #[test]
+    fn decode_rejects_foreign_bytes() {
+        assert_eq!(decode_png(b"not a png").unwrap_err(), Error::FileUnrecognized);
+    }
 
     #[test]
     fn png_has_the_expected_structure() {
