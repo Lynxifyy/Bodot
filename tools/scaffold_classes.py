@@ -27,6 +27,28 @@ def sh(*cmd, check=True):
     return result
 
 
+SIGNATURES = {}
+_sig_path = Path(__file__).resolve().parent / "signatures.json"
+if _sig_path.exists():
+    SIGNATURES = json.loads(_sig_path.read_text())
+
+TYPES = {
+    "int": "Int", "float": "Float", "bool": "Bool", "String": "String",
+    "StringName": "StringName", "RID": "Rid", "Array": "Array",
+    "Dictionary": "Dictionary", "PackedStringArray": "PackedStringArray",
+    "PackedByteArray": "PackedByteArray", "PackedInt32Array": "PackedInt32Array",
+    "PackedInt64Array": "PackedInt64Array", "PackedFloat32Array": "PackedFloat32Array",
+    "PackedFloat64Array": "PackedFloat64Array", "PackedVector2Array": "PackedVector2Array",
+    "PackedVector3Array": "PackedVector3Array", "PackedColorArray": "PackedColorArray",
+    "Vector2": "Vector2", "Vector2i": "Vector2i", "Vector3": "Vector3",
+    "Vector3i": "Vector3i", "Vector4": "Vector4", "Vector4i": "Vector4i",
+    "Rect2": "Rect2", "Rect2i": "Rect2i", "Color": "Color", "Plane": "Plane",
+    "Quaternion": "Quaternion", "Basis": "Basis", "Transform2D": "Transform2D",
+    "Transform3D": "Transform3D", "Projection": "Projection", "AABB": "Aabb",
+    "NodePath": "NodePath", "Callable": "Callable", "Signal": "Signal",
+    "Variant": "Nil", "void": "Nil", "Object": "Object",
+}
+
 def generate(manifest):
     done = sorted(
         name for name, entry in manifest["classes"].items() if entry.get("scaffolded")
@@ -46,7 +68,13 @@ def generate(manifest):
         const = f"SCAFFOLD_{index}_ROWS"
         lines.append(f"const {const}: &[Row] = &[")
         for method in methods:
-            lines.append(f'    ("{method}", &[], VariantType::Nil, nil_stub),')
+            signature = SIGNATURES.get(name, {}).get(method)
+            args = ", ".join(
+                f'("{arg}", VariantType::{TYPES.get(kind, "Nil")})'
+                for arg, kind in (signature["args"] if signature else [])
+            )
+            ret = f'VariantType::{TYPES.get(signature["ret"], "Nil")}' if signature else "VariantType::Nil"
+            lines.append(f'    ("{method}", &[{args}], {ret}, nil_stub),')
         lines.append("];")
         regs.append((name, const))
     lines.append("")
