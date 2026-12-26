@@ -55,8 +55,11 @@ TYPES = {
 }
 
 def generate(manifest):
+    # These virtual classes are implemented by hand in `global_scope_class.rs`.
+    manual = {"@GlobalScope", "@GDScript"}
     done = sorted(
-        name for name, entry in manifest["classes"].items() if entry.get("scaffolded")
+        name for name, entry in manifest["classes"].items()
+        if entry.get("scaffolded") and name not in manual
     )
     PROP_MACROS = [
         "macro_rules! prop_accessors {",

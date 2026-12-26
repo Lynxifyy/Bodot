@@ -257,6 +257,19 @@ pub fn method(name: &str, args: &[(&str, crate::variant::VariantType)], return_t
     }
 }
 
+/// Declares a vararg method (`METHOD_FLAG_VARARG`), whose callable arity is not
+/// checked against `args`.
+pub fn method_vararg(
+    name: &str,
+    args: &[(&str, crate::variant::VariantType)],
+    return_type: crate::variant::VariantType,
+    call: MethodFn,
+) -> MethodInfo {
+    let mut info = method(name, args, return_type, call);
+    info.flags = MethodFlags(MethodFlags::NORMAL | MethodFlags::VARARG);
+    info
+}
+
 pub fn property(name: &str, type_: crate::variant::VariantType, getter: GetterFn, setter: SetterFn) -> PropertyDef {
     PropertyDef {
         info: PropertyInfo::new(name, type_),

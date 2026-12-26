@@ -38,10 +38,10 @@ PROPERTY_RE = re.compile(
 )
 TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
 # `reg("Name", "Parent", NAME_ROWS)` tables in bag_classes.rs.
-METHODDEF_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults)\(\s*"([^"]+)"')
+METHODDEF_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults|method_vararg)\(\s*"([^"]+)"')
 CLASSINFO_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"')
 BAG_REG_RE = re.compile(r'(?:reg|reg_props)\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*([A-Z0-9_]+_ROWS)')
-BAG_ROW_RE = re.compile(r'\("([a-z0-9_]+)",\s*&\[')
+BAG_ROW_RE = re.compile(r'\("([A-Za-z0-9_]+)",\s*&\[')
 # `reg_props("Name", "Parent", NAME_ROWS, NAME_PROPS)` with a `const` name list.
 BAG_PROPS_RE = re.compile(
     r'reg_props\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*[A-Z0-9_]+_ROWS\s*,\s*([A-Za-z0-9_:]+)',

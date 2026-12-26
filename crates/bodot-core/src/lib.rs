@@ -7,6 +7,7 @@
 
 pub mod crypto;
 pub mod engine;
+pub mod global_scope;
 pub mod json;
 pub mod time;
 pub mod error;

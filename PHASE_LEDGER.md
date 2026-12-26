@@ -1,9 +1,8 @@
 # Phase ledger — hardest first
 
-Each phase is one row with an entry criterion and an exit test. A phase is only
-closed when its exit test exists and passes in CI; method counts alone do not
-close a phase. Batch size per turn: **5 hard phases** (tier S/A) or **10 easy
-phases** (tier B/C).
+Each phase is one row with an entry criterion and an exit test. A phase is closed
+only when its exit test exists and passes in CI; method counts alone do not close
+a phase. Keep the current phase small enough to finish and verify in one sitting.
 
 ## Tier S — hard, self-contained, verifiable here
 

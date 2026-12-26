@@ -1687,3 +1687,26 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
 - `render_tree` now draws through a `CanvasSink`; `record_tree` produces a
   `DrawList` of resolved primitives (1000 nodes -> 1000 commands) and
   `DrawList::replay` rasterizes it pixel-identically.
+
+## 2026-12-26 — @GlobalScope and @GDScript implemented for real
+
+- `bodot_core::global_scope` implements 114 `@GlobalScope` and 16 `@GDScript`
+  functions against the upstream sources (`core/variant/variant_utility.cpp`,
+  `modules/gdscript/gdscript_utility_functions.cpp`, `core/math/math_funcs.h`,
+  `core/math/random_pcg.h`). Both classes are now registered as real abstract
+  classes, replacing 130 `nil_stub` rows in `scaffold_classes.rs`.
+- The GDScript VM delegates to the same table. `gdscript/random.rs` and the
+  duplicated math/serialization helpers in `builtin_functions.rs` are gone;
+  only the packed-array constructors remain VM-specific.
+- Fixed semantics: `rand_from_seed` returns `[value, seed]` (it was
+  `[seed, value]`); `randi`/`randf`/`randfn` use `RandomPCG`;
+  `cubic_interpolate_in_time` uses Barry–Goldman; `cubic_interpolate_angle`
+  unwraps the post-control on the shortest arc. Golden vector:
+  `rand_from_seed(4) == [2879024997, 4]`.
+- Recorded deviations: `hash` is the stable Rust hash rather than upstream's
+  per-run hash; packed arrays compare by value in `is_same` because they are
+  owned; `weakref` returns the object (no `WeakRef`); `print_rich`/
+  `print_verbose` have no rich/verbose backends; `inst_to_dict`, `dict_to_inst`
+  and `preload` report that they need compiler/script support; `@GDScript`
+  stack/`print_debug` helpers have no script call stack to inspect; the 42
+  engine-singleton properties on `@GlobalScope` remain unimplemented.

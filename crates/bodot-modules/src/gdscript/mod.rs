@@ -15,7 +15,6 @@ pub mod compiler;
 pub mod native_classes;
 pub mod node_bridge;
 pub mod parser;
-pub mod random;
 pub mod script_resource;
 pub mod tokenizer;
 pub mod vm;

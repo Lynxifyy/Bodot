@@ -107,6 +107,54 @@ impl VariantType {
     pub fn is_numeric(self) -> bool {
         matches!(self, VariantType::Int | VariantType::Float)
     }
+
+    /// Every variant type in upstream declaration order (`Variant::Type`).
+    pub const ALL: [VariantType; 39] = [
+        VariantType::Nil,
+        VariantType::Bool,
+        VariantType::Int,
+        VariantType::Float,
+        VariantType::String,
+        VariantType::Vector2,
+        VariantType::Vector2i,
+        VariantType::Rect2,
+        VariantType::Rect2i,
+        VariantType::Vector3,
+        VariantType::Vector3i,
+        VariantType::Transform2D,
+        VariantType::Vector4,
+        VariantType::Vector4i,
+        VariantType::Plane,
+        VariantType::Quaternion,
+        VariantType::Aabb,
+        VariantType::Basis,
+        VariantType::Transform3D,
+        VariantType::Projection,
+        VariantType::Color,
+        VariantType::StringName,
+        VariantType::NodePath,
+        VariantType::Rid,
+        VariantType::Object,
+        VariantType::Callable,
+        VariantType::Signal,
+        VariantType::Dictionary,
+        VariantType::Array,
+        VariantType::PackedByteArray,
+        VariantType::PackedInt32Array,
+        VariantType::PackedInt64Array,
+        VariantType::PackedFloat32Array,
+        VariantType::PackedFloat64Array,
+        VariantType::PackedStringArray,
+        VariantType::PackedVector2Array,
+        VariantType::PackedVector3Array,
+        VariantType::PackedColorArray,
+        VariantType::PackedVector4Array,
+    ];
+
+    /// Maps a `TYPE_*` constant to its variant type, or `None` when out of range.
+    pub fn from_index(index: i64) -> Option<VariantType> {
+        usize::try_from(index).ok().and_then(|i| Self::ALL.get(i).copied())
+    }
 }
 
 /// Shared array storage: `Array` is a reference type in Godot.
@@ -132,6 +180,12 @@ impl Array {
 
     pub fn is_empty(&self) -> bool {
         self.size() == 0
+    }
+
+    /// Reference identity: `true` when both handles share the same storage,
+    /// matching upstream `Array::id()` comparison.
+    pub fn ptr_eq(&self, other: &Array) -> bool {
+        Arc::ptr_eq(&self.data, &other.data)
     }
 
     pub fn push_back(&self, v: Variant) {
@@ -281,6 +335,11 @@ impl Dictionary {
 
     pub fn is_empty(&self) -> bool {
         self.size() == 0
+    }
+
+    /// Reference identity, matching upstream `Dictionary::id()` comparison.
+    pub fn ptr_eq(&self, other: &Dictionary) -> bool {
+        Arc::ptr_eq(&self.data, &other.data)
     }
 
     pub fn insert(&self, key: Variant, value: Variant) {

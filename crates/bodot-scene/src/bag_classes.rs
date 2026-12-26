@@ -319,6 +319,7 @@ fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
 
 /// Registers the small engine singletons.
 pub fn init_bag_classes() {
+    crate::global_scope_class::register();
     bodot_core::io::image::init_image_class();
     crate::camera_2d::init_camera_classes();
     crate::light_3d::init_light_3d_classes();
