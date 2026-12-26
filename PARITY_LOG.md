@@ -2013,6 +2013,7 @@ Verification:
 - New tests (`rendering::tests`): 1,000 canvas items with mixed visibility and two visibility
   layers yield exactly 700 ordered commands and an identical buffer on a second draw; hierarchy
   transform/modulation/Z ordering; 1,000 instances culled by camera mask (500 commands) and
-  depth-sorted; free/teardown removes every parent, child-viewport, scenario and mesh-base
+  depth-sorted, with off-screen, behind-camera, beyond-far and unbased instances rejected;
+  free/teardown removes every parent, child-viewport, scenario and mesh-base
   reference; the `RenderingServer` object exposes its property and methods through
   `Object::call`.

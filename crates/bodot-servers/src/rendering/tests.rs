@@ -1,6 +1,6 @@
 use std::sync::{Mutex, MutexGuard};
 
-use bodot_core::math::{Aabb, Color, Rect2, Transform2D, Transform3D, Vector2, Vector3};
+use bodot_core::math::{Aabb, Basis, Color, Rect2, Transform2D, Transform3D, Vector2, Vector3};
 use bodot_core::object::Object;
 use bodot_core::rid::Rid;
 use bodot_core::variant::Variant;
@@ -189,6 +189,34 @@ fn thousand_instances_are_culled_by_camera_mask_and_sorted_by_depth() {
     camera::camera_set_transform(camera, Transform3D::IDENTITY);
     camera::camera_set_cull_mask(camera, 1);
 
+    let mut culled = Vec::new();
+    for transform in [
+        Transform3D::new(Basis::IDENTITY, Vector3::new(1000.0, 0.0, -1.0)),
+        Transform3D::new(Basis::IDENTITY, Vector3::new(-1000.0, 0.0, -1.0)),
+        Transform3D::new(Basis::IDENTITY, Vector3::new(0.0, 0.0, 2.0)),
+        Transform3D::new(Basis::IDENTITY, Vector3::new(0.0, 0.0, -2000.0)),
+    ] {
+        let instance = scene::instance_create();
+        scene::instance_set_scenario(instance, scenario);
+        scene::instance_set_base(instance, mesh);
+        scene::instance_set_transform(instance, transform);
+        scene::instance_set_custom_aabb(
+            instance,
+            Some(Aabb::new(
+                Vector3::new(-0.1, -0.1, -0.1),
+                Vector3::new(0.2, 0.2, 0.2),
+            )),
+        );
+        culled.push(instance);
+    }
+    let unbased = scene::instance_create();
+    scene::instance_set_scenario(unbased, scenario);
+    scene::instance_set_transform(
+        unbased,
+        Transform3D::new(Basis::IDENTITY, Vector3::new(0.0, 0.0, -1.0)),
+    );
+    culled.push(unbased);
+
     let mut instances = Vec::new();
     for i in 0..1000 {
         let instance = scene::instance_create();
@@ -233,7 +261,7 @@ fn thousand_instances_are_culled_by_camera_mask_and_sorted_by_depth() {
         .windows(2)
         .all(|pair| pair[0].distance <= pair[1].distance));
 
-    for instance in instances {
+    for instance in instances.into_iter().chain(culled) {
         assert!(collect::free_rid(instance));
     }
     assert!(collect::free_rid(mesh));
