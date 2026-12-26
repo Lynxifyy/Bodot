@@ -1,19 +1,33 @@
-//! Rendering server state (`servers/rendering_server.cpp`).
+//! Headless rendering server (`servers/rendering/rendering_server_default.cpp`).
 //!
-//! Only the pieces the scene layer needs today: the camera table and the
-//! viewport size the projection matrices are built from. The Vulkan backend
-//! consumes the same table later.
+//! A3 covers the CPU side of the renderer: the canvas and 3D scene graphs,
+//! viewport/camera binding, culling and a recorded command buffer. No GPU
+//! resources are created here. `RenderingDevice` and the Vulkan backend arrive
+//! in A5 and consume [`RenderCommand`] without re-walking the scene.
 
 pub mod camera;
+pub mod canvas;
+pub mod class;
+pub mod collect;
+pub mod command;
+pub mod scene;
 
 pub use camera::{
-    camera_create, camera_free, camera_get, camera_set_cull_mask, camera_set_environment,
-    camera_set_frustum, camera_set_orthogonal, camera_set_perspective, camera_set_transform,
-    CameraInfo,
+    camera_contains, camera_create, camera_free, camera_get, camera_set_cull_mask,
+    camera_set_environment, camera_set_frustum, camera_set_orthogonal, camera_set_perspective,
+    camera_set_transform, CameraInfo,
+};
+pub use class::{init_rendering_classes, RenderingServerState};
+pub use collect::{command_buffer, command_count, draw, force_draw, frame_number, free_rid, has};
+pub use command::{CanvasDraw, CanvasItemDraw, RenderCommand, SceneInstanceDraw};
+pub use scene::{
+    instance_count, instance_create, instance_free, instance_get, instance_set_aabb,
+    instance_set_custom_aabb, instance_set_layers, instance_set_scenario, instance_set_transform,
+    instance_set_visible, mesh_create, mesh_get_surface_count, scenario_create, viewport_create,
+    viewport_get, InstanceInfo,
 };
 
-use bodot_core::math::{Aabb, Vector2};
-use bodot_core::rid::{Rid, RidAllocator};
+use bodot_core::math::Vector2;
 use std::sync::{OnceLock, RwLock};
 
 static VIEWPORT_SIZE: RwLock<(i32, i32)> = RwLock::new((1152, 648));
@@ -32,38 +46,11 @@ pub fn viewport_aspect() -> f32 {
     size.x / size.y
 }
 
-/// Render instance owned by a `VisualInstance3D`.
-#[derive(Clone, Debug, Default)]
-pub struct InstanceInfo {
-    pub aabb: Option<Aabb>,
-    pub layers: u32,
+/// Ensures the renderer class is registered before other systems query it.
+pub fn init_rendering() {
+    static ONCE: OnceLock<()> = OnceLock::new();
+    ONCE.get_or_init(init_rendering_classes);
 }
 
-fn instances() -> &'static RidAllocator<InstanceInfo> {
-    static INSTANCES: OnceLock<RidAllocator<InstanceInfo>> = OnceLock::new();
-    INSTANCES.get_or_init(RidAllocator::new)
-}
-
-pub fn instance_create() -> Rid {
-    instances().allocate(InstanceInfo::default())
-}
-
-pub fn instance_free(rid: Rid) {
-    instances().free(rid);
-}
-
-pub fn instance_set_aabb(rid: Rid, aabb: Aabb) {
-    instances().with_mut(rid, |instance| instance.aabb = Some(aabb));
-}
-
-pub fn instance_set_layers(rid: Rid, layers: u32) {
-    instances().with_mut(rid, |instance| instance.layers = layers);
-}
-
-pub fn instance_get(rid: Rid) -> Option<InstanceInfo> {
-    instances().get(rid)
-}
-
-pub fn instance_count() -> usize {
-    instances().len()
-}
+#[cfg(test)]
+mod tests;

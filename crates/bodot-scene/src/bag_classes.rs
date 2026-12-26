@@ -355,9 +355,6 @@ pub fn init_bag_classes() {
     crate::shape_2d::init_shape_2d_classes();
     crate::joints_3d::init_joint_3d_classes();
     bodot_servers::init_server_classes();
-    bodot_servers::text::init_text_server_classes();
-    bodot_servers::physics_2d::init_physics_2d_classes();
-    bodot_servers::physics_3d::init_physics_3d_classes();
     crate::curve_3d::init_curve_classes();
     bodot_servers::physics_3d::direct::init_direct_state_classes();
     init_node_classes();

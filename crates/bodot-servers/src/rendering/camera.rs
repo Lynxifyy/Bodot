@@ -71,6 +71,10 @@ pub fn camera_get(rid: Rid) -> Option<CameraInfo> {
     cameras().get(rid)
 }
 
+pub fn camera_contains(rid: Rid) -> bool {
+    cameras().contains(rid)
+}
+
 pub fn camera_set_transform(rid: Rid, transform: Transform3D) {
     cameras().with_mut(rid, |camera| camera.transform = transform);
 }

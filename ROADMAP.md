@@ -117,9 +117,16 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       methods registered.
 - [ ] `PhysicsServer3D` physics quality: rotational joint limits/motors, soft-body pressure
       and self-collision, `collide_shape`/`cast_motion` for 3D, one-way collision.
-- [ ] `RenderingServer` (Forward+/Mobile/Compatibility, shadows, GI, particles, multimesh,
-      compositor effects), `AudioServer`, `NavigationServer2D/3D`, `DisplayServer`,
-      `TextServer`, `XRServer`.
+- [x] `RenderingServer` headless scene graph: canvases, canvas items and draw commands,
+      viewports, canvas layers, scenarios, cameras, 3D instances with visibility/layer/AABB
+      culling, and a deterministic `RenderCommand` buffer (`bodot-servers/src/rendering`).
+      52 of 540 methods; GPU resources, lighting, shadows, GI, particles and the device remain.
+- [x] `TextServer` shaping: real OpenType metrics, `rustybuzz` shaping and UAX #14 line
+      breaking; 68 of 245 methods. Glyph rasterization, MSDF, bitmap/BMFont faces and text
+      drawing remain.
+- [ ] `RenderingServer` GPU storage (Forward+/Mobile/Compatibility, shadows, GI, particles,
+      multimesh, compositor effects), `AudioServer`, `NavigationServer2D/3D`, `DisplayServer`,
+      `XRServer`.
 
 ### M7 — Scene (in progress)
 - [x] `Node`/`CanvasItem`/`Node2D` lifecycle, names (`@N` dedup), groups, ownership,

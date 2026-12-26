@@ -429,7 +429,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `RenderSceneDataExtension` | `RenderSceneData` | 6 | 0 | 0 |
 | [~] | `RenderSceneDataRD` | `RenderSceneData` | 0 | 0 | 0 |
 | [~] | `RenderingDevice` | `Object` | 136 | 0 | 0 |
-| [ ] | `RenderingServer` | `Object` | 540 | 1 | 2 |
+| [~] | `RenderingServer` | `Object` | 540 | 1 | 2 |
 | [~] | `ShaderIncludeDB` | `Object` | 3 | 0 | 0 |
 | [~] | `TextServer` | `RefCounted` | 245 | 0 | 0 |
 | [~] | `TextServerDummy` | `TextServerExtension` | 0 | 0 | 0 |

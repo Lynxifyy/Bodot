@@ -13,4 +13,5 @@ pub fn init_server_classes() {
     physics_2d::init_physics_2d_classes();
     physics_3d::init_physics_3d_classes();
     text::init_text_server_classes();
+    rendering::init_rendering();
 }

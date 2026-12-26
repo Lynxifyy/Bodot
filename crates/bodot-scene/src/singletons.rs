@@ -74,6 +74,7 @@ pub const IMPLEMENTED: &[&str] = &[
     "PhysicsServer2D",
     "PhysicsServer3D",
     "ProjectSettings",
+    "RenderingServer",
     "ResourceLoader",
     "ResourceSaver",
     "ResourceUID",
@@ -167,6 +168,17 @@ mod tests {
     }
 
     #[test]
+    fn rendering_server_singleton_is_real() {
+        setup();
+        let server = get("RenderingServer").expect("RenderingServer is implemented");
+        match server {
+            Variant::Object(id) => assert!(id != 0),
+            other => panic!("expected an object, got {other:?}"),
+        }
+        assert_eq!(get("RenderingServer").unwrap(), server);
+    }
+
+    #[test]
     fn lists_cover_the_global_scope_surface() {
         assert_eq!(SINGLETONS.len(), 42);
         for name in IMPLEMENTED {
@@ -177,14 +189,14 @@ mod tests {
                 .iter()
                 .filter(|name| !IMPLEMENTED.contains(name))
                 .count(),
-            23
+            22
         );
     }
 
     #[test]
     fn unbuilt_singletons_report_their_state() {
         setup();
-        for name in ["Input", "DisplayServer", "RenderingServer", "XRServer"] {
+        for name in ["Input", "DisplayServer", "XRServer"] {
             let error = get(name).expect_err("not implemented");
             assert!(error.contains("not implemented"), "{name}: {error}");
         }

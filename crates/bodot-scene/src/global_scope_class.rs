@@ -1264,7 +1264,9 @@ mod tests {
             class_db()
                 .get_property_list("@GlobalScope")
                 .iter()
-                .filter(|property| property.name == bodot_core::string_name::StringName::new("Engine"))
+                .filter(
+                    |property| property.name == bodot_core::string_name::StringName::new("Engine")
+                )
                 .count(),
             1
         );
@@ -1278,6 +1280,6 @@ mod tests {
         assert!(matches!(first, Variant::Object(id) if id != 0));
         assert_eq!(first, second);
         assert_eq!(crate::singletons::SINGLETONS.len(), 42);
-        assert_eq!(crate::singletons::IMPLEMENTED.len(), 19);
+        assert_eq!(crate::singletons::IMPLEMENTED.len(), 20);
     }
 }

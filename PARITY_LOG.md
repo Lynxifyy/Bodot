@@ -31,6 +31,31 @@ Anything not listed is intended to match upstream exactly.
 - Removable: add per-character fallback and a glyph atlas in the rendering milestone; forward
   `language`/features once `rustybuzz` language and feature tags are mapped from `TextServer`.
 
+### `RenderingServer` headless command recorder
+- Upstream: `servers/rendering/renderer_canvas_cull.cpp` keeps per-item command lists and
+  builds Z-sorted draw lists; `renderer_viewport.cpp` composes the global, canvas and item
+  transforms; `renderer_scene_cull.cpp` culls instances into a per-viewport scene list.
+- Bodot: A3 keeps the same scene graph and produces a deterministic `Vec<RenderCommand>`
+  instead of calling a graphics backend. Canvas items are flattened per canvas and sorted by
+  `(z_index, draw_index, insertion order)`. 3D instances are filtered by visibility, layer
+  mask, a valid mesh base and a conservative transformed-AABB frustum test, then sorted
+  front-to-back.
+- Intentional differences:
+  - Draws at the same Z are ordered by `draw_index` and item insertion order. Upstream keeps
+    traversal order in its Z list, where children draw behind their parent by default. Bodot
+    does not implement `show_behind_parent`, Y-sort, canvas groups or clipping yet; those
+    methods remain unregistered rather than returning `Nil`.
+  - `force_draw` always records a frame and ignores `swap_buffers`/`frame_step`; there is no
+    swap chain until the Vulkan backend.
+  - The scene cull test is an AABB-vs-clip-space check, not a plane-by-plane sector test. It
+    rejects only when all eight corners are outside one plane, which is conservative and
+    matches the renderer for axis-aligned bounds.
+  - Canvas command colors carry the final item modulation; texture commands also carry their
+    own modulate. The GPU backend must not apply `CanvasDraw::modulate` a second time to
+    colors already multiplied in the recorder.
+- Removable: A5 replays `RenderCommand` on Vulkan; canvas clipping/Y-sort and the precise
+  sector cull are added with their `CanvasItem`/`RendererSceneCull` surfaces.
+
 ## `bodot-core`
 
 ### `Basis::affine_inverse` on a singular matrix
@@ -1806,18 +1831,18 @@ guard before building its scene; 20 consecutive parallel runs are clean.
   process-wide table; `StringName` now implements `Default` as the empty name.
 - GDScript gained `StringName(...)` and `NodePath(...)` constructors and
   method dispatch for both `Variant` arms.
-- `@GlobalScope` now exposes 19 of its 42 engine singletons as real
+- `@GlobalScope` now exposes 20 of its 42 engine singletons as real
   properties (`AudioServer`, `ClassDB`, `Engine`, `Geometry2D`, `Geometry3D`,
   `InputMap`, `Marshalls`, `NavigationServer3D`, `OS`, `Performance`,
-  `PhysicsServer2D`, `PhysicsServer3D`, `ProjectSettings`, `ResourceLoader`,
-  `ResourceSaver`, `ResourceUID`, `Time`, `TranslationServer`,
+  `PhysicsServer2D`, `PhysicsServer3D`, `ProjectSettings`, `RenderingServer`,
+  `ResourceLoader`, `ResourceSaver`, `ResourceUID`, `Time`, `TranslationServer`,
   `WorkerThreadPool`). A property getter returns a cached object, so
-  `Engine` is the same instance everywhere. The other 23 are absent rather
+  `Engine` is the same instance everywhere. The other 22 are absent rather
   than empty placeholder objects and are listed in the manifest.
 - The compiler used to emit `Nil` for every singleton identifier. It now
   emits `Op::LoadSingleton`, and the VM asks the registry for the object.
   Referencing an unbuilt singleton (`Input`, `DisplayServer`,
-  `RenderingServer`, ...) is a runtime error that names the singleton.
+  `TextServerManager`, ...) is a runtime error that names the singleton.
 - `Engine.has_singleton`, `get_singleton` and `get_singleton_list` include
   the registry, while still honoring user-registered singletons.
 - Deviations: `NodePath.hash_value` uses Rust's `DefaultHasher` over the
@@ -1944,3 +1969,50 @@ Verification:
   fallback for a 34-character word; em dash and NBSP UAX #14 behavior; linear metric scaling;
   GPOS `AV` kerning plus override round-trips; glyph dictionaries and buffer clearing;
   Devanagari cluster shaping (5 glyphs for 6 code points).
+
+## 2026-12-26 — A3: headless RenderingServer scene graph and command buffer
+
+Upstream read before implementing:
+
+- `servers/rendering/renderer_canvas_cull.h` and `.cpp`: `Item` fields (`z_index`,
+  `z_relative`, child/command lists), `_cull_canvas_item` visibility/layer/Z propagation,
+  `_attach_canvas_item_for_draw` modulation, and `free` detaching children and viewports.
+- `servers/rendering/renderer_viewport.cpp`: `_canvas_get_transform`, `canvas_map` attachment,
+  `viewport_attach_canvas`/`remove_canvas`, canvas stacking and transforms.
+- `servers/rendering/renderer_scene_cull.cpp`: scenario instance lists, `instance_set_scenario`,
+  and `free` clearing instance/scenario/camera references.
+- `doc/classes/RenderingServer.xml`: method signatures, enum values and defaults for every
+  registered method.
+
+Implementation:
+
+- `crates/bodot-servers/src/rendering/canvas.rs` is a typed 2D scene graph: canvases, items,
+  insertion-ordered children and commands, transform/modulate/self-modulate inheritance,
+  relative Z with the upstream `-4096..4096` clamp, visibility layers and draw indices.
+- `crates/bodot-servers/src/rendering/scene.rs` owns viewports, canvas attachments, scenarios,
+  cameras, mesh handles and 3D instances. Freeing a canvas, item, scenario, camera or viewport
+  detaches every cross-reference instead of leaving stale RIDs.
+- `crates/bodot-servers/src/rendering/collect.rs` implements `draw`/`force_draw`. It flattens
+  canvas layers by `(layer, sublayer)`, composes global/canvas/item/command transforms, multiplies
+  modulation, and emits one `CanvasDraw` per command. 3D instances are culled by visibility,
+  camera layer mask, mesh base and transformed AABB, then sorted by distance.
+- `crates/bodot-servers/src/rendering/class.rs` registers 52 `RenderingServer` methods, the
+  `render_loop_enabled` property and 24 enum constants. `crates/bodot-scene/src/scaffold_classes.rs`
+  loses its 540-row `RenderingServer` `nil_stub` table and `bag_classes.rs` stops re-registering
+  the server classes during scene setup. `RenderingServer` is now an implemented engine singleton.
+- The 3D mesh table stores handles only; surfaces, textures, materials and the device belong to
+  A5. The 2D `TextureRectRegion` command is also the glyph hook on which text rasterization will
+  build.
+
+Verification:
+
+- `cargo build --workspace`
+- `cargo test --workspace` — 714 passed, 0 failed, 1 ignored
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `python3 tools/sync_manifest_status.py --check` — 6684 stub methods, exit 0
+- New tests (`rendering::tests`): 1,000 canvas items with mixed visibility and two visibility
+  layers yield exactly 700 ordered commands and an identical buffer on a second draw; hierarchy
+  transform/modulation/Z ordering; 1,000 instances culled by camera mask (500 commands) and
+  depth-sorted; free/teardown removes every parent, child-viewport, scenario and mesh-base
+  reference; the `RenderingServer` object exposes its property and methods through
+  `Object::call`.

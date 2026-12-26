@@ -39,6 +39,8 @@ PROPERTY_RE = re.compile(
 TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
 # `reg("Name", "Parent", NAME_ROWS)` tables in bag_classes.rs.
 METHODDEF_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults|method_vararg)\(\s*"([^"]+)"')
+# Server classes with a `rows() -> Vec<MethodDef>` table use `def("name", ...)`.
+METHODDEF_ROW_RE = re.compile(r'\b(?:def|with_defaults)\(\s*"([a-z0-9_]+)"')
 CLASSINFO_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"')
 BAG_REG_RE = re.compile(r'(?:reg|reg_props)\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*([A-Z0-9_]+_ROWS)')
 BAG_ROW_RE = re.compile(r'\("([A-Za-z0-9_]+)",\s*&\[')
@@ -100,6 +102,10 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             registered.setdefault(
                 class_name, {"methods": set(), "properties": set(), "files": set()}
             )["files"].add(str(path))
+        if "fn rows() -> Vec<MethodDef>" in text:
+            row_methods = METHODDEF_ROW_RE.findall(text)
+            for class_name in CLASSINFO_RE.findall(text):
+                registered[class_name]["methods"].update(row_methods)
         if "pub const IMPLEMENTED: &[&str]" in text:
             block = re.search(
                 r"pub const IMPLEMENTED: &\[&str\] = &\[(.*?)\n\];", text, re.S
