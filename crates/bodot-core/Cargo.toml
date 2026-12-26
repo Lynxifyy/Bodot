@@ -11,3 +11,4 @@ authors.workspace = true
 indexmap.workspace = true
 libc.workspace = true
 regex.workspace = true
+zstd.workspace = true

@@ -74,7 +74,11 @@ const OBJECT_EXTERNAL_RESOURCE_INDEX: u32 = 3;
 
 const FORMAT_FLAG_NAMED_SCENE_IDS: u32 = 1;
 const FORMAT_FLAG_UIDS: u32 = 2;
+const FORMAT_FLAG_REAL_T_IS_DOUBLE: u32 = 4;
 const FORMAT_FLAG_HAS_SCRIPT_CLASS: u32 = 8;
+const COMPRESSED_MAGIC: &[u8; 4] = b"RSCC";
+const COMPRESSED_BLOCK_SIZE: u32 = 4096;
+const COMPRESSION_MODE_ZSTD: u32 = 2;
 
 /// A property value before object references are resolved.
 #[derive(Clone, Debug, PartialEq)]
@@ -83,7 +87,10 @@ pub enum RawValue {
     InternalRef(usize),
     ExternalRef(usize),
     /// Pre-format-4 files store the type and path inline.
-    ExternalPath { type_name: String, path: String },
+    ExternalPath {
+        type_name: String,
+        path: String,
+    },
     Array(Vec<RawValue>),
     Dictionary(Vec<(RawValue, RawValue)>),
 }
@@ -104,6 +111,8 @@ pub struct InternalResource {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct BinaryResource {
+    /// Main-resource path recorded in the internal resource table.
+    pub path: String,
     pub type_name: String,
     pub uid: u64,
     pub script_class: Option<String>,
@@ -113,13 +122,19 @@ pub struct BinaryResource {
 }
 
 impl BinaryResource {
-    /// Parses a `.res` file (normal or trailing-magic form).
+    /// Parses a `.res` file (normal, compressed, or trailing-magic form).
     pub fn parse(bytes: &[u8]) -> Result<Self> {
-        if bytes.len() < 4 || &bytes[0..4] != b"RSRC" {
+        let compressed;
+        let (bytes, body_start) = if bytes.starts_with(COMPRESSED_MAGIC) {
+            compressed = decompress(bytes)?;
+            (compressed.as_slice(), 0)
+        } else if bytes.starts_with(b"RSRC") {
+            (bytes, 4)
+        } else {
             return Err(Error::FileUnrecognized);
-        }
+        };
         let mut r = Reader::new(bytes);
-        r.pos = 4;
+        r.pos = body_start;
         let big_endian = r.u32()? != 0;
         let _use_real64 = r.u32()?;
         if big_endian {
@@ -136,6 +151,7 @@ impl BinaryResource {
         let type_name = r.unicode_string()?;
         let _importmd = r.u64()?;
         let flags = r.u32()?;
+        r.real_is_double = flags & FORMAT_FLAG_REAL_T_IS_DOUBLE != 0;
         let using_uids = flags & FORMAT_FLAG_UIDS != 0;
         let uid = if using_uids { r.u64()? } else { 0 };
         let script_class = if flags & FORMAT_FLAG_HAS_SCRIPT_CLASS != 0 {
@@ -159,7 +175,11 @@ impl BinaryResource {
             let type_name = r.unicode_string()?;
             let path = r.unicode_string()?;
             let uid = if using_uids { r.u64()? } else { 0 };
-            external.push(ExternalResource { type_name, path, uid });
+            external.push(ExternalResource {
+                type_name,
+                path,
+                uid,
+            });
         }
 
         let int_count = r.u32()? as usize;
@@ -169,19 +189,20 @@ impl BinaryResource {
             let offset = r.u64()? as usize;
             index.push((path, offset));
         }
+        let main_path = index
+            .first()
+            .map(|(path, _)| path.clone())
+            .unwrap_or_default();
 
         let mut internal = Vec::with_capacity(int_count);
         for (path, offset) in index {
-            r.pos = offset;
+            r.pos = body_start + offset;
             let type_name = r.unicode_string()?;
             let prop_count = r.u32()? as usize;
             let mut properties = Vec::with_capacity(prop_count);
             for _ in 0..prop_count {
                 let name_idx = r.u32()? as usize;
-                let name = strings
-                    .get(name_idx)
-                    .ok_or(Error::FileCorrupt)?
-                    .to_string();
+                let name = strings.get(name_idx).ok_or(Error::FileCorrupt)?.to_string();
                 let value = r.value(&strings, ver_format)?;
                 properties.push((name, value));
             }
@@ -201,6 +222,7 @@ impl BinaryResource {
             (main.type_name, main.properties)
         };
         Ok(Self {
+            path: main_path,
             type_name,
             uid,
             script_class,
@@ -212,9 +234,26 @@ impl BinaryResource {
 
     /// Serializes to the normal (non-compressed) `.res` layout.
     pub fn serialize(&self) -> Result<Vec<u8>> {
+        self.serialize_with_flags(false)
+    }
+
+    /// Serializes with `ResourceSaver::FLAG_COMPRESS` semantics: the body is
+    /// wrapped in the `RSCC` block container instead of a leading `RSRC`.
+    pub fn serialize_with_flags(&self, compress: bool) -> Result<Vec<u8>> {
+        let body = self.serialize_body()?;
+        if compress {
+            compress_body(&body)
+        } else {
+            let mut out = Vec::with_capacity(body.len() + 4);
+            out.extend_from_slice(b"RSRC");
+            out.extend_from_slice(&body);
+            Ok(out)
+        }
+    }
+
+    fn serialize_body(&self) -> Result<Vec<u8>> {
         let mut strings: Vec<StringName> = Vec::new();
         let mut out = Vec::new();
-        out.extend_from_slice(b"RSRC");
         out.extend_from_slice(&0u32.to_le_bytes()); // big endian
         out.extend_from_slice(&0u32.to_le_bytes()); // use_real64
         out.extend_from_slice(&4u32.to_le_bytes());
@@ -264,7 +303,7 @@ impl BinaryResource {
         }
 
         let main = InternalResource {
-            path: String::new(),
+            path: self.path.clone(),
             type_name: self.type_name.clone(),
             properties: self.properties.clone(),
         };
@@ -305,11 +344,10 @@ impl BinaryResource {
             .unwrap_or_else(|e| e.into_inner())
             .get_instance_id()
             .get_id();
-        let main_class = object
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .get_class()
-            .to_string();
+        let (main_class, main_path) = {
+            let obj = object.lock().unwrap_or_else(|e| e.into_inner());
+            (obj.get_class().to_string(), obj.get_path().to_string())
+        };
 
         let mut internals: Vec<ObjectHandle> = vec![object.clone()];
         let mut externals: Vec<ExternalResource> = Vec::new();
@@ -318,7 +356,8 @@ impl BinaryResource {
 
         let mut queue = vec![main_id];
         while let Some(id) = queue.pop() {
-            let Some(handle) = crate::object::ObjectDb::get(crate::object::ObjectId::from_raw(id)) else {
+            let Some(handle) = crate::object::ObjectDb::get(crate::object::ObjectId::from_raw(id))
+            else {
                 continue;
             };
             let values = snapshot_values(&handle);
@@ -330,7 +369,9 @@ impl BinaryResource {
                 if refs.contains_key(&child_id) {
                     continue;
                 }
-                let Some(child) = crate::object::ObjectDb::get(crate::object::ObjectId::from_raw(child_id)) else {
+                let Some(child) =
+                    crate::object::ObjectDb::get(crate::object::ObjectId::from_raw(child_id))
+                else {
                     continue;
                 };
                 let (is_resource, built_in, class, path, unique_id) = {
@@ -355,8 +396,8 @@ impl BinaryResource {
                     let index = externals.len();
                     externals.push(ExternalResource {
                         type_name: class,
+                        uid: crate::io::uid::get_path_id(&path).unwrap_or(0) as u64,
                         path,
-                        uid: 0,
                     });
                     refs.insert(child_id, RefKind::External(index));
                 }
@@ -385,8 +426,9 @@ impl BinaryResource {
             });
         }
         Ok(Self {
+            path: main_path.clone(),
             type_name: main_class,
-            uid: 0,
+            uid: crate::io::uid::get_path_id(&main_path).unwrap_or(0) as u64,
             script_class: None,
             properties: encode_properties(object, &refs)?,
             external: externals,
@@ -479,22 +521,39 @@ fn encode_properties(
 ) -> Result<Vec<(String, RawValue)>> {
     let obj = object.lock().unwrap_or_else(|e| e.into_inner());
     let class = obj.get_class().to_string();
+    let defaults = class_db().instantiate(&class).map(|handle| {
+        let default_object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        default_object
+            .get_property_list()
+            .into_iter()
+            .map(|info| {
+                (
+                    info.name.to_string(),
+                    default_object.get(info.name.as_str()),
+                )
+            })
+            .collect::<std::collections::HashMap<_, _>>()
+    });
     let mut out = Vec::new();
     for info in obj.get_property_list() {
         if !info.usage.has(crate::object::PropertyUsage::STORAGE) {
             continue;
         }
         let name = info.name.to_string();
-        if name == "script" {
+        if name == "script" || name == "resource_scene_unique_id" {
             continue;
         }
         let value = obj.get(&name);
-        if let Some(def) = class_db().find_property(&class, &name) {
-            if let Some(default) = def.default {
-                if default == value {
-                    continue;
-                }
-            }
+        let registered = class_db()
+            .find_property(&class, &name)
+            .and_then(|def| def.default.clone());
+        let default = registered.or_else(|| {
+            defaults
+                .as_ref()
+                .and_then(|values| values.get(&name).cloned())
+        });
+        if default.as_ref() == Some(&value) {
+            continue;
         }
         out.push((name, encode_raw(&value, refs)?));
     }
@@ -920,6 +979,84 @@ fn write_variant(out: &mut Vec<u8>, value: &Variant) -> Result<()> {
     Ok(())
 }
 
+fn compress_body(body: &[u8]) -> Result<Vec<u8>> {
+    let block_size = COMPRESSED_BLOCK_SIZE;
+    let block_count = (body.len() / block_size as usize) + 1;
+    let mut out = Vec::with_capacity(body.len() / 2 + 32);
+    out.extend_from_slice(COMPRESSED_MAGIC);
+    out.extend_from_slice(&COMPRESSION_MODE_ZSTD.to_le_bytes());
+    out.extend_from_slice(&block_size.to_le_bytes());
+    let total = u32::try_from(body.len()).map_err(|_| Error::OutOfMemory)?;
+    out.extend_from_slice(&total.to_le_bytes());
+    let sizes_at = out.len();
+    for _ in 0..block_count {
+        out.extend_from_slice(&0u32.to_le_bytes());
+    }
+    let mut sizes = Vec::with_capacity(block_count);
+    for index in 0..block_count {
+        let start = index * block_size as usize;
+        let end = (start + block_size as usize).min(body.len());
+        let compressed =
+            zstd::bulk::compress(&body[start..end], 3).map_err(|_| Error::FileCorrupt)?;
+        sizes.push(u32::try_from(compressed.len()).map_err(|_| Error::OutOfMemory)?);
+        out.extend_from_slice(&compressed);
+    }
+    for (index, size) in sizes.into_iter().enumerate() {
+        let at = sizes_at + index * 4;
+        out[at..at + 4].copy_from_slice(&size.to_le_bytes());
+    }
+    out.extend_from_slice(COMPRESSED_MAGIC);
+    Ok(out)
+}
+
+fn decompress(bytes: &[u8]) -> Result<Vec<u8>> {
+    if bytes.len() < 17 || !bytes.starts_with(COMPRESSED_MAGIC) {
+        return Err(Error::FileUnrecognized);
+    }
+    let mode = u32::from_le_bytes(bytes[4..8].try_into().map_err(|_| Error::FileCorrupt)?);
+    if mode != COMPRESSION_MODE_ZSTD {
+        return Err(Error::Unavailable);
+    }
+    let block_size = u32::from_le_bytes(bytes[8..12].try_into().map_err(|_| Error::FileCorrupt)?);
+    if block_size == 0 {
+        return Err(Error::FileCorrupt);
+    }
+    let total =
+        u32::from_le_bytes(bytes[12..16].try_into().map_err(|_| Error::FileCorrupt)?) as usize;
+    let block_count = total / block_size as usize + 1;
+    let table_end = 16usize
+        .checked_add(block_count * 4)
+        .ok_or(Error::FileCorrupt)?;
+    if table_end > bytes.len() {
+        return Err(Error::FileCorrupt);
+    }
+    let mut data_at = table_end;
+    let mut output = Vec::with_capacity(total);
+    for index in 0..block_count {
+        let at = 16 + index * 4;
+        let size = u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap()) as usize;
+        let end = data_at.checked_add(size).ok_or(Error::FileCorrupt)?;
+        if end > bytes.len() {
+            return Err(Error::FileCorrupt);
+        }
+        let expected = if block_count == 1 {
+            total
+        } else if index + 1 == block_count {
+            total % block_size as usize
+        } else {
+            block_size as usize
+        };
+        let block = zstd::bulk::decompress(&bytes[data_at..end], expected)
+            .map_err(|_| Error::FileCorrupt)?;
+        output.extend_from_slice(&block);
+        data_at = end;
+    }
+    if output.len() != total {
+        return Err(Error::FileCorrupt);
+    }
+    Ok(output)
+}
+
 fn write_node_path_string(out: &mut Vec<u8>, s: &str) {
     let bytes = s.as_bytes();
     // Inline form: high bit set, length includes the NUL terminator.
@@ -932,6 +1069,7 @@ struct Reader<'a> {
     buf: &'a [u8],
     pos: usize,
     big_endian: bool,
+    real_is_double: bool,
 }
 
 impl<'a> Reader<'a> {
@@ -940,6 +1078,7 @@ impl<'a> Reader<'a> {
             buf,
             pos: 0,
             big_endian: false,
+            real_is_double: false,
         }
     }
 
@@ -991,6 +1130,14 @@ impl<'a> Reader<'a> {
         Ok(f64::from_bits(self.u64()?))
     }
 
+    fn real(&mut self) -> Result<f32> {
+        if self.real_is_double {
+            Ok(self.f64()? as f32)
+        } else {
+            self.f32()
+        }
+    }
+
     fn unicode_string(&mut self) -> Result<String> {
         let len = self.u32()? as usize;
         if len == 0 {
@@ -1028,25 +1175,23 @@ impl<'a> Reader<'a> {
             VARIANT_BOOL => RawValue::Variant(Variant::Bool(self.u32()? != 0)),
             VARIANT_INT => RawValue::Variant(Variant::Int(self.i32()? as i64)),
             VARIANT_INT64 => RawValue::Variant(Variant::Int(self.u64()? as i64)),
-            VARIANT_FLOAT => RawValue::Variant(Variant::Float(self.f32()? as f64)),
+            VARIANT_FLOAT => RawValue::Variant(Variant::Float(self.real()? as f64)),
             VARIANT_DOUBLE => RawValue::Variant(Variant::Float(self.f64()?)),
-            VARIANT_STRING => RawValue::Variant(Variant::String(GString::from_utf8(
-                &self.unicode_string()?,
-            ))),
+            VARIANT_STRING => {
+                RawValue::Variant(Variant::String(GString::from_utf8(&self.unicode_string()?)))
+            }
             VARIANT_STRING_NAME => RawValue::Variant(Variant::StringName(StringName::new(
                 &self.unicode_string()?,
             ))),
-            VARIANT_VECTOR2 => RawValue::Variant(Variant::Vector2(Vector2::new(
-                self.f32()?,
-                self.f32()?,
-            ))),
-            VARIANT_VECTOR2I => RawValue::Variant(Variant::Vector2i(Vector2i::new(
-                self.i32()?,
-                self.i32()?,
-            ))),
+            VARIANT_VECTOR2 => {
+                RawValue::Variant(Variant::Vector2(Vector2::new(self.real()?, self.real()?)))
+            }
+            VARIANT_VECTOR2I => {
+                RawValue::Variant(Variant::Vector2i(Vector2i::new(self.i32()?, self.i32()?)))
+            }
             VARIANT_RECT2 => {
-                let (px, py) = (self.f32()?, self.f32()?);
-                let (sx, sy) = (self.f32()?, self.f32()?);
+                let (px, py) = (self.real()?, self.real()?);
+                let (sx, sy) = (self.real()?, self.real()?);
                 RawValue::Variant(Variant::Rect2(Rect2::new(
                     Vector2::new(px, py),
                     Vector2::new(sx, sy),
@@ -1061,9 +1206,9 @@ impl<'a> Reader<'a> {
                 )))
             }
             VARIANT_VECTOR3 => RawValue::Variant(Variant::Vector3(Vector3::new(
-                self.f32()?,
-                self.f32()?,
-                self.f32()?,
+                self.real()?,
+                self.real()?,
+                self.real()?,
             ))),
             VARIANT_VECTOR3I => RawValue::Variant(Variant::Vector3i(Vector3i::new(
                 self.i32()?,
@@ -1071,10 +1216,10 @@ impl<'a> Reader<'a> {
                 self.i32()?,
             ))),
             VARIANT_VECTOR4 => RawValue::Variant(Variant::Vector4(Vector4::new(
-                self.f32()?,
-                self.f32()?,
-                self.f32()?,
-                self.f32()?,
+                self.real()?,
+                self.real()?,
+                self.real()?,
+                self.real()?,
             ))),
             VARIANT_VECTOR4I => RawValue::Variant(Variant::Vector4i(Vector4i::new(
                 self.i32()?,
@@ -1083,43 +1228,43 @@ impl<'a> Reader<'a> {
                 self.i32()?,
             ))),
             VARIANT_PLANE => RawValue::Variant(Variant::Plane(Plane::new(
-                Vector3::new(self.f32()?, self.f32()?, self.f32()?),
-                self.f32()?,
+                Vector3::new(self.real()?, self.real()?, self.real()?),
+                self.real()?,
             ))),
             VARIANT_QUATERNION => RawValue::Variant(Variant::Quaternion(Quaternion::new(
-                self.f32()?,
-                self.f32()?,
-                self.f32()?,
-                self.f32()?,
+                self.real()?,
+                self.real()?,
+                self.real()?,
+                self.real()?,
             ))),
             VARIANT_AABB => {
-                let (px, py, pz) = (self.f32()?, self.f32()?, self.f32()?);
-                let (sx, sy, sz) = (self.f32()?, self.f32()?, self.f32()?);
+                let (px, py, pz) = (self.real()?, self.real()?, self.real()?);
+                let (sx, sy, sz) = (self.real()?, self.real()?, self.real()?);
                 RawValue::Variant(Variant::Aabb(Aabb::new(
                     Vector3::new(px, py, pz),
                     Vector3::new(sx, sy, sz),
                 )))
             }
             VARIANT_BASIS => {
-                let (a, b, c) = (self.f32()?, self.f32()?, self.f32()?);
-                let (d, e, f) = (self.f32()?, self.f32()?, self.f32()?);
-                let (g, h, i) = (self.f32()?, self.f32()?, self.f32()?);
+                let (a, b, c) = (self.real()?, self.real()?, self.real()?);
+                let (d, e, f) = (self.real()?, self.real()?, self.real()?);
+                let (g, h, i) = (self.real()?, self.real()?, self.real()?);
                 RawValue::Variant(Variant::Basis(Basis::new(a, b, c, d, e, f, g, h, i)))
             }
             VARIANT_TRANSFORM3D => {
-                let (a, b, c) = (self.f32()?, self.f32()?, self.f32()?);
-                let (d, e, f) = (self.f32()?, self.f32()?, self.f32()?);
-                let (g, h, i) = (self.f32()?, self.f32()?, self.f32()?);
-                let (ox, oy, oz) = (self.f32()?, self.f32()?, self.f32()?);
+                let (a, b, c) = (self.real()?, self.real()?, self.real()?);
+                let (d, e, f) = (self.real()?, self.real()?, self.real()?);
+                let (g, h, i) = (self.real()?, self.real()?, self.real()?);
+                let (ox, oy, oz) = (self.real()?, self.real()?, self.real()?);
                 RawValue::Variant(Variant::Transform3D(Transform3D::new(
                     Basis::new(a, b, c, d, e, f, g, h, i),
                     Vector3::new(ox, oy, oz),
                 )))
             }
             VARIANT_TRANSFORM2D => {
-                let (x0, y0) = (self.f32()?, self.f32()?);
-                let (x1, y1) = (self.f32()?, self.f32()?);
-                let (x2, y2) = (self.f32()?, self.f32()?);
+                let (x0, y0) = (self.real()?, self.real()?);
+                let (x1, y1) = (self.real()?, self.real()?);
+                let (x2, y2) = (self.real()?, self.real()?);
                 RawValue::Variant(Variant::Transform2D(Transform2D::from_columns(
                     Vector2::new(x0, y0),
                     Vector2::new(x1, y1),
@@ -1129,7 +1274,7 @@ impl<'a> Reader<'a> {
             VARIANT_PROJECTION => {
                 let mut p = Projection::IDENTITY;
                 for column in p.columns.iter_mut() {
-                    *column = Vector4::new(self.f32()?, self.f32()?, self.f32()?, self.f32()?);
+                    *column = Vector4::new(self.real()?, self.real()?, self.real()?, self.real()?);
                 }
                 RawValue::Variant(Variant::Projection(p))
             }
@@ -1165,9 +1310,7 @@ impl<'a> Reader<'a> {
                 match kind {
                     OBJECT_EMPTY => RawValue::Variant(Variant::Nil),
                     OBJECT_INTERNAL_RESOURCE => RawValue::InternalRef(self.u32()? as usize),
-                    OBJECT_EXTERNAL_RESOURCE_INDEX => {
-                        RawValue::ExternalRef(self.u32()? as usize)
-                    }
+                    OBJECT_EXTERNAL_RESOURCE_INDEX => RawValue::ExternalRef(self.u32()? as usize),
                     OBJECT_EXTERNAL_RESOURCE => {
                         let type_name = self.unicode_string()?;
                         let path = self.unicode_string()?;
@@ -1246,7 +1389,7 @@ impl<'a> Reader<'a> {
                 let count = self.u32()? as usize;
                 let mut values = Vec::with_capacity(count);
                 for _ in 0..count {
-                    values.push(Vector2::new(self.f32()?, self.f32()?));
+                    values.push(Vector2::new(self.real()?, self.real()?));
                 }
                 RawValue::Variant(Variant::PackedVector2Array(PackedVector2Array(values)))
             }
@@ -1254,7 +1397,7 @@ impl<'a> Reader<'a> {
                 let count = self.u32()? as usize;
                 let mut values = Vec::with_capacity(count);
                 for _ in 0..count {
-                    values.push(Vector3::new(self.f32()?, self.f32()?, self.f32()?));
+                    values.push(Vector3::new(self.real()?, self.real()?, self.real()?));
                 }
                 RawValue::Variant(Variant::PackedVector3Array(PackedVector3Array(values)))
             }
@@ -1263,10 +1406,10 @@ impl<'a> Reader<'a> {
                 let mut values = Vec::with_capacity(count);
                 for _ in 0..count {
                     values.push(Vector4::new(
-                        self.f32()?,
-                        self.f32()?,
-                        self.f32()?,
-                        self.f32()?,
+                        self.real()?,
+                        self.real()?,
+                        self.real()?,
+                        self.real()?,
                     ));
                 }
                 RawValue::Variant(Variant::PackedVector4Array(PackedVector4Array(values)))
@@ -1276,16 +1419,20 @@ impl<'a> Reader<'a> {
                 let mut values = Vec::with_capacity(count);
                 for _ in 0..count {
                     values.push(Color::new(
-                        self.f32()?,
-                        self.f32()?,
-                        self.f32()?,
-                        self.f32()?,
+                        self.real()?,
+                        self.real()?,
+                        self.real()?,
+                        self.real()?,
                     ));
                 }
                 RawValue::Variant(Variant::PackedColorArray(PackedColorArray(values)))
             }
-            VARIANT_CALLABLE => RawValue::Variant(Variant::Callable(crate::variant::Callable::Invalid)),
-            VARIANT_SIGNAL => RawValue::Variant(Variant::Signal(crate::variant::Signal::new(0, ""))),
+            VARIANT_CALLABLE => {
+                RawValue::Variant(Variant::Callable(crate::variant::Callable::Invalid))
+            }
+            VARIANT_SIGNAL => {
+                RawValue::Variant(Variant::Signal(crate::variant::Signal::new(0, "")))
+            }
             other => {
                 let _ = other;
                 return Err(Error::Unavailable);

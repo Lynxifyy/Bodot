@@ -7,18 +7,34 @@
 use super::variant_text::{format_value, parse_value, TextValue};
 use crate::error::{Error, Result};
 use crate::io::fs::FileAccess;
+use crate::variant::Variant;
 use std::collections::BTreeMap;
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default)]
 pub struct Header {
     /// `gd_scene` or `gd_resource`.
     pub tag: String,
+    /// Legacy pre-4.4 field, accepted on load and no longer written.
     pub load_steps: i64,
     pub format: i64,
     pub uid: Option<String>,
     pub resource_type: Option<String>,
+    pub script_class: Option<String>,
     /// Remaining attributes in file order.
     pub extra: Vec<(String, String)>,
+}
+
+impl PartialEq for Header {
+    fn eq(&self, other: &Self) -> bool {
+        // `load_steps` is a pre-4.4 preallocation hint and is not part of the
+        // resource; the current writer no longer emits it.
+        self.tag == other.tag
+            && self.format == other.format
+            && self.uid == other.uid
+            && self.resource_type == other.resource_type
+            && self.script_class == other.script_class
+            && self.extra == other.extra
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -41,10 +57,14 @@ pub struct NodeDef {
     pub name: String,
     pub type_name: Option<String>,
     pub parent: Option<String>,
+    pub owner: Option<String>,
     pub instance: Option<TextValue>,
+    pub instance_placeholder: Option<TextValue>,
     pub groups: Vec<String>,
     pub index: Option<i64>,
     pub properties: Vec<(String, TextValue)>,
+    /// Attributes this version does not model, preserved for save.
+    pub extra: Vec<(String, String)>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -56,6 +76,8 @@ pub struct Connection {
     pub flags: Option<i64>,
     pub binds: Option<TextValue>,
     pub unbinds: Option<i64>,
+    /// Attributes this version does not model, preserved for save.
+    pub extra: Vec<(String, String)>,
 }
 
 /// A parsed scene or resource document.
@@ -86,6 +108,7 @@ impl TextDocument {
     }
 
     pub fn parse(text: &str) -> Result<Self> {
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         let mut doc = TextDocument::default();
         let mut current: Option<Section> = None;
         for raw_line in text.lines() {
@@ -98,21 +121,36 @@ impl TextDocument {
                 current = Some(parse_section(line).map_err(|_| Error::ParseError)?);
             } else {
                 let (key, value) = split_assignment(line).ok_or(Error::ParseError)?;
+                let key = decode_property_name(key);
                 let parsed = parse_value(value).map_err(|_| Error::ParseError)?;
                 match current.as_mut() {
                     Some(Section::Header(_)) => return Err(Error::ParseError),
                     Some(Section::Node(node)) => node.properties.push((key.to_string(), parsed)),
-                    Some(Section::SubResource(sub)) => sub.properties.push((key.to_string(), parsed)),
-                    Some(Section::Resource) => doc.resource_properties.push((key.to_string(), parsed)),
-                    Some(Section::ExtResource(_)) | Some(Section::Connection(_)) | None => {
-                        return Err(Error::ParseError);
+                    Some(Section::SubResource(sub)) => {
+                        sub.properties.push((key.to_string(), parsed))
                     }
+                    Some(Section::Resource) => {
+                        doc.resource_properties.push((key.to_string(), parsed))
+                    }
+                    Some(Section::ExtResource(_))
+                    | Some(Section::Connection(_))
+                    | Some(Section::Editable(_))
+                    | None => return Err(Error::ParseError),
                 }
             }
         }
         finish_section(&mut doc, &mut current);
         if doc.header.tag.is_empty() {
             return Err(Error::FileUnrecognized);
+        }
+        if doc.header.format > 4 {
+            return Err(Error::FileUnrecognized);
+        }
+        if doc.header.tag == "gd_resource" && doc.header.resource_type.is_none() {
+            return Err(Error::ParseError);
+        }
+        if doc.header.tag == "gd_scene" && !doc.resource_properties.is_empty() {
+            return Err(Error::ParseError);
         }
         Ok(doc)
     }
@@ -121,93 +159,137 @@ impl TextDocument {
         let mut out = String::new();
         out.push('[');
         out.push_str(&self.header.tag);
-        // Upstream writes `type` first, then `load_steps`, `format` and `uid`.
         if let Some(t) = &self.header.resource_type {
-            out.push_str(&format!(" type=\"{t}\""));
+            out.push_str(&format!(" type={}", quote(t)));
         }
-        if self.header.load_steps > 0 {
-            out.push_str(&format!(" load_steps={}", self.header.load_steps));
+        if let Some(script_class) = &self.header.script_class {
+            out.push_str(&format!(" script_class={}", quote(script_class)));
         }
-        if self.header.format > 0 {
-            out.push_str(&format!(" format={}", self.header.format));
-        }
+        let format = if self.header.format > 0 {
+            self.header.format
+        } else {
+            3
+        };
+        out.push_str(&format!(" format={format}"));
         if let Some(uid) = &self.header.uid {
-            out.push_str(&format!(" uid=\"{uid}\""));
+            out.push_str(&format!(" uid={}", quote(uid)));
         }
         for (k, v) in &self.header.extra {
-            out.push_str(&format!(" {k}={v}"));
+            out.push_str(&format!(" {k}={}", quote_extra(v)));
         }
         out.push_str("]\n");
 
-        for ext in &self.ext_resources {
-            out.push_str(&format!(
-                "\n[ext_resource type=\"{}\" path=\"{}\"",
-                ext.type_name, ext.path
-            ));
-            if let Some(uid) = &ext.uid {
-                out.push_str(&format!(" uid=\"{uid}\""));
+        if !self.ext_resources.is_empty() {
+            out.push('\n');
+            for ext in &self.ext_resources {
+                out.push_str(&format!("[ext_resource type={}", quote(&ext.type_name)));
+                if let Some(uid) = &ext.uid {
+                    out.push_str(&format!(" uid={}", quote(uid)));
+                }
+                out.push_str(&format!(
+                    " path={} id={}]\n",
+                    quote(&ext.path),
+                    quote(&ext.id)
+                ));
             }
-            out.push_str(&format!(" id=\"{}\"]\n", ext.id));
+            out.push('\n');
         }
 
         for sub in &self.sub_resources {
-            out.push_str(&format!("\n[sub_resource type=\"{}\" id=\"{}\"]\n", sub.type_name, sub.id));
+            out.push_str(&format!(
+                "[sub_resource type={} id={}]\n",
+                quote(&sub.type_name),
+                quote(&sub.id)
+            ));
             for (k, v) in &sub.properties {
-                out.push_str(&format!("{k} = {}\n", format_value(v)));
+                out.push_str(&format!("{} = {}\n", property_name(k), format_value(v)));
             }
+            out.push('\n');
         }
 
         for node in &self.nodes {
-            out.push_str("\n[node");
-            out.push_str(&format!(" name=\"{}\"", node.name));
+            out.push_str("[node");
+            out.push_str(&format!(" name={}", quote(&node.name)));
             if let Some(t) = &node.type_name {
-                out.push_str(&format!(" type=\"{t}\""));
+                out.push_str(&format!(" type={}", quote(t)));
             }
             if let Some(p) = &node.parent {
-                out.push_str(&format!(" parent=\"{p}\""));
+                out.push_str(&format!(" parent={}", quote(p)));
+            }
+            if let Some(owner) = &node.owner {
+                out.push_str(&format!(" owner={}", quote(owner)));
             }
             if let Some(i) = node.index {
-                out.push_str(&format!(" index=\"{i}\""));
+                out.push_str(&format!(" index={}", quote(&i.to_string())));
+            }
+            if !node.groups.is_empty() {
+                let mut groups = node.groups.clone();
+                groups.sort();
+                let groups: Vec<String> = groups.iter().map(|g| quote(g)).collect();
+                out.push_str(&format!(" groups=[{}]", groups.join(", ")));
+            }
+            for (k, v) in &node.extra {
+                out.push_str(&format!(" {k}={}", quote_extra(v)));
+            }
+            if let Some(placeholder) = &node.instance_placeholder {
+                out.push_str(&format!(
+                    " instance_placeholder={}",
+                    format_value(placeholder)
+                ));
             }
             if let Some(inst) = &node.instance {
                 out.push_str(&format!(" instance={}", format_value(inst)));
             }
-            if !node.groups.is_empty() {
-                let groups: Vec<String> = node.groups.iter().map(|g| format!("\"{g}\"")).collect();
-                out.push_str(&format!(" groups=[{}]", groups.join(", ")));
-            }
             out.push_str("]\n");
             for (k, v) in &node.properties {
-                out.push_str(&format!("{k} = {}\n", format_value(v)));
+                out.push_str(&format!("{} = {}\n", property_name(k), format_value(v)));
             }
+            out.push('\n');
         }
 
         if !self.resource_properties.is_empty() {
-            out.push_str("\n[resource]\n");
+            out.push_str("[resource]\n");
             for (k, v) in &self.resource_properties {
-                out.push_str(&format!("{k} = {}\n", format_value(v)));
+                out.push_str(&format!("{} = {}\n", property_name(k), format_value(v)));
             }
+            out.push('\n');
         }
 
         for c in &self.connections {
             out.push_str(&format!(
-                "\n[connection signal=\"{}\" from=\"{}\" to=\"{}\" method=\"{}\"",
-                c.signal, c.from, c.to, c.method
+                "[connection signal={} from={} to={} method={}",
+                quote(&c.signal),
+                quote(&c.from),
+                quote(&c.to),
+                quote(&c.method)
             ));
             if let Some(flags) = c.flags {
-                out.push_str(&format!(" flags={flags}"));
+                if flags != 1 {
+                    out.push_str(&format!(" flags={flags}"));
+                }
             }
-            if let Some(binds) = &c.binds {
-                out.push_str(&format!(" binds={}", format_value(binds)));
+            for (k, v) in &c.extra {
+                out.push_str(&format!(" {k}={}", quote_extra(v)));
             }
             if let Some(unbinds) = c.unbinds {
-                out.push_str(&format!(" unbinds={unbinds}"));
+                if unbinds > 0 {
+                    out.push_str(&format!(" unbinds={unbinds}"));
+                }
+            }
+            if let Some(binds) = &c.binds {
+                let text = format_value(binds);
+                if text != "[]" {
+                    out.push_str(&format!(" binds= {text}"));
+                }
             }
             out.push_str("]\n");
         }
 
-        for e in &self.editable {
-            out.push_str(&format!("\n[editable path=\"{e}\"]\n"));
+        if !self.editable.is_empty() {
+            out.push('\n');
+            for e in &self.editable {
+                out.push_str(&format!("[editable path={}]\n", quote(e)));
+            }
         }
 
         out
@@ -230,6 +312,39 @@ impl TextDocument {
     }
 }
 
+fn quote(value: &str) -> String {
+    format!(
+        "\"{}\"",
+        crate::string::GString::from_utf8(value).c_escape()
+    )
+}
+
+/// Text files quote names with punctuation and spaces but leave structural
+/// values (arrays, dictionaries, constructors, numbers) untouched.
+fn quote_extra(value: &str) -> String {
+    let structural = value.starts_with('[')
+        || value.starts_with('{')
+        || value.starts_with('(')
+        || matches!(value, "true" | "false" | "null")
+        || value.parse::<f64>().is_ok();
+    if structural {
+        value.to_string()
+    } else {
+        quote(value)
+    }
+}
+
+fn property_name(name: &str) -> String {
+    let needs_quotes = name
+        .chars()
+        .any(|c| matches!(c, '=' | '"' | ';' | '[' | ']') || !(33..=126).contains(&(c as u32)));
+    if needs_quotes {
+        quote(name)
+    } else {
+        name.to_string()
+    }
+}
+
 enum Section {
     Header(Header),
     Node(NodeDef),
@@ -237,6 +352,7 @@ enum Section {
     ExtResource(ExtResource),
     Resource,
     Connection(Connection),
+    Editable(String),
 }
 
 fn finish_section(doc: &mut TextDocument, current: &mut Option<Section>) {
@@ -247,6 +363,7 @@ fn finish_section(doc: &mut TextDocument, current: &mut Option<Section>) {
         Some(Section::ExtResource(e)) => doc.ext_resources.push(e),
         Some(Section::Resource) => {}
         Some(Section::Connection(c)) => doc.connections.push(c),
+        Some(Section::Editable(path)) => doc.editable.push(path),
         None => {}
     }
 }
@@ -270,33 +387,64 @@ fn parse_section(line: &str) -> std::result::Result<Section, String> {
     match tag {
         "gd_scene" | "gd_resource" => Ok(Section::Header(Header {
             tag: tag.to_string(),
-            load_steps: attrs.get("load_steps").and_then(|v| v.parse().ok()).unwrap_or(0),
-            format: attrs.get("format").and_then(|v| v.parse().ok()).unwrap_or(0),
+            load_steps: attrs
+                .get("load_steps")
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(0),
+            // `format` was added in 4.0; files without it predate the current
+            // writer, so treat them as the current format like upstream does.
+            format: attrs
+                .get("format")
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(4),
             uid: attrs.get("uid").cloned(),
             resource_type: attrs.get("type").cloned(),
+            script_class: attrs.get("script_class").cloned(),
             extra: attrs
                 .iter()
-                .filter(|(k, _)| !matches!(k.as_str(), "load_steps" | "format" | "uid" | "type"))
+                .filter(|(k, _)| {
+                    !matches!(
+                        k.as_str(),
+                        "load_steps" | "format" | "uid" | "type" | "script_class"
+                    )
+                })
                 .map(|(k, v)| (k.clone(), v.clone()))
                 .collect(),
         })),
         "ext_resource" => Ok(Section::ExtResource(ExtResource {
-            type_name: attrs.get("type").cloned().unwrap_or_default(),
-            path: attrs.get("path").cloned().unwrap_or_default(),
+            type_name: attrs
+                .get("type")
+                .cloned()
+                .ok_or("ext_resource is missing type")?,
+            path: attrs
+                .get("path")
+                .cloned()
+                .ok_or("ext_resource is missing path")?,
             uid: attrs.get("uid").cloned(),
-            id: attrs.get("id").cloned().unwrap_or_default(),
+            id: attrs
+                .get("id")
+                .cloned()
+                .ok_or("ext_resource is missing id")?,
         })),
         "sub_resource" => Ok(Section::SubResource(SubResource {
-            type_name: attrs.get("type").cloned().unwrap_or_default(),
-            id: attrs.get("id").cloned().unwrap_or_default(),
+            type_name: attrs
+                .get("type")
+                .cloned()
+                .ok_or("sub_resource is missing type")?,
+            id: attrs
+                .get("id")
+                .cloned()
+                .ok_or("sub_resource is missing id")?,
             properties: Vec::new(),
         })),
         "node" => Ok(Section::Node(NodeDef {
-            name: attrs.get("name").cloned().unwrap_or_default(),
+            name: attrs.get("name").cloned().ok_or("node is missing name")?,
             type_name: attrs.get("type").cloned(),
             parent: attrs.get("parent").cloned(),
-            instance: attrs
-                .get("instance")
+            owner: attrs.get("owner").cloned(),
+            instance: attrs.get("instance").and_then(|v| parse_value(v).ok()),
+            instance_placeholder: attrs
+                .get("instance_placeholder")
                 .and_then(|v| parse_value(v).ok()),
             groups: attrs
                 .get("groups")
@@ -304,17 +452,59 @@ fn parse_section(line: &str) -> std::result::Result<Section, String> {
                 .unwrap_or_default(),
             index: attrs.get("index").and_then(|v| v.parse().ok()),
             properties: Vec::new(),
+            extra: attrs
+                .iter()
+                .filter(|(k, _)| {
+                    !matches!(
+                        k.as_str(),
+                        "name"
+                            | "type"
+                            | "parent"
+                            | "owner"
+                            | "instance"
+                            | "instance_placeholder"
+                            | "groups"
+                            | "index"
+                    )
+                })
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect(),
         })),
         "resource" => Ok(Section::Resource),
         "connection" => Ok(Section::Connection(Connection {
-            signal: attrs.get("signal").cloned().unwrap_or_default(),
-            from: attrs.get("from").cloned().unwrap_or_default(),
-            to: attrs.get("to").cloned().unwrap_or_default(),
-            method: attrs.get("method").cloned().unwrap_or_default(),
+            signal: attrs
+                .get("signal")
+                .cloned()
+                .ok_or("connection is missing signal")?,
+            from: attrs
+                .get("from")
+                .cloned()
+                .ok_or("connection is missing from")?,
+            to: attrs.get("to").cloned().ok_or("connection is missing to")?,
+            method: attrs
+                .get("method")
+                .cloned()
+                .ok_or("connection is missing method")?,
             flags: attrs.get("flags").and_then(|v| v.parse().ok()),
             binds: attrs.get("binds").and_then(|v| parse_value(v).ok()),
             unbinds: attrs.get("unbinds").and_then(|v| v.parse().ok()),
+            extra: attrs
+                .iter()
+                .filter(|(k, _)| {
+                    !matches!(
+                        k.as_str(),
+                        "signal" | "from" | "to" | "method" | "flags" | "binds" | "unbinds"
+                    )
+                })
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect(),
         })),
+        "editable" => Ok(Section::Editable(
+            attrs
+                .get("path")
+                .cloned()
+                .ok_or("editable is missing path")?,
+        )),
         other => Err(format!("Unknown section '{other}'")),
     }
 }
@@ -336,8 +526,15 @@ fn parse_attributes(input: &str) -> BTreeMap<String, String> {
         if i >= chars.len() {
             break;
         }
-        let key: String = chars[key_start..i].iter().collect::<String>().trim().to_string();
+        let key: String = chars[key_start..i]
+            .iter()
+            .collect::<String>()
+            .trim()
+            .to_string();
         i += 1; // '='
+        while i < chars.len() && chars[i].is_whitespace() {
+            i += 1;
+        }
         let mut depth = 0i32;
         let value_start = i;
         let mut in_string = false;
@@ -361,7 +558,9 @@ fn parse_attributes(input: &str) -> BTreeMap<String, String> {
         let raw: String = chars[value_start..i].iter().collect();
         let value = raw.trim();
         let value = if value.len() >= 2 && value.starts_with('"') && value.ends_with('"') {
-            value[1..value.len() - 1].to_string()
+            crate::string::GString::from_utf8(&value[1..value.len() - 1])
+                .c_unescape()
+                .to_string()
         } else {
             value.to_string()
         };
@@ -371,19 +570,41 @@ fn parse_attributes(input: &str) -> BTreeMap<String, String> {
 }
 
 fn parse_group_list(text: &str) -> Vec<String> {
-    let inner = text.trim().trim_start_matches('[').trim_end_matches(']');
-    inner
-        .split(',')
-        .map(|g| g.trim().trim_matches('"').to_string())
-        .filter(|g| !g.is_empty())
+    let Ok(value) = parse_value(text) else {
+        return Vec::new();
+    };
+    let TextValue::Array(values) = value else {
+        return Vec::new();
+    };
+    values
+        .into_iter()
+        .filter_map(|value| match value {
+            TextValue::Variant(Variant::String(name)) => Some(name.to_string()),
+            TextValue::Variant(Variant::StringName(name)) => Some(name.to_string()),
+            _ => None,
+        })
         .collect()
+}
+
+fn decode_property_name(name: &str) -> String {
+    if name.starts_with('"') && name.ends_with('"') && name.len() >= 2 {
+        crate::string::GString::from_utf8(&name[1..name.len() - 1])
+            .c_unescape()
+            .to_string()
+    } else {
+        name.to_string()
+    }
 }
 
 /// Parses only the header line of a scene/resource file (used by the editor's
 /// dependency scan without loading the full document).
 pub fn read_header(path: &str) -> Result<Header> {
     let text = FileAccess::get_file_as_string(path).ok_or(Error::FileNotFound)?;
-    let first = text.lines().find(|l| l.trim_start().starts_with('[')).ok_or(Error::FileUnrecognized)?;
+    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+    let first = text
+        .lines()
+        .find(|l| l.trim_start().starts_with('['))
+        .ok_or(Error::FileUnrecognized)?;
     let inner = first.trim().trim_start_matches('[').trim_end_matches(']');
     let (tag, rest) = match inner.find(char::is_whitespace) {
         Some(pos) => (&inner[..pos], inner[pos..].trim()),
@@ -395,13 +616,25 @@ pub fn read_header(path: &str) -> Result<Header> {
     let attrs = parse_attributes(rest);
     Ok(Header {
         tag: tag.to_string(),
-        load_steps: attrs.get("load_steps").and_then(|v| v.parse().ok()).unwrap_or(0),
-        format: attrs.get("format").and_then(|v| v.parse().ok()).unwrap_or(0),
+        load_steps: attrs
+            .get("load_steps")
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0),
+        format: attrs
+            .get("format")
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(4),
         uid: attrs.get("uid").cloned(),
         resource_type: attrs.get("type").cloned(),
+        script_class: attrs.get("script_class").cloned(),
         extra: attrs
             .iter()
-            .filter(|(k, _)| !matches!(k.as_str(), "load_steps" | "format" | "uid" | "type"))
+            .filter(|(k, _)| {
+                !matches!(
+                    k.as_str(),
+                    "load_steps" | "format" | "uid" | "type" | "script_class"
+                )
+            })
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
     })
@@ -459,18 +692,27 @@ metadata/_edit_lock_ = true
         assert_eq!(player.groups, vec!["actors", "player"]);
         assert_eq!(
             player.properties[0],
-            ("position".to_string(), TextValue::Variant(Variant::Vector2(Vector2::new(10.0, 20.0))))
+            (
+                "position".to_string(),
+                TextValue::Variant(Variant::Vector2(Vector2::new(10.0, 20.0)))
+            )
         );
         assert_eq!(
             player.properties[1],
-            ("script".to_string(), TextValue::ExtResource("1_abc".to_string()))
+            (
+                "script".to_string(),
+                TextValue::ExtResource("1_abc".to_string())
+            )
         );
 
         let collision = doc.node("Collision").unwrap();
         assert_eq!(collision.parent.as_deref(), Some("."));
         assert_eq!(
             collision.properties[0],
-            ("shape".to_string(), TextValue::SubResource("CircleShape2D_1".to_string()))
+            (
+                "shape".to_string(),
+                TextValue::SubResource("CircleShape2D_1".to_string())
+            )
         );
         assert_eq!(collision.properties[1].0, "metadata/_edit_lock_");
 
@@ -485,9 +727,73 @@ metadata/_edit_lock_ = true
         let text = doc.serialize();
         let reparsed = TextDocument::parse(&text).unwrap();
         assert_eq!(doc, reparsed);
-        assert!(text.contains("[gd_scene load_steps=4 format=3 uid=\"uid://c4n4ub6itg400\"]"));
+        assert!(text.contains("[gd_scene format=3 uid=\"uid://c4n4ub6itg400\"]"));
         assert!(text.contains("position = Vector2(10.0, 20.0)"));
         assert!(text.contains("groups=[\"actors\", \"player\"]"));
+    }
+
+    #[test]
+    fn canonical_output_omits_load_steps_and_is_idempotent() {
+        let text = r#"[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://player.gd" id="1_a"]
+
+[node name="Player" type="Node2D"]
+position = Vector2(1, 2)
+"#;
+        let doc = TextDocument::parse(text).unwrap();
+        let once = doc.serialize();
+        assert!(!once.contains("load_steps"));
+        assert!(once.contains("[gd_scene format=3]"));
+        let reparsed = TextDocument::parse(&once).unwrap();
+        assert_eq!(reparsed, doc);
+        assert_eq!(reparsed.serialize(), once);
+    }
+
+    #[test]
+    fn typed_containers_and_quoted_names_roundtrip() {
+        let text = r#"[gd_resource type="Resource" format=4]
+
+[resource]
+"name with space" = "value"
+items = Array[String](["a", "b"])
+lookup = Dictionary[String, Array[int]]({"k": Array[int]([1, 2])})
+"#;
+        let doc = TextDocument::parse(text).unwrap();
+        assert_eq!(doc.resource_properties[0].0, "name with space");
+        let items = &doc.resource_properties[1].1;
+        assert!(matches!(items, TextValue::TypedArray { type_name, .. } if type_name == "String"));
+        let lookup = &doc.resource_properties[2].1;
+        assert!(matches!(
+            lookup,
+            TextValue::TypedDictionary { key_type, value_type, .. }
+                if key_type == "String" && value_type == "Array[int]"
+        ));
+        let serialized = doc.serialize();
+        assert!(serialized.contains("\"name with space\" = \"value\""));
+        assert!(serialized.contains("Array[String]([\"a\", \"b\"])"));
+        assert_eq!(TextDocument::parse(&serialized).unwrap(), doc);
+    }
+
+    #[test]
+    fn connections_and_editable_sections_roundtrip() {
+        let text = r#"[gd_scene format=3]
+
+[node name="Root" type="Node"]
+
+[connection signal="pressed" from="Root" to="Root" method="on_pressed" flags=3 unbinds=2 binds= [1, "two"] from_uid_path="uid://abc"]
+
+[editable path="SubScene"]
+"#;
+        let doc = TextDocument::parse(text).unwrap();
+        let connection = &doc.connections[0];
+        assert_eq!(connection.flags, Some(3));
+        assert_eq!(connection.unbinds, Some(2));
+        assert_eq!(connection.extra.len(), 1);
+        assert_eq!(doc.editable, vec!["SubScene"]);
+        let serialized = doc.serialize();
+        assert!(serialized.contains("binds= [1, \"two\"]"));
+        assert_eq!(TextDocument::parse(&serialized).unwrap(), doc);
     }
 
     #[test]
@@ -501,7 +807,10 @@ position = Vector3(0, 1, 2)
 "#;
         let doc = TextDocument::parse(text).unwrap();
         let node = doc.node("Enemy").unwrap();
-        assert_eq!(node.instance, Some(TextValue::ExtResource("1_e".to_string())));
+        assert_eq!(
+            node.instance,
+            Some(TextValue::ExtResource("1_e".to_string()))
+        );
         assert_eq!(
             node.properties[0].1,
             TextValue::Variant(Variant::Vector3(Vector3::new(0.0, 1.0, 2.0)))
@@ -538,7 +847,8 @@ damage = 5
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         crate::io::fs::set_project_dir(&dir);
-        let mut f = crate::io::fs::FileAccess::open("res://scene.tscn", crate::io::fs::Mode::Write).unwrap();
+        let mut f = crate::io::fs::FileAccess::open("res://scene.tscn", crate::io::fs::Mode::Write)
+            .unwrap();
         f.store_string(SCENE);
         f.close();
 

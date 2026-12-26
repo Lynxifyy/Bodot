@@ -81,7 +81,14 @@ impl SceneState {
 
     /// `SceneState::set_bundled_scene`.
     pub fn from_bundle(bundle: &Dictionary) -> Result<Self> {
-        for key in ["names", "variants", "node_count", "nodes", "conn_count", "conns"] {
+        for key in [
+            "names",
+            "variants",
+            "node_count",
+            "nodes",
+            "conn_count",
+            "conns",
+        ] {
             if bundle.get(&Variant::String(GString::from(key))).is_none() {
                 return Err(Error::InvalidData);
             }
@@ -98,11 +105,9 @@ impl SceneState {
             Some(Variant::PackedStringArray(values)) => {
                 values.0.iter().map(|s| s.to_string()).collect()
             }
-            Some(Variant::Array(values)) => values
-                .to_vec()
-                .iter()
-                .map(|v| v.stringify(false))
-                .collect(),
+            Some(Variant::Array(values)) => {
+                values.to_vec().iter().map(|v| v.stringify(false)).collect()
+            }
             _ => Vec::new(),
         };
         let variants = match bundle.get(&Variant::String(GString::from("variants"))) {
@@ -199,7 +204,11 @@ impl SceneState {
     /// `SceneState::get_bundled_scene`.
     pub fn to_bundle(&self) -> Dictionary {
         let bundle = Dictionary::new();
-        let names: Vec<GString> = self.names.iter().map(|n| GString::from(n.as_str())).collect();
+        let names: Vec<GString> = self
+            .names
+            .iter()
+            .map(|n| GString::from(n.as_str()))
+            .collect();
         bundle.insert(
             Variant::String(GString::from("names")),
             Variant::PackedStringArray(PackedStringArray(names)),
@@ -318,7 +327,8 @@ impl SceneState {
                         .iter()
                         .find(|ext| &ext.id == id)
                         .ok_or(Error::InvalidData)?;
-                    let loaded = bodot_core::io::resource_loader::ResourceLoader::load(&resource.path)?;
+                    let loaded =
+                        bodot_core::io::resource_loader::ResourceLoader::load(&resource.path)?;
                     let loaded_id = loaded
                         .lock()
                         .unwrap_or_else(|e| e.into_inner())
@@ -330,7 +340,7 @@ impl SceneState {
                 Some(TextValue::SubResource(_)) | Some(TextValue::Resource(_)) => {
                     return Err(Error::Unavailable);
                 }
-                Some(TextValue::Variant(_)) | None => -1,
+                _ => -1,
             };
             let mut properties = Vec::new();
             for (name, value) in &node.properties {
@@ -358,8 +368,16 @@ impl SceneState {
         }
 
         for connection in &document.connections {
-            let from_path = if connection.from == "." { "" } else { connection.from.as_str() };
-            let to_path = if connection.to == "." { "" } else { connection.to.as_str() };
+            let from_path = if connection.from == "." {
+                ""
+            } else {
+                connection.from.as_str()
+            };
+            let to_path = if connection.to == "." {
+                ""
+            } else {
+                connection.to.as_str()
+            };
             let from = paths
                 .iter()
                 .position(|path| path == from_path)
@@ -421,9 +439,7 @@ impl SceneState {
             } else if node.parent == 0 {
                 name
             } else {
-                let parent = paths
-                    .get(node.parent as usize)
-                    .ok_or(Error::FileCorrupt)?;
+                let parent = paths.get(node.parent as usize).ok_or(Error::FileCorrupt)?;
                 format!("{parent}/{name}")
             };
             paths.push(path);
@@ -436,11 +452,13 @@ impl SceneState {
                 format: 3,
                 uid: None,
                 resource_type: None,
+                script_class: None,
                 extra: Vec::new(),
             },
             ..Default::default()
         };
-        let mut ext_ids: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+        let mut ext_ids: std::collections::HashMap<String, String> =
+            std::collections::HashMap::new();
 
         for (position, node) in self.nodes.iter().enumerate() {
             let type_name = if node.type_index == TYPE_INSTANTIATED {
@@ -448,42 +466,43 @@ impl SceneState {
             } else {
                 Some(name_at(node.type_index)?)
             };
-            let instance = if node.instance >= 0 && (node.instance & FLAG_INSTANCE_IS_PLACEHOLDER) == 0 {
-                match self.variants.get((node.instance & FLAG_MASK) as usize) {
-                    Some(Variant::Object(id)) => {
-                        let handle = bodot_core::object::ObjectDb::get(
-                            bodot_core::object::ObjectId::from_raw(*id),
-                        )
-                        .ok_or(Error::FileCorrupt)?;
-                        let path = handle
-                            .lock()
-                            .unwrap_or_else(|e| e.into_inner())
-                            .get_path()
-                            .to_string();
-                        if path.is_empty() {
-                            return Err(Error::InvalidData);
+            let instance =
+                if node.instance >= 0 && (node.instance & FLAG_INSTANCE_IS_PLACEHOLDER) == 0 {
+                    match self.variants.get((node.instance & FLAG_MASK) as usize) {
+                        Some(Variant::Object(id)) => {
+                            let handle = bodot_core::object::ObjectDb::get(
+                                bodot_core::object::ObjectId::from_raw(*id),
+                            )
+                            .ok_or(Error::FileCorrupt)?;
+                            let path = handle
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner())
+                                .get_path()
+                                .to_string();
+                            if path.is_empty() {
+                                return Err(Error::InvalidData);
+                            }
+                            let next_id = ext_ids.len() + 1;
+                            let ext_id = ext_ids
+                                .entry(path.clone())
+                                .or_insert_with(|| format!("{next_id}_instance"));
+                            if !document.ext_resources.iter().any(|ext| &ext.id == ext_id) {
+                                document.ext_resources.push(
+                                    bodot_core::io::text_resource::ExtResource {
+                                        type_name: "PackedScene".to_string(),
+                                        path: path.clone(),
+                                        uid: None,
+                                        id: ext_id.clone(),
+                                    },
+                                );
+                            }
+                            Some(TextValue::ExtResource(ext_id.clone()))
                         }
-                        let next_id = ext_ids.len() + 1;
-                        let ext_id = ext_ids
-                            .entry(path.clone())
-                            .or_insert_with(|| format!("{next_id}_instance"));
-                        if !document.ext_resources.iter().any(|ext| &ext.id == ext_id) {
-                            document.ext_resources.push(
-                                bodot_core::io::text_resource::ExtResource {
-                                    type_name: "PackedScene".to_string(),
-                                    path: path.clone(),
-                                    uid: None,
-                                    id: ext_id.clone(),
-                                },
-                            );
-                        }
-                        Some(TextValue::ExtResource(ext_id.clone()))
+                        _ => None,
                     }
-                    _ => None,
-                }
-            } else {
-                None
-            };
+                } else {
+                    None
+                };
 
             let mut properties = Vec::new();
             for (name_index, value_index) in &node.properties {
@@ -512,7 +531,9 @@ impl SceneState {
                 } else {
                     Some(paths[node.parent as usize].clone())
                 },
+                owner: None,
                 instance,
+                instance_placeholder: None,
                 groups,
                 index: if node.index >= 0 {
                     Some(node.index as i64)
@@ -520,6 +541,7 @@ impl SceneState {
                     None
                 },
                 properties,
+                extra: Vec::new(),
             });
         }
 
@@ -543,7 +565,11 @@ impl SceneState {
                 .clone();
             document.connections.push(Connection {
                 signal: name_at(connection.signal)?,
-                from: if from.is_empty() { ".".to_string() } else { from },
+                from: if from.is_empty() {
+                    ".".to_string()
+                } else {
+                    from
+                },
                 to: if to.is_empty() { ".".to_string() } else { to },
                 method: name_at(connection.method)?,
                 flags: Some(connection.flags as i64),
@@ -557,6 +583,7 @@ impl SceneState {
                 } else {
                     None
                 },
+                extra: Vec::new(),
             });
         }
 
@@ -572,11 +599,9 @@ impl SceneState {
 fn int_words(value: Option<Variant>) -> Result<Vec<i32>> {
     match value.as_ref() {
         Some(Variant::PackedInt32Array(values)) => Ok(values.0.clone()),
-        Some(Variant::Array(values)) => Ok(values
-            .to_vec()
-            .iter()
-            .map(|v| v.as_int() as i32)
-            .collect()),
+        Some(Variant::Array(values)) => {
+            Ok(values.to_vec().iter().map(|v| v.as_int() as i32).collect())
+        }
         None => Err(Error::InvalidData),
         _ => Err(Error::InvalidData),
     }
@@ -610,6 +635,23 @@ fn resolve_text_value(document: &TextDocument, value: &TextValue) -> Result<Vari
             Variant::Object(id)
         }
         TextValue::SubResource(_) | TextValue::Resource(_) => return Err(Error::Unavailable),
+        TextValue::Array(values) | TextValue::TypedArray { values, .. } => {
+            let values = values
+                .iter()
+                .map(|value| resolve_text_value(document, value))
+                .collect::<Result<Vec<_>>>()?;
+            Variant::Array(Array::from_vec(values))
+        }
+        TextValue::Dictionary(entries) | TextValue::TypedDictionary { entries, .. } => {
+            let dict = bodot_core::variant::Dictionary::new();
+            for (key, value) in entries {
+                dict.insert(
+                    resolve_text_value(document, key)?,
+                    resolve_text_value(document, value)?,
+                );
+            }
+            Variant::Dictionary(dict)
+        }
     })
 }
 
@@ -624,7 +666,10 @@ fn object_value_to_text(value: Variant, document: &mut TextDocument) -> TextValu
             };
             let (path, class) = {
                 let object = handle.lock().unwrap_or_else(|e| e.into_inner());
-                (object.get_path().to_string(), object.get_class().to_string())
+                (
+                    object.get_path().to_string(),
+                    object.get_class().to_string(),
+                )
             };
             if path.is_empty() {
                 return TextValue::Variant(Variant::Object(id));

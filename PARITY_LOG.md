@@ -1814,3 +1814,71 @@ guard before building its scene; 20 consecutive parallel runs are clean.
   preservation), property paths, hashing, both reflected surfaces, VM
   constructors and dispatch, singleton stability, unbuilt-singleton errors,
   and `@GlobalScope` property resolution.
+
+## 2026-12-26 — A1: text and binary resource round trips
+
+Read from upstream (`godot/` at `6b1d9928`):
+
+- `scene/resources/resource_format_text.cpp` and `.h`
+- `core/io/resource_format_binary.cpp` and the flag definitions in `.h`
+- `core/io/file_access_compressed.cpp` and `.h`
+- `core/io/resource_saver.h` (`FLAG_COMPRESS = 32`)
+- `core/string/ustring.cpp` (`property_name_encode`)
+- `core/io/resource_loader.cpp` (UID lookup and save path)
+
+Changes:
+
+- `.tscn` / `.tres` writing follows the current saver: `type` and
+  `script_class` before `format`, `format=3` or `4`, optional `uid`, then
+  `ext_resource` (`type`, `uid`, `path`, `id`), `sub_resource`, `node`,
+  `resource`, `connection` and `editable`. `load_steps` is accepted on input
+  but no longer written (it was dropped from Godot's saver).
+- Header format versions above 4 are rejected. A UTF-8 BOM is skipped.
+- Node groups are sorted, `index` is quoted, connection `flags=1` is omitted,
+  `unbinds` is written only when positive, and `binds= ` keeps the upstream
+  space after `=`.
+- Attribute scanning now accepts whitespace after `=`, tracks nested
+  parentheses/brackets/braces and escaped quotes, and decodes quoted property
+  names and group strings.
+- `TextValue` containers are first-class: arrays, dictionaries, typed arrays
+  and typed dictionaries nest and round-trip. `split_type_pair` matches nested
+  type brackets, so `Dictionary[String, Array[int]]` works.
+- `.res` supports the compressed container exactly as
+  `FileAccessCompressed` writes it: `RSCC`, zstd mode 2, 4096-byte blocks, a
+  32-bit block-size table, body, trailing magic. Uncompressed files keep the
+  `RSRC` prefix and trailing magic. Offsets are now relative to the body and
+  corrected for the four-byte prefix on read.
+- Binary headers write `FORMAT_VERSION 6`, named scene IDs, UIDs and the
+  optional script class; `real_t`-sized fields honour
+  `FORMAT_FLAG_REAL_T_IS_DOUBLE`, while Color and PackedFloat32 keep explicit
+  single precision.
+- Saving sets an empty resource path and allocates a path UID, matching
+  `ResourceSaver`. Text and binary savers omit properties equal to the class
+  default and hide `resource_scene_unique_id`; scene packing caches one fresh
+  instance per class for that comparison.
+- `pack_tree` treats a pathless resource as built-in (a subresource), not as an
+  external resource with `path=""`.
+
+Deviations:
+
+- A fresh save uses numeric external IDs (`id="1"`), which is what
+  non-editor Godot writes. The editor's `N_<scene_unique_id>` form needs the
+  editor's deterministic unique-ID generator; it is not implemented yet.
+- `script_class` is only preserved when loading a file. Bodot cannot yet query
+  a GDScript resource's `global_name`, so a re-save from a live object omits it.
+- Binary `.res` values use 32-bit reals; Bodot does not compile with
+  `REAL_T_IS_DOUBLE`, so it neither writes nor expects the double flag.
+
+Verification added:
+
+- `text_resource::tests::canonical_output_omits_load_steps_and_is_idempotent`
+- `text_resource::tests::typed_containers_and_quoted_names_roundtrip`
+- `text_resource::tests::connections_and_editable_sections_roundtrip`
+- `resource_loader::tests::compressed_binary_roundtrips_multiple_blocks`
+  (checks byte-for-byte re-serialization across two zstd blocks)
+- `resource_loader::tests::compressed_binary_save_and_load`
+- `packed_scene::tests::scene_with_subresources_and_external_refs_is_byte_identical`
+  (save, load, re-save the same path, compare bytes)
+- `packed_scene::tests::scn_round_trips_through_the_binary_format` now also
+  re-saves the `.scn` and compares bytes
+- `packed_scene::tests::compressed_scn_round_trips`

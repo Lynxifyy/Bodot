@@ -6,17 +6,19 @@
 //! `scene_state.rs`), which is exactly how upstream stores them.
 
 use crate::node::{attach_child, init_node_classes, is_node_meta_property, set_scene_owner};
+use crate::scene_state::SceneState;
 use bodot_core::error::{Error, Result};
+use bodot_core::io::resource_binary::BinaryResource;
 use bodot_core::io::resource_loader::{
     init_resource_classes, register_loader, register_saver, ResourceLoader,
 };
-use bodot_core::io::resource_binary::BinaryResource;
-use bodot_core::io::text_resource::{Connection, ExtResource, Header, NodeDef, SubResource, TextDocument};
+use bodot_core::io::text_resource::{
+    Connection, ExtResource, Header, NodeDef, SubResource, TextDocument,
+};
 use bodot_core::io::variant_text::TextValue;
 use bodot_core::object::{
     class_db, method, property, register_class, ClassInfo, Object, ObjectHandle, PropertyUsage,
 };
-use crate::scene_state::SceneState;
 use bodot_core::string::GString;
 use bodot_core::variant::{Variant, VariantType};
 use std::collections::HashMap;
@@ -86,7 +88,12 @@ pub fn init_scene_classes() {
     register_class(
         ClassInfo::new("PackedScene", Some("Resource"))
             .constructor(|| Box::new(PackedSceneState::default()))
-            .method(method("instantiate", &[], VariantType::Object, instantiate_method))
+            .method(method(
+                "instantiate",
+                &[],
+                VariantType::Object,
+                instantiate_method,
+            ))
             .method(method(
                 "can_instantiate",
                 &[],
@@ -114,9 +121,18 @@ pub fn init_scene_classes() {
 
 fn load_tscn(path: &str) -> Result<ObjectHandle> {
     init_scene_classes();
-    let text = bodot_core::io::fs::FileAccess::get_file_as_string(path).ok_or(Error::FileNotFound)?;
+    let text =
+        bodot_core::io::fs::FileAccess::get_file_as_string(path).ok_or(Error::FileNotFound)?;
     let document = TextDocument::parse(&text)?;
-    let handle = class_db().instantiate("PackedScene").ok_or(Error::InvalidData)?;
+    if let Some(uid) = &document.header.uid {
+        let id = bodot_core::io::uid::text_to_id(uid);
+        if id != bodot_core::io::uid::INVALID_ID {
+            bodot_core::io::uid::add_id(id, path);
+        }
+    }
+    let handle = class_db()
+        .instantiate("PackedScene")
+        .ok_or(Error::InvalidData)?;
     {
         let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(state) = object.state_mut::<PackedSceneState>() {
@@ -128,10 +144,12 @@ fn load_tscn(path: &str) -> Result<ObjectHandle> {
     Ok(handle)
 }
 
-fn save_tscn(handle: &ObjectHandle, path: &str) -> Result<()> {
+fn save_tscn(handle: &ObjectHandle, path: &str, _flags: u32) -> Result<()> {
     let document = {
         let object = handle.lock().unwrap_or_else(|e| e.into_inner());
-        let state = object.state::<PackedSceneState>().ok_or(Error::InvalidData)?;
+        let state = object
+            .state::<PackedSceneState>()
+            .ok_or(Error::InvalidData)?;
         match (&state.document, state.root) {
             (Some(doc), _) => doc.clone(),
             (None, Some(root)) => {
@@ -145,7 +163,10 @@ fn save_tscn(handle: &ObjectHandle, path: &str) -> Result<()> {
 }
 
 fn get_bundled(object: &Object) -> Variant {
-    match object.state::<PackedSceneState>().and_then(|s| s.scene_state.as_ref()) {
+    match object
+        .state::<PackedSceneState>()
+        .and_then(|s| s.scene_state.as_ref())
+    {
         Some(scene) => Variant::Dictionary(scene.to_bundle()),
         None => Variant::Nil,
     }
@@ -172,8 +193,12 @@ fn set_bundled(object: &mut Object, value: Variant) {
 
 fn load_scn(path: &str) -> Result<ObjectHandle> {
     init_scene_classes();
-    let bytes = bodot_core::io::fs::FileAccess::get_file_as_bytes(path).ok_or(Error::FileNotFound)?;
+    let bytes =
+        bodot_core::io::fs::FileAccess::get_file_as_bytes(path).ok_or(Error::FileNotFound)?;
     let resource = BinaryResource::parse(&bytes)?;
+    if resource.uid != 0 {
+        bodot_core::io::uid::add_id(resource.uid as bodot_core::io::uid::ResourceId, path);
+    }
     let handle = resource.to_object()?;
     handle
         .lock()
@@ -182,11 +207,13 @@ fn load_scn(path: &str) -> Result<ObjectHandle> {
     Ok(handle)
 }
 
-fn save_scn(handle: &ObjectHandle, path: &str) -> Result<()> {
+fn save_scn(handle: &ObjectHandle, path: &str, flags: u32) -> Result<()> {
     init_scene_classes();
     let document = {
         let object = handle.lock().unwrap_or_else(|e| e.into_inner());
-        let state = object.state::<PackedSceneState>().ok_or(Error::InvalidData)?;
+        let state = object
+            .state::<PackedSceneState>()
+            .ok_or(Error::InvalidData)?;
         match (&state.document, state.root) {
             (Some(doc), _) => doc.clone(),
             (None, Some(root)) => {
@@ -197,17 +224,25 @@ fn save_scn(handle: &ObjectHandle, path: &str) -> Result<()> {
         }
     };
     let scene = SceneState::from_document(&document)?;
-    let packed = class_db().instantiate("PackedScene").ok_or(Error::InvalidData)?;
+    let packed = class_db()
+        .instantiate("PackedScene")
+        .ok_or(Error::InvalidData)?;
     {
         let mut object = packed.lock().unwrap_or_else(|e| e.into_inner());
         object.set("_bundled", Variant::Dictionary(scene.to_bundle()));
+        object.set_path(path);
     }
     let binary = BinaryResource::from_object(&packed)?;
-    let bytes = binary.serialize()?;
+    let bytes = binary.serialize_with_flags(
+        flags & bodot_core::io::resource_loader::ResourceSaver::FLAG_COMPRESS != 0,
+    )?;
     bodot_core::io::fs::FileAccess::write_file(path, &bytes)
 }
 
-fn can_instantiate_method(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+fn can_instantiate_method(
+    object: &mut Object,
+    _args: &[Variant],
+) -> std::result::Result<Variant, String> {
     let state = object
         .state::<PackedSceneState>()
         .ok_or_else(|| "not a PackedScene".to_string())?;
@@ -216,7 +251,10 @@ fn can_instantiate_method(object: &mut Object, _args: &[Variant]) -> std::result
     ))
 }
 
-fn instantiate_method(object: &mut Object, _args: &[Variant]) -> std::result::Result<Variant, String> {
+fn instantiate_method(
+    object: &mut Object,
+    _args: &[Variant],
+) -> std::result::Result<Variant, String> {
     let document = object
         .state::<PackedSceneState>()
         .and_then(|state| state.document.clone())
@@ -326,7 +364,10 @@ fn instantiate_node(
         }
         for group in &def.groups {
             object
-                .call("add_to_group", &[Variant::String(GString::from_utf8(group))])
+                .call(
+                    "add_to_group",
+                    &[Variant::String(GString::from_utf8(group))],
+                )
                 .map_err(|_| Error::InvalidData)?;
         }
     }
@@ -356,24 +397,14 @@ fn resolve_value(
     subs: &HashMap<String, ObjectHandle>,
     ext: &HashMap<String, ObjectHandle>,
 ) -> Result<Variant> {
-    Ok(match value {
-        TextValue::Variant(v) => v.clone(),
-        TextValue::SubResource(id) => {
-            let handle = subs.get(id).ok_or(Error::InvalidData)?;
-            Variant::Object(id_of(handle))
-        }
-        TextValue::ExtResource(id) => {
-            let handle = ext.get(id).ok_or(Error::InvalidData)?;
-            Variant::Object(id_of(handle))
-        }
-        TextValue::Resource(path) => Variant::Object(id_of(&ResourceLoader::load(path)?)),
-    })
+    bodot_core::io::resource_loader::resolve_text_value(value, subs, ext)
 }
 
 /// Packs a live node tree into a text document (editor save path).
 pub fn pack_tree(root: &ObjectHandle) -> Result<TextDocument> {
     init_scene_classes();
     let root_id = id_of(root);
+    let mut defaults = Defaults::default();
     let mut ext: Vec<ExtResource> = Vec::new();
     let mut subs: Vec<SubResource> = Vec::new();
     let mut ref_ids: HashMap<u64, String> = HashMap::new();
@@ -386,34 +417,42 @@ pub fn pack_tree(root: &ObjectHandle) -> Result<TextDocument> {
         let (name, children, groups, props, class) = {
             let object = handle.lock().unwrap_or_else(|e| e.into_inner());
             let node = object.node().ok_or(Error::InvalidData)?;
-            let props: Vec<(String, Variant)> = object
+            let mut props: Vec<(String, Variant)> = object
                 .get_property_list()
                 .into_iter()
                 .filter(|p| {
-                    p.usage.has(PropertyUsage::STORAGE) && !is_node_meta_property(&p.name.to_string())
+                    p.usage.has(PropertyUsage::STORAGE)
+                        && !is_node_meta_property(&p.name.to_string())
                 })
                 .map(|p| (p.name.to_string(), object.get(p.name.as_str())))
                 .collect();
+            let class = object.get_class().to_string();
+            drop_default_properties(&mut defaults, &class, &mut props);
             (
                 node.name.clone(),
                 node.children.clone(),
                 node.groups.clone(),
                 props,
-                object.get_class().to_string(),
+                class,
             )
         };
         let mut def = NodeDef {
             name: name.clone(),
             type_name: Some(class),
             parent: parent_path.clone(),
+            owner: None,
             instance: None,
+            instance_placeholder: None,
             groups: groups.iter().map(|g| g.to_string()).collect(),
             index: None,
             properties: Vec::new(),
+            extra: Vec::new(),
         };
         for (prop, value) in props {
-            def.properties
-                .push((prop, value_to_text(&value, &mut ref_ids, &mut ext, &mut subs)?));
+            def.properties.push((
+                prop,
+                value_to_text(&value, &mut ref_ids, &mut ext, &mut subs, &mut defaults)?,
+            ));
         }
         nodes.push(def);
         let child_path = match &parent_path {
@@ -428,13 +467,37 @@ pub fn pack_tree(root: &ObjectHandle) -> Result<TextDocument> {
         }
     }
 
+    let format = if nodes
+        .iter()
+        .flat_map(|node| node.properties.iter().map(|(_, value)| value))
+        .chain(
+            subs.iter()
+                .flat_map(|sub| sub.properties.iter().map(|(_, value)| value)),
+        )
+        .any(needs_format_4)
+    {
+        4
+    } else {
+        3
+    };
+    let root_path = root
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_path()
+        .to_string();
+    let uid = if root_path.is_empty() {
+        None
+    } else {
+        bodot_core::io::uid::get_path_id(&root_path).map(bodot_core::io::uid::id_to_text)
+    };
     Ok(TextDocument {
         header: Header {
             tag: "gd_scene".to_string(),
-            load_steps: (ext.len() + subs.len() + 1) as i64,
-            format: 3,
-            uid: None,
+            load_steps: 0,
+            format,
+            uid,
             resource_type: None,
+            script_class: None,
             extra: Vec::new(),
         },
         ext_resources: ext,
@@ -446,11 +509,86 @@ pub fn pack_tree(root: &ObjectHandle) -> Result<TextDocument> {
     })
 }
 
+fn needs_format_4(value: &TextValue) -> bool {
+    match value {
+        TextValue::Variant(Variant::PackedVector4Array(_)) => true,
+        TextValue::Variant(Variant::PackedByteArray(bytes)) => bytes.0.len() > 64,
+        TextValue::Variant(Variant::Array(values)) => {
+            values.to_vec().iter().any(needs_format_4_variant)
+        }
+        TextValue::Variant(Variant::Dictionary(values)) => values
+            .entries()
+            .iter()
+            .any(|(key, value)| needs_format_4_variant(key) || needs_format_4_variant(value)),
+        TextValue::Array(values) | TextValue::TypedArray { values, .. } => {
+            values.iter().any(needs_format_4)
+        }
+        TextValue::Dictionary(entries) | TextValue::TypedDictionary { entries, .. } => entries
+            .iter()
+            .any(|(key, value)| needs_format_4(key) || needs_format_4(value)),
+        _ => false,
+    }
+}
+
+fn needs_format_4_variant(value: &Variant) -> bool {
+    match value {
+        Variant::PackedVector4Array(_) => true,
+        Variant::PackedByteArray(bytes) => bytes.0.len() > 64,
+        Variant::Array(values) => values.to_vec().iter().any(needs_format_4_variant),
+        Variant::Dictionary(values) => values
+            .entries()
+            .iter()
+            .any(|(key, value)| needs_format_4_variant(key) || needs_format_4_variant(value)),
+        _ => false,
+    }
+}
+
+/// Class default values, instanced once per class while packing a scene.
+#[derive(Default)]
+struct Defaults {
+    classes: HashMap<String, Option<HashMap<String, Variant>>>,
+}
+
+impl Defaults {
+    fn of(&mut self, class: &str) -> Option<&HashMap<String, Variant>> {
+        if !self.classes.contains_key(class) {
+            let values = bodot_core::object::class_db()
+                .instantiate(class)
+                .map(|handle| {
+                    let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+                    object
+                        .get_property_list()
+                        .into_iter()
+                        .map(|info| (info.name.to_string(), object.get(info.name.as_str())))
+                        .collect()
+                });
+            self.classes.insert(class.to_string(), values);
+        }
+        self.classes.get(class).and_then(Option::as_ref)
+    }
+}
+
+/// Removes properties that still hold their class default, matching
+/// `PackedScene`'s save path (Godot never writes untouched defaults).
+fn drop_default_properties(
+    defaults: &mut Defaults,
+    class: &str,
+    properties: &mut Vec<(String, Variant)>,
+) {
+    let Some(values) = defaults.of(class) else {
+        return;
+    };
+    properties.retain(|(name, value)| {
+        name != "resource_scene_unique_id" && values.get(name) != Some(value)
+    });
+}
+
 fn value_to_text(
     value: &Variant,
     ref_ids: &mut HashMap<u64, String>,
     ext: &mut Vec<ExtResource>,
     subs: &mut Vec<SubResource>,
+    defaults: &mut Defaults,
 ) -> Result<TextValue> {
     Ok(match value {
         Variant::Object(id) if *id != 0 => {
@@ -477,26 +615,31 @@ fn value_to_text(
             if !is_resource {
                 return Ok(TextValue::Variant(Variant::Nil));
             }
-            if built_in {
+            if built_in || path.is_empty() {
                 let ref_id = if unique_id.is_empty() {
-                    format!("1_{}", subs.len())
+                    let mut index = subs.len() + 1;
+                    loop {
+                        let candidate = format!("{class}_{index}");
+                        if !subs.iter().any(|sub| sub.id == candidate) {
+                            break candidate;
+                        }
+                        index += 1;
+                    }
                 } else {
                     unique_id
                 };
                 ref_ids.insert(*id, ref_id.clone());
-                let properties = {
+                let mut properties = {
                     let object = handle.lock().unwrap_or_else(|e| e.into_inner());
                     let mut props = Vec::new();
                     for info in object.get_property_list() {
                         if info.usage.has(PropertyUsage::STORAGE) {
-                            props.push((
-                                info.name.to_string(),
-                                object.get(info.name.as_str()),
-                            ));
+                            props.push((info.name.to_string(), object.get(info.name.as_str())));
                         }
                     }
                     props
                 };
+                drop_default_properties(defaults, &class, &mut properties);
                 let mut sub = SubResource {
                     type_name: class,
                     id: ref_id.clone(),
@@ -504,29 +647,44 @@ fn value_to_text(
                 };
                 for (name, value) in properties {
                     sub.properties
-                        .push((name, value_to_text(&value, ref_ids, ext, subs)?));
+                        .push((name, value_to_text(&value, ref_ids, ext, subs, defaults)?));
                 }
                 subs.push(sub);
                 TextValue::SubResource(ref_id)
             } else {
-                let ref_id = format!("2_{}", ext.len());
+                let ref_id = format!("{}", ext.len() + 1);
+                let uid =
+                    bodot_core::io::uid::get_path_id(&path).map(bodot_core::io::uid::id_to_text);
                 ref_ids.insert(*id, ref_id.clone());
                 ext.push(ExtResource {
                     type_name: class,
                     path,
-                    uid: None,
+                    uid,
                     id: ref_id.clone(),
                 });
                 TextValue::ExtResource(ref_id)
             }
         }
         Variant::Array(a) => {
-            for v in a.to_vec() {
-                if matches!(v, Variant::Object(id) if id != 0) {
-                    return Err(Error::Unavailable);
-                }
-            }
-            TextValue::Variant(value.clone())
+            let values = a
+                .to_vec()
+                .iter()
+                .map(|value| value_to_text(value, ref_ids, ext, subs, defaults))
+                .collect::<Result<Vec<_>>>()?;
+            TextValue::Array(values)
+        }
+        Variant::Dictionary(dict) => {
+            let entries = dict
+                .entries()
+                .iter()
+                .map(|(key, value)| {
+                    Ok((
+                        value_to_text(key, ref_ids, ext, subs, defaults)?,
+                        value_to_text(value, ref_ids, ext, subs, defaults)?,
+                    ))
+                })
+                .collect::<Result<Vec<_>>>()?;
+            TextValue::Dictionary(entries)
         }
         other => TextValue::Variant(other.clone()),
     })
@@ -576,6 +734,84 @@ mod tests {
     }
 
     #[test]
+    fn scene_with_subresources_and_external_refs_is_byte_identical() {
+        init_scene_classes();
+        let _guard = crate::test_serial();
+        let dir = temp_dir("byte-identical");
+        bodot_core::io::fs::set_project_dir(&dir);
+
+        let make_shape = |class: &str| bodot_core::object::class_db().instantiate(class).unwrap();
+        let built_in = make_shape("CircleShape2D");
+        built_in.lock().unwrap().set("radius", Variant::Float(12.0));
+        let external = make_shape("RectangleShape2D");
+        {
+            let mut object = external.lock().unwrap();
+            object.set(
+                "size",
+                Variant::Vector2(bodot_core::math::Vector2::new(4.0, 6.0)),
+            );
+            object.set_path("res://rect.tres");
+        }
+        bodot_core::io::resource_loader::ResourceSaver::save(&external, "res://rect.tres").unwrap();
+
+        let root = make_node("Node2D", "Root").unwrap();
+        let collision = make_node("CollisionShape2D", "Collision").unwrap();
+        collision.lock().unwrap().set(
+            "shape",
+            Variant::Object(built_in.lock().unwrap().get_instance_id().get_id()),
+        );
+        let other = make_node("CollisionShape2D", "Other").unwrap();
+        other.lock().unwrap().set(
+            "shape",
+            Variant::Object(external.lock().unwrap().get_instance_id().get_id()),
+        );
+        attach_child(&mut root.lock().unwrap(), &collision).unwrap();
+        attach_child(&mut root.lock().unwrap(), &other).unwrap();
+
+        save_scene(&root, "res://level.tscn").unwrap();
+        let first = bodot_core::io::fs::FileAccess::get_file_as_string("res://level.tscn").unwrap();
+        assert!(first.contains("[sub_resource type=\"CircleShape2D\""));
+        assert!(first.contains("[ext_resource type=\"RectangleShape2D\""));
+
+        ResourceLoader::clear_cache();
+        let loaded = load_scene("res://level.tscn").unwrap();
+        save_scene(&loaded, "res://level.tscn").unwrap();
+        let second =
+            bodot_core::io::fs::FileAccess::get_file_as_string("res://level.tscn").unwrap();
+        assert_eq!(first, second);
+    }
+
+    #[test]
+    fn compressed_scn_round_trips() {
+        init_scene_classes();
+        let dir = temp_dir("scn-compressed");
+        let tscn = dir.join("scene.tscn");
+        std::fs::write(
+            &tscn,
+            r#"[gd_scene format=3]
+
+[node name="Root" type="Node2D"]
+
+[node name="Child" type="Node2D" parent="."]
+position = Vector2(8, 9)
+"#,
+        )
+        .unwrap();
+        let packed = ResourceLoader::load(tscn.to_str().unwrap()).expect("loads tscn");
+        let scn = dir.join("scene.scn");
+        let flags = bodot_core::io::resource_loader::ResourceSaver::FLAG_COMPRESS;
+        save_scn(&packed, scn.to_str().unwrap(), flags).expect("saves compressed scn");
+        let bytes = std::fs::read(&scn).unwrap();
+        assert_eq!(&bytes[..4], b"RSCC");
+        let reloaded = load_scn(scn.to_str().unwrap()).expect("loads compressed scn");
+        let object = reloaded.lock().unwrap();
+        let state = object
+            .state::<PackedSceneState>()
+            .expect("PackedScene state");
+        assert_eq!(state.document.as_ref().unwrap().nodes.len(), 2);
+    }
+
+    #[test]
     fn scn_round_trips_through_the_binary_format() {
         init_scene_classes();
         let dir = temp_dir("scn");
@@ -595,7 +831,7 @@ position = Vector2(3, 4)
 
         let packed = ResourceLoader::load(tscn.to_str().unwrap()).expect("loads tscn");
         let scn = dir.join("scene.scn");
-        save_scn(&packed, scn.to_str().unwrap()).expect("saves scn");
+        save_scn(&packed, scn.to_str().unwrap(), 0).expect("saves scn");
 
         let bytes = std::fs::read(&scn).unwrap();
         assert_eq!(&bytes[..4], b"RSRC", "binary resource magic");
@@ -603,10 +839,14 @@ position = Vector2(3, 4)
         let reloaded = load_scn(scn.to_str().unwrap()).expect("loads scn");
         {
             let object = reloaded.lock().unwrap();
-            let state = object.state::<PackedSceneState>().expect("PackedScene state");
+            let state = object
+                .state::<PackedSceneState>()
+                .expect("PackedScene state");
             assert!(state.scene_state.is_some(), "bundle decoded");
             assert_eq!(state.document.as_ref().unwrap().nodes.len(), 2);
         }
+        save_scn(&reloaded, scn.to_str().unwrap(), 0).expect("resaves scn");
+        assert_eq!(std::fs::read(&scn).unwrap(), bytes);
         let root = instantiate_method(&mut reloaded.lock().unwrap(), &[]).expect("instantiates");
         let Variant::Object(root_id) = root else {
             panic!("instantiate returned {root:?}");
@@ -770,7 +1010,9 @@ rotation = 0.5
         };
         assert_eq!(
             path,
-            Variant::NodePath(bodot_core::node_path::NodePath::new("/Root/Child/Grandchild"))
+            Variant::NodePath(bodot_core::node_path::NodePath::new(
+                "/Root/Child/Grandchild"
+            ))
         );
         let resolved = {
             let mut g = grandchild.lock().unwrap();
@@ -796,8 +1038,13 @@ rotation = 0.5
         assert_eq!(absolute, Variant::Object(id_of(&grandchild)));
         let missing = {
             let mut c = child.lock().unwrap();
-            c.call("has_node", &[Variant::NodePath(bodot_core::node_path::NodePath::new("Nope"))])
-                .unwrap()
+            c.call(
+                "has_node",
+                &[Variant::NodePath(bodot_core::node_path::NodePath::new(
+                    "Nope",
+                ))],
+            )
+            .unwrap()
         };
         assert_eq!(missing, Variant::Bool(false));
     }
@@ -818,7 +1065,12 @@ rotation = 0.5
                 "position",
                 Variant::Vector2(bodot_core::math::Vector2::new(4.0, 5.0)),
             );
-            player_obj.call("add_to_group", &[Variant::String(GString::from_utf8("team"))]).unwrap();
+            player_obj
+                .call(
+                    "add_to_group",
+                    &[Variant::String(GString::from_utf8("team"))],
+                )
+                .unwrap();
         }
         {
             let mut root_obj = root.lock().unwrap();
@@ -848,7 +1100,12 @@ rotation = 0.5
             player_obj.get("position"),
             Variant::Vector2(bodot_core::math::Vector2::new(4.0, 5.0))
         );
-        assert!(player_obj.node().unwrap().groups.iter().any(|g| g.as_str() == "team"));
+        assert!(player_obj
+            .node()
+            .unwrap()
+            .groups
+            .iter()
+            .any(|g| g.as_str() == "team"));
         assert_eq!(player_obj.node().unwrap().children.len(), 1);
     }
 
@@ -884,7 +1141,9 @@ rotation = 0.5
             let can = obj.call("can_instantiate", &[]).unwrap();
             assert_eq!(can, Variant::Bool(true));
             let inst = obj.call("instantiate", &[]).unwrap();
-            let Variant::Object(id) = inst else { panic!("expected node") };
+            let Variant::Object(id) = inst else {
+                panic!("expected node")
+            };
             let node = handle_of(id).unwrap();
             assert_eq!(node.lock().unwrap().node().unwrap().name, "Root");
         }
@@ -924,4 +1183,3 @@ rotation = 0.5
         assert!(!ResourceLoader::exists("res://missing.scn"));
     }
 }
-

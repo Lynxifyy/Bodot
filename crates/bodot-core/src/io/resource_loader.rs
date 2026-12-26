@@ -6,8 +6,8 @@
 //! `ERR_UNAVAILABLE` for them instead of pretending to load a scene.
 
 use crate::error::{Error, Result};
-use crate::io::resource_binary::{BinaryResource, ExternalResource};
 use crate::io::fs::FileAccess;
+use crate::io::resource_binary::{BinaryResource, ExternalResource};
 use crate::io::text_resource::{ExtResource, Header, SubResource, TextDocument};
 use crate::io::variant_text::TextValue;
 use crate::object::{class_db, ClassInfo, Object, ObjectHandle, PropertyDef};
@@ -108,7 +108,7 @@ fn cache() -> &'static RwLock<HashMap<String, ObjectHandle>> {
 /// handles caching and path assignment.
 pub type LoadHandler = fn(&str) -> Result<ObjectHandle>;
 /// A format saver registered by a higher layer.
-pub type SaveHandler = fn(&ObjectHandle, &str) -> Result<()>;
+pub type SaveHandler = fn(&ObjectHandle, &str, u32) -> Result<()>;
 
 fn loaders() -> &'static RwLock<HashMap<String, LoadHandler>> {
     static LOADERS: OnceLock<RwLock<HashMap<String, LoadHandler>>> = OnceLock::new();
@@ -204,19 +204,32 @@ impl ResourceLoader {
     }
 
     pub fn clear_cache() {
-        cache()
-            .write()
-            .unwrap_or_else(|e| e.into_inner())
-            .clear();
+        cache().write().unwrap_or_else(|e| e.into_inner()).clear();
     }
 }
 
 pub struct ResourceSaver;
 
 impl ResourceSaver {
+    /// `ResourceSaver::FLAG_COMPRESS`.
+    pub const FLAG_COMPRESS: u32 = 32;
+
     /// Saves a resource; the extension selects the format.
     pub fn save(object: &ObjectHandle, path: &str) -> Result<()> {
+        Self::save_with_flags(object, path, 0)
+    }
+
+    pub fn save_with_flags(object: &ObjectHandle, path: &str, flags: u32) -> Result<()> {
         init_resource_classes();
+        {
+            let mut obj = object.lock().unwrap_or_else(|e| e.into_inner());
+            if obj.get_path().is_empty() {
+                obj.set_path(path);
+            }
+        }
+        if crate::io::uid::get_path_id(path).is_none() {
+            crate::io::uid::create_id_for_path(path);
+        }
         {
             let mut object = object.lock().unwrap_or_else(|e| e.into_inner());
             if object.is_resource() && object.get_path() != path {
@@ -230,7 +243,7 @@ impl ResourceSaver {
             .get(&ext)
             .copied();
         if let Some(handler) = registered {
-            return handler(object, path);
+            return handler(object, path, flags);
         }
         match ext.as_str() {
             "tres" => {
@@ -239,7 +252,7 @@ impl ResourceSaver {
             }
             "res" => {
                 let doc = BinaryResource::from_object(object)?;
-                let bytes = doc.serialize()?;
+                let bytes = doc.serialize_with_flags(flags & Self::FLAG_COMPRESS != 0)?;
                 FileAccess::write_file(path, &bytes)
             }
             _ => Err(Error::FileUnrecognized),
@@ -256,6 +269,9 @@ fn extension(path: &str) -> String {
 fn load_binary(path: &str) -> Result<ObjectHandle> {
     let bytes = FileAccess::get_file_as_bytes(path).ok_or(Error::FileNotFound)?;
     let doc = BinaryResource::parse(&bytes)?;
+    if doc.uid != 0 {
+        crate::io::uid::add_id(doc.uid as crate::io::uid::ResourceId, path);
+    }
     doc.to_object()
 }
 
@@ -270,11 +286,7 @@ fn text_document_to_object(doc: &TextDocument, path: Option<&str>) -> Result<Obj
     if doc.header.tag != "gd_resource" {
         return Err(Error::Unavailable);
     }
-    let type_name = doc
-        .header
-        .resource_type
-        .clone()
-        .ok_or(Error::InvalidData)?;
+    let type_name = doc.header.resource_type.clone().ok_or(Error::InvalidData)?;
     if !class_db().can_instantiate(&type_name) {
         return Err(Error::InvalidData);
     }
@@ -296,7 +308,17 @@ fn text_document_to_object(doc: &TextDocument, path: Option<&str>) -> Result<Obj
 
     let mut ext: HashMap<String, ObjectHandle> = HashMap::new();
     for resource in &doc.ext_resources {
-        let loaded = ResourceLoader::load(&resource.path)?;
+        let mut ext_path = resource.path.clone();
+        if let Some(uid) = &resource.uid {
+            let id = crate::io::uid::text_to_id(uid);
+            if id != crate::io::uid::INVALID_ID {
+                if let Some(known) = crate::io::uid::get_id_path(id) {
+                    ext_path = known;
+                }
+                crate::io::uid::add_id(id, &ext_path);
+            }
+        }
+        let loaded = ResourceLoader::load(&ext_path)?;
         ext.insert(resource.id.clone(), loaded);
     }
 
@@ -321,7 +343,12 @@ fn text_document_to_object(doc: &TextDocument, path: Option<&str>) -> Result<Obj
             object.set_path(path);
         }
         if let Some(uid) = &doc.header.uid {
-            let _ = uid;
+            if let Some(path) = path {
+                let id = crate::io::uid::text_to_id(uid);
+                if id != crate::io::uid::INVALID_ID {
+                    crate::io::uid::add_id(id, path);
+                }
+            }
         }
     }
     Ok(handle)
@@ -334,58 +361,88 @@ fn resolve_text_properties(
 ) -> Result<Vec<(String, Variant)>> {
     props
         .iter()
-        .map(|(name, value)| {
-            let resolved = match value {
-                TextValue::Variant(v) => v.clone(),
-                TextValue::SubResource(id) => {
-                    let handle = subs.get(id).ok_or(Error::InvalidData)?;
-                    Variant::Object(
-                        handle
-                            .lock()
-                            .unwrap_or_else(|e| e.into_inner())
-                            .get_instance_id()
-                            .get_id(),
-                    )
-                }
-                TextValue::ExtResource(id) => {
-                    let handle = ext.get(id).ok_or(Error::InvalidData)?;
-                    Variant::Object(
-                        handle
-                            .lock()
-                            .unwrap_or_else(|e| e.into_inner())
-                            .get_instance_id()
-                            .get_id(),
-                    )
-                }
-                TextValue::Resource(path) => {
-                    let handle = ResourceLoader::load(path)?;
-                    let id = handle
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .get_instance_id()
-                        .get_id();
-                    Variant::Object(id)
-                }
-            };
-            Ok((name.clone(), resolved))
-        })
+        .map(|(name, value)| Ok((name.clone(), resolve_text_value(value, subs, ext)?)))
         .collect()
+}
+
+/// Resolves a parsed text value, including resource references nested inside
+/// arrays and dictionaries.
+pub fn resolve_text_value(
+    value: &TextValue,
+    subs: &HashMap<String, ObjectHandle>,
+    ext: &HashMap<String, ObjectHandle>,
+) -> Result<Variant> {
+    Ok(match value {
+        TextValue::Variant(v) => v.clone(),
+        TextValue::SubResource(id) => {
+            let handle = subs.get(id).ok_or(Error::InvalidData)?;
+            Variant::Object(instance_id(handle))
+        }
+        TextValue::ExtResource(id) => {
+            let handle = ext.get(id).ok_or(Error::InvalidData)?;
+            Variant::Object(instance_id(handle))
+        }
+        TextValue::Resource(path) => Variant::Object(instance_id(&ResourceLoader::load(path)?)),
+        TextValue::Array(values) | TextValue::TypedArray { values, .. } => {
+            let values = values
+                .iter()
+                .map(|value| resolve_text_value(value, subs, ext))
+                .collect::<Result<Vec<_>>>()?;
+            Variant::Array(crate::variant::Array::from_vec(values))
+        }
+        TextValue::Dictionary(entries) | TextValue::TypedDictionary { entries, .. } => {
+            let dict = crate::variant::Dictionary::new();
+            for (key, value) in entries {
+                dict.insert(
+                    resolve_text_value(key, subs, ext)?,
+                    resolve_text_value(value, subs, ext)?,
+                );
+            }
+            Variant::Dictionary(dict)
+        }
+    })
+}
+
+fn instance_id(handle: &ObjectHandle) -> u64 {
+    handle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_instance_id()
+        .get_id()
 }
 
 /// Builds a `.tres` document from a live object graph.
 fn storage_properties(object: &crate::object::Object) -> Vec<(String, Variant)> {
     let mut seen = std::collections::HashSet::new();
     let mut out = Vec::new();
+    let defaults = class_db()
+        .instantiate(&object.get_class().to_string())
+        .map(|handle| {
+            let default_object = handle.lock().unwrap_or_else(|e| e.into_inner());
+            default_object
+                .get_property_list()
+                .into_iter()
+                .map(|info| {
+                    (
+                        info.name.to_string(),
+                        default_object.get(info.name.as_str()),
+                    )
+                })
+                .collect::<HashMap<_, _>>()
+        });
     for property in object.get_property_list() {
         if !property.usage.has(crate::object::PropertyUsage::STORAGE) {
             continue;
         }
         let name = property.name.to_string();
-        if !seen.insert(name.clone()) {
+        if name == "resource_scene_unique_id" || !seen.insert(name.clone()) {
             continue;
         }
         let value = object.get(name.as_str());
         if matches!(value, Variant::Nil) {
+            continue;
+        }
+        if defaults.as_ref().and_then(|values| values.get(&name)) == Some(&value) {
             continue;
         }
         out.push((name, value));
@@ -404,6 +461,7 @@ fn object_to_text_document(object: &ObjectHandle, path: &str) -> Result<TextDocu
     };
     let mut internals: Vec<ObjectHandle> = vec![object.clone()];
     let mut externals: Vec<ExternalResource> = Vec::new();
+    let mut external_handles: Vec<u64> = Vec::new();
     let mut ids: HashMap<u64, String> = HashMap::new();
     ids.insert(main_id, "main".to_string());
 
@@ -458,66 +516,127 @@ fn object_to_text_document(object: &ObjectHandle, path: &str) -> Result<TextDocu
                     path: child_path,
                     uid: 0,
                 });
+                external_handles.push(child_id);
             }
         }
     }
 
+    let uid = crate::io::uid::get_path_id(path)
+        .or_else(|| Some(crate::io::uid::create_id_for_path(path)))
+        .map(crate::io::uid::id_to_text);
     let mut doc = TextDocument {
         header: Header {
             tag: "gd_resource".to_string(),
-            load_steps: (internals.len() + externals.len()) as i64,
+            load_steps: 0,
             format: 3,
-            uid: None,
+            uid,
             resource_type: Some(main_class),
+            script_class: None,
             extra: Vec::new(),
         },
         ..Default::default()
     };
     for (i, ext) in externals.iter().enumerate() {
+        let id = format!("{}", i + 1);
+        if let Some(handle_id) = external_handles.get(i) {
+            ids.insert(*handle_id, id.clone());
+        }
         doc.ext_resources.push(ExtResource {
             type_name: ext.type_name.clone(),
             path: ext.path.clone(),
-            uid: None,
-            id: format!("2_{i}"),
+            uid: crate::io::uid::get_path_id(&ext.path).map(crate::io::uid::id_to_text),
+            id,
         });
     }
-    for handle in internals.iter().skip(1) {
-        let (unique_id, class, props) = {
+    let mut internal_ids: Vec<String> = Vec::with_capacity(internals.len().saturating_sub(1));
+    for (index, handle) in internals.iter().skip(1).enumerate() {
+        let (unique_id, class) = {
             let obj = handle.lock().unwrap_or_else(|e| e.into_inner());
-            let props = storage_properties(&obj);
             (
                 obj.resource().scene_unique_id.clone(),
                 obj.get_class().to_string(),
-                props,
             )
         };
         let id = if unique_id.is_empty() {
-            format!("1_{}", doc.sub_resources.len() + 1)
+            let mut suffix = index + 1;
+            loop {
+                let candidate = format!("{class}_{suffix}");
+                if !internal_ids.iter().any(|id| id == &candidate) {
+                    break candidate;
+                }
+                suffix += 1;
+            }
         } else {
             unique_id
         };
+        internal_ids.push(id);
+    }
+    let sub_ids: std::collections::HashSet<String> = internal_ids.iter().cloned().collect();
+    for (handle, id) in internals.iter().skip(1).zip(internal_ids.iter()) {
+        ids.insert(instance_id(handle), id.clone());
+        let (class, props) = {
+            let obj = handle.lock().unwrap_or_else(|e| e.into_inner());
+            (obj.get_class().to_string(), storage_properties(&obj))
+        };
         let mut sub = SubResource {
             type_name: class,
-            id,
+            id: id.clone(),
             properties: Vec::new(),
         };
         for (name, value) in props {
-            if name == "script" {
-                continue;
-            }
-            sub.properties.push((name, variant_to_text(&value, &ids)?));
+            sub.properties
+                .push((name, variant_to_text(&value, &ids, &sub_ids)?));
         }
         doc.sub_resources.push(sub);
     }
     for (name, value) in main_props {
-        if name == "script" {
-            continue;
-        }
         doc.resource_properties
-            .push((name, variant_to_text(&value, &ids)?));
+            .push((name, variant_to_text(&value, &ids, &sub_ids)?));
     }
-    let _ = path;
+    if doc
+        .sub_resources
+        .iter()
+        .flat_map(|sub| sub.properties.iter().map(|(_, value)| value))
+        .chain(doc.resource_properties.iter().map(|(_, value)| value))
+        .any(needs_format_4)
+    {
+        doc.header.format = 4;
+    }
     Ok(doc)
+}
+
+fn needs_format_4(value: &TextValue) -> bool {
+    match value {
+        TextValue::Variant(Variant::PackedVector4Array(_)) => true,
+        TextValue::Variant(Variant::PackedByteArray(bytes)) => bytes.0.len() > 64,
+        TextValue::Variant(Variant::Array(values)) => {
+            values.to_vec().iter().any(needs_format_4_variant)
+        }
+        TextValue::Variant(Variant::Dictionary(values)) => values
+            .entries()
+            .iter()
+            .any(|(key, value)| needs_format_4_variant(key) || needs_format_4_variant(value)),
+        TextValue::Array(values) | TextValue::TypedArray { values, .. } => {
+            values.iter().any(needs_format_4)
+        }
+        TextValue::Dictionary(entries) | TextValue::TypedDictionary { entries, .. } => entries
+            .iter()
+            .any(|(key, value)| needs_format_4(key) || needs_format_4(value)),
+        _ => false,
+    }
+}
+
+fn needs_format_4_variant(value: &Variant) -> bool {
+    match value {
+        Variant::PackedVector4Array(_) => true,
+        Variant::PackedByteArray(bytes) => bytes.0.len() > 64,
+        Variant::Array(values) => values.to_vec().iter().any(needs_format_4_variant),
+        Variant::Dictionary(values) => values
+            .entries()
+            .iter()
+            .any(|(key, value)| needs_format_4_variant(key) || needs_format_4_variant(value)),
+        _ => false,
+    }
 }
 
 fn collect_refs(value: &Variant, out: &mut Vec<u64>) {
@@ -538,7 +657,11 @@ fn collect_refs(value: &Variant, out: &mut Vec<u64>) {
     }
 }
 
-fn variant_to_text(value: &Variant, ids: &HashMap<u64, String>) -> Result<TextValue> {
+fn variant_to_text(
+    value: &Variant,
+    ids: &HashMap<u64, String>,
+    sub_ids: &std::collections::HashSet<String>,
+) -> Result<TextValue> {
     Ok(match value {
         Variant::Object(id) => {
             if *id == 0 {
@@ -546,36 +669,32 @@ fn variant_to_text(value: &Variant, ids: &HashMap<u64, String>) -> Result<TextVa
             } else {
                 match ids.get(id) {
                     Some(id) if id == "main" => TextValue::Variant(Variant::Nil),
-                    Some(id) if id.starts_with("1_") => TextValue::SubResource(id.clone()),
+                    Some(id) if sub_ids.contains(id) => TextValue::SubResource(id.clone()),
                     Some(id) => TextValue::ExtResource(id.clone()),
                     None => TextValue::Variant(Variant::Nil),
                 }
             }
         }
-        Variant::Array(a) => {
-            // The text parser cannot represent object references inside
-            // arrays, so refuse rather than silently dropping them.
-            for v in a.to_vec() {
-                if matches!(v, Variant::Object(id) if id != 0) {
-                    return Err(Error::Unavailable);
-                }
-            }
-            TextValue::Variant(value.clone())
-        }
-        Variant::Dictionary(d) => {
-            for (k, v) in d.entries() {
-                if matches!(k, Variant::Object(id) if id != 0)
-                    || matches!(v, Variant::Object(id) if id != 0)
-                {
-                    return Err(Error::Unavailable);
-                }
-            }
-            TextValue::Variant(value.clone())
-        }
+        Variant::Array(a) => TextValue::Array(
+            a.to_vec()
+                .iter()
+                .map(|value| variant_to_text(value, ids, sub_ids))
+                .collect::<Result<Vec<_>>>()?,
+        ),
+        Variant::Dictionary(d) => TextValue::Dictionary(
+            d.entries()
+                .iter()
+                .map(|(key, value)| {
+                    Ok((
+                        variant_to_text(key, ids, sub_ids)?,
+                        variant_to_text(value, ids, sub_ids)?,
+                    ))
+                })
+                .collect::<Result<Vec<_>>>()?,
+        ),
         other => TextValue::Variant(other.clone()),
     })
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -598,7 +717,9 @@ mod tests {
     }
     fn get_label(o: &Object) -> Variant {
         Variant::String(GString::from_utf8(
-            &o.state::<TestResState>().map(|s| s.label.clone()).unwrap_or_default(),
+            &o.state::<TestResState>()
+                .map(|s| s.label.clone())
+                .unwrap_or_default(),
         ))
     }
     fn set_label(o: &mut Object, v: Variant) {
@@ -620,18 +741,8 @@ mod tests {
             register_class(
                 ClassInfo::new("TestResource", Some("Resource"))
                     .constructor(|| Box::new(TestResState::default()))
-                    .property(property(
-                        "amount",
-                        VariantType::Int,
-                        get_amount,
-                        set_amount,
-                    ))
-                    .property(property(
-                        "label",
-                        VariantType::String,
-                        get_label,
-                        set_label,
-                    ))
+                    .property(property("amount", VariantType::Int, get_amount, set_amount))
+                    .property(property("label", VariantType::String, get_label, set_label))
                     .property(PropertyDef {
                         info: PropertyInfo::new("child", VariantType::Object),
                         getter: Some(get_child),
@@ -651,10 +762,7 @@ mod tests {
     }
 
     fn temp_dir(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "bodot-res-{tag}-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("bodot-res-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }
@@ -737,9 +845,32 @@ mod tests {
     }
 
     #[test]
+    fn compressed_binary_save_and_load() {
+        register_test_resource();
+        let _guard = crate::io::test_serial();
+        let dir = temp_dir("binary_compressed");
+        crate::io::fs::set_project_dir(&dir);
+        let handle = make_resource(11, "zipped");
+        ResourceSaver::save_with_flags(&handle, "res://thing.res", ResourceSaver::FLAG_COMPRESS)
+            .unwrap();
+        let bytes = FileAccess::get_file_as_bytes("res://thing.res").unwrap();
+        assert!(bytes.starts_with(b"RSCC"));
+        ResourceLoader::clear_cache();
+        let loaded = ResourceLoader::load("res://thing.res").unwrap();
+        let object = loaded.lock().unwrap();
+        assert_eq!(object.get("amount"), Variant::Int(11));
+        assert_eq!(
+            object.get("label"),
+            Variant::String(GString::from_utf8("zipped"))
+        );
+        assert_eq!(object.get_path(), "res://thing.res");
+    }
+
+    #[test]
     fn binary_document_roundtrips_raw_values() {
         register_test_resource();
         let mut doc = BinaryResource {
+            path: "res://test.res".to_string(),
             type_name: "TestResource".to_string(),
             uid: 0,
             script_class: None,
@@ -756,17 +887,13 @@ mod tests {
         doc.internal.push(InternalResource {
             path: "local://sub".to_string(),
             type_name: "TestResource".to_string(),
-            properties: vec![(
-                "amount".to_string(),
-                RawValue::Variant(Variant::Int(1)),
-            )],
+            properties: vec![("amount".to_string(), RawValue::Variant(Variant::Int(1)))],
         });
-        doc.properties.push((
-            "child".to_string(),
-            RawValue::InternalRef(1),
-        ));
+        doc.properties
+            .push(("child".to_string(), RawValue::InternalRef(1)));
         let bytes = doc.serialize().unwrap();
         let parsed = BinaryResource::parse(&bytes).unwrap();
+        assert_eq!(parsed.serialize().unwrap(), bytes);
         assert_eq!(parsed.type_name, "TestResource");
         assert_eq!(parsed.internal.len(), 1);
         assert_eq!(parsed.properties.len(), 3);
@@ -776,10 +903,42 @@ mod tests {
         let child = obj.get_meta("child");
         match child {
             Variant::Object(id) => {
-                let child = crate::object::ObjectDb::get(crate::object::ObjectId::from_raw(id)).unwrap();
+                let child =
+                    crate::object::ObjectDb::get(crate::object::ObjectId::from_raw(id)).unwrap();
                 assert_eq!(child.lock().unwrap().get("amount"), Variant::Int(1));
             }
             other => panic!("expected child object, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn compressed_binary_roundtrips_multiple_blocks() {
+        let payload: Vec<u8> = (0..9000).map(|value| (value % 251) as u8).collect();
+        let doc = BinaryResource {
+            path: "res://large.res".to_string(),
+            type_name: "Resource".to_string(),
+            uid: 0x1234,
+            script_class: Some("Large".to_string()),
+            properties: vec![(
+                "data".to_string(),
+                RawValue::Variant(Variant::PackedByteArray(crate::variant::PackedByteArray(
+                    payload.clone(),
+                ))),
+            )],
+            external: Vec::new(),
+            internal: Vec::new(),
+        };
+        let bytes = doc.serialize_with_flags(true).expect("compress");
+        assert!(bytes.starts_with(b"RSCC"));
+        assert!(bytes.ends_with(b"RSCC"));
+        let parsed = BinaryResource::parse(&bytes).expect("parse compressed");
+        assert_eq!(parsed.serialize_with_flags(true).unwrap(), bytes);
+        assert_eq!(parsed.path, "res://large.res");
+        assert_eq!(parsed.uid, 0x1234);
+        assert_eq!(parsed.script_class.as_deref(), Some("Large"));
+        match &parsed.properties[0].1 {
+            RawValue::Variant(Variant::PackedByteArray(data)) => assert_eq!(data.0, payload),
+            other => panic!("unexpected value: {other:?}"),
         }
     }
 
@@ -817,7 +976,8 @@ mod tests {
         let Variant::Object(child_id) = child else {
             panic!("expected child object");
         };
-        let child = crate::object::ObjectDb::get(crate::object::ObjectId::from_raw(child_id)).unwrap();
+        let child =
+            crate::object::ObjectDb::get(crate::object::ObjectId::from_raw(child_id)).unwrap();
         assert_eq!(
             child.lock().unwrap().get("label"),
             Variant::String(GString::from_utf8("sub"))

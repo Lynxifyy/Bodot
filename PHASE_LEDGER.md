@@ -22,7 +22,7 @@ a phase. Keep the current phase small enough to finish and verify in one sitting
 
 | # | Phase | Blocker | Exit test |
 |---|---|---|---|
-| A1 | Resource format: text + binary round trip | none | save/load a scene with sub-resources and ext refs; round trip is byte-identical |
+| A1 | Resource format: text + binary round trip | **closed 2026-12-26** — see `PARITY_LOG.md` | save/load a scene with sub-resources and ext refs; round trip is byte-identical |
 | A2 | TextServer: line breaking, bidi stub, font metrics | none (no shaping) | wrap 200 words at 3 widths; line count matches golden |
 | A3 | RenderingServer: scene graph, no GPU | none | 1000 nodes produce draw commands in a recorded command buffer |
 | A4 | DisplayServer: headless + X11 | no display in CI | headless window reports size; X11 path only on a runner with Xvfb |
@@ -53,10 +53,13 @@ implementations for their methods, and removes them from `stub_methods`.
 
 ## Closed
 
-| Builtin | Closed | Exit test |
+| Item | Closed | Exit test |
 |---|---|---|
 | `@GlobalScope`, `@GDScript` | 2026-12-26 | 130 functions in `bodot_core::global_scope`; ClassDB and VM share the table; unit tests in `global_scope.rs` |
 | `String` | 2026-12-26 | 116 methods in `bodot_core::string_methods`; registration in `bodot_scene::string_class`; dispatcher, registration and VM tests |
+| `StringName` | 2026-12-26 | 110 methods in `bodot_core::string_methods`; registration in `bodot_scene::string_name_class`; dispatch, registration and VM tests |
+| `NodePath` | 2026-12-26 | 11 methods in `bodot_core::node_path_methods`; parser, slice, hash and registration tests |
+| A1 resource formats | 2026-12-26 | `.tscn` and `.scn` save/load/re-save are byte-identical with subresources and external refs; zstd compressed `.res` re-serializes byte-identically |
 
 ## Rules
 
@@ -66,5 +69,3 @@ implementations for their methods, and removes them from `stub_methods`.
    `deviations`, never in `parity_verified`.
 3. Every remaining stub is listed in `stub_methods`; unlisted no-ops are a
    defect.
-| `StringName` | 2026-12-26 | 110 methods in `bodot_core::string_methods`; registration in `bodot_scene::string_name_class`; dispatch, registration and VM tests |
-| `NodePath` | 2026-12-26 | 11 methods in `bodot_core::node_path_methods`; parser, slice, hash and registration tests |

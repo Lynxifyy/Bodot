@@ -53,8 +53,10 @@ impl ConfigFile {
                 }
             }
             let value = match parse_value(&value_text).map_err(|_| Error::ParseError)? {
-                TextValue::Variant(v) => v,
-                _ => return Err(Error::ParseError),
+                TextValue::ExtResource(_) | TextValue::SubResource(_) | TextValue::Resource(_) => {
+                    return Err(Error::ParseError);
+                }
+                value => value.as_variant(),
             };
             config.set_value(section.clone(), &key, value);
         }
@@ -62,7 +64,9 @@ impl ConfigFile {
     }
 
     fn ensure_section(&mut self, section: Option<String>) {
-        if let std::collections::hash_map::Entry::Vacant(entry) = self.sections.entry(section.clone()) {
+        if let std::collections::hash_map::Entry::Vacant(entry) =
+            self.sections.entry(section.clone())
+        {
             self.order.push(section);
             entry.insert(Vec::new());
         }
@@ -99,10 +103,7 @@ impl ConfigFile {
     }
 
     pub fn get_sections(&self) -> Vec<String> {
-        self.order
-            .iter()
-            .filter_map(|s| s.clone())
-            .collect()
+        self.order.iter().filter_map(|s| s.clone()).collect()
     }
 
     pub fn get_section_keys(&self, section: &str) -> Vec<String> {
@@ -131,7 +132,10 @@ impl ConfigFile {
             }
             if let Some(list) = self.sections.get(section) {
                 for (key, value) in list {
-                    out.push_str(&format!("{key}={}\n", format_value(&TextValue::Variant(value.clone()))));
+                    out.push_str(&format!(
+                        "{key}={}\n",
+                        format_value(&TextValue::Variant(value.clone()))
+                    ));
                 }
             }
             if section.is_some() {
@@ -206,7 +210,10 @@ jump={
     #[test]
     fn parses_sections_and_typed_values() {
         let config = ConfigFile::parse(CONFIG).unwrap();
-        assert_eq!(config.get_sections(), vec!["application", "display", "input"]);
+        assert_eq!(
+            config.get_sections(),
+            vec!["application", "display", "input"]
+        );
         assert_eq!(
             config.get_value(Some("application"), "config/name"),
             Some(Variant::String(GString::from_utf8("Bodot Demo")))
@@ -230,7 +237,10 @@ jump={
         let text = config.serialize();
         let again = ConfigFile::parse(&text).unwrap();
         for section in config.get_sections() {
-            assert_eq!(config.get_section_keys(&section), again.get_section_keys(&section));
+            assert_eq!(
+                config.get_section_keys(&section),
+                again.get_section_keys(&section)
+            );
             for key in config.get_section_keys(&section) {
                 assert_eq!(
                     config.get_value(Some(&section), &key),
@@ -244,7 +254,11 @@ jump={
     #[test]
     fn mutation_operations() {
         let mut config = ConfigFile::parse(CONFIG).unwrap();
-        config.set_value(Some("display".to_string()), "window/size/viewport_width", Variant::Int(1280));
+        config.set_value(
+            Some("display".to_string()),
+            "window/size/viewport_width",
+            Variant::Int(1280),
+        );
         assert_eq!(
             config.get_value(Some("display"), "window/size/viewport_width"),
             Some(Variant::Int(1280))

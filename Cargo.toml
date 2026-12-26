@@ -23,6 +23,7 @@ bodot-editor = { path = "crates/bodot-editor" }
 bodot-main = { path = "crates/bodot-main" }
 bodot-testkit = { path = "crates/bodot-testkit" }
 indexmap = "2"
+zstd = "0.13"
 
 [profile.dev]
 opt-level = 1
