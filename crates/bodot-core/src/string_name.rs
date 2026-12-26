@@ -20,6 +20,10 @@ fn interner() -> &'static RwLock<Interner> {
     INTERNER.get_or_init(|| RwLock::new(Interner::default()))
 }
 
+/// `StringName()` state for the reflected class.
+#[derive(Default)]
+pub struct StringNameState(pub StringName);
+
 /// An interned string name (`core/string/string_name.h`).
 #[derive(Clone, Copy)]
 pub struct StringName {
@@ -73,6 +77,12 @@ impl StringName {
     pub fn interned_count() -> usize {
         let guard = interner().read().unwrap_or_else(|e| e.into_inner());
         guard.names.len()
+    }
+}
+
+impl Default for StringName {
+    fn default() -> Self {
+        Self::new("")
     }
 }
 

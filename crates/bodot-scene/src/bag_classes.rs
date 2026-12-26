@@ -321,6 +321,8 @@ fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
 pub fn init_bag_classes() {
     crate::global_scope_class::register();
     crate::string_class::register_string_class();
+    crate::string_name_class::register_string_name_class();
+    crate::node_path_class::register_node_path_class();
     bodot_core::io::image::init_image_class();
     crate::camera_2d::init_camera_classes();
     crate::light_3d::init_light_3d_classes();
@@ -1334,21 +1336,34 @@ fn m_eng_unregister_singleton(object: &mut Object, args: &[Variant]) -> Result<V
 }
 
 fn m_eng_has_singleton(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let name = arg_str(args, 0, "");
     Ok(Variant::Bool(
-        dict(object, "singletons").get(&gs(&arg_str(args, 0, ""))).is_some(),
+        dict(object, "singletons").get(&gs(&name)).is_some()
+            || crate::singletons::is_implemented(&name),
     ))
 }
 
 fn m_eng_get_singleton(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    Ok(dict(object, "singletons")
-        .get(&gs(&arg_str(args, 0, "")))
-        .unwrap_or(Variant::Nil))
+    let name = arg_str(args, 0, "");
+    if let Some(value) = dict(object, "singletons").get(&gs(&name)) {
+        return Ok(value);
+    }
+    if crate::singletons::is_known(&name) {
+        return crate::singletons::get(&name);
+    }
+    Ok(Variant::Nil)
 }
 
 fn m_eng_singleton_list(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     let mut names = PackedStringArray::new();
+    for name in crate::singletons::IMPLEMENTED {
+        names.push_back(GString::from_utf8(name));
+    }
     for key in dict(object, "singletons").keys() {
-        names.push_back(GString::from_utf8(&text(&key)));
+        let name = GString::from_utf8(&text(&key));
+        if !names.as_slice().iter().any(|known| *known == name) {
+            names.push_back(name);
+        }
     }
     Ok(Variant::PackedStringArray(names))
 }
@@ -1419,26 +1434,34 @@ mod engine_tests {
         }
         assert_ne!(engine.call("get_architecture_name", &[]).unwrap(), gs(""));
         assert_eq!(engine.call("is_editor_hint", &[]).unwrap(), Variant::Bool(false));
+        assert_eq!(
+            engine.call("has_singleton", &[gs("Engine")]).unwrap(),
+            Variant::Bool(true)
+        );
         engine
-            .call("register_singleton", &[gs("AudioServer"), Variant::Int(7)])
+            .call("register_singleton", &[gs("TestSingleton"), Variant::Int(7)])
             .unwrap();
         assert_eq!(
-            engine.call("has_singleton", &[gs("AudioServer")]).unwrap(),
+            engine.call("has_singleton", &[gs("TestSingleton")]).unwrap(),
             Variant::Bool(true)
         );
         assert_eq!(
-            engine.call("get_singleton", &[gs("AudioServer")]).unwrap(),
+            engine.call("get_singleton", &[gs("TestSingleton")]).unwrap(),
             Variant::Int(7)
         );
         match engine.call("get_singleton_list", &[]).unwrap() {
-            Variant::PackedStringArray(names) => assert_eq!(names.size(), 1),
+            Variant::PackedStringArray(names) => {
+                let names: Vec<String> = names.as_slice().iter().map(|n| n.to_string()).collect();
+                assert!(names.iter().any(|name| name == "TestSingleton"));
+                assert!(names.iter().any(|name| name == "Engine"));
+            }
             other => panic!("unexpected {other:?}"),
         }
         engine
-            .call("unregister_singleton", &[gs("AudioServer")])
+            .call("unregister_singleton", &[gs("TestSingleton")])
             .unwrap();
         assert_eq!(
-            engine.call("has_singleton", &[gs("AudioServer")]).unwrap(),
+            engine.call("has_singleton", &[gs("TestSingleton")]).unwrap(),
             Variant::Bool(false)
         );
     }

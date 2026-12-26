@@ -158,6 +158,11 @@ handlers! {
     h_type_exists => "type_exists",
 }
 
+/// `@GlobalScope` engine-singleton property getter.
+fn singleton_property(_object: &Object, name: &str) -> Variant {
+    crate::singletons::get(name).expect("only implemented singletons are registered")
+}
+
 /// Registers both virtual classes. Idempotent: a second call is a no-op.
 pub fn register() {
     // These classes derive from `Object`, so make sure the base exists even when
@@ -1021,6 +1026,10 @@ pub fn register() {
             VariantType::Int,
             h_wrapi,
         ));
+    let mut builder = builder;
+    for name in crate::singletons::IMPLEMENTED {
+        builder = builder.named_property(name, VariantType::Object, singleton_property);
+    }
     register_class(builder).expect("register @GlobalScope");
 
     let builder = ClassInfo::new("@GDScript", Some("Object"))
@@ -1243,5 +1252,32 @@ mod tests {
             .unwrap(),
             Variant::Color(_)
         ));
+    }
+
+    #[test]
+    fn singleton_properties_resolve_to_real_objects() {
+        crate::init_bag_classes();
+        crate::singletons::reset();
+        assert!(class_db().find_property("@GlobalScope", "Engine").is_some());
+        assert!(class_db().find_property("@GlobalScope", "Input").is_none());
+        assert_eq!(
+            class_db()
+                .get_property_list("@GlobalScope")
+                .iter()
+                .filter(|property| property.name == bodot_core::string_name::StringName::new("Engine"))
+                .count(),
+            1
+        );
+        let getter = class_db()
+            .find_named_property("@GlobalScope", "Engine")
+            .expect("Engine property getter");
+        let receiver = Object::new("Object").expect("Object");
+        let receiver = receiver.lock().unwrap_or_else(|error| error.into_inner());
+        let first = getter(&receiver, "Engine");
+        let second = getter(&receiver, "Engine");
+        assert!(matches!(first, Variant::Object(id) if id != 0));
+        assert_eq!(first, second);
+        assert_eq!(crate::singletons::SINGLETONS.len(), 42);
+        assert_eq!(crate::singletons::IMPLEMENTED.len(), 19);
     }
 }

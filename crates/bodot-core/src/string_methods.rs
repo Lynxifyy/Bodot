@@ -26,6 +26,26 @@ impl From<String> for Failure {
 
 /// Dispatches `name` on `text`. `None` means the name is not a `String` method.
 pub fn call(text: &GString, name: &str, args: &[Variant]) -> Option<Result<Variant, String>> {
+    dispatch(text, name, args)
+}
+
+/// `StringName` exposes the instance half of the `String` surface; the six
+/// static methods (`chr`, `humanize_size`, `num*`) are not part of it.
+pub fn call_string_name(
+    text: &GString,
+    name: &str,
+    args: &[Variant],
+) -> Option<Result<Variant, String>> {
+    if matches!(
+        name,
+        "chr" | "humanize_size" | "num" | "num_int64" | "num_scientific" | "num_uint64"
+    ) {
+        return None;
+    }
+    dispatch(text, name, args)
+}
+
+fn dispatch(text: &GString, name: &str, args: &[Variant]) -> Option<Result<Variant, String>> {
     let result = (|| -> Result<Variant, Failure> {
         Ok(match name {
             "begins_with" => Variant::Bool(text.begins_with(&string_arg(args, 0)?)),

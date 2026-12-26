@@ -20,6 +20,8 @@ pub enum Op {
     StoreLocal(u16),
     /// Push the running instance (`self`).
     LoadSelf,
+    /// Push the engine singleton named by `constants[index]` (`Engine`, `OS`, ...).
+    LoadSingleton(u32),
     /// Pop a base, push `base.name`.
     LoadMember(u32),
     /// Pop a base and a value, store `value` into `base.name`.

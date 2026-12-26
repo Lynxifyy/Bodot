@@ -53,6 +53,9 @@ pub(crate) fn arg_i(args: &[bodot_core::variant::Variant], index: usize, default
 pub mod bag_classes;
 pub mod global_scope_class;
 pub mod string_class;
+pub mod string_name_class;
+pub mod node_path_class;
+pub mod singletons;
 mod project_settings_props;
 pub mod animation;
 pub mod animation_player;

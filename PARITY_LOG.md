@@ -1768,3 +1768,49 @@ Because libtest runs tests in parallel, a test that left a body at the origin
 could make the sweep stop at fraction 0 and the assertion failed
 intermittently. The test now resets the physics server under the same serial
 guard before building its scene; 20 consecutive parallel runs are clean.
+
+## 2026-12-26 — StringName, NodePath, engine singletons
+
+- `NodePath` now follows `core/string/node_path.cpp` instead of the earlier
+  approximation: `/` separates names, the first `:` starts the subname list,
+  `:` separates subnames (so `pos.x` is one subname), repeated slashes
+  collapse, a trailing `:` is tolerated and an empty middle subname
+  (`A::B`) yields the empty path. Names and subnames are interned
+  `StringName`s. `slice`, `get_as_property_path` and `hash_value` match the
+  upstream algorithms, including the absolute/relative hash inversion.
+- `NodePath` is also a `ClassDB` class with the 11 methods from
+  `NodePath.xml`; `bodot_core::node_path_methods` is shared by the VM and
+  `Object::call`. `get_name`, `get_subname` and the concatenated accessors
+  return `StringName`, as the XML specifies.
+- `StringName` is a `ClassDB` class with the 110 instance methods from
+  `StringName.xml`. Dispatch reuses `string_methods::call_string_name`, which
+  rejects the six `String`-only statics, so the two classes cannot diverge.
+  Interning, equality and hashing stay identity-based through the existing
+  process-wide table; `StringName` now implements `Default` as the empty name.
+- GDScript gained `StringName(...)` and `NodePath(...)` constructors and
+  method dispatch for both `Variant` arms.
+- `@GlobalScope` now exposes 19 of its 42 engine singletons as real
+  properties (`AudioServer`, `ClassDB`, `Engine`, `Geometry2D`, `Geometry3D`,
+  `InputMap`, `Marshalls`, `NavigationServer3D`, `OS`, `Performance`,
+  `PhysicsServer2D`, `PhysicsServer3D`, `ProjectSettings`, `ResourceLoader`,
+  `ResourceSaver`, `ResourceUID`, `Time`, `TranslationServer`,
+  `WorkerThreadPool`). A property getter returns a cached object, so
+  `Engine` is the same instance everywhere. The other 23 are absent rather
+  than empty placeholder objects and are listed in the manifest.
+- The compiler used to emit `Nil` for every singleton identifier. It now
+  emits `Op::LoadSingleton`, and the VM asks the registry for the object.
+  Referencing an unbuilt singleton (`Input`, `DisplayServer`,
+  `RenderingServer`, ...) is a runtime error that names the singleton.
+- `Engine.has_singleton`, `get_singleton` and `get_singleton_list` include
+  the registry, while still honoring user-registered singletons.
+- Deviations: `NodePath.hash_value` uses Rust's `DefaultHasher` over the
+  concatenated pair instead of Godot's `HashMapHasherDefault`, so values
+  differ while equality and the absolute/relative distinction hold;
+  `NodePath` reports invalid subname lists by returning the empty path
+  without printing an error; `StringName` calls materialize a temporary
+  `GString` for the shared `String` dispatch.
+- Tests: parser cases (empty, absolute, relative, repeated slashes, trailing
+  colon, invalid middle subname), `slice` (including negatives and absolute
+  preservation), property paths, hashing, both reflected surfaces, VM
+  constructors and dispatch, singleton stability, unbuilt-singleton errors,
+  and `@GlobalScope` property resolution.

@@ -828,7 +828,8 @@ impl<'a> FnCompiler<'a> {
             return;
         }
         if super::analyzer::global_singleton(name).is_some() {
-            self.emit(Op::Nil);
+            let index = self.const_name(name);
+            self.emit(Op::LoadSingleton(index));
             return;
         }
         if self.context.has_parent {

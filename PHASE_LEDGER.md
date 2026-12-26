@@ -66,3 +66,5 @@ implementations for their methods, and removes them from `stub_methods`.
    `deviations`, never in `parity_verified`.
 3. Every remaining stub is listed in `stub_methods`; unlisted no-ops are a
    defect.
+| `StringName` | 2026-12-26 | 110 methods in `bodot_core::string_methods`; registration in `bodot_scene::string_name_class`; dispatch, registration and VM tests |
+| `NodePath` | 2026-12-26 | 11 methods in `bodot_core::node_path_methods`; parser, slice, hash and registration tests |

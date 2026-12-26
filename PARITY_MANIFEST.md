@@ -9,7 +9,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 24 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 26 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
@@ -17,7 +17,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **91** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **93** |
 
 ## Upstream unit tests
 
@@ -216,7 +216,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `Marshalls` | `Object` | 6 | 0 | 0 |
 | [ ] | `MissingResource` | `Resource` | 0 | 2 | 0 |
 | [x] | `Mutex` | `RefCounted` | 3 | 0 | 0 |
-| [ ] | `NodePath` | `` | 11 | 0 | 0 |
+| [x] | `NodePath` | `` | 11 | 0 | 0 |
 | [~] | `OS` | `Object` | 78 | 3 | 0 |
 | [~] | `Object` | `` | 62 | 0 | 2 |
 | [~] | `OptimizedTranslation` | `Translation` | 1 | 0 | 0 |
@@ -275,7 +275,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `StreamPeerTLS` | `StreamPeer` | 6 | 0 | 0 |
 | [~] | `StreamPeerUDS` | `StreamPeerSocket` | 3 | 0 | 0 |
 | [x] | `String` | `` | 116 | 0 | 0 |
-| [ ] | `StringName` | `` | 110 | 0 | 0 |
+| [x] | `StringName` | `` | 110 | 0 | 0 |
 | [~] | `TCPServer` | `SocketServer` | 3 | 0 | 0 |
 | [~] | `TLSOptions` | `RefCounted` | 9 | 0 | 0 |
 | [x] | `Thread` | `RefCounted` | 7 | 0 | 0 |

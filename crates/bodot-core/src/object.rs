@@ -183,6 +183,8 @@ pub struct ClassInfo {
     pub parent: Option<StringName>,
     pub methods: Vec<MethodInfo>,
     pub properties: Vec<PropertyDef>,
+    /// Properties whose getter needs the property name (engine singletons).
+    pub named_properties: Vec<NamedProperty>,
     pub signals: Vec<SignalInfo>,
     pub constants: Vec<(StringName, i64)>,
     pub ctor: Option<CtorFn>,
@@ -199,6 +201,7 @@ impl ClassInfo {
             parent: parent.map(StringName::new),
             methods: Vec::new(),
             properties: Vec::new(),
+            named_properties: Vec::new(),
             signals: Vec::new(),
             constants: Vec::new(),
             ctor: None,
@@ -211,6 +214,27 @@ impl ClassInfo {
 
     pub fn constructor(mut self, ctor: CtorFn) -> Self {
         self.ctor = Some(ctor);
+        self
+    }
+
+    /// Registers a property whose getter receives the property name; used for
+    /// tables such as the `@GlobalScope` engine singletons.
+    pub fn named_property(
+        mut self,
+        name: &str,
+        type_: crate::variant::VariantType,
+        getter: NamedGetterFn,
+    ) -> Self {
+        self.properties.push(PropertyDef {
+            info: PropertyInfo::new(name, type_),
+            getter: None,
+            setter: None,
+            default: None,
+        });
+        self.named_properties.push(NamedProperty {
+            name: StringName::new(name),
+            getter,
+        });
         self
     }
 
@@ -333,6 +357,15 @@ pub fn signal(name: &str, args: &[(&str, crate::variant::VariantType)]) -> Signa
 /// The global class registry (`ClassDB`).
 pub struct ClassDb {
     classes: RwLock<HashMap<StringName, ClassInfo>>,
+}
+
+/// A property getter that needs the property name (tables of engine singletons).
+pub type NamedGetterFn = fn(&Object, &str) -> Variant;
+
+#[derive(Clone, Copy)]
+pub struct NamedProperty {
+    pub name: StringName,
+    pub getter: NamedGetterFn,
 }
 
 impl ClassDb {
@@ -479,6 +512,16 @@ impl ClassDb {
         self.class_chain(class)
             .iter()
             .any(|c| c.properties.iter().any(|p| p.info.name == StringName::new(property)))
+    }
+
+    /// Finds a name-aware property getter in the class chain.
+    pub fn find_named_property(&self, class: &str, property: &str) -> Option<NamedGetterFn> {
+        let chain = self.class_chain(class);
+        let target = StringName::new(property);
+        chain
+            .iter()
+            .rev()
+            .find_map(|c| c.named_properties.iter().find(|p| p.name == target).map(|p| p.getter))
     }
 
     /// Finds a property definition in the class chain (derived wins).
@@ -978,6 +1021,9 @@ impl Object {
                 return;
             }
         }
+        if class_db().find_named_property(&self.class.to_string(), name).is_some() {
+            return; // Read-only engine singleton property.
+        }
         if let Some(def) = class_db().find_indexed_property(&self.class.to_string(), name) {
             if let Some(setter) = def.setter {
                 with_indexed_property(name, || setter(self, value));
@@ -997,6 +1043,9 @@ impl Object {
             if let Some(getter) = def.getter {
                 return getter(self);
             }
+        }
+        if let Some(getter) = class_db().find_named_property(&self.class.to_string(), name) {
+            return getter(self, name);
         }
         if let Some(def) = class_db().find_indexed_property(&self.class.to_string(), name) {
             if let Some(getter) = def.getter {

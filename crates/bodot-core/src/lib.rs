@@ -16,6 +16,7 @@ pub mod memory;
 pub mod object;
 pub mod math;
 pub mod node_path;
+pub mod node_path_methods;
 pub mod regexp;
 pub mod string;
 pub mod string_methods;

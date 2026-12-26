@@ -410,3 +410,38 @@ fn reports_missing_parent_methods_for_super() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn runs_string_name_and_node_path_methods() {
+    let output = run(
+        "func _ready() -> void:\n\
+         \tvar name := StringName(\"Player/Sprite\")\n\
+         \tprint(name.length(), \" \", name.get_extension(), \" \", name.to_lower())\n\
+         \tvar path := NodePath(\"A/B:pos.x\")\n\
+         \tprint(path.get_name_count(), \" \", path.get_concatenated_names(), \" \", path.get_subname_count())\n\
+         \tprint(path.get_as_property_path())\n",
+    );
+    assert_eq!(output, vec!["13  player/sprite", "2 A/B 1", ":A/B:pos.x"]);
+}
+
+#[test]
+fn loads_engine_singletons_as_real_objects() {
+    bodot_scene::init_bag_classes();
+    let output = run(
+        "func _ready() -> void:\n\
+         \tprint(Engine.get_architecture_name() != \"\")\n\
+         \tprint(Time.get_ticks_msec() >= 0)\n\
+         \tprint(Engine.has_singleton(\"Engine\"))\n",
+    );
+    assert_eq!(output, vec!["true", "true", "true"]);
+}
+
+#[test]
+fn unimplemented_singleton_reports_a_runtime_error() {
+    bodot_scene::init_bag_classes();
+    let error = run_error(
+        "func _ready() -> void:\n\
+         \tvar input := Input\n",
+    );
+    assert!(error.contains("not implemented"), "{error}");
+}

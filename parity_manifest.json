@@ -584,54 +584,35 @@
     "packed arrays compare by value in is_same because they are owned rather than reference-counted",
     "print_verbose prints unconditionally and print_rich does not strip BBCode (no verbose flag or rich text printer yet)",
     "weakref returns the object itself; WeakRef is not modeled yet",
-    "42 engine singleton properties (AudioServer, ...) are not implemented"
+    "19 of the 42 engine singleton properties return real objects; the other 23 (AccessibilityServer, CameraServer, DisplayServer, EditorInterface, EngineDebugger, GDExtensionManager, GDScriptLanguageProtocol, IP, Input, JavaClassWrapper, JavaScriptBridge, NativeMenu, NavigationMeshGenerator, NavigationServer2D, NavigationServer2DManager, NavigationServer3DManager, PhysicsServer2DManager, PhysicsServer3DManager, RenderingServer, TextServerManager, TextureStreaming, ThemeDB, XRServer) are absent, and referencing one is a runtime error instead of a Nil object"
    ],
    "implemented": {
     "deviations": 6,
     "implemented_methods": 114,
-    "implemented_properties": 0,
+    "implemented_properties": 19,
     "missing_properties": [
      "AccessibilityServer",
-     "AudioServer",
      "CameraServer",
-     "ClassDB",
      "DisplayServer",
      "EditorInterface",
-     "Engine",
      "EngineDebugger",
      "GDExtensionManager",
      "GDScriptLanguageProtocol",
-     "Geometry2D",
-     "Geometry3D",
      "IP",
      "Input",
-     "InputMap",
      "JavaClassWrapper",
      "JavaScriptBridge",
-     "Marshalls",
      "NativeMenu",
      "NavigationMeshGenerator",
      "NavigationServer2D",
      "NavigationServer2DManager",
-     "NavigationServer3D",
      "NavigationServer3DManager",
-     "OS",
-     "Performance",
-     "PhysicsServer2D",
      "PhysicsServer2DManager",
-     "PhysicsServer3D",
      "PhysicsServer3DManager",
-     "ProjectSettings",
      "RenderingServer",
-     "ResourceLoader",
-     "ResourceSaver",
-     "ResourceUID",
      "TextServerManager",
      "TextureStreaming",
      "ThemeDB",
-     "Time",
-     "TranslationServer",
-     "WorkerThreadPool",
      "XRServer"
     ]
    },
@@ -26923,7 +26904,7 @@
    "builtin": true,
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 11,
     "implemented_properties": 0
    },
    "inherits": "",
@@ -26944,8 +26925,11 @@
    "properties": [],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
-   "subsystem": "core"
+   "status": "parity_verified",
+   "subsystem": "core",
+   "deviations": [
+    "hash_value uses Rust DefaultHasher over the concatenated name/subname pair, so values differ from upstream while equality and the absolute/relative distinction hold"
+   ]
   },
   "Noise": {
    "brief": "",
@@ -45456,7 +45440,7 @@
    "builtin": true,
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
+    "implemented_methods": 110,
     "implemented_properties": 0
    },
    "inherits": "",
@@ -45576,7 +45560,7 @@
    "properties": [],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "StyleBox": {

@@ -100,6 +100,17 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             registered.setdefault(
                 class_name, {"methods": set(), "properties": set(), "files": set()}
             )["files"].add(str(path))
+        if "pub const IMPLEMENTED: &[&str]" in text:
+            block = re.search(
+                r"pub const IMPLEMENTED: &\[&str\] = &\[(.*?)\n\];", text, re.S
+            )
+            if block:
+                entry = registered.setdefault(
+                    "@GlobalScope",
+                    {"methods": set(), "properties": set(), "files": set()},
+                )
+                entry["properties"].update(STR_LIST_RE.findall(block.group(1)))
+                entry["files"].add(path.name)
         if "const METHODS: &[MethodSpec]" in text:
             for class_name in CLASSINFO_RE.findall(text):
                 registered.setdefault(

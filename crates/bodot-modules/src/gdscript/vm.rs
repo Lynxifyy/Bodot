@@ -10,6 +10,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use bodot_core::math::{Color, Rect2, Vector2, Vector2i, Vector3, Vector3i, Vector4, Vector4i};
+use bodot_core::node_path::NodePath;
 use bodot_core::object::{ObjectDb, ObjectHandle, ObjectId};
 use bodot_core::string::GString;
 use bodot_core::string_name::StringName;
@@ -489,6 +490,10 @@ impl Vm {
                         .ok_or_else(|| format!("Invalid local slot {slot}."))? = value;
                 }
                 Op::LoadSelf => stack.push(Variant::Object(self_id)),
+                Op::LoadSingleton(index) => {
+                    let name = function.constant_name(*index);
+                    stack.push(bodot_scene::singletons::get(name)?);
+                }
                 Op::LoadMember(index) => {
                     let base = pop(&mut stack)?;
                     let name = function.constant_name(*index);
@@ -1194,6 +1199,12 @@ impl Vm {
             "String" => Ok(Variant::String(GString::from_utf8(
                 &args.first().map(gd_string).unwrap_or_default(),
             ))),
+            "StringName" => Ok(Variant::StringName(StringName::new(
+                &args.first().map(gd_string).unwrap_or_default(),
+            ))),
+            "NodePath" => Ok(Variant::NodePath(NodePath::new(
+                &args.first().map(gd_string).unwrap_or_default(),
+            ))),
             "abs" | "absi" | "absf" => match argument(0)? {
                 Variant::Int(value) => Ok(Variant::Int(value.abs())),
                 Variant::Float(value) => Ok(Variant::Float(value.abs())),
@@ -1437,6 +1448,14 @@ impl Vm {
         match base {
             Variant::String(text) => bodot_core::string_methods::call(text, name, &args)
                 .unwrap_or_else(|| Err(format!("String has no method '{name}()'."))),
+            Variant::StringName(text) => {
+                let text = GString::from_utf8(text.as_str());
+                bodot_core::string_methods::call_string_name(&text, name, &args).unwrap_or_else(
+                    || Err(format!("StringName has no method '{name}()'.")),
+                )
+            }
+            Variant::NodePath(path) => bodot_core::node_path_methods::call(path, name, &args)
+                .unwrap_or_else(|| Err(format!("NodePath has no method '{name}()'."))),
             Variant::Array(array) => match name {
                 "size" => Ok(Variant::Int(array.size() as i64)),
                 "is_empty" => Ok(Variant::Bool(array.is_empty())),
