@@ -18,6 +18,7 @@ pub mod math;
 pub mod node_path;
 pub mod regexp;
 pub mod string;
+pub mod string_methods;
 pub mod rid;
 pub mod string_name;
 pub mod variant;

@@ -47,77 +47,86 @@ impl GString {
     pub fn substr(&self, from: i64, len: i64) -> Self {
         let chars = self.chars();
         let n = chars.len() as i64;
-        let from = if from < 0 { (n + from).max(0) } else { from.min(n) };
-        let end = if len < 0 { n } else { (from + len).min(n) };
+        let len = if len == -1 { n - from } else { len };
+        if n == 0 || from < 0 || from >= n || len <= 0 {
+            return Self::new();
+        }
+        let end = (from + len).min(n);
         Self::from_chars(chars[from as usize..end as usize].to_vec())
     }
 
-    pub fn left(&self, pos: i64) -> Self {
-        self.substr(0, pos)
+    pub fn left(&self, len: i64) -> Self {
+        let len = if len < 0 {
+            self.length() as i64 + len
+        } else {
+            len
+        };
+        if len <= 0 {
+            return Self::new();
+        }
+        self.substr(0, len)
     }
 
-    pub fn right(&self, pos: i64) -> Self {
+    pub fn right(&self, len: i64) -> Self {
         let n = self.length() as i64;
-        self.substr((n - pos).max(0), -1)
+        let len = if len < 0 { n + len } else { len };
+        if len <= 0 {
+            return Self::new();
+        }
+        self.substr((n - len).max(0), len)
     }
 
     pub fn find(&self, what: &str, from: i64) -> i64 {
-        self.find_impl(what, from, false)
+        self.search(what, from, false, false)
     }
 
     pub fn findn(&self, what: &str, from: i64) -> i64 {
-        self.find_impl(what, from, true)
-    }
-
-    fn find_impl(&self, what: &str, from: i64, nocase: bool) -> i64 {
-        if what.is_empty() {
-            return -1;
-        }
-        let hay = if nocase { self.0.to_lowercase() } else { self.0.clone() };
-        let needle = if nocase { what.to_lowercase() } else { what.to_string() };
-        let start_byte = if from <= 0 {
-            0
-        } else {
-            self.0
-                .char_indices()
-                .nth(from as usize)
-                .map(|(i, _)| i)
-                .unwrap_or(self.0.len())
-        };
-        match hay[start_byte..].find(&needle) {
-            Some(byte_pos) => {
-                let abs = start_byte + byte_pos;
-                self.0[..abs].chars().count() as i64
-            }
-            None => -1,
-        }
+        self.search(what, from, true, false)
     }
 
     pub fn rfind(&self, what: &str, from: i64) -> i64 {
-        self.rfind_impl(what, from, false)
+        self.search(what, from, false, true)
     }
 
     pub fn rfindn(&self, what: &str, from: i64) -> i64 {
-        self.rfind_impl(what, from, true)
+        self.search(what, from, true, true)
     }
 
-    fn rfind_impl(&self, what: &str, from: i64, nocase: bool) -> i64 {
+    /// Shared `find`/`rfind` implementation. A negative `from` counts from the
+    /// end (`len - needle_len + from + 1`), matching `String::find`.
+    fn search(&self, what: &str, from: i64, nocase: bool, reverse: bool) -> i64 {
         if what.is_empty() {
             return -1;
         }
-        let hay = if nocase { self.0.to_lowercase() } else { self.0.clone() };
-        let needle = if nocase { what.to_lowercase() } else { what.to_string() };
-        let limit = if from < 0 {
-            hay.len()
+        let hay = if nocase {
+            self.0.to_lowercase()
         } else {
-            self.0
-                .char_indices()
-                .nth(from as usize + needle.chars().count())
-                .map(|(i, _)| i)
-                .unwrap_or(hay.len())
+            self.0.clone()
         };
-        match hay[..limit].rfind(&needle) {
-            Some(byte_pos) => self.0[..byte_pos].chars().count() as i64,
+        let needle = if nocase {
+            what.to_lowercase()
+        } else {
+            what.to_string()
+        };
+        let hay_len = hay.chars().count() as i64;
+        let needle_len = needle.chars().count() as i64;
+        let from = if from < 0 {
+            hay_len - needle_len + from + 1
+        } else {
+            from
+        };
+        if from < 0 || from > hay_len - needle_len {
+            return -1;
+        }
+        let start = char_to_byte(&hay, from);
+        let found = if reverse {
+            let limit = char_to_byte(&hay, (from + needle_len).min(hay_len));
+            hay[..limit].rfind(&needle)
+        } else {
+            hay[start..].find(&needle).map(|i| start + i)
+        };
+        match found {
+            Some(byte) => hay[..byte].chars().count() as i64,
             None => -1,
         }
     }
@@ -147,25 +156,37 @@ impl GString {
     }
 
     fn count_impl(&self, what: &str, from: i64, to: i64, nocase: bool) -> i64 {
-        if what.is_empty() {
+        if what.is_empty() || from < 0 || to < 0 {
             return 0;
         }
-        let hay = if nocase { self.0.to_lowercase() } else { self.0.clone() };
-        let needle = if nocase { what.to_lowercase() } else { what.to_string() };
-        let start = if from < 0 { 0 } else { from as usize };
-        let end = if to < 0 { self.length() } else { to as usize };
-        let mut count = 0;
-        let mut pos = start;
-        while pos + needle.chars().count() <= end {
-            let sub: String = self.chars()[pos..].iter().collect();
-            if sub.starts_with(&needle) {
-                count += 1;
-                pos += needle.chars().count();
-            } else {
-                pos += 1;
-            }
+        let len = self.length() as i64;
+        let needle_len = what.chars().count() as i64;
+        if len < needle_len {
+            return 0;
         }
-        let _ = hay;
+        let to = if to == 0 { len } else { to };
+        if from >= to {
+            return 0;
+        }
+        let region = if from == 0 && to == len {
+            self.clone()
+        } else {
+            self.substr(from, to - from)
+        };
+        let mut count = 0;
+        let mut pos = 0;
+        loop {
+            let found = if nocase {
+                region.findn(what, pos)
+            } else {
+                region.find(what, pos)
+            };
+            if found < 0 {
+                break;
+            }
+            count += 1;
+            pos = found + needle_len;
+        }
         count
     }
 
@@ -188,6 +209,76 @@ impl GString {
         Self(out)
     }
 
+    /// Replace the first occurrence of `what`, as `String::replace_first`.
+    pub fn replace_first(&self, what: &str, to: &str) -> Self {
+        match self.0.find(what) {
+            Some(pos) => Self(format!(
+                "{}{}{}",
+                &self.0[..pos],
+                to,
+                &self.0[pos + what.len()..]
+            )),
+            None => self.clone(),
+        }
+    }
+
+    /// `String::format`. Placeholders are `{_}` by default; `_` is replaced by
+    /// the array index or dictionary key. Only `Array`, `Dictionary` and
+    /// `Object` values are supported, matching upstream.
+    pub fn format(&self, values: &crate::variant::Variant, placeholder: &str) -> Self {
+        use crate::variant::Variant;
+
+        let mut out = self.clone();
+        match values {
+            Variant::Array(items) => {
+                for (index, value) in items.to_vec().iter().enumerate() {
+                    if let Variant::Array(pair) = value {
+                        if pair.size() == 2 {
+                            let key = pair.get(0).unwrap_or(Variant::Nil).as_string();
+                            let val = pair.get(1).unwrap_or(Variant::Nil).as_string();
+                            out =
+                                out.replace(&placeholder.replace("_", key.as_str()), val.as_str());
+                        }
+                        continue;
+                    }
+                    let val = value.as_string();
+                    if placeholder.contains('_') {
+                        out = out
+                            .replace(&placeholder.replace("_", &index.to_string()), val.as_str());
+                    } else {
+                        out = out.replace_first(placeholder, val.as_str());
+                    }
+                }
+            }
+            Variant::Dictionary(dictionary) => {
+                for key in dictionary.keys() {
+                    if let Some(value) = dictionary.get(&key) {
+                        let key = key.as_string();
+                        out = out.replace(
+                            &placeholder.replace("_", key.as_str()),
+                            value.as_string().as_str(),
+                        );
+                    }
+                }
+            }
+            Variant::Object(id) => {
+                let handle = crate::object::ObjectDb::get(crate::object::ObjectId::from_raw(*id));
+                if let Some(handle) = handle {
+                    let object = handle.lock().unwrap_or_else(|error| error.into_inner());
+                    for property in object.get_property_list() {
+                        let name = property.name.to_string();
+                        let token = placeholder.replace("_", &name);
+                        if out.find(&token, 0) >= 0 {
+                            out = out.replace(&token, object.get(&name).as_string().as_str());
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+        out
+    }
+
     pub fn replace_char(&self, what: char, to: char) -> Self {
         Self(self.0.replace(what, &to.to_string()))
     }
@@ -200,23 +291,50 @@ impl GString {
         Self(self.0.chars().filter(|c| !chars.contains(*c)).collect())
     }
 
+    /// `String::replace_chars`: every character in `keys` becomes `with`.
+    pub fn replace_chars(&self, keys: &str, with: char) -> Self {
+        if with == '\0' {
+            return self.clone();
+        }
+        let keys: Vec<char> = keys.chars().collect();
+        match keys.len() {
+            0 => self.clone(),
+            1 => self.replace_char(keys[0], with),
+            _ => Self(
+                self.0
+                    .chars()
+                    .map(|c| if keys.contains(&c) { with } else { c })
+                    .collect(),
+            ),
+        }
+    }
+
     pub fn insert(&self, pos: i64, what: &str) -> Self {
-        let mut chars = self.chars();
-        let pos = if pos < 0 { (chars.len() as i64 + pos).max(0) } else { pos.min(chars.len() as i64) } as usize;
-        let tail: String = chars.split_off(pos).into_iter().collect();
-        let mut s: String = chars.into_iter().collect();
-        s.push_str(what);
-        s.push_str(&tail);
-        Self(s)
+        if what.is_empty() || pos < 0 {
+            return self.clone();
+        }
+        let pos = pos.min(self.length() as i64) as usize;
+        let chars = self.chars();
+        let mut out: String = chars[..pos].iter().collect();
+        out.push_str(what);
+        out.extend(&chars[pos..]);
+        Self(out)
     }
 
     pub fn erase(&self, from: i64, chars: i64) -> Self {
-        let mut v = self.chars();
-        let n = v.len() as i64;
-        let from = if from < 0 { (n + from).max(0) } else { from.min(n) };
-        let count = if chars < 0 { n - from } else { chars.min(n - from) };
-        v.drain(from as usize..(from + count) as usize);
-        Self::from_chars(v)
+        if from < 0 || chars < 0 {
+            return Self::new();
+        }
+        let n = self.length() as i64;
+        if from >= n {
+            return self.clone();
+        }
+        let count = chars.min(n - from);
+        Self(format!(
+            "{}{}",
+            &self.left(from).0,
+            &self.substr(from + count, -1).0
+        ))
     }
 
     pub fn repeat(&self, count: i64) -> Self {
@@ -228,14 +346,25 @@ impl GString {
     }
 
     pub fn strip_edges(&self, left: bool, right: bool) -> Self {
-        let mut s = self.0.as_str();
+        let chars = self.chars();
+        let mut beg = 0;
+        let mut end = chars.len();
         if left {
-            s = s.trim_start();
+            while beg < end && (chars[beg] as u32) <= 32 {
+                beg += 1;
+            }
         }
         if right {
-            s = s.trim_end();
+            while end > beg && (chars[end - 1] as u32) <= 32 {
+                end -= 1;
+            }
         }
-        Self(s.to_string())
+        Self::from_chars(chars[beg..end].to_vec())
+    }
+
+    /// `String::strip_escapes`: remove control characters below U+0020.
+    pub fn strip_escapes(&self) -> Self {
+        Self(self.0.chars().filter(|c| (*c as u32) >= 32).collect())
     }
 
     pub fn lstrip(&self, chars: &str) -> Self {
@@ -247,23 +376,93 @@ impl GString {
     }
 
     pub fn split(&self, delimiter: &str, allow_empty: bool) -> Vec<GString> {
-        if delimiter.is_empty() {
-            return vec![self.clone()];
+        self.split_max(delimiter, allow_empty, 0)
+    }
+
+    /// `String::split`, including `maxsplit`: 0 or less means "no limit".
+    pub fn split_max(&self, delimiter: &str, allow_empty: bool, maxsplit: i64) -> Vec<GString> {
+        let mut out = Vec::new();
+        if self.is_empty() {
+            if allow_empty {
+                out.push(Self::new());
+            }
+            return out;
         }
-        self.0
-            .split(delimiter)
-            .filter(|s| allow_empty || !s.is_empty())
-            .map(|s| Self(s.to_string()))
-            .collect()
+        let len = self.length() as i64;
+        let mut from = 0;
+        loop {
+            let mut end = if delimiter.is_empty() {
+                from + 1
+            } else {
+                let found = self.find(delimiter, from);
+                if found < 0 {
+                    len
+                } else {
+                    found
+                }
+            };
+            if end > len {
+                end = len;
+            }
+            if allow_empty || end > from {
+                if maxsplit > 0 && out.len() as i64 == maxsplit {
+                    out.push(self.substr(from, len - from));
+                    break;
+                }
+                out.push(self.substr(from, end - from));
+            }
+            if end == len {
+                break;
+            }
+            from = end + delimiter.chars().count() as i64;
+        }
+        out
     }
 
     pub fn rsplit(&self, delimiter: &str, allow_empty: bool) -> Vec<GString> {
-        let mut v: Vec<GString> = self.split(delimiter, allow_empty);
-        v.reverse();
-        v
+        self.rsplit_max(delimiter, allow_empty, 0)
+    }
+
+    /// `String::rsplit`: like `split`, but `maxsplit` limits the splits taken
+    /// from the right and the rest of the string stays in the first slice.
+    pub fn rsplit_max(&self, delimiter: &str, allow_empty: bool, maxsplit: i64) -> Vec<GString> {
+        let mut out = Vec::new();
+        let delimiter_len = delimiter.chars().count() as i64;
+        let mut remaining = self.length() as i64;
+        loop {
+            if remaining < delimiter_len || (maxsplit > 0 && out.len() as i64 == maxsplit) {
+                if allow_empty || remaining > 0 {
+                    out.push(self.substr(0, remaining));
+                }
+                break;
+            }
+            let left_edge = if delimiter.is_empty() {
+                if remaining == 1 {
+                    -1
+                } else {
+                    remaining - 1
+                }
+            } else {
+                self.rfind(delimiter, remaining - delimiter_len)
+            };
+            if left_edge < 0 {
+                out.push(self.substr(0, remaining));
+                break;
+            }
+            let start = left_edge + delimiter_len;
+            if allow_empty || start < remaining {
+                out.push(self.substr(start, remaining - start));
+            }
+            remaining = left_edge;
+        }
+        out.reverse();
+        out
     }
 
     pub fn split_floats(&self, delimiter: &str, allow_empty: bool) -> Vec<f64> {
+        if self.is_empty() {
+            return Vec::new();
+        }
         self.split(delimiter, allow_empty)
             .iter()
             .map(|s| s.to_float())
@@ -271,32 +470,31 @@ impl GString {
     }
 
     pub fn get_slice(&self, delimiter: &str, slice: i64) -> Self {
+        if self.is_empty() || delimiter.is_empty() || slice < 0 {
+            return Self::new();
+        }
         let parts = self.split(delimiter, true);
-        Self::slice_of(&parts, slice)
+        if parts.len() == 1 {
+            return self.clone();
+        }
+        parts.get(slice as usize).cloned().unwrap_or_default()
     }
 
     pub fn get_slicec(&self, delimiter: char, slice: i64) -> Self {
+        if self.is_empty() || slice < 0 {
+            return Self::new();
+        }
         let parts: Vec<GString> = self
             .0
             .split(delimiter)
             .map(|s| Self(s.to_string()))
             .collect();
-        Self::slice_of(&parts, slice)
-    }
-
-    fn slice_of(parts: &[GString], slice: i64) -> Self {
-        let n = parts.len() as i64;
-        let idx = if slice < 0 { n + slice } else { slice };
-        if idx < 0 || idx >= n {
-            GString::new()
-        } else {
-            parts[idx as usize].clone()
-        }
+        parts.get(slice as usize).cloned().unwrap_or_default()
     }
 
     pub fn get_slice_count(&self, delimiter: &str) -> i64 {
-        if delimiter.is_empty() {
-            return if self.is_empty() { 0 } else { 1 };
+        if self.is_empty() || delimiter.is_empty() {
+            return 0;
         }
         self.0.split(delimiter).count() as i64
     }
@@ -415,7 +613,12 @@ impl GString {
         if self.ends_with(" ") || self.ends_with(".") {
             return false;
         }
-        !self.0.chars().any(|c| matches!(c, ':' | '/' | '\\' | '?' | '*' | '"' | '|' | '%' | '<' | '>'))
+        !self.0.chars().any(|c| {
+            matches!(
+                c,
+                ':' | '/' | '\\' | '?' | '*' | '"' | '|' | '%' | '<' | '>'
+            )
+        })
     }
 
     pub fn is_valid_ip_address(&self) -> bool {
@@ -464,7 +667,10 @@ impl GString {
             Some(rest) => (true, rest),
             None => (false, s),
         };
-        let s = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")).unwrap_or(s);
+        let s = s
+            .strip_prefix("0x")
+            .or_else(|| s.strip_prefix("0X"))
+            .unwrap_or(s);
         let v = i64::from_str_radix(s, 16).unwrap_or(0);
         if neg {
             -v
@@ -473,13 +679,32 @@ impl GString {
         }
     }
 
+    pub fn hex_decode(&self) -> Result<Vec<u8>, String> {
+        let chars = self.chars();
+        if chars.len() % 2 != 0 {
+            return Err("Hexadecimal string of uneven length.".into());
+        }
+        let mut out = Vec::with_capacity(chars.len() / 2);
+        for pair in chars.chunks(2) {
+            let hi = hex_digit(pair[0])
+                .ok_or_else(|| format!("Invalid hexadecimal character '{}'.", pair[0]))?;
+            let lo = hex_digit(pair[1])
+                .ok_or_else(|| format!("Invalid hexadecimal character '{}'.", pair[1]))?;
+            out.push(hi * 16 + lo);
+        }
+        Ok(out)
+    }
+
     pub fn bin_to_int(&self) -> i64 {
         let s = self.0.trim();
         let (neg, s) = match s.strip_prefix('-') {
             Some(rest) => (true, rest),
             None => (false, s),
         };
-        let s = s.strip_prefix("0b").or_else(|| s.strip_prefix("0B")).unwrap_or(s);
+        let s = s
+            .strip_prefix("0b")
+            .or_else(|| s.strip_prefix("0B"))
+            .unwrap_or(s);
         let v = i64::from_str_radix(s, 2).unwrap_or(0);
         if neg {
             -v
@@ -765,7 +990,10 @@ impl GString {
             self.0
                 .chars()
                 .map(|c| {
-                    if matches!(c, ':' | '/' | '\\' | '?' | '*' | '"' | '|' | '%' | '<' | '>') {
+                    if matches!(
+                        c,
+                        ':' | '/' | '\\' | '?' | '*' | '"' | '|' | '%' | '<' | '>'
+                    ) {
                         '_'
                     } else {
                         c
@@ -779,17 +1007,19 @@ impl GString {
         Self(
             self.0
                 .chars()
-                .map(|c| if matches!(c, '.' | ':' | '@' | '/' | '\\' | '%') { '_' } else { c })
+                .map(|c| {
+                    if matches!(c, '.' | ':' | '@' | '/' | '\\' | '%') {
+                        '_'
+                    } else {
+                        c
+                    }
+                })
                 .collect(),
         )
     }
 
     pub fn indent(&self, prefix: &str) -> Self {
-        let lines: Vec<String> = self
-            .0
-            .split('\n')
-            .map(|l| format!("{prefix}{l}"))
-            .collect();
+        let lines: Vec<String> = self.0.split('\n').map(|l| format!("{prefix}{l}")).collect();
         Self(lines.join("\n"))
     }
 
@@ -831,15 +1061,29 @@ impl GString {
     }
 
     pub fn pad_decimals(&self, digits: i64) -> Self {
+        let digits = digits.max(0) as usize;
         let mut s = self.0.clone();
-        if let Some(dot) = s.find('.') {
-            let decimals = s.len() - dot - 1;
-            if decimals > digits.max(0) as usize {
-                s.truncate(dot + 1 + digits.max(0) as usize);
-            } else {
-                for _ in decimals..digits.max(0) as usize {
-                    s.push('0');
+        let dot = match s.find('.') {
+            Some(dot) => {
+                if digits == 0 {
+                    return Self(s[..dot].to_string());
                 }
+                dot
+            }
+            None => {
+                if digits == 0 {
+                    return Self(s);
+                }
+                s.push('.');
+                s.len() - 1
+            }
+        };
+        let decimals = s.len() - dot - 1;
+        if decimals > digits {
+            s.truncate(dot + digits + 1);
+        } else {
+            for _ in decimals..digits {
+                s.push('0');
             }
         }
         Self(s)
@@ -937,6 +1181,31 @@ impl GString {
         Self(digits)
     }
 
+    /// `String::humanize_size`: 1024-based size with two decimals below 100,
+    /// one below 1024, and none above.
+    pub fn humanize_size(size: u64) -> Self {
+        let mut magnitude = 0;
+        let mut divisor = 1u64;
+        while size > divisor.saturating_mul(1024) && magnitude < 6 {
+            divisor *= 1024;
+            magnitude += 1;
+        }
+        if magnitude == 0 {
+            return Self(format!("{size} B"));
+        }
+        let suffix = match magnitude {
+            1 => "KiB",
+            2 => "MiB",
+            3 => "GiB",
+            4 => "TiB",
+            5 => "PiB",
+            _ => "EiB",
+        };
+        let digits = humanize_digits(size / divisor);
+        let value = Self::num(size as f64 / divisor as f64, -1).pad_decimals(digits);
+        Self(format!("{} {}", value.as_str(), suffix))
+    }
+
     pub fn chr(code: i64) -> Self {
         match char::from_u32(code as u32) {
             Some(c) => Self(c.to_string()),
@@ -945,7 +1214,10 @@ impl GString {
     }
 
     pub fn unicode_at(&self, at: i64) -> i64 {
-        self.chars().get(at.max(0) as usize).map(|c| *c as i64).unwrap_or(0)
+        self.chars()
+            .get(at.max(0) as usize)
+            .map(|c| *c as i64)
+            .unwrap_or(0)
     }
 
     pub fn hash(&self) -> u32 {
@@ -979,7 +1251,10 @@ impl GString {
     }
 
     pub fn to_ascii_buffer(&self) -> Vec<u8> {
-        self.0.chars().map(|c| if (c as u32) < 128 { c as u8 } else { b'?' }).collect()
+        self.0
+            .chars()
+            .map(|c| if (c as u32) < 128 { c as u8 } else { b'?' })
+            .collect()
     }
 
     pub fn to_utf8_buffer(&self) -> Vec<u8> {
@@ -1051,7 +1326,7 @@ impl GString {
         self.filecasecmp_to(other)
     }
 
-    pub fn naturalnoccasecmp_to(&self, other: &str) -> i64 {
+    pub fn naturalnocasecmp_to(&self, other: &str) -> i64 {
         natural_cmp(&self.0.to_lowercase(), &other.to_lowercase())
     }
 
@@ -1064,10 +1339,7 @@ impl GString {
         if chars.len() < 2 {
             return Vec::new();
         }
-        chars
-            .windows(2)
-            .map(|w| Self(w.iter().collect()))
-            .collect()
+        chars.windows(2).map(|w| Self(w.iter().collect())).collect()
     }
 
     pub fn similarity(&self, other: &str) -> f32 {
@@ -1271,6 +1543,30 @@ impl fmt::Debug for GString {
     }
 }
 
+/// Byte offset of code point `index` in `text`.
+fn char_to_byte(text: &str, index: i64) -> usize {
+    text.char_indices()
+        .nth(index.max(0) as usize)
+        .map(|(byte, _)| byte)
+        .unwrap_or(text.len())
+}
+
+fn hex_digit(c: char) -> Option<u8> {
+    c.to_digit(16).map(|digit| digit as u8)
+}
+
+fn humanize_digits(value: u64) -> i64 {
+    match value {
+        0..=99 => 2,
+        100..=1023 => 1,
+        _ => 0,
+    }
+}
+
+/// Object state backing the reflection `String` pseudo-class.
+#[derive(Clone, Debug, Default)]
+pub struct StringState(pub GString);
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1290,9 +1586,14 @@ mod tests {
     fn substring_and_slices() {
         assert_eq!(s("Hello World").substr(6, -1), s("World"));
         assert_eq!(s("Hello").left(3), s("Hel"));
+        assert_eq!(s("Hello").left(-1), s("Hell"));
         assert_eq!(s("Hello").right(3), s("llo"));
+        assert_eq!(s("Hello").right(-1), s("ello"));
+        assert_eq!(s("Hello").substr(-1, 1), s(""));
+        assert_eq!(s("Hello").substr(2, 0), s(""));
         assert_eq!(s("a,b,c").get_slice(",", 1), s("b"));
-        assert_eq!(s("a,b,c").get_slice(",", -1), s("c"));
+        assert_eq!(s("a,b,c").get_slice(",", 2), s("c"));
+        assert_eq!(s("a,b,c").get_slice(",", -1), s(""));
         assert_eq!(s("a,b,c").get_slice_count(","), 3);
         assert_eq!(s("a|b").get_slicec('|', 1), s("b"));
     }
@@ -1301,10 +1602,15 @@ mod tests {
     fn search_operations() {
         assert_eq!(s("banana").find("na", 0), 2);
         assert_eq!(s("banana").find("na", 3), 4);
+        assert_eq!(s("banana").find("na", -1), 4);
+        assert_eq!(s("banana").find("na", -3), 2);
         assert_eq!(s("banana").rfind("na", -1), 4);
         assert_eq!(s("banana").find("NA", 0), -1);
         assert_eq!(s("banana").findn("NA", 0), 2);
-        assert_eq!(s("banana").count("na", 0, -1), 2);
+        assert_eq!(s("banana").count("na", 0, 0), 2);
+        assert_eq!(s("banana").count("na", 0, -1), 0);
+        assert_eq!(s("café").find("é", 0), 3);
+        assert_eq!(s("café").rfind("é", -1), 3);
         assert!(s("hello").contains("ell"));
         assert!(s("hello").begins_with("he"));
         assert!(s("hello").ends_with("lo"));
@@ -1314,21 +1620,71 @@ mod tests {
     fn mutation_operations() {
         assert_eq!(s("hello").replace("l", "L"), s("heLLo"));
         assert_eq!(s("hello").replacen("L", "x"), s("hexxo"));
+        assert_eq!(s("hello").replace_first("l", "L"), s("heLlo"));
         assert_eq!(s("hello").insert(2, "XX"), s("heXXllo"));
+        assert_eq!(s("hello").insert(-1, "XX"), s("hello"));
         assert_eq!(s("hello").erase(1, 3), s("ho"));
+        assert_eq!(s("hello").erase(-1, 3), s(""));
         assert_eq!(s("ab").repeat(3), s("ababab"));
         assert_eq!(s("abc").reverse(), s("cba"));
         assert_eq!(s("  hi  ").strip_edges(true, true), s("hi"));
+        assert_eq!(s("  hi  ").strip_edges(true, false), s("hi  "));
+        assert_eq!(s("\t hi \n").strip_edges(true, true), s("hi"));
         assert_eq!(s("xxhixx").lstrip("x"), s("hixx"));
         assert_eq!(s("xxhixx").rstrip("x"), s("xxhi"));
+        assert_eq!(s("banana").replace_chars("an", 'o'), s("booooo"));
+        assert_eq!(s("banana").replace_chars("a", '\0'), s("banana"));
+        assert_eq!(s("a\nb\tc\0d").strip_escapes(), s("abcd"));
     }
 
     #[test]
     fn split_join() {
         assert_eq!(s("a,b,,c").split(",", true).len(), 4);
         assert_eq!(s("a,b,,c").split(",", false).len(), 3);
+        assert_eq!(s("a,b,c").split_max(",", true, 1), vec![s("a"), s("b,c")]);
+        assert_eq!(s("abc").split("", true), vec![s("a"), s("b"), s("c")]);
+        assert_eq!(s("").split(",", true), vec![s("")]);
+        assert_eq!(s("a,b,c").rsplit_max(",", true, 1), vec![s("a,b"), s("c")]);
         assert_eq!(s("-").join(&[s("a"), s("b")]), s("a-b"));
         assert_eq!(s("1 2.5 3").split_floats(" ", false), vec![1.0, 2.5, 3.0]);
+        assert_eq!(s("").split_floats(" ", false), Vec::<f64>::new());
+    }
+
+    #[test]
+    fn hex_and_humanized_sizes() {
+        assert_eq!(s("48656c6c6f").hex_decode(), Ok(b"Hello".to_vec()));
+        assert_eq!(s("").hex_decode(), Ok(Vec::new()));
+        assert!(s("abc").hex_decode().is_err());
+        assert!(s("zz").hex_decode().is_err());
+        assert_eq!(GString::humanize_size(0), s("0 B"));
+        assert_eq!(GString::humanize_size(1025), s("1.00 KiB"));
+        assert_eq!(GString::humanize_size(1536), s("1.50 KiB"));
+        assert_eq!(GString::humanize_size(5 * 1024 * 1024), s("5.00 MiB"));
+    }
+
+    #[test]
+    fn format_placeholders() {
+        use crate::variant::{Array, Variant};
+        let values = Variant::Array(Array::from_vec(vec![
+            Variant::String(s("Robot")),
+            Variant::Int(42),
+        ]));
+        assert_eq!(s("{0} has {1}").format(&values, "{_}"), s("Robot has 42"));
+        assert_eq!(
+            s("{} {}").format(&values, "{}"),
+            s("Robot 42"),
+            "without '_' each placeholder consumes the next value"
+        );
+        let dictionary = crate::variant::Dictionary::new();
+        dictionary.insert(Variant::String(s("name")), Variant::String(s("World")));
+        assert_eq!(
+            s("Hello {name}").format(&Variant::Dictionary(dictionary), "{_}"),
+            s("Hello World")
+        );
+        assert_eq!(
+            s("no placeholders").format(&values, "{_}"),
+            s("no placeholders")
+        );
     }
 
     #[test]
@@ -1401,7 +1757,10 @@ mod tests {
         assert_eq!(s("a b").uri_encode(), s("a%20b"));
         assert_eq!(s("a%20b").uri_decode(), s("a b"));
         assert_eq!(s("a+b").uri_file_decode(), s("a b"));
-        assert_eq!(s("<a>&\"b\"").xml_escape(true), s("&lt;a&gt;&amp;&quot;b&quot;"));
+        assert_eq!(
+            s("<a>&\"b\"").xml_escape(true),
+            s("&lt;a&gt;&amp;&quot;b&quot;")
+        );
         assert_eq!(s("&lt;a&gt;").xml_unescape(), s("<a>"));
         assert_eq!(s("a\nb").c_escape(), s("a\\nb"));
         assert_eq!(s("a\\nb").c_unescape(), s("a\nb"));

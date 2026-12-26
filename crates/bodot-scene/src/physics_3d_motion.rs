@@ -442,6 +442,7 @@ mod tests {
     fn test_move_stops_at_a_wall() {
         let _guard = crate::test_serial();
         init_physics_3d_motion_classes();
+        bodot_servers::physics_3d::reset_physics_server_3d();
         let tree = crate::scene_tree::create_scene_tree().expect("scene tree");
         let root = {
             let id = tree

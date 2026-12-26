@@ -9,7 +9,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 
 | Subsystem | Classes | Methods | Properties | Signals | Verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `bodot-core` | 160 | 2444 | 1238 | 16 | 23 |
+| `bodot-core` | 160 | 2444 | 1238 | 16 | 24 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
@@ -17,7 +17,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **90** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **91** |
 
 ## Upstream unit tests
 
@@ -274,7 +274,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `StreamPeerTCP` | `StreamPeerSocket` | 6 | 0 | 0 |
 | [~] | `StreamPeerTLS` | `StreamPeer` | 6 | 0 | 0 |
 | [~] | `StreamPeerUDS` | `StreamPeerSocket` | 3 | 0 | 0 |
-| [~] | `String` | `` | 116 | 0 | 0 |
+| [x] | `String` | `` | 116 | 0 | 0 |
 | [ ] | `StringName` | `` | 110 | 0 | 0 |
 | [~] | `TCPServer` | `SocketServer` | 3 | 0 | 0 |
 | [~] | `TLSOptions` | `RefCounted` | 9 | 0 | 0 |

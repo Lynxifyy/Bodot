@@ -110,9 +110,16 @@ fn runs_string_methods() {
          \tvar text := \"Hello\"\n\
          \tprint(text.to_lower(), \" \", text.length())\n\
          \tvar parts := \"a,b,c\".split(\",\")\n\
-         \tprint(parts.size(), \" \", parts[1])\n",
+         \tprint(parts.size(), \" \", parts[1])\n\
+         \tprint(\"a,b,,c\".split(\",\", false).size())\n\
+         \tprint(\"banana\".count(\"na\"))\n\
+         \tprint(\"{0}-{1}\".format([\"x\", 2]))\n\
+         \tprint(\"5\".pad_decimals(2))\n",
     );
-    assert_eq!(output, vec!["hello 5", "3 b"]);
+    assert_eq!(
+        output,
+        vec!["hello 5", "3 b", "3", "2", "x-2", "5.00"]
+    );
 }
 
 #[test]

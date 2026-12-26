@@ -47,14 +47,22 @@ implementations for their methods, and removes them from `stub_methods`.
 
 | # | Phase | Notes |
 |---|---|---|
-| C1 | Remaining `stub_methods` in small classes | 10 classes per turn, each with a test |
+| C1 | Remaining `stub_methods` in small classes | Ten classes at a time, each with a test |
 | C2 | Properties with no accessors | `reg_props` tables |
 | C3 | Upstream test port (1,270 cases) | only where the class is verified |
 
+## Closed
+
+| Builtin | Closed | Exit test |
+|---|---|---|
+| `@GlobalScope`, `@GDScript` | 2026-12-26 | 130 functions in `bodot_core::global_scope`; ClassDB and VM share the table; unit tests in `global_scope.rs` |
+| `String` | 2026-12-26 | 116 methods in `bodot_core::string_methods`; registration in `bodot_scene::string_class`; dispatcher, registration and VM tests |
+
 ## Rules
 
-1. A phase closes only with a passing exit test, not with method presence.
-2. Any method that returns a plausible value with wrong semantics goes in
+1. A phase closes only when its exit test exists and passes; method presence
+   does not close it.
+2. A method that returns a plausible value with wrong semantics goes in
    `deviations`, never in `parity_verified`.
-3. Every stub is listed in `stub_methods`; unlisted no-ops are a defect.
-4. Hard phases run 5 per turn; easy phases 10 per turn.
+3. Every remaining stub is listed in `stub_methods`; unlisted no-ops are a
+   defect.

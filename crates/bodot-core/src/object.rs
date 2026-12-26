@@ -124,6 +124,10 @@ impl PropertyInfo {
 }
 
 pub type MethodFn = fn(&mut Object, &[Variant]) -> std::result::Result<Variant, String>;
+/// A handler shared by several methods that needs the invoked name (builtin
+/// types dispatch 100+ methods through one table).
+pub type NamedMethodFn =
+    fn(&mut Object, &str, &[Variant]) -> std::result::Result<Variant, String>;
 pub type GetterFn = fn(&Object) -> Variant;
 pub type SetterFn = fn(&mut Object, Variant);
 pub type NotificationFn = fn(&mut Object, i32);
@@ -139,6 +143,21 @@ pub struct MethodInfo {
     /// Values for trailing optional arguments (`default_arguments` upstream).
     pub defaults: Vec<Variant>,
     pub call: MethodFn,
+    /// Set for table-dispatched methods; takes precedence over `call`.
+    pub named_call: Option<NamedMethodFn>,
+}
+
+impl MethodInfo {
+    pub fn invoke(
+        &self,
+        object: &mut Object,
+        args: &[Variant],
+    ) -> std::result::Result<Variant, String> {
+        match self.named_call {
+            Some(handler) => handler(object, self.name.as_str(), args),
+            None => (self.call)(object, args),
+        }
+    }
 }
 
 /// A registered property.
@@ -254,7 +273,32 @@ pub fn method(name: &str, args: &[(&str, crate::variant::VariantType)], return_t
         return_info: PropertyInfo::new("", return_type),
         defaults: Vec::new(),
         call,
+        named_call: None,
     }
+}
+
+/// A method dispatched through a shared name-aware handler, e.g. the `String`
+/// builtin table. `call` is a placeholder: `invoke` prefers `named_call`.
+pub fn named_method(
+    name: &str,
+    args: &[(&str, crate::variant::VariantType)],
+    defaults: &[Variant],
+    return_type: crate::variant::VariantType,
+    flags: MethodFlags,
+    handler: NamedMethodFn,
+) -> MethodInfo {
+    let mut info = method(name, args, return_type, unnamed_method);
+    info.defaults = defaults.to_vec();
+    info.flags = flags;
+    info.named_call = Some(handler);
+    info
+}
+
+fn unnamed_method(
+    _object: &mut Object,
+    _args: &[Variant],
+) -> std::result::Result<Variant, String> {
+    Err("internal error: named method invoked without a name".to_string())
 }
 
 /// Declares a vararg method (`METHOD_FLAG_VARARG`), whose callable arity is not
@@ -1053,7 +1097,7 @@ impl Object {
                     let skip = info.defaults.len() - missing;
                     call_args.extend(info.defaults[skip..].iter().cloned());
                 }
-                (info.call)(self, &call_args)
+                info.invoke(self, &call_args)
             }
             None => Err(format!(
                 "Invalid call. Nonexistent function '{}' in base '{}'.",

@@ -55,6 +55,8 @@ BAG_FN_ROWS_RE = re.compile(r'in ([A-Z0-9_]+_ROWS)')
 TABLE_METHOD_RE = re.compile(
     r'(?:"([a-z0-9_]+)", vec!\[|method(?:_with_defaults)?\(\s*"([a-z0-9_]+)")'
 )
+# Builtin classes dispatch through a `METHODS: &[MethodSpec]` table.
+SPEC_RE = re.compile(r'\bspec(?:_static)?\(\s*"([^"]+)"')
 # The physics servers register their surface in a method table instead of a
 # `ClassInfo` builder chain.
 SERVER_TABLES = {
@@ -98,6 +100,11 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             registered.setdefault(
                 class_name, {"methods": set(), "properties": set(), "files": set()}
             )["files"].add(str(path))
+        if "const METHODS: &[MethodSpec]" in text:
+            for class_name in CLASSINFO_RE.findall(text):
+                registered.setdefault(
+                    class_name, {"methods": set(), "properties": set(), "files": set()}
+                )["methods"].update(SPEC_RE.findall(text))
         if path.name in ("bag_classes.rs", "scaffold_classes.rs"):
             for class_name, rows_name in BAG_REG_RE.findall(text):
                 entry = registered.setdefault(

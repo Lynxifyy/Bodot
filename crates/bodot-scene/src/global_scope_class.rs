@@ -1167,7 +1167,7 @@ mod tests {
             let skip = info.defaults.len() - missing;
             call_args.extend(info.defaults[skip..].iter().cloned());
         }
-        (info.call)(&mut object, &call_args)
+        info.invoke(&mut object, &call_args)
     }
 
     #[test]

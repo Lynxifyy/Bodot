@@ -1435,108 +1435,8 @@ impl Vm {
                 .ok_or_else(|| format!("Too few arguments for '{name}()'."))
         };
         match base {
-            Variant::String(text) => match name {
-                "length" => Ok(Variant::Int(text.length() as i64)),
-                "is_empty" => Ok(Variant::Bool(text.is_empty())),
-                "to_upper" => Ok(Variant::String(GString::from_utf8(
-                    &text.as_str().to_uppercase(),
-                ))),
-                "to_lower" => Ok(Variant::String(GString::from_utf8(
-                    &text.as_str().to_lowercase(),
-                ))),
-                "strip_edges" => Ok(Variant::String(GString::from_utf8(text.as_str().trim()))),
-                "contains" => Ok(Variant::Bool(
-                    text.as_str().contains(to_string(argument(0)?)?.as_str()),
-                )),
-                "begins_with" => Ok(Variant::Bool(
-                    text.as_str().starts_with(to_string(argument(0)?)?.as_str()),
-                )),
-                "ends_with" => Ok(Variant::Bool(
-                    text.as_str().ends_with(to_string(argument(0)?)?.as_str()),
-                )),
-                "find" => {
-                    let needle = to_string(argument(0)?)?;
-                    let from = args
-                        .get(1)
-                        .map(to_int)
-                        .transpose()?
-                        .unwrap_or(0);
-                    Ok(Variant::Int(text.find(&needle, from)))
-                }
-                "replace" => {
-                    let from = to_string(argument(0)?)?;
-                    let to = to_string(argument(1)?)?;
-                    Ok(Variant::String(GString::from_utf8(
-                        &text.as_str().replace(from.as_str(), to.as_str()),
-                    )))
-                }
-                "substr" => {
-                    let from = to_int(argument(0)?)?;
-                    let length = args
-                        .get(1)
-                        .map(to_int)
-                        .transpose()?
-                        .unwrap_or(-1);
-                    Ok(Variant::String(text.substr(from, length)))
-                }
-                "repeat" => {
-                    let count = to_int(argument(0)?)?.max(0) as usize;
-                    Ok(Variant::String(GString::from_utf8(
-                        &text.as_str().repeat(count),
-                    )))
-                }
-                "split" => {
-                    let separator = to_string(argument(0)?)?;
-                    let parts: Vec<String> = if separator.is_empty() {
-                        text.as_str().chars().map(|c| c.to_string()).collect()
-                    } else {
-                        text.as_str()
-                            .split(separator.as_str())
-                            .map(|part| part.to_string())
-                            .collect()
-                    };
-                    Ok(Variant::PackedStringArray(
-                        bodot_core::variant::PackedStringArray(
-                            parts
-                                .into_iter()
-                                .map(|part| GString::from_utf8(&part))
-                                .collect(),
-                        ),
-                    ))
-                }
-                "to_int" => Ok(Variant::Int(
-                    text.as_str().trim().parse::<i64>().unwrap_or(0),
-                )),
-                "to_float" => Ok(Variant::Float(
-                    text.as_str().trim().parse::<f64>().unwrap_or(0.0),
-                )),
-                "to_utf8_buffer" => Ok(Variant::PackedByteArray(PackedByteArray(
-                    text.as_str().as_bytes().to_vec(),
-                ))),
-                "to_utf16_buffer" => {
-                    let mut bytes = Vec::new();
-                    for unit in text.as_str().encode_utf16() {
-                        bytes.extend_from_slice(&unit.to_le_bytes());
-                    }
-                    Ok(Variant::PackedByteArray(PackedByteArray(bytes)))
-                }
-                "to_utf32_buffer" => {
-                    let mut bytes = Vec::new();
-                    for ch in text.as_str().chars() {
-                        bytes.extend_from_slice(&(ch as u32).to_le_bytes());
-                    }
-                    Ok(Variant::PackedByteArray(PackedByteArray(bytes)))
-                }
-                "hex_encode" => {
-                    use std::fmt::Write;
-                    let mut hex = String::with_capacity(text.as_str().len() * 2);
-                    for byte in text.as_str().bytes() {
-                        let _ = write!(hex, "{byte:02x}");
-                    }
-                    Ok(Variant::String(GString::from_utf8(&hex)))
-                }
-                _ => Err(format!("String has no method '{name}()' in the VM yet.")),
-            },
+            Variant::String(text) => bodot_core::string_methods::call(text, name, &args)
+                .unwrap_or_else(|| Err(format!("String has no method '{name}()'."))),
             Variant::Array(array) => match name {
                 "size" => Ok(Variant::Int(array.size() as i64)),
                 "is_empty" => Ok(Variant::Bool(array.is_empty())),
@@ -1569,11 +1469,7 @@ impl Vm {
                     Ok(Variant::Nil)
                 }
                 "find" => {
-                    let from = args
-                        .get(1)
-                        .map(to_int)
-                        .transpose()?
-                        .unwrap_or(0);
+                    let from = args.get(1).map(to_int).transpose()?.unwrap_or(0);
                     Ok(Variant::Int(array.find(argument(0)?, from.max(0) as usize)))
                 }
                 "duplicate" => Ok(Variant::Array(array.duplicate())),
@@ -2098,14 +1994,6 @@ fn to_float(value: &Variant) -> Result<f64, String> {
         Variant::Nil => Ok(0.0),
         other => Err(format!("Cannot convert '{}' to float.", other.type_name())),
     }
-}
-
-fn to_string(value: &Variant) -> Result<String, String> {
-    Ok(match value {
-        Variant::String(text) => text.as_str().to_string(),
-        Variant::StringName(text) => text.as_str().to_string(),
-        other => gd_string(other),
-    })
 }
 
 fn to_vector2(value: &Variant) -> Result<Vector2, String> {

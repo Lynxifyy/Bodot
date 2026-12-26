@@ -1710,3 +1710,61 @@ Bag-class batch: one shared `BagState` and a `reg(name, parent, rows)` table in
   and `preload` report that they need compiler/script support; `@GDScript`
   stack/`print_debug` helpers have no script call stack to inspect; the 42
   engine-singleton properties on `@GlobalScope` remain unimplemented.
+
+## 2026-12-26 — `String` (116 methods) implemented
+
+Upstream read: `core/string/ustring.h`, `core/string/ustring.cpp`
+(`substr`, `left`, `right`, `find`/`rfind`, `_count`, `split`, `join`,
+`replace`, `replace_chars`, `strip_edges`, `strip_escapes`, `hex_decode`,
+`format`, `pad_decimals`, `humanize_size`, the buffer converters),
+`core/string/char_utils.h`, `core/os/os.cpp` and `doc/classes/String.xml`.
+
+- `bodot_core::string::GString` now follows upstream on the methods that had
+  drifted:
+  - `substr` returns empty for a negative start and clamps the length;
+    `left`/`right` accept negative lengths (`left(-1)` drops the last
+    character).
+  - `find`/`rfind`/`findn`/`rfindn` use upstream's negative-offset mapping
+    (`len - needle + from + 1`) and return `-1` when still out of bounds.
+  - `count`/`countn` require non-negative `from` and `to`; `to == 0` means the
+    end of the string. Counting is non-overlapping, as upstream.
+  - `split`/`rsplit` honor `maxsplit`, an empty delimiter (per code point),
+    `allow_empty`, and the empty-string case.
+  - `pad_decimals` pads integers (`"5"` -> `"5.00"`) instead of returning them
+    unchanged.
+  - Added `replace_first`, `replace_chars`, `strip_escapes`, `hex_decode`,
+    `humanize_size`, `format`, and a code-point-aware `remove_chars`.
+- `bodot_core::string_methods` is the single dispatch table: name, arguments
+  and `String.xml` defaults in one place. The GDScript VM's `Variant::String`
+  branch delegates to it, so VM calls and `Object::call("String", ...)` cannot
+  diverge.
+- `bodot_scene::string_class` registers `String` from a `METHODS` table
+  generated against `String.xml`: name, argument names/types, defaults,
+  return type and qualifiers in one line per method. The registration loop
+  needs no per-method forwarding functions, and the six `static` methods
+  (`chr`, `humanize_size`, `num*`) are reflected with `MethodFlags::STATIC`
+  while every method carries `CONST`.
+- `MethodInfo` gained an optional name-aware handler (`named_call`) and
+  `MethodInfo::invoke`; `Object::call` and the global-scope test helper use it.
+  This is the mechanism future builtin tables (`StringName`, `NodePath`,
+  packed arrays) will share.
+- The old `SCAFFOLD_662_ROWS` table (116 `nil_stub` rows) is deleted and
+  `String` is excluded from the scaffold generator.
+- Deviation: `to_multibyte_char_buffer` ignores its `encoding` argument and
+  returns the UTF-8 bytes, because Bodot has no iconv-style conversion table.
+  Upstream's base `OS::string_to_multibyte` returns an empty array; platform
+  implementations are what actually convert, so this is the useful fallback.
+- Tests: `string.rs` covers the corrected edge cases; `string_methods.rs`
+  covers dispatch, XML defaults, static methods, error propagation and
+  `format`; `string_class.rs` covers registration and `Object::call`; the VM
+  test now also checks `split(..., false)`, `count`, `format` and
+  `pad_decimals`.
+
+## 2026-12-26 — Physics motion test isolation
+
+`physics_3d_motion::tests::test_move_stops_at_a_wall` shared the process-wide
+default 3D space but did not reset it, unlike the other physics test setups.
+Because libtest runs tests in parallel, a test that left a body at the origin
+could make the sweep stop at fraction 0 and the assertion failed
+intermittently. The test now resets the physics server under the same serial
+guard before building its scene; 20 consecutive parallel runs are clean.
