@@ -4,15 +4,32 @@ Every intentional behavioral difference from `godotengine/godot@4.8-stable` is r
 with the upstream file it concerns, the reason, and what would be required to remove it.
 Anything not listed is intended to match upstream exactly.
 
-### `TextServer` glyph advances and line breaking
-- Upstream: `servers/text_server.cpp` asks the font backend for per-glyph advances, kerning
-  and shaping; `TextServerAdvanced` breaks lines on Unicode line-break classes.
-- Bodot: every glyph advances `0.5 * font_size`; `shaped_text_get_line_breaks` wraps greedily
-  on ASCII spaces and `\n`, breaking at the last space that fits.
-- Reason: no font rasterizer or shaping backend is linked yet, so a fixed advance is the only
-  width model that exists. The wrap algorithm is the part that carries parity; the metric is
-  provisional.
-- Removable: link a shaping backend (HarfBuzz) and read real advances in `m_ts_add_string`.
+### `TextServer` shaping and line breaking (remaining gaps)
+- Upstream: `servers/text/text_server.cpp` reads advances, ascent and descent from
+  `TextServerAdvanced`, which uses FreeType metrics and HarfBuzz shaping; UAX #14 line-break
+  classes come from ICU.
+- Bodot: `bodot-servers/src/text` reads real OpenType metrics with `ttf-parser` and shapes spans
+  with `rustybuzz` (HarfBuzz's algorithm); `unicode-linebreak` supplies the same UAX #14
+  opportunities. The remaining differences are:
+  - Font fallback chooses the first valid face in the span's font array. Godot tries each face
+    per character; a character missing from the first face becomes `.notdef` here.
+  - The `language` argument and OpenType feature dictionaries are accepted but not forwarded to
+    `rustybuzz`, so language-specific shaping and discretionary features are not applied.
+  - Mixed-direction text is shaped with the paragraph direction; glyphs are stored in visual
+    order by `rustybuzz`, but Bodot does not run the full BiDi reordering pass or implement
+    `shaped_text_set_bidi_override`.
+  - Kerning overrides set with `font_set_kerning` affect `font_get_kerning` but not already
+    shaped runs; Godot injects them into HarfBuzz shaping.
+  - `shaped_text_get_word_breaks` and `string_get_word_breaks` use UAX #29 word boundaries and
+    ignore the grapheme-flag masks and `chars_per_line` argument; they return word ranges only.
+  - Glyph rasterization, MSDF, bitmap/BMFont faces, vertical layout, justification, ellipsis,
+    drop caps and selection/hit-test APIs are not registered yet. They stay in the manifest as
+    missing methods rather than returning `Nil`.
+- Reason: shaping, metrics and UAX #14 breaking are the parity-critical path for `Label`,
+  `RichTextLabel` and `TextEdit`; fallback and rasterization require a font-server cache that
+  belongs with the rendering milestone.
+- Removable: add per-character fallback and a glyph atlas in the rendering milestone; forward
+  `language`/features once `rustybuzz` language and feature tags are mapped from `TextServer`.
 
 ## `bodot-core`
 
@@ -1882,3 +1899,48 @@ Verification added:
 - `packed_scene::tests::scn_round_trips_through_the_binary_format` now also
   re-saves the `.scn` and compares bytes
 - `packed_scene::tests::compressed_scn_round_trips`
+
+## 2026-12-26 — A2: real TextServer metrics, shaping and Unicode line breaking
+
+Upstream read before implementing:
+
+- `servers/text/text_server.h` and `text_server.cpp`: `LineBreakFlag`, the greedy wrapper in
+  `shaped_text_get_line_breaks`, and font metric getters.
+- `modules/text_server_adv/text_server_adv.h` / `.cpp`: `ShapedTextDataAdvanced`, span storage,
+  `_ensure_cache_for_size`, `_font_get_glyph_advance`, `_font_get_kerning`, `_has_feature`,
+  `shaped_text_add_string` and `shaped_text_shape`.
+- `doc/classes/TextServer.xml`: signatures, enums and defaults for every registered method.
+
+Implementation:
+
+- `crates/bodot-servers/src/text/font.rs` parses TTF/OTF collections with `ttf-parser`. Ascent,
+  descent, line gap, underline metrics, glyph indices, advances and `kern` pairs scale from
+  design units by `size / units_per_em`; per-size overrides are kept in typed maps. Embolden
+  adds the same `strength * size / 4096` term as upstream.
+- `crates/bodot-servers/src/text/shaped.rs` owns span entries and shaped glyphs. Every span
+  shapes with `rustybuzz`, converts HarfBuzz clusters to character ranges, scales advances and
+  offsets to pixels, and exposes ascent/descent, width, glyph dictionaries (start, end, count,
+  flags, offset, advance, font RID, size, index), direction inference via `unicode-bidi`, and
+  RID duplication/clearing.
+- `crates/bodot-servers/src/text/line_break.rs` implements `TextServer::LineBreakFlag`:
+  mandatory newline breaks, UAX #14 word opportunities, grapheme boundaries, adaptive
+  character fallback, edge-space trimming and hanging indent. `unicode-segmentation` supplies
+  grapheme clusters for the alternate break mode.
+- `crates/bodot-servers/src/text/class.rs` registers 69 methods on the `TextServer` singleton
+  with typed signatures and defaults. The previous `text_server_impl` module in
+  `bag_classes.rs` (a `HashMap` metric stub returning `Ok(Variant::Nil)` for most methods) is
+  deleted; unimplemented upstream methods are no longer registered.
+- Workspace dependencies: `rustybuzz 0.20`, `unicode-linebreak 0.1`,
+  `unicode-segmentation 1`, `unicode-bidi 0.3`.
+
+Verification:
+
+- `cargo build --workspace`
+- `cargo test --workspace` — 708 passed, 0 failed, 1 ignored
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `python3 tools/sync_manifest_status.py --check` — exit 0
+- New tests (`text::tests`): a 200-word sample at 220/440/880 px with exact line counts
+  (66/31/16) and golden boundaries; hard breaks and empty lines; empty buffer; adaptive
+  fallback for a 34-character word; em dash and NBSP UAX #14 behavior; linear metric scaling;
+  GPOS `AV` kerning plus override round-trips; glyph dictionaries and buffer clearing;
+  Devanagari cluster shaping (5 glyphs for 6 code points).
