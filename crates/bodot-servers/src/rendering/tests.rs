@@ -352,7 +352,7 @@ fn rendering_server_is_a_registered_object_with_real_methods() {
         other => panic!("expected a valid RID, got {other:?}"),
     };
     let surface_count = object
-        .call("mesh_get_surface_count", &[mesh.clone()])
+        .call("mesh_get_surface_count", std::slice::from_ref(&mesh))
         .unwrap();
     assert_eq!(surface_count, Variant::Int(0));
     object

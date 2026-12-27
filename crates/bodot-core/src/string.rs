@@ -332,8 +332,8 @@ impl GString {
         let count = chars.min(n - from);
         Self(format!(
             "{}{}",
-            &self.left(from).0,
-            &self.substr(from + count, -1).0
+            self.left(from).0,
+            self.substr(from + count, -1).0
         ))
     }
 

@@ -237,10 +237,9 @@ impl ShapeData {
 
     pub fn aabb(&self) -> Rect2 {
         match self {
-            ShapeData::WorldBoundary { .. } => Rect2::new(
-                Vector2::new(-1.0e10, -1.0e10),
-                Vector2::new(2.0e10, 2.0e10),
-            ),
+            ShapeData::WorldBoundary { .. } => {
+                Rect2::new(Vector2::new(-1.0e10, -1.0e10), Vector2::new(2.0e10, 2.0e10))
+            }
             ShapeData::SeparationRay { length, .. } => {
                 Rect2::new(Vector2::new(0.0, -0.01), Vector2::new(*length, 0.02))
             }

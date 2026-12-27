@@ -307,15 +307,13 @@ fn step_tweener(object: &mut Object, delta: f64) -> bool {
                 }
             }
         }
-        2 => {
-            if !get_tweener(object, "started").as_bool() {
-                set_tweener(object, "started", Variant::Bool(true));
-                if let Variant::Object(id) = get_tweener(object, "callable") {
-                    if id != 0 {
-                        if let Some(handle) = ObjectDb::get(ObjectId::from_raw(id)) {
-                            let mut callable = handle.lock().unwrap_or_else(|error| error.into_inner());
-                            let _ = callable.call("call", &[]);
-                        }
+        2 if !get_tweener(object, "started").as_bool() => {
+            set_tweener(object, "started", Variant::Bool(true));
+            if let Variant::Object(id) = get_tweener(object, "callable") {
+                if id != 0 {
+                    if let Some(handle) = ObjectDb::get(ObjectId::from_raw(id)) {
+                        let mut callable = handle.lock().unwrap_or_else(|error| error.into_inner());
+                        let _ = callable.call("call", &[]);
                     }
                 }
             }

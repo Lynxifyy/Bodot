@@ -24,16 +24,16 @@ fn shape(kind: i64, fields: &[(&str, Variant)]) -> Rid {
 }
 
 fn circle(radius: real) -> Rid {
-    shape(shape_type::CIRCLE, &[("radius", Variant::Float(radius as f64))])
+    shape(
+        shape_type::CIRCLE,
+        &[("radius", Variant::Float(radius as f64))],
+    )
 }
 
 fn rectangle(width: real, height: real) -> Rid {
     shape(
         shape_type::RECTANGLE,
-        &[(
-            "size",
-            Variant::Vector2(Vector2::new(width, height)),
-        )],
+        &[("size", Variant::Vector2(Vector2::new(width, height)))],
     )
 }
 
@@ -142,6 +142,36 @@ fn circle_comes_to_rest_on_a_static_floor() {
     assert!((y - 180.0).abs() < 2.0, "ball rested at y = {y}");
     assert!(velocity(ball).length() < 5.0);
     assert_eq!(position(floor), Vector2::new(0.0, 200.0));
+}
+
+#[test]
+fn space_parameters_use_upstream_indices_and_defaults() {
+    let (_guard, space) = setup();
+    let params = space_snapshot(space).expect("space").params;
+    assert_eq!(params[space_param::CONTACT_RECYCLE_RADIUS], 1.0);
+    assert_eq!(params[space_param::CONTACT_MAX_SEPARATION], 1.5);
+    assert_eq!(params[space_param::CONTACT_MAX_ALLOWED_PENETRATION], 0.3);
+    assert_eq!(params[space_param::CONTACT_DEFAULT_BIAS], 0.8);
+    assert_eq!(params[space_param::SOLVER_ITERATIONS], 16.0);
+    assert_eq!(params[space_param::CONSTRAINT_DEFAULT_BIAS], 0.2);
+}
+
+#[test]
+fn body_clear_shapes_does_not_free_the_shape_resource() {
+    let (_guard, space) = setup();
+    let shape = circle(10.0);
+    let body = add_body(space, body_mode::RIGID, Vector2::ZERO, shape);
+    let server = bodot_core::object::Object::new("PhysicsServer2D").expect("server");
+    let mut server = server.lock().expect("server lock");
+    methods::m_body_clear_shapes(&mut server, &[Variant::Rid(body)]).unwrap();
+    assert!(physics_server().shapes.contains(shape));
+    assert_eq!(
+        physics_server()
+            .bodies
+            .with(body, |body| body.shapes.len())
+            .unwrap_or(1),
+        0
+    );
 }
 
 #[test]
@@ -272,9 +302,9 @@ fn kinematic_bodies_move_by_velocity_and_ignore_gravity() {
         Vector2::new(0.0, 0.0),
         rectangle(100.0, 10.0),
     );
-    physics_server()
-        .bodies
-        .with_mut(platform, |body| body.linear_velocity = Vector2::new(60.0, 0.0));
+    physics_server().bodies.with_mut(platform, |body| {
+        body.linear_velocity = Vector2::new(60.0, 0.0)
+    });
     run(1.0);
     let origin = position(platform);
     assert!((origin.x - 60.0).abs() < 2.0, "x = {}", origin.x);
@@ -317,12 +347,7 @@ fn impulses_change_linear_and_angular_velocity() {
 #[test]
 fn body_state_roundtrips() {
     let (_guard, space) = setup();
-    let body_rid = add_body(
-        space,
-        body_mode::RIGID,
-        Vector2::new(1.0, 2.0),
-        circle(5.0),
-    );
+    let body_rid = add_body(space, body_mode::RIGID, Vector2::new(1.0, 2.0), circle(5.0));
     let server_handle = Object::new("PhysicsServer2D").unwrap();
     let mut server = server_handle.lock().unwrap();
     let transform = Transform2D::new(0.5, Vector2::new(30.0, 40.0));
@@ -376,11 +401,7 @@ fn ray_query_reports_the_closest_hit() {
     let parameters = Dictionary::new();
     parameters.insert(key("from"), Variant::Vector2(Vector2::new(0.0, 0.0)));
     parameters.insert(key("to"), Variant::Vector2(Vector2::new(100.0, 0.0)));
-    let hit = space::m_intersect_ray(
-        &mut direct,
-        &[Variant::Dictionary(parameters)],
-    )
-    .unwrap();
+    let hit = space::m_intersect_ray(&mut direct, &[Variant::Dictionary(parameters)]).unwrap();
     let Variant::Dictionary(hit) = hit else {
         panic!("ray missed");
     };
@@ -570,10 +591,16 @@ fn classdb_surface_accepts_calls_with_defaults() {
         panic!("body_create did not return a RID");
     };
     server
-        .call("body_set_space", &[Variant::Rid(body_rid), Variant::Rid(space_rid)])
+        .call(
+            "body_set_space",
+            &[Variant::Rid(body_rid), Variant::Rid(space_rid)],
+        )
         .unwrap();
     server
-        .call("body_set_mode", &[Variant::Rid(body_rid), Variant::Int(body_mode::RIGID)])
+        .call(
+            "body_set_mode",
+            &[Variant::Rid(body_rid), Variant::Int(body_mode::RIGID)],
+        )
         .unwrap();
     let shape = server.call("circle_shape_create", &[]).unwrap();
     let Variant::Rid(shape_rid) = shape else {
@@ -589,7 +616,10 @@ fn classdb_surface_accepts_calls_with_defaults() {
         .unwrap();
     // `transform` and `disabled` default when only the shape is passed.
     server
-        .call("body_add_shape", &[Variant::Rid(body_rid), Variant::Rid(shape_rid)])
+        .call(
+            "body_add_shape",
+            &[Variant::Rid(body_rid), Variant::Rid(shape_rid)],
+        )
         .unwrap();
     assert_eq!(
         server
@@ -598,7 +628,9 @@ fn classdb_surface_accepts_calls_with_defaults() {
         Variant::Int(1)
     );
     assert_eq!(
-        server.call("shape_get_type", &[Variant::Rid(shape_rid)]).unwrap(),
+        server
+            .call("shape_get_type", &[Variant::Rid(shape_rid)])
+            .unwrap(),
         Variant::Int(shape_type::CIRCLE)
     );
     let read = server
@@ -614,13 +646,9 @@ fn classdb_surface_accepts_calls_with_defaults() {
             .unwrap(),
         Variant::Rid(space_rid)
     );
-    server
-        .call("free_rid", &[Variant::Rid(space_rid)])
-        .unwrap();
+    server.call("free_rid", &[Variant::Rid(space_rid)]).unwrap();
     assert!(!physics_server().spaces.contains(space_rid));
 }
-
-
 
 #[test]
 fn pin_joint_keeps_the_anchor_together() {
@@ -725,15 +753,10 @@ fn groove_keeps_a_body_on_its_axis() {
         Vector2::new(0.0, 0.0),
         rectangle(200.0, 10.0),
     );
-    let slider = add_body(
-        space,
-        body_mode::RIGID,
-        Vector2::new(0.0, 0.0),
-        circle(5.0),
-    );
-    physics_server()
-        .bodies
-        .with_mut(slider, |body| body.linear_velocity = Vector2::new(50.0, 0.0));
+    let slider = add_body(space, body_mode::RIGID, Vector2::new(0.0, 0.0), circle(5.0));
+    physics_server().bodies.with_mut(slider, |body| {
+        body.linear_velocity = Vector2::new(50.0, 0.0)
+    });
     let joint = physics_server().joints.allocate(joints::Joint::default());
     let server_handle = Object::new("PhysicsServer2D").unwrap();
     let mut server = server_handle.lock().unwrap();
@@ -801,7 +824,11 @@ fn body_test_motion_stops_at_a_wall() {
     let result = result.lock().unwrap();
     let outcome = result.state::<motion::MotionResult>().unwrap();
     assert!(outcome.collided);
-    assert!((outcome.collision_point.y - 90.0).abs() < 2.0, "point {:?}", outcome.collision_point);
+    assert!(
+        (outcome.collision_point.y - 90.0).abs() < 2.0,
+        "point {:?}",
+        outcome.collision_point
+    );
     assert!(outcome.safe_fraction < 1.0);
     assert!(outcome.remainder.y > 0.0);
 }
@@ -899,12 +926,7 @@ fn ccd_stops_a_fast_body_at_a_thin_floor() {
         Vector2::new(0.0, 200.0),
         rectangle(400.0, 4.0),
     );
-    let ball = add_body(
-        space,
-        body_mode::RIGID,
-        Vector2::new(0.0, 0.0),
-        circle(5.0),
-    );
+    let ball = add_body(space, body_mode::RIGID, Vector2::new(0.0, 0.0), circle(5.0));
     physics_server().bodies.with_mut(ball, |body| {
         body.linear_velocity = Vector2::new(0.0, 5000.0);
         body.ccd = ccd_mode::CAST_SHAPE;
@@ -915,48 +937,70 @@ fn ccd_stops_a_fast_body_at_a_thin_floor() {
     assert!(y < 200.0, "ccd body tunnelled to {y}");
 }
 
-fn settle_hundred_circles() -> Vec<Vector2> {
+fn settle_hundred_circles() -> (Vec<Vector2>, Vec<real>) {
     let (_guard, space) = setup();
     add_body(
         space,
         body_mode::STATIC,
         Vector2::new(0.0, 200.0),
-        rectangle(2000.0, 20.0),
+        rectangle(400.0, 20.0),
     );
+    for side in [-1.0, 1.0] {
+        add_body(
+            space,
+            body_mode::STATIC,
+            Vector2::new(side * 190.0, 100.0),
+            rectangle(20.0, 400.0),
+        );
+    }
     let mut circles = Vec::new();
     for row in 0..10 {
         for column in 0..10 {
             let body = add_body(
                 space,
                 body_mode::RIGID,
-                Vector2::new(
-                    column as real * 30.0 - 135.0,
-                    100.0 - row as real * 30.0,
-                ),
+                Vector2::new(column as real * 30.0 - 135.0, 100.0 - row as real * 30.0),
                 circle(10.0),
             );
             circles.push(body);
         }
     }
     run(10.0);
-    circles.iter().map(|rid| position(*rid)).collect()
+    let positions = circles.iter().map(|rid| position(*rid)).collect();
+    let speeds = circles
+        .iter()
+        .map(|rid| {
+            physics_server()
+                .bodies
+                .with(*rid, |body| body.linear_velocity.length())
+                .unwrap_or(0.0)
+        })
+        .collect();
+    (positions, speeds)
 }
 
 #[test]
 fn hundred_circles_settle_deterministically() {
     let first = settle_hundred_circles();
     let deepest = first
+        .0
         .iter()
         .map(|position| position.y)
         .fold(real::NEG_INFINITY, real::max);
     // The floor's top edge is y = 190 and the circles have radius 10, so a resting
     // centre sits at 180; anything past 182 has sunk more than 2 px into the slab.
     assert!(deepest < 182.0, "a circle sank into the floor: {deepest}");
+    let slowest = first.1.iter().copied().fold(0.0, real::max);
+    assert!(slowest < 5.0, "circles still moving at {slowest} px/s");
+    let energy: real = first.1.iter().map(|speed| 0.5 * speed * speed).sum();
+    assert!(energy < 1000.0, "pile still carries {energy} J");
+
     let second = settle_hundred_circles();
-    let mut worst: real = 0.0;
-    for (a, b) in first.iter().zip(second.iter()) {
-        worst = worst.max((*a - *b).length());
+    for (a, b) in first.0.iter().zip(second.0.iter()) {
+        assert_eq!(
+            (a.x.to_bits(), a.y.to_bits()),
+            (b.x.to_bits(), b.y.to_bits()),
+            "settling must be bit-for-bit deterministic"
+        );
     }
-    println!("worst drift between runs {worst:e}");
-    assert!(worst < 1e-3, "settling must be deterministic, drift {worst}");
 }

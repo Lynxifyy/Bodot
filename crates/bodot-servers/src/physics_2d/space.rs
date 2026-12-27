@@ -1,4 +1,7 @@
 //! The per-space stepping loop, contact solver, area monitoring and queries.
+//!
+//! Mirrors `modules/godot_physics_2d/godot_step_2d.cpp` and
+//! `modules/godot_physics_2d/godot_body_pair_2d.cpp`.
 
 use super::collide::{collide, ray_cast};
 use super::shape::aabb_for;
@@ -100,53 +103,108 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
         let inverse_mass = body.inverse_mass();
         let inverse_inertia = body.inverse_inertia(&server.shapes);
         let scale = body.params[body_param::GRAVITY_SCALE];
-        let mut gravity = space.gravity_vector * space.gravity_magnitude * scale;
-        let mut linear_damp = body.params[body_param::LINEAR_DAMP];
-        let mut angular_damp = body.params[body_param::ANGULAR_DAMP];
+        let mut gravity = space.gravity_vector * space.gravity_magnitude;
+        let mut linear_damp = space.default_linear_damp;
+        let mut angular_damp = space.default_angular_damp;
+        let mut gravity_done = false;
+        let mut linear_damp_done = false;
+        let mut angular_damp_done = false;
         let mut areas: Vec<&Area> = areas
             .iter()
             .filter(|area| {
-                area.params[area_param::GRAVITY_OVERRIDE_MODE] as i64
+                (area.params[area_param::GRAVITY_OVERRIDE_MODE] as i64
                     != area_space_override::DISABLED
+                    || area.params[area_param::LINEAR_DAMP_OVERRIDE_MODE] as i64
+                        != area_space_override::DISABLED
+                    || area.params[area_param::ANGULAR_DAMP_OVERRIDE_MODE] as i64
+                        != area_space_override::DISABLED)
                     && area_contains_body(area, &body)
             })
             .collect();
+        // Highest priority wins; equal priorities are applied in insertion order.
         areas.sort_by(|a, b| {
             a.params[area_param::PRIORITY]
                 .partial_cmp(&b.params[area_param::PRIORITY])
                 .unwrap_or(std::cmp::Ordering::Equal)
         });
-        for area in areas {
-            let mode = area.params[area_param::GRAVITY_OVERRIDE_MODE] as i64;
-            let area_gravity = gravity_of(space, area) * scale;
-            match mode {
-                area_space_override::REPLACE | area_space_override::REPLACE_COMBINE => {
-                    gravity = area_gravity;
+        for area in areas.into_iter().rev() {
+            if !gravity_done {
+                match area.params[area_param::GRAVITY_OVERRIDE_MODE] as i64 {
+                    area_space_override::COMBINE => gravity += gravity_of(space, area),
+                    area_space_override::COMBINE_REPLACE => {
+                        gravity += gravity_of(space, area);
+                        gravity_done = true;
+                    }
+                    area_space_override::REPLACE => {
+                        gravity = gravity_of(space, area);
+                        gravity_done = true;
+                    }
+                    area_space_override::REPLACE_COMBINE => {
+                        gravity = gravity_of(space, area);
+                    }
+                    _ => {}
                 }
-                area_space_override::COMBINE => gravity += area_gravity,
-                area_space_override::COMBINE_REPLACE
-                    if area_gravity.length_squared() > 0.0 =>
-                {
-                    gravity = area_gravity;
-                }
-                _ => {}
             }
-            linear_damp = if body.params[body_param::LINEAR_DAMP_MODE] as i64
-                == body_damp_mode::REPLACE
-            {
-                body.params[body_param::LINEAR_DAMP]
-            } else {
-                body.params[body_param::LINEAR_DAMP] + area.params[area_param::LINEAR_DAMP]
-            };
-            angular_damp = if body.params[body_param::ANGULAR_DAMP_MODE] as i64
-                == body_damp_mode::REPLACE
-            {
+            if !linear_damp_done {
+                match area.params[area_param::LINEAR_DAMP_OVERRIDE_MODE] as i64 {
+                    area_space_override::COMBINE => {
+                        linear_damp += area.params[area_param::LINEAR_DAMP];
+                    }
+                    area_space_override::COMBINE_REPLACE => {
+                        linear_damp += area.params[area_param::LINEAR_DAMP];
+                        linear_damp_done = true;
+                    }
+                    area_space_override::REPLACE => {
+                        linear_damp = area.params[area_param::LINEAR_DAMP];
+                        linear_damp_done = true;
+                    }
+                    area_space_override::REPLACE_COMBINE => {
+                        linear_damp = area.params[area_param::LINEAR_DAMP];
+                    }
+                    _ => {}
+                }
+            }
+            if !angular_damp_done {
+                match area.params[area_param::ANGULAR_DAMP_OVERRIDE_MODE] as i64 {
+                    area_space_override::COMBINE => {
+                        angular_damp += area.params[area_param::ANGULAR_DAMP];
+                    }
+                    area_space_override::COMBINE_REPLACE => {
+                        angular_damp += area.params[area_param::ANGULAR_DAMP];
+                        angular_damp_done = true;
+                    }
+                    area_space_override::REPLACE => {
+                        angular_damp = area.params[area_param::ANGULAR_DAMP];
+                        angular_damp_done = true;
+                    }
+                    area_space_override::REPLACE_COMBINE => {
+                        angular_damp = area.params[area_param::ANGULAR_DAMP];
+                    }
+                    _ => {}
+                }
+            }
+            if gravity_done && linear_damp_done && angular_damp_done {
+                break;
+            }
+        }
+        gravity *= scale;
+        linear_damp = if body.params[body_param::LINEAR_DAMP_MODE] as i64 == body_damp_mode::REPLACE
+        {
+            body.params[body_param::LINEAR_DAMP]
+        } else {
+            linear_damp + body.params[body_param::LINEAR_DAMP]
+        };
+        angular_damp =
+            if body.params[body_param::ANGULAR_DAMP_MODE] as i64 == body_damp_mode::REPLACE {
                 body.params[body_param::ANGULAR_DAMP]
             } else {
-                body.params[body_param::ANGULAR_DAMP] + area.params[area_param::ANGULAR_DAMP]
+                angular_damp + body.params[body_param::ANGULAR_DAMP]
             };
-        }
-        let inverse_inertia = if body.lock_rotation { 0.0 } else { inverse_inertia };
+        let inverse_inertia = if body.lock_rotation {
+            0.0
+        } else {
+            inverse_inertia
+        };
         bodies.push(DynamicBody {
             rid: *rid,
             body,
@@ -177,11 +235,11 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
         }
         let mass = entry.body.params[body_param::MASS].max(0.0001);
         let force = entry.gravity * mass + entry.body.constant_force + entry.body.applied_force;
+        entry.body.linear_velocity *= (1.0 - entry.linear_damp * delta).max(0.0);
+        entry.body.angular_velocity *= (1.0 - entry.angular_damp * delta).max(0.0);
         entry.body.linear_velocity += force / mass * delta;
         let torque = entry.body.constant_torque + entry.body.applied_torque;
         entry.body.angular_velocity += torque * entry.inverse_inertia * delta;
-        entry.body.linear_velocity *= 1.0 / (1.0 + entry.linear_damp * delta);
-        entry.body.angular_velocity *= 1.0 / (1.0 + entry.angular_damp * delta);
         entry.body.applied_force = Vector2::ZERO;
         entry.body.applied_torque = 0.0;
     }
@@ -300,9 +358,9 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
         }
         if entry.body.mode == body_mode::KINEMATIC {
             if entry.body.lock_rotation {
-            entry.body.angular_velocity = 0.0;
-        }
-        let origin = entry.body.transform.get_origin() + entry.body.linear_velocity * delta;
+                entry.body.angular_velocity = 0.0;
+            }
+            let origin = entry.body.transform.get_origin() + entry.body.linear_velocity * delta;
             let rotation =
                 entry.body.transform.get_rotation() + entry.body.angular_velocity * delta;
             entry.body.transform = Transform2D::new(rotation, origin);
@@ -323,8 +381,7 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
                     &[],
                 ) {
                     if hit.safe < 1.0 {
-                        entry.body.transform =
-                            entry.body.transform.translated(motion * hit.safe);
+                        entry.body.transform = entry.body.transform.translated(motion * hit.safe);
                         let normal_velocity = entry.body.linear_velocity.dot(hit.normal);
                         if normal_velocity < 0.0 {
                             entry.body.linear_velocity -= hit.normal * normal_velocity;
@@ -338,8 +395,7 @@ fn step_space(space_rid: Rid, space: &Space, delta: real) {
             entry.body.angular_velocity = 0.0;
         }
         let origin = entry.body.transform.get_origin() + entry.body.linear_velocity * delta;
-        let rotation =
-            entry.body.transform.get_rotation() + entry.body.angular_velocity * delta;
+        let rotation = entry.body.transform.get_rotation() + entry.body.angular_velocity * delta;
         entry.body.transform = Transform2D::new(rotation, origin);
         let linear = entry.body.linear_velocity.length();
         let angular = entry.body.angular_velocity.abs();
@@ -413,8 +469,7 @@ fn update_areas(space: &Space) {
                         continue;
                     };
                     let body_transform = body.transform * body_shape.transform;
-                    if collide(&area_data, area_transform, &body_data, body_transform).is_some()
-                    {
+                    if collide(&area_data, area_transform, &body_data, body_transform).is_some() {
                         body_overlaps.push((
                             *body_rid,
                             area_shape_index as i64,
@@ -568,14 +623,11 @@ fn collect_pair_contacts(
                     continue;
                 }
             }
-            let friction = (a.body.params[body_param::FRICTION]
-                * b.body.params[body_param::FRICTION])
-                .max(0.0)
-                .sqrt();
-            let bounce = a
-                .body
-                .params[body_param::BOUNCE]
-                .max(b.body.params[body_param::BOUNCE]);
+            let friction = a.body.params[body_param::FRICTION]
+                .abs()
+                .min(b.body.params[body_param::FRICTION].abs());
+            let bounce = (a.body.params[body_param::BOUNCE] + b.body.params[body_param::BOUNCE])
+                .clamp(0.0, 1.0);
             for contact in manifold.contacts {
                 let ra = contact.point - a.body.transform.get_origin();
                 let rb = contact.point - b.body.transform.get_origin();
@@ -603,7 +655,10 @@ fn collect_pair_contacts(
                     0.0
                 };
                 let slop = space.params[space_param::CONTACT_MAX_ALLOWED_PENETRATION];
-                let bias = (0.2 * (contact.depth - slop).max(0.0) / delta).min(10.0);
+                let bias = (space.params[space_param::CONTACT_DEFAULT_BIAS]
+                    * (contact.depth - slop).max(0.0)
+                    / delta)
+                    .min(10.0);
                 contacts.push(ContactPoint {
                     a: a_index,
                     b: b_index,
@@ -612,7 +667,11 @@ fn collect_pair_contacts(
                     point: contact.point,
                     normal: manifold.normal,
                     normal_mass: 1.0 / normal_k,
-                    tangent_mass: if tangent_k > 0.0 { 1.0 / tangent_k } else { 0.0 },
+                    tangent_mass: if tangent_k > 0.0 {
+                        1.0 / tangent_k
+                    } else {
+                        0.0
+                    },
                     bias,
                     restitution,
                     friction,
@@ -674,8 +733,7 @@ fn solve(bodies: &mut [DynamicBody], contacts: &mut [ContactPoint], space: &Spac
             let relative = velocity_at(&bodies[b_index], rb) - velocity_at(&bodies[a_index], ra);
             let tangent_velocity = relative.dot(tangent);
             let limit = contact.friction * contact.normal_impulse;
-            let new_tangent = (contact.tangent_impulse
-                - tangent_velocity * contact.tangent_mass)
+            let new_tangent = (contact.tangent_impulse - tangent_velocity * contact.tangent_mass)
                 .clamp(-limit, limit);
             let delta_tangent = new_tangent - contact.tangent_impulse;
             contact.tangent_impulse = new_tangent;
@@ -775,7 +833,10 @@ pub fn m_body_get_direct_state(_object: &mut Object, args: &[Variant]) -> Result
     };
     let id = {
         let mut state = handle.lock().unwrap();
-        state.add_state(BodyState { body, step: 1.0 / 60.0 });
+        state.add_state(BodyState {
+            body,
+            step: 1.0 / 60.0,
+        });
         state.get_instance_id()
     };
     Ok(Variant::Object(id.get_id()))
@@ -859,37 +920,44 @@ pub fn m_intersect_ray(object: &mut Object, args: &[Variant]) -> Result<Variant,
     let with_areas = query_flag(&dict, "collide_with_areas", false);
     let hit_from_inside = query_flag(&dict, "hit_from_inside", false);
     let mut best: Option<(real, Rid, u64, usize, Vector2)> = None;
-    let mut consider = |rid: Rid, object_id: u64, layer: u32, shapes: &[ShapeInstance], base: Transform2D| {
-        if layer & mask == 0 || exclude.contains(&rid) {
-            return;
-        }
-        for (index, instance) in shapes.iter().enumerate() {
-            if instance.disabled {
-                continue;
+    let mut consider =
+        |rid: Rid, object_id: u64, layer: u32, shapes: &[ShapeInstance], base: Transform2D| {
+            if layer & mask == 0 || exclude.contains(&rid) {
+                return;
             }
-            let Some(data) = shape_data(instance.shape) else {
-                continue;
-            };
-            let transform = base * instance.transform;
-            if hit_from_inside && data.contains_point(transform.affine_inverse() * from) {
-                if best.map(|(t, _, _, _, _)| t > 0.0).unwrap_or(true) {
-                    best = Some((0.0, rid, object_id, index, -(to - from).normalized()));
+            for (index, instance) in shapes.iter().enumerate() {
+                if instance.disabled {
+                    continue;
                 }
-                continue;
-            }
-            if let Some((t, normal)) = ray_cast(&data, transform, from, to) {
-                if best.map(|(bt, _, _, _, _)| t < bt).unwrap_or(true) {
-                    best = Some((t, rid, object_id, index, normal));
+                let Some(data) = shape_data(instance.shape) else {
+                    continue;
+                };
+                let transform = base * instance.transform;
+                if hit_from_inside && data.contains_point(transform.affine_inverse() * from) {
+                    if best.map(|(t, _, _, _, _)| t > 0.0).unwrap_or(true) {
+                        best = Some((0.0, rid, object_id, index, -(to - from).normalized()));
+                    }
+                    continue;
+                }
+                if let Some((t, normal)) = ray_cast(&data, transform, from, to) {
+                    if best.map(|(bt, _, _, _, _)| t < bt).unwrap_or(true) {
+                        best = Some((t, rid, object_id, index, normal));
+                    }
                 }
             }
-        }
-    };
+        };
     if with_bodies {
         for body_rid in &space.bodies {
             let Some(body) = body_snapshot(*body_rid) else {
                 continue;
             };
-            consider(*body_rid, body.object_id, body.layer, &body.shapes, body.transform);
+            consider(
+                *body_rid,
+                body.object_id,
+                body.layer,
+                &body.shapes,
+                body.transform,
+            );
         }
     }
     if with_areas {
@@ -897,7 +965,13 @@ pub fn m_intersect_ray(object: &mut Object, args: &[Variant]) -> Result<Variant,
             let Some(area) = area_snapshot(*area_rid) else {
                 continue;
             };
-            consider(*area_rid, area.object_id, area.layer, &area.shapes, area.transform);
+            consider(
+                *area_rid,
+                area.object_id,
+                area.layer,
+                &area.shapes,
+                area.transform,
+            );
         }
     }
     let Some((t, rid, object_id, shape, normal)) = best else {
@@ -905,10 +979,7 @@ pub fn m_intersect_ray(object: &mut Object, args: &[Variant]) -> Result<Variant,
     };
     let result = hit_dictionary(rid, object_id, shape);
     result.insert(key("normal"), Variant::Vector2(normal));
-    result.insert(
-        key("position"),
-        Variant::Vector2(from + (to - from) * t),
-    );
+    result.insert(key("position"), Variant::Vector2(from + (to - from) * t));
     Ok(Variant::Dictionary(result))
 }
 
@@ -932,30 +1003,37 @@ pub fn m_intersect_point(object: &mut Object, args: &[Variant]) -> Result<Varian
     let exclude = query_exclude(&dict);
     let with_bodies = query_flag(&dict, "collide_with_bodies", true);
     let with_areas = query_flag(&dict, "collide_with_areas", false);
-    let collect = |rid: Rid, object_id: u64, layer: u32, shapes: &[ShapeInstance], base: Transform2D| {
-        if layer & mask == 0 || exclude.contains(&rid) {
-            return;
-        }
-        for (index, instance) in shapes.iter().enumerate() {
-            if instance.disabled {
-                continue;
-            }
-            let Some(data) = shape_data(instance.shape) else {
-                continue;
-            };
-            let transform = base * instance.transform;
-            if data.contains_point(transform.affine_inverse() * position) {
-                results.push_back(Variant::Dictionary(hit_dictionary(rid, object_id, index)));
+    let collect =
+        |rid: Rid, object_id: u64, layer: u32, shapes: &[ShapeInstance], base: Transform2D| {
+            if layer & mask == 0 || exclude.contains(&rid) {
                 return;
             }
-        }
-    };
+            for (index, instance) in shapes.iter().enumerate() {
+                if instance.disabled {
+                    continue;
+                }
+                let Some(data) = shape_data(instance.shape) else {
+                    continue;
+                };
+                let transform = base * instance.transform;
+                if data.contains_point(transform.affine_inverse() * position) {
+                    results.push_back(Variant::Dictionary(hit_dictionary(rid, object_id, index)));
+                    return;
+                }
+            }
+        };
     if with_bodies {
         for body_rid in &space.bodies {
             let Some(body) = body_snapshot(*body_rid) else {
                 continue;
             };
-            collect(*body_rid, body.object_id, body.layer, &body.shapes, body.transform);
+            collect(
+                *body_rid,
+                body.object_id,
+                body.layer,
+                &body.shapes,
+                body.transform,
+            );
         }
     }
     if with_areas {
@@ -963,7 +1041,13 @@ pub fn m_intersect_point(object: &mut Object, args: &[Variant]) -> Result<Varian
             let Some(area) = area_snapshot(*area_rid) else {
                 continue;
             };
-            collect(*area_rid, area.object_id, area.layer, &area.shapes, area.transform);
+            collect(
+                *area_rid,
+                area.object_id,
+                area.layer,
+                &area.shapes,
+                area.transform,
+            );
         }
     }
     Ok(Variant::Array(results))
@@ -997,24 +1081,25 @@ pub fn m_intersect_shape(object: &mut Object, args: &[Variant]) -> Result<Varian
     let with_bodies = query_flag(&dict, "collide_with_bodies", true);
     let with_areas = query_flag(&dict, "collide_with_areas", false);
     let max_results = args.get(1).map(|v| v.as_int()).unwrap_or(32).max(1) as usize;
-    let collect = |rid: Rid, object_id: u64, layer: u32, shapes: &[ShapeInstance], base: Transform2D| {
-        if layer & mask == 0 || exclude.contains(&rid) {
-            return;
-        }
-        for (index, instance) in shapes.iter().enumerate() {
-            if instance.disabled {
-                continue;
-            }
-            let Some(data) = shape_data(instance.shape) else {
-                continue;
-            };
-            let other = base * instance.transform;
-            if collide(&shape, transform, &data, other).is_some() {
-                results.push_back(Variant::Dictionary(hit_dictionary(rid, object_id, index)));
+    let collect =
+        |rid: Rid, object_id: u64, layer: u32, shapes: &[ShapeInstance], base: Transform2D| {
+            if layer & mask == 0 || exclude.contains(&rid) {
                 return;
             }
-        }
-    };
+            for (index, instance) in shapes.iter().enumerate() {
+                if instance.disabled {
+                    continue;
+                }
+                let Some(data) = shape_data(instance.shape) else {
+                    continue;
+                };
+                let other = base * instance.transform;
+                if collide(&shape, transform, &data, other).is_some() {
+                    results.push_back(Variant::Dictionary(hit_dictionary(rid, object_id, index)));
+                    return;
+                }
+            }
+        };
     if with_bodies {
         for body_rid in &space.bodies {
             if results.size() >= max_results {
@@ -1023,7 +1108,13 @@ pub fn m_intersect_shape(object: &mut Object, args: &[Variant]) -> Result<Varian
             let Some(body) = body_snapshot(*body_rid) else {
                 continue;
             };
-            collect(*body_rid, body.object_id, body.layer, &body.shapes, body.transform);
+            collect(
+                *body_rid,
+                body.object_id,
+                body.layer,
+                &body.shapes,
+                body.transform,
+            );
         }
     }
     if with_areas {
@@ -1034,7 +1125,13 @@ pub fn m_intersect_shape(object: &mut Object, args: &[Variant]) -> Result<Varian
             let Some(area) = area_snapshot(*area_rid) else {
                 continue;
             };
-            collect(*area_rid, area.object_id, area.layer, &area.shapes, area.transform);
+            collect(
+                *area_rid,
+                area.object_id,
+                area.layer,
+                &area.shapes,
+                area.transform,
+            );
         }
     }
     Ok(Variant::Array(results))
@@ -1155,8 +1252,10 @@ pub fn m_state_get_angular_velocity(
     object: &mut Object,
     _args: &[Variant],
 ) -> Result<Variant, String> {
-    Ok(body_mut(object, |body| Variant::Float(body.angular_velocity as f64))
-        .unwrap_or(Variant::Nil))
+    Ok(
+        body_mut(object, |body| Variant::Float(body.angular_velocity as f64))
+            .unwrap_or(Variant::Nil),
+    )
 }
 
 pub fn m_state_set_angular_velocity(
@@ -1174,8 +1273,7 @@ pub fn m_state_set_angular_velocity(
 }
 
 pub fn m_state_inverse_mass(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(body_mut(object, |body| Variant::Float(body.inverse_mass() as f64))
-        .unwrap_or(Variant::Nil))
+    Ok(body_mut(object, |body| Variant::Float(body.inverse_mass() as f64)).unwrap_or(Variant::Nil))
 }
 
 pub fn m_state_inverse_inertia(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
@@ -1187,8 +1285,10 @@ pub fn m_state_inverse_inertia(object: &mut Object, _args: &[Variant]) -> Result
 }
 
 pub fn m_state_center_of_mass(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(body_mut(object, |body| Variant::Vector2(body.transform.get_origin()))
-        .unwrap_or(Variant::Nil))
+    Ok(
+        body_mut(object, |body| Variant::Vector2(body.transform.get_origin()))
+            .unwrap_or(Variant::Nil),
+    )
 }
 
 pub fn m_state_space_state(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
@@ -1253,7 +1353,11 @@ pub fn m_state_apply_torque_impulse(
 pub fn m_state_contact_count(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     Ok(Variant::Int(
         body_of(object)
-            .and_then(|rid| physics_server().bodies.with(rid, |body| body.contacts.len() as i64))
+            .and_then(|rid| {
+                physics_server()
+                    .bodies
+                    .with(rid, |body| body.contacts.len() as i64)
+            })
             .unwrap_or(0),
     ))
 }
@@ -1416,7 +1520,10 @@ pub fn state_get_step(object: &Object) -> Variant {
         .unwrap_or(Variant::Float(1.0 / 60.0))
 }
 
-pub fn m_state_add_constant_force(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub fn m_state_add_constant_force(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let force = match args.first() {
         Some(Variant::Vector2(v)) => *v,
         _ => Vector2::ZERO,
@@ -1440,7 +1547,10 @@ pub fn m_state_add_constant_torque(
     Ok(Variant::Nil)
 }
 
-pub fn m_state_set_constant_force(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub fn m_state_set_constant_force(
+    object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let force = match args.first() {
         Some(Variant::Vector2(v)) => *v,
         _ => Vector2::ZERO,
@@ -1452,7 +1562,10 @@ pub fn m_state_set_constant_force(object: &mut Object, args: &[Variant]) -> Resu
     Ok(Variant::Nil)
 }
 
-pub fn m_state_get_constant_force(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+pub fn m_state_get_constant_force(
+    object: &mut Object,
+    _args: &[Variant],
+) -> Result<Variant, String> {
     Ok(body_mut(object, |body| Variant::Vector2(body.constant_force)).unwrap_or(Variant::Nil))
 }
 
@@ -1472,8 +1585,10 @@ pub fn m_state_get_constant_torque(
     object: &mut Object,
     _args: &[Variant],
 ) -> Result<Variant, String> {
-    Ok(body_mut(object, |body| Variant::Float(body.constant_torque as f64))
-        .unwrap_or(Variant::Nil))
+    Ok(
+        body_mut(object, |body| Variant::Float(body.constant_torque as f64))
+            .unwrap_or(Variant::Nil),
+    )
 }
 
 pub fn m_state_apply_force(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
@@ -1518,7 +1633,10 @@ pub fn m_state_apply_torque(object: &mut Object, args: &[Variant]) -> Result<Var
     Ok(Variant::Nil)
 }
 
-pub fn m_state_integrate_forces(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+pub fn m_state_integrate_forces(
+    _object: &mut Object,
+    _args: &[Variant],
+) -> Result<Variant, String> {
     Ok(Variant::Nil)
 }
 
@@ -1876,7 +1994,6 @@ pub fn m_get_rest_info_into(object: &mut Object, args: &[Variant]) -> Result<Var
         _ => Ok(Variant::Bool(false)),
     }
 }
-
 
 pub fn m_cast_motion_into(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let fractions = m_cast_motion(object, &args[..1.min(args.len())])?;

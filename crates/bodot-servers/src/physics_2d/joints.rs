@@ -111,7 +111,13 @@ pub(crate) fn solve(bodies: &mut [DynamicBody], joints: &[Joint], delta: real) {
     }
 }
 
-fn solve_pin(bodies: &mut [DynamicBody], a_index: usize, b_index: usize, joint: &Joint, delta: real) {
+fn solve_pin(
+    bodies: &mut [DynamicBody],
+    a_index: usize,
+    b_index: usize,
+    joint: &Joint,
+    delta: real,
+) {
     let (pa, pb, ra, rb, inverse_mass_a, inverse_mass_b, inverse_inertia_a, inverse_inertia_b) = {
         let a = &bodies[a_index];
         let b = &bodies[b_index];
@@ -172,15 +178,23 @@ fn solve_groove(
         .normalized();
         let pa = a.body.transform * joint.anchor_a;
         let pb = b.body.transform * joint.anchor_b;
-        (axis, pa, pb, pa - a.body.transform.get_origin(), pb - b.body.transform.get_origin())
+        (
+            axis,
+            pa,
+            pb,
+            pa - a.body.transform.get_origin(),
+            pb - b.body.transform.get_origin(),
+        )
     };
     if axis.length_squared() <= 0.0 {
         return;
     }
     let normal = axis.orthogonal();
     let error = (pb - pa).dot(normal);
-    let bias = (error * joint.params[joint_param::BIAS] / delta)
-        .clamp(-joint.params[joint_param::MAX_BIAS], joint.params[joint_param::MAX_BIAS]);
+    let bias = (error * joint.params[joint_param::BIAS] / delta).clamp(
+        -joint.params[joint_param::MAX_BIAS],
+        joint.params[joint_param::MAX_BIAS],
+    );
     let relative = anchor_velocity(&bodies[b_index], rb) - anchor_velocity(&bodies[a_index], ra);
     let rn_a = ra.cross(normal);
     let rn_b = rb.cross(normal);
@@ -211,7 +225,12 @@ fn solve_spring(
         let b = &bodies[b_index];
         let pa = a.body.transform * joint.anchor_a;
         let pb = b.body.transform * joint.anchor_b;
-        (pa, pb, pa - a.body.transform.get_origin(), pb - b.body.transform.get_origin())
+        (
+            pa,
+            pb,
+            pa - a.body.transform.get_origin(),
+            pb - b.body.transform.get_origin(),
+        )
     };
     let delta_position = pb - pa;
     let length = delta_position.length();

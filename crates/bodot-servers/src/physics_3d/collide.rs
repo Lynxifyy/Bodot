@@ -1,13 +1,14 @@
 //! 3D narrow phase: contacts, ray casts and sweeps.
 //!
-//! Sphere/sphere and sphere/box are exact; box/box and every other pair use the
-//! world-space AABB overlap (the OBB is bounded, not solved). Rays are exact
+//! Sphere/sphere, sphere/box and box/box are solved from shape geometry; box/box
+//! uses a 15-axis SAT. Capsules, cylinders, convex and concave shapes fall back
+//! to their world AABBs, which is conservative rather than exact. Rays are exact
 //! against spheres and boxes and use the AABB otherwise. Documented in
 //! `PARITY_LOG.md`.
 
 use super::shape::ShapeData3D;
 use super::Body3D;
-use bodot_core::math::{Transform3D, Vector3};
+use bodot_core::math::{Plane, Transform3D, Vector3};
 use bodot_core::rid::Rid;
 
 #[derive(Clone, Copy, Debug)]
@@ -51,7 +52,10 @@ pub fn half_extents(shape: &ShapeData3D) -> Vector3 {
             }
             extent
         }
-        ShapeData3D::SeparationRay { .. } | ShapeData3D::WorldBoundary { .. } => Vector3::ZERO,
+        ShapeData3D::SeparationRay { .. } => Vector3::ZERO,
+        // A world boundary is an infinite half-space, matching upstream's
+        // deliberately huge AABB so it cannot be culled by the broad phase.
+        ShapeData3D::WorldBoundary { .. } => Vector3::new(1.0e15, 1.0e15, 1.0e15),
         ShapeData3D::Heightmap { scale, .. } => *scale * 0.5,
     }
 }
@@ -95,7 +99,12 @@ pub fn body_aabb(body: &Body3D) -> Option<(Vector3, Vector3)> {
     result
 }
 
-fn sphere_contact(center_a: Vector3, radius_a: f32, center_b: Vector3, radius_b: f32) -> Option<Contact3D> {
+fn sphere_contact(
+    center_a: Vector3,
+    radius_a: f32,
+    center_b: Vector3,
+    radius_b: f32,
+) -> Option<Contact3D> {
     let delta = center_b - center_a;
     let distance = delta.length();
     let sum = radius_a + radius_b;
@@ -146,10 +155,21 @@ fn sphere_box_contact(
     })
 }
 
-fn aabb_contact(a_min: Vector3, a_max: Vector3, b_min: Vector3, b_max: Vector3) -> Option<Contact3D> {
-    let overlap_x = (a_max.x.min(b_max.x) - a_min.x.max(b_min.x)).min(a_max.x - a_min.x).min(b_max.x - b_min.x);
-    let overlap_y = (a_max.y.min(b_max.y) - a_min.y.max(b_min.y)).min(a_max.y - a_min.y).min(b_max.y - b_min.y);
-    let overlap_z = (a_max.z.min(b_max.z) - a_min.z.max(b_min.z)).min(a_max.z - a_min.z).min(b_max.z - b_min.z);
+fn aabb_contact(
+    a_min: Vector3,
+    a_max: Vector3,
+    b_min: Vector3,
+    b_max: Vector3,
+) -> Option<Contact3D> {
+    let overlap_x = (a_max.x.min(b_max.x) - a_min.x.max(b_min.x))
+        .min(a_max.x - a_min.x)
+        .min(b_max.x - b_min.x);
+    let overlap_y = (a_max.y.min(b_max.y) - a_min.y.max(b_min.y))
+        .min(a_max.y - a_min.y)
+        .min(b_max.y - b_min.y);
+    let overlap_z = (a_max.z.min(b_max.z) - a_min.z.max(b_min.z))
+        .min(a_max.z - a_min.z)
+        .min(b_max.z - b_min.z);
     if overlap_x <= 0.0 || overlap_y <= 0.0 || overlap_z <= 0.0 {
         return None;
     }
@@ -183,6 +203,162 @@ fn aabb_contact(a_min: Vector3, a_max: Vector3, b_min: Vector3, b_max: Vector3) 
     })
 }
 
+fn box_axes(transform: Transform3D) -> [Vector3; 3] {
+    [
+        transform.basis.get_column(0).normalized(),
+        transform.basis.get_column(1).normalized(),
+        transform.basis.get_column(2).normalized(),
+    ]
+}
+
+fn box_support(transform: Transform3D, half: Vector3, direction: Vector3) -> Vector3 {
+    let axes = box_axes(transform);
+    let mut point = transform.origin;
+    for axis in 0..3 {
+        let extent = [half.x, half.y, half.z][axis];
+        let dot = direction.dot(axes[axis]);
+        // A zero projection has two equally valid supports; taking neither
+        // keeps the contact point on the face instead of at a far corner.
+        let offset = if dot > 0.0 {
+            extent
+        } else if dot < 0.0 {
+            -extent
+        } else {
+            0.0
+        };
+        point += axes[axis] * offset;
+    }
+    point
+}
+
+fn box_box_contact(
+    transform_a: Transform3D,
+    size_a: Vector3,
+    transform_b: Transform3D,
+    size_b: Vector3,
+) -> Option<Contact3D> {
+    let half_a = size_a * 0.5;
+    let half_b = size_b * 0.5;
+    let axes_a = box_axes(transform_a);
+    let axes_b = box_axes(transform_b);
+    let centers = transform_b.origin - transform_a.origin;
+    let mut best_depth = f32::INFINITY;
+    let mut best_normal = Vector3::ZERO;
+
+    let mut test_axis = |axis: Vector3| {
+        let length = axis.length();
+        if length <= 1.0e-6 {
+            return true;
+        }
+        let axis = axis / length;
+        let radius_a = half_a.x * axis.dot(axes_a[0]).abs()
+            + half_a.y * axis.dot(axes_a[1]).abs()
+            + half_a.z * axis.dot(axes_a[2]).abs();
+        let radius_b = half_b.x * axis.dot(axes_b[0]).abs()
+            + half_b.y * axis.dot(axes_b[1]).abs()
+            + half_b.z * axis.dot(axes_b[2]).abs();
+        let distance = centers.dot(axis);
+        let overlap = radius_a + radius_b - distance.abs();
+        if overlap <= 0.0 {
+            return false;
+        }
+        if overlap < best_depth {
+            best_depth = overlap;
+            best_normal = axis * distance.signum();
+        }
+        true
+    };
+
+    for axis in axes_a.into_iter().chain(axes_b) {
+        if !test_axis(axis) {
+            return None;
+        }
+    }
+    for axis_a in axes_a {
+        for axis_b in axes_b {
+            if !test_axis(axis_a.cross(axis_b)) {
+                return None;
+            }
+        }
+    }
+
+    let support_b = box_support(transform_b, half_b, -best_normal);
+    Some(Contact3D {
+        normal: best_normal,
+        depth: best_depth,
+        // Keep the lateral position on B's face; averaging the two supports
+        // would place the point halfway between the body centres.
+        point: support_b - best_normal * (best_depth * 0.5),
+    })
+}
+
+fn shape_support(shape: &ShapeData3D, transform: Transform3D, direction: Vector3) -> Vector3 {
+    match shape {
+        ShapeData3D::Sphere { radius } => transform.origin + direction.normalized() * *radius,
+        ShapeData3D::Box { size } => box_support(transform, *size * 0.5, direction),
+        ShapeData3D::Capsule { radius, height } => {
+            let axis = transform.basis.get_column(1).normalized();
+            let half = (height * 0.5 - radius).max(0.0);
+            let center = transform.origin + axis * direction.dot(axis).signum() * half;
+            center + direction.normalized() * *radius
+        }
+        ShapeData3D::Cylinder { radius, height } => {
+            let local = transform.basis.xform_inv(direction);
+            let radial = Vector3::new(local.x, 0.0, local.z);
+            let radial = if radial.length_squared() > 1.0e-12 {
+                radial.normalized() * *radius
+            } else {
+                Vector3::ZERO
+            };
+            transform * (radial + Vector3::new(0.0, height * 0.5 * local.y.signum(), 0.0))
+        }
+        ShapeData3D::ConvexPolygon { points } | ShapeData3D::ConcavePolygon { faces: points } => {
+            let mut best = transform.origin;
+            let mut best_dot = f32::NEG_INFINITY;
+            for point in points {
+                let world = transform * *point;
+                let dot = world.dot(direction);
+                if dot > best_dot {
+                    best_dot = dot;
+                    best = world;
+                }
+            }
+            best
+        }
+        _ => {
+            let (min, max) = shape_aabb(shape, transform);
+            let center = (min + max) * 0.5;
+            let half = (max - min) * 0.5;
+            center + direction.normalized() * half.length()
+        }
+    }
+}
+
+fn boundary_plane(plane: Plane, transform: Transform3D) -> (Vector3, f32) {
+    let normal = transform.basis.xform(plane.normal).normalized();
+    let distance = plane.d + normal.dot(transform.origin);
+    (normal, distance)
+}
+
+fn world_boundary_contact(
+    plane: Plane,
+    transform: Transform3D,
+    shape: &ShapeData3D,
+    shape_transform: Transform3D,
+) -> Option<Contact3D> {
+    let (normal, distance) = boundary_plane(plane, transform);
+    let support = shape_support(shape, shape_transform, -normal);
+    let signed = support.dot(normal) - distance;
+    if signed > 0.0 {
+        return None;
+    }
+    Some(Contact3D {
+        normal,
+        depth: -signed,
+        point: support,
+    })
+}
+
 /// Contact between two shape instances, `normal` pointing from `a` to `b`.
 pub fn collide(
     a: &ShapeData3D,
@@ -191,6 +367,14 @@ pub fn collide(
     tb: Transform3D,
 ) -> Option<Contact3D> {
     match (a, b) {
+        (ShapeData3D::WorldBoundary { .. }, ShapeData3D::WorldBoundary { .. }) => None,
+        (ShapeData3D::WorldBoundary { plane }, _) => world_boundary_contact(*plane, ta, b, tb),
+        (_, ShapeData3D::WorldBoundary { plane }) => {
+            world_boundary_contact(*plane, tb, a, ta).map(|mut contact| {
+                contact.normal = -contact.normal;
+                contact
+            })
+        }
         (ShapeData3D::Sphere { radius: ra }, ShapeData3D::Sphere { radius: rb }) => {
             sphere_contact(ta.origin, *ra, tb.origin, *rb)
         }
@@ -204,6 +388,9 @@ pub fn collide(
         }
         (ShapeData3D::Box { size }, ShapeData3D::Sphere { radius }) => {
             sphere_box_contact(tb.origin, *radius, ta, *size)
+        }
+        (ShapeData3D::Box { size: size_a }, ShapeData3D::Box { size: size_b }) => {
+            box_box_contact(ta, *size_a, tb, *size_b)
         }
         _ => {
             let (a_min, a_max) = shape_aabb(a, ta);
@@ -286,7 +473,12 @@ fn ray_aabb(min: Vector3, max: Vector3, from: Vector3, motion: Vector3) -> Optio
 }
 
 /// Ray from `from` along `motion` against one shape instance.
-pub fn ray(shape: &ShapeData3D, transform: Transform3D, from: Vector3, motion: Vector3) -> Option<RayHit3D> {
+pub fn ray(
+    shape: &ShapeData3D,
+    transform: Transform3D,
+    from: Vector3,
+    motion: Vector3,
+) -> Option<RayHit3D> {
     match shape {
         ShapeData3D::Sphere { radius } => ray_sphere(transform.origin, *radius, from, motion),
         ShapeData3D::Box { size } => {
@@ -330,7 +522,11 @@ pub fn ray_bodies(
             let Some(hit) = ray(&shape, transform, from, motion) else {
                 continue;
             };
-            if best.as_ref().map(|(current, _)| hit.t < current.t).unwrap_or(true) {
+            if best
+                .as_ref()
+                .map(|(current, _)| hit.t < current.t)
+                .unwrap_or(true)
+            {
                 best = Some((hit, *rid));
             }
         }
@@ -342,8 +538,12 @@ pub fn ray_bodies(
 pub fn body_contact(a: &Body3D, b: &Body3D) -> Option<Contact3D> {
     let (a_min, a_max) = body_aabb(a)?;
     let (b_min, b_max) = body_aabb(b)?;
-    if a_min.x > b_max.x || b_min.x > a_max.x || a_min.y > b_max.y || b_min.y > a_max.y
-        || a_min.z > b_max.z || b_min.z > a_max.z
+    if a_min.x > b_max.x
+        || b_min.x > a_max.x
+        || a_min.y > b_max.y
+        || b_min.y > a_max.y
+        || a_min.z > b_max.z
+        || b_min.z > a_max.z
     {
         return None;
     }

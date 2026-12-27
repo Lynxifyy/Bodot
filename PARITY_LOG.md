@@ -2428,3 +2428,75 @@ Open until NDK/hardware validation:
   platform-independent cores only.
 - Requested screen orientation is recorded; the OS rotation must still be
   applied by the Android host and reported through `DisplayMetrics`.
+
+## S3/S4 — Physics servers (2026-12-26)
+
+### Upstream read
+
+- `servers/physics_3d/physics_server_3d_enums.h` for space/body/shape enum
+  order and defaults.
+- `modules/godot_physics_3d/godot_step_3d.cpp` for the step order: integrate
+  forces, collect pairs, setup/solve constraints, integrate velocities.
+- `modules/godot_physics_3d/godot_body_pair_3d.cpp` for contact bias, normal
+  and tangent impulse accumulation and the bias impulse clamp.
+- `modules/godot_physics_3d/godot_space_3d.cpp` for solver defaults and
+  `GLOBAL_GET` values.
+- `servers/physics_2d/physics_server_2d_enums.h`,
+  `modules/godot_physics_2d/godot_step_2d.cpp` and
+  `modules/godot_physics_2d/godot_body_pair_2d.cpp` for the 2D equivalents.
+
+### Implemented
+
+- `PhysicsServer3D`: AABB broadphase over space bodies, sphere/sphere,
+  sphere/box, world-boundary and box/box contacts (15-axis SAT), sequential
+  impulse solving with upstream contact bias, Coulomb friction, joint solving,
+  sleeping, CCD sweeps and area gravity overrides. Box contact points are
+  ordered so the normal points from body A to body B, matching
+  `godot_body_pair_3d.cpp`.
+- `PhysicsServer2D`: circle/box/capsule/segment/concave contacts, sequential
+  impulses, friction, Baumgarte bias, pin/groove/damped-spring joints, CCD,
+  area monitoring and deterministic stepping. `ContactPoint` no longer carries
+  an unused correction depth; the solver uses the upstream bias formula
+  `-bias * inv_dt * min(0, -depth + max_penetration)`.
+- Space and body parameters are indexed by the upstream enum values, so
+  GDScript `PhysicsServer2D.space_set_param(space, SPACE_PARAM_SOLVER_ITERATIONS, n)`
+  addresses the same slot as Godot. A test pins the enum values and defaults.
+- A hanging 3D pin-joint bob remains within 0.2 m of its anchor after 120
+  steps; the 100-circle 2D scene settles on the floor and produces identical
+  positions and speeds on a second run. The 100-box settled positions are
+  pinned by `crates/bodot-servers/tests/golden/physics3d_hundred_boxes.txt`
+  to 1e-3 m.
+
+### Deviations and open work
+
+- The 3D broadphase is a direct AABB pair scan, not a BVH. It is deterministic
+  and adequate for the 100-body exit test, but large worlds need a broadphase
+  tree.
+- 3D box/box contacts expose one manifold point, where upstream generates up to
+  four. Stacking is stable in the test scene but edge contacts and friction
+  torque are less accurate than Godot's manifolds.
+- Capsules, cylinders, convex and concave 3D shapes fall back to their world
+  AABBs. They do not tunnel through the test floor, but they are conservative
+  rather than exact narrow phase.
+- The 3D solver folds Baumgarte bias into the normal impulse. Upstream keeps a
+  separate bias velocity and bias impulse (`biased_linear_velocity`); deep
+  stacks can therefore settle at a different penetration.
+- The 2D solver does not implement Godot's island partitioning, worker-thread
+  solving or a persistent warm-start cache. Contacts are rebuilt each step.
+- Both servers are CPU-only single-threaded implementations. No threading,
+  determinism across architectures or large-scene performance claim is made.
+
+### Exit tests
+
+- `physics_3d::tests::hundred_boxes_settle_on_a_plane`
+- `physics_3d::tests::box_rests_on_a_world_boundary`
+- `physics_3d::tests::ccd_stops_a_fast_box_at_a_thin_floor`
+- `physics_3d::tests::pin_joint_holds_a_hanging_body`
+- `physics_2d::tests::hundred_circles_settle_deterministically`
+- `physics_2d::tests::world_boundary_stops_a_falling_circle`
+- `physics_2d::tests::concave_segments_support_a_box`
+- `physics_2d::tests::space_parameters_use_upstream_indices_and_defaults`
+
+The full workspace test run also needs a Vulkan ICD for the A5 tests. This
+container required `mesa-vulkan-drivers`; the physics tests themselves are
+CPU-only.

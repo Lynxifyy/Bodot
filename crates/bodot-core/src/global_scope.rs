@@ -1676,7 +1676,7 @@ mod tests {
             Variant::Int(1),
             Variant::String(GString::from_utf8("two")),
         ]));
-        let bytes = eval("var_to_bytes", &[original.clone()]);
+        let bytes = eval("var_to_bytes", std::slice::from_ref(&original));
         assert_eq!(eval("bytes_to_var", &[bytes]), original);
 
         let text = eval("var_to_str", &[Variant::Int(7)]);

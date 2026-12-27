@@ -17,15 +17,39 @@ pub mod shape_type {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ShapeData3D {
-    WorldBoundary { plane: Plane },
-    SeparationRay { length: f32, slide_on_slope: bool },
-    Sphere { radius: f32 },
-    Box { size: Vector3 },
-    Capsule { radius: f32, height: f32 },
-    Cylinder { radius: f32, height: f32 },
-    ConvexPolygon { points: Vec<Vector3> },
-    ConcavePolygon { faces: Vec<Vector3> },
-    Heightmap { width: i32, depth: i32, heights: Vec<f32>, scale: Vector3 },
+    WorldBoundary {
+        plane: Plane,
+    },
+    SeparationRay {
+        length: f32,
+        slide_on_slope: bool,
+    },
+    Sphere {
+        radius: f32,
+    },
+    Box {
+        size: Vector3,
+    },
+    Capsule {
+        radius: f32,
+        height: f32,
+    },
+    Cylinder {
+        radius: f32,
+        height: f32,
+    },
+    ConvexPolygon {
+        points: Vec<Vector3>,
+    },
+    ConcavePolygon {
+        faces: Vec<Vector3>,
+    },
+    Heightmap {
+        width: i32,
+        depth: i32,
+        heights: Vec<f32>,
+        scale: Vector3,
+    },
 }
 
 fn key(name: &str) -> Variant {
@@ -40,7 +64,9 @@ fn dict_vector(dict: &Dictionary, name: &str) -> Vector3 {
 }
 
 fn dict_float(dict: &Dictionary, name: &str) -> f32 {
-    dict.get(&key(name)).map(|value| value.as_float() as f32).unwrap_or(0.0)
+    dict.get(&key(name))
+        .map(|value| value.as_float() as f32)
+        .unwrap_or(0.0)
 }
 
 impl ShapeData3D {
@@ -173,7 +199,10 @@ impl ShapeData3D {
                 dict.insert(key("type"), key("Heightmap"));
                 dict.insert(key("width"), Variant::Int(*width as i64));
                 dict.insert(key("depth"), Variant::Int(*depth as i64));
-                dict.insert(key("heights"), Variant::PackedFloat32Array(PackedFloat32Array::from_slice(heights)));
+                dict.insert(
+                    key("heights"),
+                    Variant::PackedFloat32Array(PackedFloat32Array::from_slice(heights)),
+                );
                 dict.insert(key("scale"), Variant::Vector3(*scale));
             }
         }

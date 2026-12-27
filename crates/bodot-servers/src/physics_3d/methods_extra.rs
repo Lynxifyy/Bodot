@@ -24,37 +24,52 @@ macro_rules! typed_shape_create {
     };
 }
 
-typed_shape_create!(m_world_boundary_shape_create, ShapeData3D::WorldBoundary {
-    plane: Plane::new(Vector3::new(0.0, 1.0, 0.0), 0.0)
-});
-typed_shape_create!(m_separation_ray_shape_create, ShapeData3D::SeparationRay {
-    length: 1.0,
-    slide_on_slope: false
-});
+typed_shape_create!(
+    m_world_boundary_shape_create,
+    ShapeData3D::WorldBoundary {
+        plane: Plane::new(Vector3::new(0.0, 1.0, 0.0), 0.0)
+    }
+);
+typed_shape_create!(
+    m_separation_ray_shape_create,
+    ShapeData3D::SeparationRay {
+        length: 1.0,
+        slide_on_slope: false
+    }
+);
 typed_shape_create!(m_sphere_shape_create, ShapeData3D::Sphere { radius: 0.5 });
-typed_shape_create!(m_box_shape_create, ShapeData3D::Box {
-    size: Vector3::ONE
-});
-typed_shape_create!(m_capsule_shape_create, ShapeData3D::Capsule {
-    radius: 0.5,
-    height: 2.0
-});
-typed_shape_create!(m_cylinder_shape_create, ShapeData3D::Cylinder {
-    radius: 0.5,
-    height: 2.0
-});
-typed_shape_create!(m_convex_polygon_shape_create, ShapeData3D::ConvexPolygon {
-    points: Vec::new()
-});
-typed_shape_create!(m_concave_polygon_shape_create, ShapeData3D::ConcavePolygon {
-    faces: Vec::new()
-});
-typed_shape_create!(m_heightmap_shape_create, ShapeData3D::Heightmap {
-    width: 0,
-    depth: 0,
-    heights: Vec::new(),
-    scale: Vector3::ONE
-});
+typed_shape_create!(m_box_shape_create, ShapeData3D::Box { size: Vector3::ONE });
+typed_shape_create!(
+    m_capsule_shape_create,
+    ShapeData3D::Capsule {
+        radius: 0.5,
+        height: 2.0
+    }
+);
+typed_shape_create!(
+    m_cylinder_shape_create,
+    ShapeData3D::Cylinder {
+        radius: 0.5,
+        height: 2.0
+    }
+);
+typed_shape_create!(
+    m_convex_polygon_shape_create,
+    ShapeData3D::ConvexPolygon { points: Vec::new() }
+);
+typed_shape_create!(
+    m_concave_polygon_shape_create,
+    ShapeData3D::ConcavePolygon { faces: Vec::new() }
+);
+typed_shape_create!(
+    m_heightmap_shape_create,
+    ShapeData3D::Heightmap {
+        width: 0,
+        depth: 0,
+        heights: Vec::new(),
+        scale: Vector3::ONE
+    }
+);
 
 pub(crate) fn m_custom_shape_create(
     _object: &mut Object,
@@ -77,7 +92,10 @@ pub(crate) fn m_custom_shape_create(
     Ok(Variant::Rid(rid))
 }
 
-pub(crate) fn m_shape_set_margin(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_shape_set_margin(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let shape = arg_rid(args, 0);
     let margin = arg_float(args, 1);
     physics_server_3d()
@@ -88,7 +106,10 @@ pub(crate) fn m_shape_set_margin(_object: &mut Object, args: &[Variant]) -> Resu
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_shape_get_margin(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_shape_get_margin(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let shape = arg_rid(args, 0);
     let margin = physics_server_3d()
         .shape_margins
@@ -170,7 +191,10 @@ pub(crate) fn m_area_set_shape_transform(
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_area_remove_shape(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_area_remove_shape(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let area = arg_rid(args, 0);
     let index = arg_int(args, 1) as usize;
     physics_server_3d().areas.with_mut(area, |slot| {
@@ -202,7 +226,9 @@ pub(crate) fn m_area_set_collision_layer(
 ) -> Result<Variant, String> {
     let area = arg_rid(args, 0);
     let layer = arg_int(args, 1) as u32;
-    physics_server_3d().areas.with_mut(area, |slot| slot.layer = layer);
+    physics_server_3d()
+        .areas
+        .with_mut(area, |slot| slot.layer = layer);
     Ok(Variant::Nil)
 }
 
@@ -224,7 +250,9 @@ pub(crate) fn m_area_set_collision_mask(
 ) -> Result<Variant, String> {
     let area = arg_rid(args, 0);
     let mask = arg_int(args, 1) as u32;
-    physics_server_3d().areas.with_mut(area, |slot| slot.mask = mask);
+    physics_server_3d()
+        .areas
+        .with_mut(area, |slot| slot.mask = mask);
     Ok(Variant::Nil)
 }
 
@@ -295,7 +323,10 @@ pub(crate) fn m_body_get_shape_transform(
     Ok(Variant::Transform3D(transform))
 }
 
-pub(crate) fn m_body_remove_shape(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_body_remove_shape(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let body = arg_rid(args, 0);
     let index = arg_int(args, 1) as usize;
     physics_server_3d().bodies.with_mut(body, |slot| {
@@ -389,7 +420,10 @@ pub(crate) fn m_body_is_ccd(_object: &mut Object, args: &[Variant]) -> Result<Va
     ))
 }
 
-pub(crate) fn m_body_set_axis_lock(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_body_set_axis_lock(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let body = arg_rid(args, 0);
     let axis = arg_int(args, 1) as usize;
     let locked = arg_bool(args, 2);
@@ -401,12 +435,17 @@ pub(crate) fn m_body_set_axis_lock(_object: &mut Object, args: &[Variant]) -> Re
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_body_is_axis_locked(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_body_is_axis_locked(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let body = arg_rid(args, 0);
     let axis = arg_int(args, 1) as usize;
     let locked = physics_server_3d()
         .bodies
-        .with(body, |slot| slot.axis_lock.get(axis).copied().unwrap_or(false))
+        .with(body, |slot| {
+            slot.axis_lock.get(axis).copied().unwrap_or(false)
+        })
         .unwrap_or(false);
     Ok(Variant::Bool(locked))
 }
@@ -556,7 +595,10 @@ pub(crate) fn m_body_add_constant_central_force(
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_body_apply_force(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_body_apply_force(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let body = arg_rid(args, 0);
     let force = arg_vector(args, 1);
     let position = arg_vector(args, 2);
@@ -595,7 +637,10 @@ pub(crate) fn m_body_apply_central_impulse(
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_body_apply_impulse(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_body_apply_impulse(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let body = arg_rid(args, 0);
     let impulse = arg_vector(args, 1);
     let position = arg_vector(args, 2);
@@ -608,7 +653,10 @@ pub(crate) fn m_body_apply_impulse(_object: &mut Object, args: &[Variant]) -> Re
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_body_apply_torque(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_body_apply_torque(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let body = arg_rid(args, 0);
     let torque = arg_vector(args, 1);
     physics_server_3d().bodies.with_mut(body, |slot| {
@@ -715,11 +763,20 @@ pub(crate) fn m_body_test_motion(
         match hit {
             Some(hit) => {
                 let _ = guard.call("set_travel", &[Variant::Vector3(motion * hit.safe)]);
-                let _ = guard.call("set_remainder", &[Variant::Vector3(motion * (1.0 - hit.safe))]);
+                let _ = guard.call(
+                    "set_remainder",
+                    &[Variant::Vector3(motion * (1.0 - hit.safe))],
+                );
                 let _ = guard.call("set_collision_point", &[Variant::Vector3(hit.point)]);
                 let _ = guard.call("set_collision_normal", &[Variant::Vector3(hit.normal)]);
-                let _ = guard.call("set_collision_safe_fraction", &[Variant::Float(hit.safe as f64)]);
-                let _ = guard.call("set_collision_unsafe_fraction", &[Variant::Float(hit.safe as f64)]);
+                let _ = guard.call(
+                    "set_collision_safe_fraction",
+                    &[Variant::Float(hit.safe as f64)],
+                );
+                let _ = guard.call(
+                    "set_collision_unsafe_fraction",
+                    &[Variant::Float(hit.safe as f64)],
+                );
                 let _ = guard.call("set_collider_rid", &[Variant::Rid(hit.collider)]);
                 let _ = guard.call("set_collision_count", &[Variant::Int(1)]);
             }

@@ -6,8 +6,10 @@
 
 use super::{body_snapshot, physics_server_3d, space_snapshot, step as step_server};
 use bodot_core::math::{Transform3D, Vector3};
-use bodot_core::object::{class_db, init_object_classes, method, register_class, ClassInfo, Object};
 use bodot_core::object::ObjectHandle;
+use bodot_core::object::{
+    class_db, init_object_classes, method, register_class, ClassInfo, Object,
+};
 use bodot_core::rid::Rid;
 use bodot_core::variant::{Variant, VariantType};
 
@@ -26,13 +28,15 @@ fn arg_rid(object: &Object, name: &str) -> Rid {
         .state::<DirectSpace3DState>()
         .map(|state| state.space)
         .or_else(|| object.state::<DirectBody3DState>().map(|state| state.body))
-        .unwrap_or_else(|| {
-            panic!("{name} called on an object without a direct-state RID")
-        })
+        .unwrap_or_else(|| panic!("{name} called on an object without a direct-state RID"))
 }
 
 fn object_id(handle: &ObjectHandle) -> u64 {
-    handle.lock().unwrap_or_else(|e| e.into_inner()).get_instance_id().get_id()
+    handle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_instance_id()
+        .get_id()
 }
 
 fn ok(value: Variant) -> Result<Variant, String> {
@@ -167,9 +171,12 @@ fn m_body_get_total_gravity(object: &mut Object, _args: &[Variant]) -> Result<Va
     let Some(space) = body.space.and_then(space_snapshot) else {
         return ok(Variant::Vector3(Vector3::ZERO));
     };
-    ok(server_call("get_gravity", &[Variant::Rid(body.space.unwrap_or(Rid::none()))])
-        .clone()
-        .into_vector_or(space.gravity_vector.normalized() * space.gravity_magnitude))
+    ok(server_call(
+        "get_gravity",
+        &[Variant::Rid(body.space.unwrap_or(Rid::none()))],
+    )
+    .clone()
+    .into_vector_or(space.gravity_vector.normalized() * space.gravity_magnitude))
 }
 
 fn m_body_get_step(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
@@ -266,34 +273,69 @@ pub fn init_direct_state_classes() {
             VariantType::Array,
             m_space_intersect_shape,
         ))
-        .method(method("get_gravity", &[], VariantType::Vector3, m_space_get_gravity));
+        .method(method(
+            "get_gravity",
+            &[],
+            VariantType::Vector3,
+            m_space_get_gravity,
+        ));
     let body = ClassInfo::new("PhysicsDirectBodyState3D", Some("Object"))
         .constructor(|| Box::new(()))
-        .method(method("get_transform", &[], VariantType::Transform3D, m_body_get_transform))
+        .method(method(
+            "get_transform",
+            &[],
+            VariantType::Transform3D,
+            m_body_get_transform,
+        ))
         .method(method(
             "set_transform",
             &[("transform", VariantType::Transform3D)],
             VariantType::Nil,
             m_body_set_transform,
         ))
-        .method(method("get_linear_velocity", &[], VariantType::Vector3, m_body_get_linear_velocity))
+        .method(method(
+            "get_linear_velocity",
+            &[],
+            VariantType::Vector3,
+            m_body_get_linear_velocity,
+        ))
         .method(method(
             "set_linear_velocity",
             &[("velocity", VariantType::Vector3)],
             VariantType::Nil,
             m_body_set_linear_velocity,
         ))
-        .method(method("get_angular_velocity", &[], VariantType::Vector3, m_body_get_angular_velocity))
+        .method(method(
+            "get_angular_velocity",
+            &[],
+            VariantType::Vector3,
+            m_body_get_angular_velocity,
+        ))
         .method(method(
             "set_angular_velocity",
             &[("velocity", VariantType::Vector3)],
             VariantType::Nil,
             m_body_set_angular_velocity,
         ))
-        .method(method("get_inverse_mass", &[], VariantType::Float, m_body_get_inverse_mass))
-        .method(method("get_total_gravity", &[], VariantType::Vector3, m_body_get_total_gravity))
+        .method(method(
+            "get_inverse_mass",
+            &[],
+            VariantType::Float,
+            m_body_get_inverse_mass,
+        ))
+        .method(method(
+            "get_total_gravity",
+            &[],
+            VariantType::Vector3,
+            m_body_get_total_gravity,
+        ))
         .method(method("get_step", &[], VariantType::Float, m_body_get_step))
-        .method(method("get_space_state", &[], VariantType::Object, m_body_get_space_state))
+        .method(method(
+            "get_space_state",
+            &[],
+            VariantType::Object,
+            m_body_get_space_state,
+        ))
         .method(method(
             "integrate_forces",
             &[],

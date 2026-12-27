@@ -17,9 +17,7 @@ use bodot_core::variant::Callable;
 /// Creates a shape of `type_id` with default data.
 pub fn shape_create(type_id: i64) -> Rid {
     let data = match type_id {
-        shape_type::BOX => ShapeData3D::Box {
-            size: Vector3::ONE,
-        },
+        shape_type::BOX => ShapeData3D::Box { size: Vector3::ONE },
         shape_type::CAPSULE => ShapeData3D::Capsule {
             radius: 0.5,
             height: 2.0,
@@ -44,7 +42,9 @@ pub fn shape_create(type_id: i64) -> Rid {
 
 /// Replaces a shape's geometry.
 pub fn shape_set_data(rid: Rid, data: ShapeData3D) {
-    physics_server_3d().shapes.with_mut(rid, |slot| *slot = data);
+    physics_server_3d()
+        .shapes
+        .with_mut(rid, |slot| *slot = data);
 }
 
 /// Creates a body attached to `space`.
@@ -55,7 +55,9 @@ pub fn body_create(space: Rid, mode: i64) -> Rid {
         body.mode = mode;
         body.space = Some(space);
     });
-    server.spaces.with_mut(space, |space| space.bodies.push(rid));
+    server
+        .spaces
+        .with_mut(space, |space| space.bodies.push(rid));
     rid
 }
 
@@ -64,7 +66,9 @@ pub fn body_free(rid: Rid) {
     let server = physics_server_3d();
     let space = body_snapshot(rid).and_then(|body| body.space);
     if let Some(space) = space {
-        server.spaces.with_mut(space, |space| space.bodies.retain(|id| *id != rid));
+        server
+            .spaces
+            .with_mut(space, |space| space.bodies.retain(|id| *id != rid));
     }
     server.bodies.free(rid);
 }
@@ -83,7 +87,9 @@ pub fn area_free(rid: Rid) {
     let server = physics_server_3d();
     let space = super::area_snapshot(rid).and_then(|area| area.space);
     if let Some(space) = space {
-        server.spaces.with_mut(space, |space| space.areas.retain(|id| *id != rid));
+        server
+            .spaces
+            .with_mut(space, |space| space.areas.retain(|id| *id != rid));
     }
     server.areas.free(rid);
 }
@@ -138,19 +144,27 @@ pub fn body_set_sleeping(rid: Rid, sleeping: bool) {
 }
 
 pub fn body_is_sleeping(rid: Rid) -> bool {
-    body_snapshot(rid).map(|body| body.sleeping).unwrap_or(false)
+    body_snapshot(rid)
+        .map(|body| body.sleeping)
+        .unwrap_or(false)
 }
 
 pub fn body_set_mode(rid: Rid, mode: i64) {
-    physics_server_3d().bodies.with_mut(rid, |body| body.mode = mode);
+    physics_server_3d()
+        .bodies
+        .with_mut(rid, |body| body.mode = mode);
 }
 
 pub fn body_set_collision_layer(rid: Rid, layer: u32) {
-    physics_server_3d().bodies.with_mut(rid, |body| body.layer = layer);
+    physics_server_3d()
+        .bodies
+        .with_mut(rid, |body| body.layer = layer);
 }
 
 pub fn body_set_collision_mask(rid: Rid, mask: u32) {
-    physics_server_3d().bodies.with_mut(rid, |body| body.mask = mask);
+    physics_server_3d()
+        .bodies
+        .with_mut(rid, |body| body.mask = mask);
 }
 
 pub fn body_set_object_id(rid: Rid, object_id: u64) {
@@ -160,7 +174,9 @@ pub fn body_set_object_id(rid: Rid, object_id: u64) {
 }
 
 pub fn body_clear_shapes(rid: Rid) {
-    physics_server_3d().bodies.with_mut(rid, |body| body.shapes.clear());
+    physics_server_3d()
+        .bodies
+        .with_mut(rid, |body| body.shapes.clear());
 }
 
 pub fn body_add_shape(rid: Rid, shape: Rid, transform: Transform3D) {
@@ -199,12 +215,8 @@ pub fn area_set_object_id(rid: Rid, object_id: u64) {
 
 /// Installs (or clears) the node methods that receive area overlap events.
 pub fn area_set_monitor_callbacks(rid: Rid, object_id: u64, monitoring: bool) {
-    let monitor = monitoring.then(|| {
-        Callable::from_object(object_id, "_area_monitor")
-    });
-    let area_monitor = monitoring.then(|| {
-        Callable::from_object(object_id, "_area_monitor_area")
-    });
+    let monitor = monitoring.then(|| Callable::from_object(object_id, "_area_monitor"));
+    let area_monitor = monitoring.then(|| Callable::from_object(object_id, "_area_monitor_area"));
     physics_server_3d().areas.with_mut(rid, |area| {
         area.monitor_callback = monitor;
         area.area_monitor_callback = area_monitor;
@@ -232,7 +244,9 @@ pub fn area_set_gravity_vector(rid: Rid, vector: Vector3) {
 }
 
 pub fn area_clear_shapes(rid: Rid) {
-    physics_server_3d().areas.with_mut(rid, |area| area.shapes.clear());
+    physics_server_3d()
+        .areas
+        .with_mut(rid, |area| area.shapes.clear());
 }
 
 pub fn area_add_shape(rid: Rid, shape: Rid, transform: Transform3D) {

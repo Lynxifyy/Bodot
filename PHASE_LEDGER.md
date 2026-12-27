@@ -8,14 +8,15 @@ a phase. Keep the current phase small enough to finish and verify in one sitting
 
 > Correction (2026-12-19): S1 and S2 were listed as unstarted. They are not —
 > the module already ships a tokenizer, parser, analyzer, compiler, bytecode and
-> VM with 165 passing tests. The frontier is S3 onward.
+> VM with 165 passing tests. S3 and S4 closed on 2026-12-26. The next Tier S
+> item is S5 (image/PNG); B4 extends `PhysicsServer` binding coverage.
 
 | # | Phase | Entry | Exit test |
 |---|---|---|---|
 | S1 | ~~GDScript: lexer, parser, bytecode compiler~~ **already present** (`tokenizer/parser/analyzer/compiler/bytecode`, 165 tests) | verify exit test | compile and run a 50-line script (classes, signals, for/while, match, arrays, lambdas); golden stdout |
 | S2 | ~~GDScript: VM + object binding~~ **already present** (`vm.rs`, 2359 lines; match, lambdas, signals, await, super) | verify exit test | same script runs against a Node tree; signal emit reaches a connected Callable |
-| S3 | Physics 3D: broadphase, solver, constraints | none | 100 boxes settle on a plane; positions match golden within 1e-3; no tunnelling at 60 Hz |
-| S4 | Physics 2D: broadphase, solver | S3 patterns | 100 circles settle; deterministic across two runs |
+| S3 | ~~Physics 3D: broadphase, solver, constraints~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | 100 boxes settle on a plane; positions match golden within 1e-3; no tunnelling at 60 Hz |
+| S4 | ~~Physics 2D: broadphase, solver~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | 100 circles settle; deterministic across two runs |
 | S5 | Image: RGBA8 buffer + PNG encode/decode | none | encode a gradient, decode it, byte-identical pixels; 1x1, 1024x1024, alpha |
 
 ## Tier A — hard, partially blocked by missing substrate
@@ -42,7 +43,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | B1 | `RenderingServer` (540) | A3–A5d cover the CPU scene graph, canvas GPU path, lazy mesh storage and a depth-tested unlit 3D path; materials, lights, shadows and most 3D resource methods remain |
 | B2 | `DisplayServer` (290) | A4 registered 59 window/screen/clipboard/pointer methods; dialogs, accessibility, TTS, tray and capture remain |
 | B3 | `TextServer` (245) + `TextServerExtension` (251) | A2 covers shaping, metrics and line breaking; rasterization and the extension split remain |
-| B4 | `PhysicsServer3D` (198) + `PhysicsServer3DExtension` (140) | needs S3 |
+| B4 | `PhysicsServer3D` (198) + `PhysicsServer3DExtension` (140) | S3 solver and server types are in place; binding coverage remains |
 | B5 | `NavigationServer2D` (137) | self-contained; A* on a navmesh |
 | B6 | `TextEdit`/`LineEdit`/`RichTextLabel` (~400) | A2 supplies shaping and metrics; Control text layout and input remain |
 | B7 | Resource/curve/gradient families | self-contained |
@@ -72,6 +73,8 @@ implementations for their methods, and removes them from `stub_methods`.
 | A5c Samplers and textured canvas | 2026-12-27 | typed `RDSamplerState`/`RDShaderSPIRV`/`RDTextureFormat`/`RDUniform`/`RDVertexAttribute`, real sampler/uniform-set RIDs, run-length canvas batching, textured golden frame and GPU mesh buffers |
 | A5d Depth, indexed meshes and 3D path | 2026-12-27 | D32/D24 depth attachment with cull/front-face state, indexed draws, mesh array decoding, lazy GPU mesh upload, MVP/tint UBO and `tests/golden/scene_3d.png`; lighting, shadows, PBR and materials remain open |
 | A6 Android runtime core | 2026-12-27 | typed lifecycle with generation-tagged surfaces, multi-touch/stylus/gestures, gamepad deadzone, haptic queue, insets/cutouts/IME viewport, thermal/battery pacing and `AndroidDisplayBackend`; device APK, JNI activity hook and Vulkan swapchain remain open |
+| S3 Physics 3D solver | 2026-12-26 | 100 boxes settle on a world boundary; sphere/box and box/box narrow phase; sequential impulses with upstream bias and friction; pin/hinge/slider/cone/generic joints; CCD sweep; a hanging pin-joint bob stays within 0.2 m of its anchor |
+| S4 Physics 2D solver | 2026-12-26 | 100 circles settle on a floor deterministically across two runs; contact bias and friction use upstream defaults and impulse units; CCD, pin/groove/spring joints and area monitoring covered by tests |
 
 ## Rules
 

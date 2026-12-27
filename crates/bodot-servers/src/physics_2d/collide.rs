@@ -52,12 +52,7 @@ fn normalize_or(value: Vector2, fallback: Vector2) -> Vector2 {
 }
 
 /// Returns the contact manifold with the normal pointing from `a` to `b`.
-pub fn collide(
-    a: &ShapeData,
-    ta: Transform2D,
-    b: &ShapeData,
-    tb: Transform2D,
-) -> Option<Manifold> {
+pub fn collide(a: &ShapeData, ta: Transform2D, b: &ShapeData, tb: Transform2D) -> Option<Manifold> {
     match (a, b) {
         (ShapeData::WorldBoundary { normal, distance }, _) => {
             boundary_manifold(*normal, *distance, b, tb)
@@ -516,7 +511,9 @@ pub fn ray_cast(
             let hit = from + delta * t;
             Some((t, (hit - center).normalized()))
         }
-        ShapeData::Rectangle { .. } | ShapeData::ConvexPolygon { .. } | ShapeData::Segment { .. } => {
+        ShapeData::Rectangle { .. }
+        | ShapeData::ConvexPolygon { .. }
+        | ShapeData::Segment { .. } => {
             let core = transform_core(&shape.core(), transform);
             let points = match core {
                 Core::Polygon(points) => points,

@@ -580,14 +580,9 @@ impl Parser {
     }
 
     fn remaining_starts_with(&self, word: &str) -> bool {
-        let mut pos = self.pos;
-        for expected in word.chars() {
-            if self.chars.get(pos).copied() != Some(expected) {
-                return false;
-            }
-            pos += 1;
-        }
-        true
+        word.chars()
+            .enumerate()
+            .all(|(offset, expected)| self.chars.get(self.pos + offset).copied() == Some(expected))
     }
 
     fn paren_array(&mut self) -> Result<TextValue, String> {

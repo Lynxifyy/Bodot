@@ -1358,7 +1358,7 @@ fn m_eng_singleton_list(object: &mut Object, _args: &[Variant]) -> Result<Varian
     }
     for key in dict(object, "singletons").keys() {
         let name = GString::from_utf8(&text(&key));
-        if !names.as_slice().iter().any(|known| *known == name) {
+        if !names.as_slice().contains(&name) {
             names.push_back(name);
         }
     }
@@ -5491,7 +5491,7 @@ mod geometry_tests {
             Variant::Bool(false)
         );
         assert_eq!(
-            g2.call("is_polygon_clockwise", &[square.clone()]).unwrap(),
+            g2.call("is_polygon_clockwise", std::slice::from_ref(&square)).unwrap(),
             Variant::Bool(true)
         );
         match g2.call("convex_hull", &[sq(&[(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0), (1.0, 1.0)])]).unwrap() {

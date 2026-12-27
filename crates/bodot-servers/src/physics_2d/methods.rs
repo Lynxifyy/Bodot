@@ -147,7 +147,9 @@ pub fn m_shape_get_data(_object: &mut Object, args: &[Variant]) -> Result<Varian
 }
 
 pub fn m_body_create(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(Variant::Rid(physics_server().bodies.allocate(Body::default())))
+    Ok(Variant::Rid(
+        physics_server().bodies.allocate(Body::default()),
+    ))
 }
 
 pub fn m_body_set_space(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
@@ -204,19 +206,28 @@ pub fn m_body_get_mode(_object: &mut Object, args: &[Variant]) -> Result<Variant
 
 pub fn m_body_set_param(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let index = param_index(int_arg(args, 1).max(0) as usize);
-    let value = real_arg(args, 2);
-    body_with(rid_arg(args, 0), |body| body.params[index] = value);
+    let value = args.get(2).cloned().unwrap_or(Variant::Nil);
+    body_with(rid_arg(args, 0), |body| {
+        if index == body_param::CENTER_OF_MASS {
+            if let Variant::Vector2(center) = value {
+                body.center_of_mass = center;
+            }
+        } else {
+            body.params[index] = value.as_float() as real;
+        }
+    });
     ok()
 }
 
 pub fn m_body_get_param(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let index = param_index(int_arg(args, 1).max(0) as usize);
-    Ok(Variant::Float(
-        physics_server()
-            .bodies
-            .with(rid_arg(args, 0), |body| body.params[index])
-            .unwrap_or(0.0) as f64,
-    ))
+    let Some(body) = body_snapshot(rid_arg(args, 0)) else {
+        return Ok(Variant::Nil);
+    };
+    if index == body_param::CENTER_OF_MASS {
+        return Ok(Variant::Vector2(body.center_of_mass));
+    }
+    Ok(Variant::Float(body.params[index] as f64))
 }
 
 pub fn m_body_set_state(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
@@ -497,7 +508,10 @@ pub fn m_body_apply_impulse(_object: &mut Object, args: &[Variant]) -> Result<Va
     ok()
 }
 
-pub fn m_body_apply_central_force(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub fn m_body_apply_central_force(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let force = vec2_arg(args, 1);
     body_with(rid_arg(args, 0), |body| {
         body.applied_force += force;
@@ -542,7 +556,10 @@ pub fn m_body_apply_torque_impulse(
     ok()
 }
 
-pub fn m_body_add_constant_force(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub fn m_body_add_constant_force(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let force = vec2_arg(args, 1);
     body_with(rid_arg(args, 0), |body| {
         body.constant_force += force;
@@ -563,7 +580,10 @@ pub fn m_body_add_constant_torque(
     ok()
 }
 
-pub fn m_body_set_constant_force(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub fn m_body_set_constant_force(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let force = vec2_arg(args, 1);
     body_with(rid_arg(args, 0), |body| {
         body.constant_force = force;
@@ -572,7 +592,10 @@ pub fn m_body_set_constant_force(_object: &mut Object, args: &[Variant]) -> Resu
     ok()
 }
 
-pub fn m_body_get_constant_force(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub fn m_body_get_constant_force(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     Ok(Variant::Vector2(
         physics_server()
             .bodies
@@ -641,7 +664,9 @@ pub fn m_body_remove_exception(_object: &mut Object, args: &[Variant]) -> Result
 
 pub fn m_body_set_omit(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let enable = bool_arg(args, 1);
-    body_with(rid_arg(args, 0), |body| body.omit_force_integration = enable);
+    body_with(rid_arg(args, 0), |body| {
+        body.omit_force_integration = enable
+    });
     ok()
 }
 
@@ -677,7 +702,9 @@ pub fn m_body_reset_mass(_object: &mut Object, args: &[Variant]) -> Result<Varia
 }
 
 pub fn m_area_create(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
-    Ok(Variant::Rid(physics_server().areas.allocate(Area::default())))
+    Ok(Variant::Rid(
+        physics_server().areas.allocate(Area::default()),
+    ))
 }
 
 pub fn m_area_set_space(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
@@ -1020,11 +1047,14 @@ pub fn m_joint_get_type(_object: &mut Object, args: &[Variant]) -> Result<Varian
     ))
 }
 
-pub fn m_joint_disable_collisions(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub fn m_joint_disable_collisions(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let disabled = bool_arg(args, 1);
-    physics_server()
-        .joints
-        .with_mut(rid_arg(args, 0), |joint| joint.disabled_collisions = disabled);
+    physics_server().joints.with_mut(rid_arg(args, 0), |joint| {
+        joint.disabled_collisions = disabled
+    });
     ok()
 }
 
@@ -1201,7 +1231,9 @@ pub fn m_body_set_force_integration_callback(
     args: &[Variant],
 ) -> Result<Variant, String> {
     let callback = callback_arg(args, 1);
-    body_with(rid_arg(args, 0), |body| body.force_integration_callback = callback);
+    body_with(rid_arg(args, 0), |body| {
+        body.force_integration_callback = callback
+    });
     ok()
 }
 

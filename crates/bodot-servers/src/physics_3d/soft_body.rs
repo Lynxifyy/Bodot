@@ -88,9 +88,9 @@ impl SoftBody3D {
         self.triangles = indices
             .chunks_exact(3)
             .filter(|triple| {
-                triple.iter().all(|index| {
-                    *index >= 0 && (*index as usize) < self.points.len()
-                })
+                triple
+                    .iter()
+                    .all(|index| *index >= 0 && (*index as usize) < self.points.len())
             })
             .map(|triple| [triple[0] as usize, triple[1] as usize, triple[2] as usize])
             .collect();
@@ -131,8 +131,16 @@ impl SoftBody3D {
         let mut max = Vector3::splat(f32::NEG_INFINITY);
         for point in &self.points {
             let global = self.transform * point.position;
-            min = Vector3::new(min.x.min(global.x), min.y.min(global.y), min.z.min(global.z));
-            max = Vector3::new(max.x.max(global.x), max.y.max(global.y), max.z.max(global.z));
+            min = Vector3::new(
+                min.x.min(global.x),
+                min.y.min(global.y),
+                min.z.min(global.z),
+            );
+            max = Vector3::new(
+                max.x.max(global.x),
+                max.y.max(global.y),
+                max.z.max(global.z),
+            );
         }
         Aabb::new(min, max - min)
     }
@@ -154,7 +162,8 @@ impl SoftBody3D {
         let stiffness = self.linear_stiffness.clamp(0.0, 1.0) * 60.0;
         let damping = self.damping_coefficient.max(0.0);
 
-        let mut forces = vec![gravity * mass + self.external_force * (1.0 / count.max(1) as f32); count];
+        let mut forces =
+            vec![gravity * mass + self.external_force * (1.0 / count.max(1) as f32); count];
         for (a, b, rest) in &self.springs {
             let offset = self.points[*b].position - self.points[*a].position;
             let length = offset.length();
@@ -176,7 +185,8 @@ impl SoftBody3D {
                 continue;
             }
             let acceleration = forces[index] * (1.0 / mass);
-            let velocity = (point.position - point.previous) * (1.0 - self.drag_coefficient * delta);
+            let velocity =
+                (point.position - point.previous) * (1.0 - self.drag_coefficient * delta);
             point.previous = point.position;
             point.position += velocity + acceleration * delta * delta;
             if let Some(impulse) = self.impulses.get(&index) {
@@ -272,7 +282,10 @@ fn mesh_arrays(value: &Variant) -> Option<(Vec<Vector3>, Vec<i32>)> {
     Some((vertices, indices))
 }
 
-pub(crate) fn m_soft_body_create(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_soft_body_create(
+    _object: &mut Object,
+    _args: &[Variant],
+) -> Result<Variant, String> {
     Ok(Variant::Rid(
         physics_server_3d()
             .soft_bodies
@@ -292,14 +305,17 @@ pub(crate) fn m_soft_body_free(_object: &mut Object, args: &[Variant]) -> Result
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_soft_body_set_space(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_soft_body_set_space(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let space_rid = arg_rid(args, 1);
     let server = physics_server_3d();
     if let Some(previous) = server.soft_bodies.get(rid).and_then(|body| body.space) {
-        server
-            .spaces
-            .with_mut(previous, |space| space.soft_bodies.retain(|other| *other != rid));
+        server.spaces.with_mut(previous, |space| {
+            space.soft_bodies.retain(|other| *other != rid)
+        });
     }
     server.soft_bodies.with_mut(rid, |body| {
         body.space = if space_rid == Rid::none() {
@@ -318,7 +334,10 @@ pub(crate) fn m_soft_body_set_space(_object: &mut Object, args: &[Variant]) -> R
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_soft_body_get_space(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_soft_body_get_space(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let space = physics_server_3d()
         .soft_bodies
@@ -328,7 +347,10 @@ pub(crate) fn m_soft_body_get_space(_object: &mut Object, args: &[Variant]) -> R
     Ok(Variant::Rid(space))
 }
 
-pub(crate) fn m_soft_body_set_mesh(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_soft_body_set_mesh(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let data = args.get(1).cloned().unwrap_or(Variant::Nil);
     let Some((vertices, indices)) = mesh_arrays(&data) else {
@@ -352,7 +374,10 @@ pub(crate) fn m_soft_body_set_transform(
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_soft_body_get_state(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_soft_body_get_state(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let state = physics_server_3d()
         .soft_bodies
@@ -361,7 +386,10 @@ pub(crate) fn m_soft_body_get_state(_object: &mut Object, args: &[Variant]) -> R
     Ok(Variant::Int(state))
 }
 
-pub(crate) fn m_soft_body_set_state(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_soft_body_set_state(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let state = arg_int(args, 1);
     physics_server_3d()
@@ -370,7 +398,10 @@ pub(crate) fn m_soft_body_set_state(_object: &mut Object, args: &[Variant]) -> R
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_soft_body_get_bounds(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_soft_body_get_bounds(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let bounds = physics_server_3d()
         .soft_bodies
@@ -392,7 +423,10 @@ pub(crate) fn m_soft_body_get_point_global_position(
     Ok(Variant::Vector3(position))
 }
 
-pub(crate) fn m_soft_body_move_point(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_soft_body_move_point(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let index = arg_int(args, 1) as usize;
     let position = arg_vector(args, 2);
@@ -405,7 +439,10 @@ pub(crate) fn m_soft_body_move_point(_object: &mut Object, args: &[Variant]) -> 
     Ok(Variant::Nil)
 }
 
-pub(crate) fn m_soft_body_pin_point(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+pub(crate) fn m_soft_body_pin_point(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let index = arg_int(args, 1) as usize;
     let pinned = arg_bool(args, 2);
@@ -426,7 +463,10 @@ pub(crate) fn m_soft_body_is_point_pinned(
     let pinned = physics_server_3d()
         .soft_bodies
         .with(rid, |body| {
-            body.points.get(index).map(|point| point.pinned).unwrap_or(false)
+            body.points
+                .get(index)
+                .map(|point| point.pinned)
+                .unwrap_or(false)
         })
         .unwrap_or(false);
     Ok(Variant::Bool(pinned))

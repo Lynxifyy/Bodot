@@ -150,14 +150,17 @@ pub fn reset() {
 mod tests {
     use super::*;
 
-    fn setup() {
+    fn setup() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: Mutex<()> = Mutex::new(());
+        let guard = LOCK.lock().unwrap_or_else(|error| error.into_inner());
         crate::init_bag_classes();
         reset();
+        guard
     }
 
     #[test]
     fn engine_singleton_is_stable() {
-        setup();
+        let _guard = setup();
         let first = get("Engine").expect("Engine is implemented");
         let second = get("Engine").expect("Engine is implemented");
         assert_eq!(first, second);
@@ -169,7 +172,7 @@ mod tests {
 
     #[test]
     fn rendering_server_singleton_is_real() {
-        setup();
+        let _guard = setup();
         let server = get("RenderingServer").expect("RenderingServer is implemented");
         match server {
             Variant::Object(id) => assert!(id != 0),
@@ -195,7 +198,7 @@ mod tests {
 
     #[test]
     fn unbuilt_singletons_report_their_state() {
-        setup();
+        let _guard = setup();
         for name in ["Input", "DisplayServer", "XRServer"] {
             let error = get(name).expect_err("not implemented");
             assert!(error.contains("not implemented"), "{name}: {error}");

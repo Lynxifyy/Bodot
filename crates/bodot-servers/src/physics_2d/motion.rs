@@ -201,7 +201,8 @@ pub fn sweep(
                         continue;
                     };
                     let other_transform = candidate.transform * other.transform;
-                    if let Some(manifold) = collide(&data, our_transform, &other_data, other_transform)
+                    if let Some(manifold) =
+                        collide(&data, our_transform, &other_data, other_transform)
                     {
                         let contact = manifold.contacts.first()?;
                         return Some(SweepHit {
@@ -484,7 +485,10 @@ pub fn res_get_collider_shape(object: &mut Object, _args: &[Variant]) -> Result<
     result_getter(object, |r| Variant::Int(r.collider_shape))
 }
 
-pub fn res_get_collider_velocity(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+pub fn res_get_collider_velocity(
+    object: &mut Object,
+    _args: &[Variant],
+) -> Result<Variant, String> {
     result_getter(object, |r| Variant::Vector2(r.collider_velocity))
 }
 

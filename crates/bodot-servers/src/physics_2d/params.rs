@@ -147,7 +147,10 @@ impl PointQuery {
         dict.insert(key("exclude"), rids_to_variant(&self.exclude));
         dict.insert(key("collide_with_bodies"), Variant::Bool(self.bodies));
         dict.insert(key("collide_with_areas"), Variant::Bool(self.areas));
-        dict.insert(key("canvas_instance_id"), Variant::Int(self.canvas_instance_id));
+        dict.insert(
+            key("canvas_instance_id"),
+            Variant::Int(self.canvas_instance_id),
+        );
         Variant::Dictionary(dict)
     }
 }
