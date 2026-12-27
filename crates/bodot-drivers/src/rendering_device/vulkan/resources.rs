@@ -462,14 +462,6 @@ impl VulkanDevice {
                 "linear CPU-readable textures are not implemented yet".to_string(),
             ));
         }
-        if format
-            .usage
-            .contains(TextureUsage::DEPTH_STENCIL_ATTACHMENT)
-        {
-            return Err(DeviceError::Unsupported(
-                "depth/stencil textures are not implemented yet".to_string(),
-            ));
-        }
         let max_mipmaps = 32 - format.width.max(format.height).leading_zeros();
         if format.mipmaps > max_mipmaps {
             return Err(DeviceError::InvalidArgument(format!(
@@ -482,11 +474,12 @@ impl VulkanDevice {
                 "multiview color attachments are not implemented yet".to_string(),
             ));
         }
-        let render_pass = if format.usage.contains(TextureUsage::COLOR_ATTACHMENT) {
-            Some(self.render_pass_for(format.format)?)
-        } else {
-            None
-        };
+        let render_pass =
+            if format.usage.contains(TextureUsage::COLOR_ATTACHMENT) && !format.format.is_depth() {
+                Some(self.render_pass_for(format.format, None)?)
+            } else {
+                None
+            };
 
         let info = vk::ImageCreateInfo::default()
             .image_type(vk::ImageType::TYPE_2D)
@@ -536,7 +529,11 @@ impl VulkanDevice {
             .view_type(view_type)
             .format(texture_format(format.format))
             .subresource_range(vk::ImageSubresourceRange {
-                aspect_mask: vk::ImageAspectFlags::COLOR,
+                aspect_mask: if format.format.is_depth() {
+                    depth_aspect(format.format)
+                } else {
+                    vk::ImageAspectFlags::COLOR
+                },
                 base_mip_level: 0,
                 level_count: format.mipmaps,
                 base_array_layer: 0,
@@ -1235,5 +1232,13 @@ fn transition_image(
             &[],
             &[barrier],
         );
+    }
+}
+
+fn depth_aspect(format: super::super::types::DataFormat) -> vk::ImageAspectFlags {
+    if matches!(format, super::super::types::DataFormat::D24UnormS8Uint) {
+        vk::ImageAspectFlags::DEPTH | vk::ImageAspectFlags::STENCIL
+    } else {
+        vk::ImageAspectFlags::DEPTH
     }
 }

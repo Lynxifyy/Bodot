@@ -29,6 +29,7 @@ a phase. Keep the current phase small enough to finish and verify in one sitting
 | A5a | ~~RenderingDevice + Vulkan backend~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | triangle renders to an offscreen image and matches a golden PNG |
 | A5b | ~~`RenderingDevice` ClassInfo + RenderingServer GPU storage~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | `RenderingDevice` class round-trips buffers and textures; A3 rectangles/lines/polygons render through the device and match `tests/golden/canvas.png` |
 | A5c | ~~Descriptor sets, samplers, uniform sets, textured canvas~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | typed RD value classes; checker texture with region UVs and tint matches `tests/golden/canvas_textured.png`; mesh surface buffers allocate and free cleanly |
+| A5d | ~~Depth buffer, indexed mesh draws, 3D scene command translation~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | depth test wins regardless of submission order; coloured indexed cube matches `tests/golden/scene_3d.png`; mesh GPU allocations return to baseline |
 
 ## Tier B — medium, the 919 scaffolded classes
 
@@ -37,7 +38,7 @@ implementations for their methods, and removes them from `stub_methods`.
 
 | # | Phase | Notes |
 |---|---|---|
-| B1 | `RenderingServer` (540) | A3 registered 52 CPU scene-graph methods; A5b adds the real canvas GPU path, while GPU texture/mesh storage and 3D draw lists remain |
+| B1 | `RenderingServer` (540) | A3–A5d cover the CPU scene graph, canvas GPU path, lazy mesh storage and a depth-tested unlit 3D path; materials, lights, shadows and most 3D resource methods remain |
 | B2 | `DisplayServer` (290) | A4 registered 59 window/screen/clipboard/pointer methods; dialogs, accessibility, TTS, tray and capture remain |
 | B3 | `TextServer` (245) + `TextServerExtension` (251) | A2 covers shaping, metrics and line breaking; rasterization and the extension split remain |
 | B4 | `PhysicsServer3D` (198) + `PhysicsServer3DExtension` (140) | needs S3 |
@@ -68,6 +69,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | A5a RenderingDevice + Vulkan | 2026-12-27 | real Vulkan device, GPU buffers, shaders, pipeline, offscreen pass and readback; 64x64 triangle matches a committed golden PNG |
 | A5b RenderingDevice ClassInfo + A3 GPU frame | 2026-12-27 | 27 real `RenderingDevice` methods, buffer/texture/pipeline class tests, A3 canvas frame in `tests/golden/canvas.png` |
 | A5c Samplers and textured canvas | 2026-12-27 | typed `RDSamplerState`/`RDShaderSPIRV`/`RDTextureFormat`/`RDUniform`/`RDVertexAttribute`, real sampler/uniform-set RIDs, run-length canvas batching, textured golden frame and GPU mesh buffers |
+| A5d Depth, indexed meshes and 3D path | 2026-12-27 | D32/D24 depth attachment with cull/front-face state, indexed draws, mesh array decoding, lazy GPU mesh upload, MVP/tint UBO and `tests/golden/scene_3d.png`; lighting, shadows, PBR and materials remain open |
 
 ## Rules
 

@@ -4,13 +4,14 @@
 //!
 //! The headless renderer keeps the same split as upstream: a viewport names a
 //! scenario and a camera, a scenario owns instances, and an instance is only
-//! submitted when its base resource and layer mask survive culling. Resource
-//! storage for meshes is a handle table here; surface data belongs to A5.
+//! submitted when its base resource and layer mask survive culling. Mesh
+//! surfaces keep their CPU vertex/index data here so headless scenes work
+//! without a GPU; `gpu_storage` uploads them lazily for the first GPU frame.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use bodot_core::math::{Aabb, Transform2D, Transform3D, Vector2i};
+use bodot_core::math::{Aabb, Color, Transform2D, Transform3D, Vector2, Vector2i, Vector3};
 use bodot_core::rid::{Rid, RidAllocator};
 
 use super::camera;
@@ -70,8 +71,51 @@ pub struct ScenarioInfo {
     pub instances: Vec<Rid>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MeshPrimitive {
+    Points,
+    Lines,
+    LineStrip,
+    Triangles,
+    TriangleStrip,
+}
+
+impl MeshPrimitive {
+    /// `RenderingServer::PrimitiveType`.
+    pub fn from_render_server(value: i64) -> Option<Self> {
+        Some(match value {
+            0 => Self::Points,
+            1 => Self::Lines,
+            2 => Self::LineStrip,
+            3 => Self::Triangles,
+            4 => Self::TriangleStrip,
+            _ => return None,
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MeshVertex {
+    pub position: Vector3,
+    pub normal: Vector3,
+    pub color: Color,
+    pub uv: Vector2,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct MeshSurface {
+    pub primitive: MeshPrimitive,
+    pub vertices: Vec<MeshVertex>,
+    pub indices: Vec<u32>,
+}
+
 #[derive(Clone, Debug, Default)]
-pub struct MeshInfo {}
+pub struct MeshInfo {
+    pub surfaces: Vec<MeshSurface>,
+    /// Incremented whenever the surface list changes, so the GPU cache can
+    /// re-upload without comparing every vertex.
+    pub generation: u64,
+}
 
 /// Render-side identity of a `VisualInstance3D`.
 #[derive(Clone, Debug)]
@@ -402,8 +446,43 @@ pub fn mesh_free(rid: Rid) -> bool {
     true
 }
 
+pub fn mesh_add_surface(rid: Rid, surface: MeshSurface) -> Result<(), String> {
+    if surface.vertices.is_empty() {
+        return Err("mesh surface needs at least one vertex".to_string());
+    }
+    if let Some(index) = surface
+        .indices
+        .iter()
+        .find(|index| **index as usize >= surface.vertices.len())
+    {
+        return Err(format!(
+            "mesh index {index} is outside {} vertices",
+            surface.vertices.len()
+        ));
+    }
+    let mut stored = false;
+    meshes().with_mut(rid, |mesh| {
+        mesh.surfaces.push(surface);
+        mesh.generation = mesh.generation.wrapping_add(1);
+        stored = true;
+    });
+    if stored {
+        Ok(())
+    } else {
+        Err(format!("mesh RID {} does not exist", rid.get_id()))
+    }
+}
+
+pub fn mesh_generation(rid: Rid) -> Option<u64> {
+    meshes().with(rid, |mesh| mesh.generation)
+}
+
+pub fn mesh_surfaces(rid: Rid) -> Option<(u64, Vec<MeshSurface>)> {
+    meshes().with(rid, |mesh| (mesh.generation, mesh.surfaces.clone()))
+}
+
 pub fn mesh_get_surface_count(rid: Rid) -> usize {
-    super::gpu_storage::mesh_surface_count(rid)
+    meshes().with(rid, |mesh| mesh.surfaces.len()).unwrap_or(0)
 }
 
 pub fn mesh_count() -> usize {

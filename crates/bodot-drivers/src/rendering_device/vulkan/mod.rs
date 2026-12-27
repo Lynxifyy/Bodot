@@ -125,13 +125,16 @@ pub struct VulkanDevice {
     command_recording: bool,
     command_recorded: bool,
     active_texture: Option<TextureId>,
+    active_depth: Option<TextureId>,
+    active_framebuffer: Option<vk::Framebuffer>,
+    depth_format: DataFormat,
     buffers: HashMap<BufferId, BufferResource>,
     textures: HashMap<TextureId, TextureResource>,
     shaders: HashMap<ShaderId, ShaderResource>,
     pipelines: HashMap<PipelineId, PipelineResource>,
     samplers: HashMap<SamplerId, SamplerResource>,
     uniform_sets: HashMap<UniformSetId, UniformSetResource>,
-    render_passes: HashMap<DataFormat, vk::RenderPass>,
+    render_passes: HashMap<(DataFormat, Option<DataFormat>), vk::RenderPass>,
     next_id: u64,
     buffer_bytes: u64,
     texture_bytes: u64,
@@ -166,6 +169,7 @@ impl VulkanDevice {
         let (physical_device, queue_family) =
             pick_physical_device(guard.instance.as_ref().expect("instance initialized"))?;
         let instance = guard.instance.as_ref().expect("instance initialized");
+        let depth_format = choose_depth_format(instance, physical_device);
         // SAFETY: `physical_device` belongs to the live instance.
         let properties = unsafe { instance.get_physical_device_properties(physical_device) };
         // SAFETY: same lifetime rule as above.
@@ -231,6 +235,9 @@ impl VulkanDevice {
             command_recording: false,
             command_recorded: false,
             active_texture: None,
+            active_depth: None,
+            active_framebuffer: None,
+            depth_format,
             buffers: HashMap::new(),
             textures: HashMap::new(),
             shaders: HashMap::new(),
@@ -530,8 +537,18 @@ impl RenderingBackend for VulkanDevice {
         self.free_pipeline_impl(pipeline);
     }
 
-    fn begin_render_pass(&mut self, texture: TextureId, clear: ClearColor) -> DeviceResult<()> {
-        self.begin_render_pass_impl(texture, clear)
+    fn depth_format(&self) -> DataFormat {
+        self.depth_format
+    }
+
+    fn begin_render_pass(
+        &mut self,
+        texture: TextureId,
+        depth: Option<TextureId>,
+        depth_clear: f32,
+        clear: ClearColor,
+    ) -> DeviceResult<()> {
+        self.begin_render_pass_impl(texture, depth, depth_clear, clear)
     }
 
     fn bind_pipeline(&mut self, pipeline: PipelineId) -> DeviceResult<()> {
@@ -548,6 +565,19 @@ impl RenderingBackend for VulkanDevice {
 
     fn draw_range(&mut self, first_vertex: u32, vertex_count: u32) -> DeviceResult<()> {
         self.draw_impl(vertex_count, first_vertex)
+    }
+
+    fn bind_index_buffer(&mut self, buffer: BufferId) -> DeviceResult<()> {
+        self.bind_index_buffer_impl(buffer)
+    }
+
+    fn draw_indexed(
+        &mut self,
+        index_count: u32,
+        first_index: u32,
+        vertex_offset: i32,
+    ) -> DeviceResult<()> {
+        self.draw_indexed_impl(index_count, first_index, vertex_offset)
     }
 
     fn create_sampler(&mut self, state: SamplerState) -> DeviceResult<SamplerId> {
@@ -599,6 +629,10 @@ impl RenderingBackend for VulkanDevice {
 
     fn submit(&mut self) -> DeviceResult<()> {
         self.submit_impl()
+    }
+
+    fn discard_frame(&mut self) {
+        self.discard_frame_impl();
     }
 }
 
@@ -725,7 +759,25 @@ fn texture_format(format: DataFormat) -> vk::Format {
         DataFormat::Bgra8Srgb => vk::Format::B8G8R8A8_SRGB,
         DataFormat::R32Sfloat => vk::Format::R32_SFLOAT,
         DataFormat::Rgba16Sfloat => vk::Format::R16G16B16A16_SFLOAT,
+        DataFormat::D32Sfloat => vk::Format::D32_SFLOAT,
+        DataFormat::D24UnormS8Uint => vk::Format::D24_UNORM_S8_UINT,
     }
+}
+
+fn choose_depth_format(instance: &Instance, physical_device: vk::PhysicalDevice) -> DataFormat {
+    for format in [DataFormat::D32Sfloat, DataFormat::D24UnormS8Uint] {
+        // SAFETY: the instance and physical device are live.
+        let properties = unsafe {
+            instance.get_physical_device_format_properties(physical_device, texture_format(format))
+        };
+        if properties
+            .optimal_tiling_features
+            .contains(vk::FormatFeatureFlags::DEPTH_STENCIL_ATTACHMENT)
+        {
+            return format;
+        }
+    }
+    DataFormat::D32Sfloat
 }
 
 #[cfg(test)]

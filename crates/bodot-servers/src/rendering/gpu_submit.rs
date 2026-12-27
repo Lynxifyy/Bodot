@@ -15,14 +15,15 @@
 use std::collections::HashMap;
 use std::fmt;
 
-use bodot_core::math::{Color, Rect2, Vector2};
+use bodot_core::math::{Color, Projection, Rect2, Vector2};
 use bodot_core::rid::Rid;
 use bodot_drivers::{
-    BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, DeviceError, PipelineDescriptor,
-    Primitive, RenderingDevice, ShaderStageCode, TextureId, TextureUsage, UniformBinding,
-    UniformValue, VertexAttribute, VertexFormat,
+    BufferMemory, BufferUsage, ClearColor, CompareOp, CullMode, DataFormat, DepthState,
+    DeviceError, FrontFace, PipelineDescriptor, Primitive, RenderingDevice, ShaderStageCode,
+    TextureId, TextureUsage, UniformBinding, UniformValue, VertexAttribute, VertexFormat,
 };
 
+use super::camera;
 use super::collect;
 use super::command::{CanvasDraw, CanvasItemDraw, RenderCommand};
 use super::gpu_storage::{GpuStorage, GpuStorageError};
@@ -135,7 +136,7 @@ pub fn submit_viewport(
         TextureUsage::COLOR_ATTACHMENT | TextureUsage::CAN_COPY_FROM,
     ))?;
     if builder.vertices.is_empty() {
-        device.begin_render_pass(texture, clear)?;
+        device.begin_render_pass(texture, None, 0.0, clear)?;
         device.end_render_pass()?;
         device.submit()?;
         return Ok(SubmittedFrame {
@@ -175,10 +176,12 @@ pub fn submit_viewport(
         ],
         primitive: Primitive::Triangles,
         cull_mode: CullMode::Disabled,
+        front_face: Default::default(),
+        depth: None,
         blend: true,
     })?;
 
-    device.begin_render_pass(texture, clear)?;
+    device.begin_render_pass(texture, None, 0.0, clear)?;
     device.bind_pipeline(pipeline)?;
     device.bind_vertex_buffer(vertices)?;
     device.draw(builder.vertices.len() as u32)?;
@@ -212,14 +215,40 @@ pub(super) fn submit_with_storage(
 
     let mut builder =
         VertexBuilder::with_textures(viewport, width, height, storage.texture_sizes());
+    let mut scene_instances = Vec::new();
     for command in collect::command_buffer() {
         match &command {
             RenderCommand::Canvas(draw) if draw.viewport == viewport => builder.canvas(draw),
             RenderCommand::Canvas(_) => {}
-            RenderCommand::SceneInstance(_) => builder.stats.skipped_commands += 1,
+            RenderCommand::SceneInstance(draw) if draw.viewport == viewport => {
+                scene_instances.push((draw.base, draw.transform))
+            }
+            RenderCommand::SceneInstance(_) => {}
         }
     }
     builder.finish();
+
+    for (mesh, _) in &scene_instances {
+        storage.ensure_mesh(*mesh)?;
+    }
+    let scene_draws = scene_instances
+        .into_iter()
+        .filter_map(|(mesh, transform)| {
+            storage
+                .mesh_draw_surfaces(mesh)
+                .filter(|surfaces| !surfaces.is_empty())
+                .map(|surfaces| (transform, surfaces))
+        })
+        .collect::<Vec<_>>();
+    if scene_draws
+        .iter()
+        .flat_map(|(_, surfaces)| surfaces)
+        .any(|surface| surface.primitive != Primitive::Triangles)
+    {
+        return Err(GpuStorageError::InvalidData(
+            "the 3D scene pipeline currently draws triangle surfaces only".to_string(),
+        ));
+    }
 
     let mut resolved = Vec::with_capacity(builder.batches.len());
     for batch in &builder.batches {
@@ -235,13 +264,16 @@ pub(super) fn submit_with_storage(
         resolved.push((texture, storage.sampler(repeat), batch.start, batch.count));
     }
 
+    let scene_shader = storage.scene_shader();
+    let scene_pipeline = storage.scene_pipeline();
     let device = storage.device_mut();
+    let depth_format = device.depth_format();
     let target = device.create_texture(bodot_drivers::TextureFormat::rgba8(
         width,
         height,
         TextureUsage::COLOR_ATTACHMENT | TextureUsage::CAN_COPY_FROM,
     ))?;
-    if builder.vertices.is_empty() {
+    if builder.vertices.is_empty() && scene_draws.is_empty() {
         let result = clear_only(device, target, clear);
         device.free_texture(target);
         return result.map(|pixels| RenderedFrame {
@@ -252,93 +284,157 @@ pub(super) fn submit_with_storage(
         });
     }
 
-    let bytes = encode_vertices(&builder.vertices);
-    let vertex_buffer = match device.create_buffer_with_data(
-        bytes.len() as u64,
-        &bytes,
-        BufferUsage::VERTEX,
-        BufferMemory::Gpu,
-    ) {
-        Ok(buffer) => buffer,
-        Err(error) => {
-            device.free_texture(target);
-            return Err(error.into());
-        }
-    };
-    let shader = match device.create_shader(&[
-        ShaderStageCode::vertex(CANVAS_TEXTURED_VERTEX.to_vec()),
-        ShaderStageCode::fragment(CANVAS_TEXTURED_FRAGMENT.to_vec()),
-    ]) {
-        Ok(shader) => shader,
-        Err(error) => {
-            device.free_buffer(vertex_buffer);
-            device.free_texture(target);
-            return Err(error.into());
-        }
-    };
-    let pipeline = match device.create_pipeline(&PipelineDescriptor {
-        shader,
-        color_format: DataFormat::Rgba8Unorm,
-        vertex_stride: std::mem::size_of::<CanvasVertex>() as u32,
-        vertex_attributes: vec![
-            VertexAttribute {
-                location: 0,
-                offset: 0,
-                format: VertexFormat::Float2,
-            },
-            VertexAttribute {
-                location: 1,
-                offset: 8,
-                format: VertexFormat::Float2,
-            },
-            VertexAttribute {
-                location: 2,
-                offset: 16,
-                format: VertexFormat::Float4,
-            },
-        ],
-        primitive: Primitive::Triangles,
-        cull_mode: CullMode::Disabled,
-        blend: true,
-    }) {
-        Ok(pipeline) => pipeline,
-        Err(error) => {
-            device.free_shader(shader);
-            device.free_buffer(vertex_buffer);
-            device.free_texture(target);
-            return Err(error.into());
+    let depth = if scene_draws.is_empty() {
+        None
+    } else {
+        match device.create_texture(bodot_drivers::TextureFormat {
+            width,
+            height,
+            format: depth_format,
+            usage: TextureUsage::DEPTH_STENCIL_ATTACHMENT,
+            mipmaps: 1,
+            layers: 1,
+            samples: 1,
+        }) {
+            Ok(depth) => Some(depth),
+            Err(error) => {
+                device.free_texture(target);
+                return Err(error.into());
+            }
         }
     };
 
-    let mut uniform_sets = Vec::with_capacity(resolved.len());
+    let view_projection = scene_view_projection(viewport);
+    let mut uniform_sets = Vec::new();
+    let mut uniform_buffers = Vec::new();
+    let mut canvas_pipeline = None;
     let result = (|| -> Result<Vec<u8>, GpuStorageError> {
-        device.begin_render_pass(target, clear)?;
-        device.bind_pipeline(pipeline)?;
-        device.bind_vertex_buffer(vertex_buffer)?;
-        for (texture, sampler, start, count) in resolved {
-            let uniform_set = device.create_uniform_set(
-                shader,
-                0,
-                &[UniformBinding {
-                    binding: 0,
-                    values: vec![UniformValue::CombinedImageSampler { sampler, texture }],
-                }],
+        device.begin_render_pass(target, depth, 1.0, clear)?;
+        if let Some(view_projection) = view_projection {
+            device.bind_pipeline(scene_pipeline)?;
+            for (transform, surfaces) in &scene_draws {
+                let mvp = mul_projection(view_projection, transform.as_projection());
+                for surface in surfaces {
+                    let bytes = scene_uniform_bytes(mvp, Color::new(1.0, 1.0, 1.0, 1.0));
+                    let uniform_buffer = device.create_buffer_with_data(
+                        bytes.len() as u64,
+                        &bytes,
+                        BufferUsage::UNIFORM,
+                        BufferMemory::Gpu,
+                    )?;
+                    let uniform_set = device.create_uniform_set(
+                        scene_shader,
+                        0,
+                        &[UniformBinding {
+                            binding: 0,
+                            values: vec![UniformValue::UniformBuffer(uniform_buffer)],
+                        }],
+                    )?;
+                    device.bind_vertex_buffer(surface.vertex_buffer)?;
+                    device.bind_index_buffer(surface.index_buffer)?;
+                    device.bind_uniform_set(scene_pipeline, uniform_set, 0)?;
+                    device.draw_indexed(surface.index_count, 0, 0)?;
+                    builder.stats.triangles += surface.index_count / 3;
+                    uniform_buffers.push(uniform_buffer);
+                    uniform_sets.push(uniform_set);
+                }
+            }
+        }
+
+        if !builder.vertices.is_empty() {
+            let bytes = encode_vertices(&builder.vertices);
+            let vertex_buffer = device.create_buffer_with_data(
+                bytes.len() as u64,
+                &bytes,
+                BufferUsage::VERTEX,
+                BufferMemory::Gpu,
             )?;
-            device.bind_uniform_set(pipeline, uniform_set, 0)?;
-            device.draw_range(start, count)?;
-            uniform_sets.push(uniform_set);
+            let shader = device.create_shader(&[
+                ShaderStageCode::vertex(CANVAS_TEXTURED_VERTEX.to_vec()),
+                ShaderStageCode::fragment(CANVAS_TEXTURED_FRAGMENT.to_vec()),
+            ])?;
+            let pipeline = device.create_pipeline(&PipelineDescriptor {
+                shader,
+                color_format: DataFormat::Rgba8Unorm,
+                vertex_stride: std::mem::size_of::<CanvasVertex>() as u32,
+                vertex_attributes: vec![
+                    VertexAttribute {
+                        location: 0,
+                        offset: 0,
+                        format: VertexFormat::Float2,
+                    },
+                    VertexAttribute {
+                        location: 1,
+                        offset: 8,
+                        format: VertexFormat::Float2,
+                    },
+                    VertexAttribute {
+                        location: 2,
+                        offset: 16,
+                        format: VertexFormat::Float4,
+                    },
+                ],
+                primitive: Primitive::Triangles,
+                cull_mode: CullMode::Disabled,
+                front_face: FrontFace::CounterClockwise,
+                depth: depth.map(|_| DepthState {
+                    format: depth_format,
+                    test: false,
+                    write: false,
+                    compare: CompareOp::Always,
+                }),
+                blend: true,
+            });
+            let pipeline = match pipeline {
+                Ok(pipeline) => pipeline,
+                Err(error) => {
+                    device.free_shader(shader);
+                    device.free_buffer(vertex_buffer);
+                    return Err(error.into());
+                }
+            };
+            canvas_pipeline = Some((pipeline, shader, vertex_buffer));
+            device.bind_pipeline(pipeline)?;
+            device.bind_vertex_buffer(vertex_buffer)?;
+            for (texture, sampler, start, count) in &resolved {
+                let uniform_set = device.create_uniform_set(
+                    shader,
+                    0,
+                    &[UniformBinding {
+                        binding: 0,
+                        values: vec![UniformValue::CombinedImageSampler {
+                            sampler: *sampler,
+                            texture: *texture,
+                        }],
+                    }],
+                )?;
+                device.bind_uniform_set(pipeline, uniform_set, 0)?;
+                device.draw_range(*start, *count)?;
+                uniform_sets.push(uniform_set);
+            }
         }
         device.end_render_pass()?;
         device.submit()?;
         Ok(device.texture_data(target, 0)?)
     })();
 
+    if result.is_err() {
+        device.discard_frame();
+    }
     for uniform_set in uniform_sets {
         device.free_uniform_set(uniform_set);
     }
-    device.free_pipeline(pipeline);
-    device.free_shader(shader);
-    device.free_buffer(vertex_buffer);
+    for uniform_buffer in uniform_buffers {
+        device.free_buffer(uniform_buffer);
+    }
+    if let Some((pipeline, shader, vertex_buffer)) = canvas_pipeline {
+        device.free_pipeline(pipeline);
+        device.free_shader(shader);
+        device.free_buffer(vertex_buffer);
+    }
+    if let Some(depth) = depth {
+        device.free_texture(depth);
+    }
     device.free_texture(target);
 
     result.map(|pixels| RenderedFrame {
@@ -349,12 +445,46 @@ pub(super) fn submit_with_storage(
     })
 }
 
+fn scene_view_projection(viewport: Rid) -> Option<Projection> {
+    let viewport = scene::viewport_get(viewport)?;
+    let camera = camera::camera_get(viewport.camera)?;
+    let correction = Projection::create_depth_correction(true, false, true);
+    Some(mul_projection(
+        correction,
+        mul_projection(camera.projection, camera.transform.as_projection()),
+    ))
+}
+
+fn mul_projection(a: Projection, b: Projection) -> Projection {
+    Projection {
+        columns: [
+            a.xform(b.columns[0]),
+            a.xform(b.columns[1]),
+            a.xform(b.columns[2]),
+            a.xform(b.columns[3]),
+        ],
+    }
+}
+
+fn scene_uniform_bytes(mvp: Projection, tint: Color) -> Vec<u8> {
+    let mut bytes = Vec::with_capacity(20 * 4);
+    for column in mvp.columns {
+        for value in [column.x, column.y, column.z, column.w] {
+            bytes.extend_from_slice(&value.to_le_bytes());
+        }
+    }
+    for value in [tint.r, tint.g, tint.b, tint.a] {
+        bytes.extend_from_slice(&value.to_le_bytes());
+    }
+    bytes
+}
+
 fn clear_only(
     device: &mut RenderingDevice,
     target: TextureId,
     clear: ClearColor,
 ) -> Result<Vec<u8>, GpuStorageError> {
-    device.begin_render_pass(target, clear)?;
+    device.begin_render_pass(target, None, 0.0, clear)?;
     device.end_render_pass()?;
     device.submit()?;
     Ok(device.texture_data(target, 0)?)

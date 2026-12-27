@@ -15,11 +15,12 @@ mod types;
 mod vulkan;
 
 pub use types::{
-    BufferId, BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, DescriptorBinding,
-    DescriptorKind, DescriptorSetLayout, DeviceError, DeviceInfo, MemoryStats, PipelineDescriptor,
-    PipelineId, Primitive, SamplerBorderColor, SamplerFilter, SamplerId, SamplerRepeatMode,
-    SamplerState, ShaderId, ShaderStage, ShaderStageCode, TextureFormat, TextureId, TextureUsage,
-    UniformBinding, UniformSetId, UniformValue, VertexAttribute, VertexFormat,
+    BufferId, BufferMemory, BufferUsage, ClearColor, CompareOp, CullMode, DataFormat, DepthState,
+    DescriptorBinding, DescriptorKind, DescriptorSetLayout, DeviceError, DeviceInfo, FrontFace,
+    MemoryStats, PipelineDescriptor, PipelineId, Primitive, SamplerBorderColor, SamplerFilter,
+    SamplerId, SamplerRepeatMode, SamplerState, ShaderId, ShaderStage, ShaderStageCode,
+    TextureFormat, TextureId, TextureUsage, UniformBinding, UniformSetId, UniformValue,
+    VertexAttribute, VertexFormat,
 };
 
 use std::result::Result;
@@ -96,13 +97,31 @@ pub trait RenderingBackend: Send {
         first_set: u32,
     ) -> DeviceResult<()>;
 
-    fn begin_render_pass(&mut self, texture: TextureId, clear: ClearColor) -> DeviceResult<()>;
+    fn depth_format(&self) -> DataFormat;
+    fn begin_render_pass(
+        &mut self,
+        texture: TextureId,
+        depth: Option<TextureId>,
+        depth_clear: f32,
+        clear: ClearColor,
+    ) -> DeviceResult<()>;
     fn bind_pipeline(&mut self, pipeline: PipelineId) -> DeviceResult<()>;
     fn bind_vertex_buffer(&mut self, buffer: BufferId) -> DeviceResult<()>;
+    fn bind_index_buffer(&mut self, buffer: BufferId) -> DeviceResult<()>;
     fn draw(&mut self, vertex_count: u32) -> DeviceResult<()>;
     fn draw_range(&mut self, first_vertex: u32, vertex_count: u32) -> DeviceResult<()>;
+    fn draw_indexed(
+        &mut self,
+        index_count: u32,
+        first_index: u32,
+        vertex_offset: i32,
+    ) -> DeviceResult<()>;
     fn end_render_pass(&mut self) -> DeviceResult<()>;
     fn submit(&mut self) -> DeviceResult<()>;
+
+    /// Drops a partially recorded frame. Backends without deferred recording
+    /// can use the default no-op.
+    fn discard_frame(&mut self) {}
 
     /// Number of live driver resources; used by tests to prove teardown.
     fn allocation_count(&self) -> usize;
@@ -303,8 +322,19 @@ impl RenderingDevice {
         self.backend.bind_uniform_set(pipeline, set, first_set)
     }
 
-    pub fn begin_render_pass(&mut self, texture: TextureId, clear: ClearColor) -> DeviceResult<()> {
-        self.backend.begin_render_pass(texture, clear)
+    pub fn depth_format(&self) -> DataFormat {
+        self.backend.depth_format()
+    }
+
+    pub fn begin_render_pass(
+        &mut self,
+        texture: TextureId,
+        depth: Option<TextureId>,
+        depth_clear: f32,
+        clear: ClearColor,
+    ) -> DeviceResult<()> {
+        self.backend
+            .begin_render_pass(texture, depth, depth_clear, clear)
     }
 
     pub fn bind_pipeline(&mut self, pipeline: PipelineId) -> DeviceResult<()> {
@@ -315,12 +345,26 @@ impl RenderingDevice {
         self.backend.bind_vertex_buffer(buffer)
     }
 
+    pub fn bind_index_buffer(&mut self, buffer: BufferId) -> DeviceResult<()> {
+        self.backend.bind_index_buffer(buffer)
+    }
+
     pub fn draw(&mut self, vertex_count: u32) -> DeviceResult<()> {
         self.backend.draw(vertex_count)
     }
 
     pub fn draw_range(&mut self, first_vertex: u32, vertex_count: u32) -> DeviceResult<()> {
         self.backend.draw_range(first_vertex, vertex_count)
+    }
+
+    pub fn draw_indexed(
+        &mut self,
+        index_count: u32,
+        first_index: u32,
+        vertex_offset: i32,
+    ) -> DeviceResult<()> {
+        self.backend
+            .draw_indexed(index_count, first_index, vertex_offset)
     }
 
     pub fn allocation_count(&self) -> usize {
@@ -333,5 +377,11 @@ impl RenderingDevice {
 
     pub fn submit(&mut self) -> DeviceResult<()> {
         self.backend.submit()
+    }
+
+    /// Discards a failed frame so the next pass starts from a clean command
+    /// buffer. Resource handles stay owned by the caller.
+    pub fn discard_frame(&mut self) {
+        self.backend.discard_frame();
     }
 }

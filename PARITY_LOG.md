@@ -2253,3 +2253,96 @@ Verification:
 - `cargo test -p bodot-servers --test gpu_canvas_textured`: checker texture,
   region UVs, tint and vertex/index mesh storage; 64x64 frame matches
   `tests/golden/canvas_textured.png` and allocation count returns to baseline.
+
+## 2026-12-27 — A5d: depth buffer, indexed mesh draws and the 3D scene path
+
+Upstream read before implementing:
+
+- `drivers/vulkan/rendering_device_driver_vulkan.cpp`: the depth-format table
+  (`D32_SFLOAT`, `D24_UNORM_S8_UINT`), render-pass attachment references,
+  rasterization cull/front-face state, pipeline depth/stencil state and
+  `command_render_draw_indexed` (`vkCmdDrawIndexed`).
+- `servers/rendering/renderer_rd/forward_mobile/render_forward_mobile.cpp`:
+  pipeline cull selection and depth state setup for the mobile renderer.
+- `servers/rendering/renderer_rd/shaders/forward_mobile/scene_forward_mobile.glsl`:
+  the scene vertex transform into clip space. Bodot's simplified scene shader
+  applies the same model × view × projection chain with Vulkan's Y flip and
+  [0, 1] depth remap.
+- `servers/rendering/renderer_rd/storage_rd/mesh_storage.cpp`: vertex-buffer
+  creation, index-buffer creation and `index_array_create` for surfaces.
+- `servers/rendering/rendering_server.cpp`: the
+  `mesh_add_surface_from_arrays` wrapper and `rendering_server_enums.h`
+  `ArrayType`/`PrimitiveType` values.
+
+Implementation:
+
+- `DataFormat` now carries `D32Sfloat` and `D24UnormS8Uint`; the Vulkan device
+  picks `D32_SFLOAT` when it supports depth attachment, with `D24_UNORM_S8_UINT`
+  as the fallback. Depth images get the correct depth or depth/stencil aspect.
+- Render passes are cached by `(color format, Option<depth format>)`. A depth
+  pass stores the depth attachment in `DEPTH_STENCIL_ATTACHMENT_OPTIMAL`; a
+  transient framebuffer pairs the color and depth views and is destroyed after
+  submission.
+- `PipelineDescriptor` now has `front_face` and optional `DepthState` (format,
+  test, write, compare). Vulkan maps the compare operator, cull mode and front
+  face into `VkPipelineRasterizationStateCreateInfo` and
+  `VkPipelineDepthStencilStateCreateInfo`.
+- `RenderingBackend` adds `bind_index_buffer` and `draw_indexed`. Mesh index
+  buffers use 32-bit indices, so the backend binds `VK_INDEX_TYPE_UINT32`.
+- `RenderingServer.mesh_add_surface_from_arrays` decodes `ARRAY_VERTEX`,
+  optional `ARRAY_NORMAL`/`ARRAY_COLOR`/`ARRAY_TEX_UV` and optional
+  `ARRAY_INDEX` into typed `MeshVertex`/`MeshSurface` CPU data. Missing
+  normals, colors and UVs receive neutral values; missing indices are generated
+  as a sequential index list. Blend shapes, LOD dictionaries and unsupported
+  attribute arrays return an error instead of being ignored.
+- Mesh surfaces are CPU-resident in `scene`, so mesh creation and array
+  registration work without a GPU. `gpu_storage` uploads a mesh lazily on its
+  first GPU frame, keyed by a surface generation counter, and frees the old
+  buffers when the surface list changes or the RID is freed.
+- The 3D path consumes `RenderCommand::SceneInstance`, builds
+  model × view × projection with the camera's stored view transform, and draws
+  each triangle surface with its vertex/index buffers and a per-draw UBO
+  containing the MVP and a white albedo tint. The cached scene pipeline enables
+  depth test/write (`LESS`) and binds the scene shader's UBO at set 0, binding 0.
+- The camera culling path now treats `CameraInfo.transform` as the view matrix,
+  matching the doc comment and the GPU path instead of inverting it twice.
+- Unit tests cover mesh-array decoding and headless CPU residency. Driver tests
+  draw two overlapping indexed quads at different depths in both submission
+  orders and assert the nearer quad wins. The integration test renders a
+  coloured cube through `RenderingServer` → `gpu_storage` → `gpu_submit` →
+  Vulkan and compares it byte-for-byte with `tests/golden/scene_3d.png`.
+  Allocation count and driver memory bytes return to baseline after teardown.
+
+Intentional differences and limits:
+
+- The scene shader is unlit and uses vertex color × a constant white tint.
+  There is no lighting, shadow map, PBR material, texture sampling, normal
+  mapping, fog, GI, environment, transparency sorting or material override.
+  Those remain for the forward-renderer milestones.
+- Only triangle surfaces are drawn by the 3D pipeline; point, line and strip
+  surfaces are rejected with an error. There is no blend-shape, skinning, LOD,
+  multimesh, instancing or mesh compression path.
+- One uniform buffer and descriptor set are allocated per surface draw. This is
+  correct and leak-free but allocation-heavy; dynamic offsets or a per-frame
+  uniform arena are needed before real scenes.
+- Depth uses a single attachment with no MSAA, resolve, stencil operations or
+  reversed-Z. The render pass still clears every frame and uses transient
+  color/depth framebuffers.
+- `RenderingDevice.framebuffer_format_create` still accepts one color
+  attachment only. The driver and `RenderingServer` path support depth, but the
+  public `RenderingDevice` class cannot yet describe a depth attachment, so
+  `render_pipeline_create` leaves its depth-state argument unused.
+- The canvas and 3D path can share a frame when 3D draws exist; the canvas
+  pipeline is created as depth-compatible with depth test/write disabled.
+- Mesh data remains on the CPU after upload so headless scenes and future
+  serialization have the source arrays. A memory budget/eviction policy is not
+  implemented yet.
+
+Verification:
+
+- `cargo build --workspace`
+- `cargo test --workspace`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `python3 tools/sync_manifest_status.py --check`
+- driver depth test in both submission orders; `gpu_scene_3d` golden frame;
+  mesh allocation and memory baseline restored after `free_rid`.

@@ -299,8 +299,9 @@ fn collect_scene(viewport_id: Rid, viewport: &ViewportInfo, out: &mut Vec<Render
     let Some(camera) = camera::camera_get(viewport.camera) else {
         return;
     };
-    let camera_world = camera.transform.affine_inverse();
-    let view_projection = mul_projection(camera.projection, camera_world.as_projection());
+    let view = camera.transform;
+    let camera_world = view.affine_inverse();
+    let view_projection = mul_projection(camera.projection, view.as_projection());
     let mut visible = Vec::new();
     for instance_id in scenario.instances {
         let Some(instance) = scene::instance_get(instance_id) else {

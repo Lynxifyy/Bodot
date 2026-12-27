@@ -3,19 +3,23 @@
 use ash::vk;
 
 use super::super::types::{
-    ClearColor, CullMode, DataFormat, DeviceError, PipelineDescriptor, PipelineId, Primitive,
-    TextureId, TextureUsage, VertexFormat,
+    ClearColor, CompareOp, CullMode, DataFormat, DeviceError, FrontFace, PipelineDescriptor,
+    PipelineId, Primitive, TextureId, TextureUsage, VertexFormat,
 };
 use super::super::DeviceResult;
 use super::{texture_format, PipelineResource, VulkanDevice};
 
 impl VulkanDevice {
-    pub(super) fn render_pass_for(&mut self, format: DataFormat) -> DeviceResult<vk::RenderPass> {
-        if let Some(render_pass) = self.render_passes.get(&format) {
+    pub(super) fn render_pass_for(
+        &mut self,
+        color_format: DataFormat,
+        depth_format: Option<DataFormat>,
+    ) -> DeviceResult<vk::RenderPass> {
+        if let Some(render_pass) = self.render_passes.get(&(color_format, depth_format)) {
             return Ok(*render_pass);
         }
-        let attachment = vk::AttachmentDescription::default()
-            .format(texture_format(format))
+        let color_attachment = vk::AttachmentDescription::default()
+            .format(texture_format(color_format))
             .samples(vk::SampleCountFlags::TYPE_1)
             .load_op(vk::AttachmentLoadOp::CLEAR)
             .store_op(vk::AttachmentStoreOp::STORE)
@@ -23,20 +27,58 @@ impl VulkanDevice {
             .stencil_store_op(vk::AttachmentStoreOp::DONT_CARE)
             .initial_layout(vk::ImageLayout::UNDEFINED)
             .final_layout(vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL);
-        let attachments = [attachment];
-        let color_attachment = vk::AttachmentReference::default()
+        let depth_attachment = depth_format.map(|format| {
+            vk::AttachmentDescription::default()
+                .format(texture_format(format))
+                .samples(vk::SampleCountFlags::TYPE_1)
+                .load_op(vk::AttachmentLoadOp::CLEAR)
+                .store_op(vk::AttachmentStoreOp::STORE)
+                .stencil_load_op(vk::AttachmentLoadOp::CLEAR)
+                .stencil_store_op(vk::AttachmentStoreOp::DONT_CARE)
+                .initial_layout(vk::ImageLayout::UNDEFINED)
+                .final_layout(vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
+        });
+        let mut attachments = vec![color_attachment];
+        if let Some(depth) = depth_attachment {
+            attachments.push(depth);
+        }
+        let color_reference = vk::AttachmentReference::default()
             .attachment(0)
             .layout(vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL);
-        let color_attachments = [color_attachment];
-        let subpass = vk::SubpassDescription::default()
+        let color_references = [color_reference];
+        let depth_reference = depth_format.map(|_| {
+            vk::AttachmentReference::default()
+                .attachment(1)
+                .layout(vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
+        });
+        let mut subpass = vk::SubpassDescription::default()
             .pipeline_bind_point(vk::PipelineBindPoint::GRAPHICS)
-            .color_attachments(&color_attachments);
-        let dependency = vk::SubpassDependency::default()
+            .color_attachments(&color_references);
+        if let Some(reference) = depth_reference.as_ref() {
+            subpass = subpass.depth_stencil_attachment(reference);
+        }
+        let mut dependency = vk::SubpassDependency::default()
             .src_subpass(vk::SUBPASS_EXTERNAL)
             .dst_subpass(0)
-            .src_stage_mask(vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT)
-            .dst_stage_mask(vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT)
-            .dst_access_mask(vk::AccessFlags::COLOR_ATTACHMENT_WRITE);
+            .src_stage_mask(
+                vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT
+                    | vk::PipelineStageFlags::EARLY_FRAGMENT_TESTS,
+            )
+            .dst_stage_mask(
+                vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT
+                    | vk::PipelineStageFlags::EARLY_FRAGMENT_TESTS
+                    | vk::PipelineStageFlags::LATE_FRAGMENT_TESTS,
+            )
+            .dst_access_mask(
+                vk::AccessFlags::COLOR_ATTACHMENT_WRITE
+                    | vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_WRITE,
+            );
+        if depth_format.is_some() {
+            dependency = dependency.src_access_mask(
+                vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_READ
+                    | vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_WRITE,
+            );
+        }
         let info = vk::RenderPassCreateInfo::default()
             .attachments(&attachments)
             .subpasses(std::slice::from_ref(&subpass))
@@ -44,7 +86,8 @@ impl VulkanDevice {
         // SAFETY: the device is live and every referenced array outlives the call.
         let render_pass = unsafe { self.device.create_render_pass(&info, None) }
             .map_err(|error| DeviceError::vulkan("vkCreateRenderPass", error))?;
-        self.render_passes.insert(format, render_pass);
+        self.render_passes
+            .insert((color_format, depth_format), render_pass);
         Ok(render_pass)
     }
 
@@ -58,7 +101,8 @@ impl VulkanDevice {
                 id: descriptor.shader.0,
             });
         }
-        let render_pass = self.render_pass_for(descriptor.color_format)?;
+        let depth_format = descriptor.depth.map(|depth| depth.format);
+        let render_pass = self.render_pass_for(descriptor.color_format, depth_format)?;
         let shader = self.shader(descriptor.shader)?;
         let set_layouts = shader.descriptor_layouts.clone();
         let layout_info = vk::PipelineLayoutCreateInfo::default().set_layouts(&set_layouts);
@@ -125,11 +169,23 @@ impl VulkanDevice {
                 CullMode::Front => vk::CullModeFlags::FRONT,
                 CullMode::Back => vk::CullModeFlags::BACK,
             })
-            .front_face(vk::FrontFace::COUNTER_CLOCKWISE)
+            .front_face(match descriptor.front_face {
+                FrontFace::Clockwise => vk::FrontFace::CLOCKWISE,
+                FrontFace::CounterClockwise => vk::FrontFace::COUNTER_CLOCKWISE,
+            })
             .depth_bias_enable(false)
             .line_width(1.0);
         let multisample = vk::PipelineMultisampleStateCreateInfo::default()
             .rasterization_samples(vk::SampleCountFlags::TYPE_1);
+        let depth_state = descriptor.depth;
+        let depth_stencil = vk::PipelineDepthStencilStateCreateInfo::default()
+            .depth_test_enable(depth_state.is_some_and(|state| state.test))
+            .depth_write_enable(depth_state.is_some_and(|state| state.write))
+            .depth_compare_op(
+                depth_state.map_or(vk::CompareOp::ALWAYS, |state| compare_op(state.compare)),
+            )
+            .depth_bounds_test_enable(false)
+            .stencil_test_enable(false);
         let blend_attachment = vk::PipelineColorBlendAttachmentState::default()
             .blend_enable(descriptor.blend)
             .src_color_blend_factor(vk::BlendFactor::SRC_ALPHA)
@@ -152,6 +208,7 @@ impl VulkanDevice {
             .viewport_state(&viewport_state)
             .rasterization_state(&rasterization)
             .multisample_state(&multisample)
+            .depth_stencil_state(&depth_stencil)
             .color_blend_state(&color_blend)
             .dynamic_state(&dynamic)
             .layout(layout)
@@ -197,6 +254,8 @@ impl VulkanDevice {
     pub(super) fn begin_render_pass_impl(
         &mut self,
         texture: TextureId,
+        depth: Option<TextureId>,
+        depth_clear: f32,
         clear: ClearColor,
     ) -> DeviceResult<()> {
         if self.command_recording || self.command_recorded {
@@ -221,7 +280,52 @@ impl VulkanDevice {
             width: resource.format.width,
             height: resource.format.height,
         };
-        let format = resource.format.format;
+        let color_format = resource.format.format;
+        let color_view = resource.view;
+        let color_width = resource.format.width;
+        let color_height = resource.format.height;
+
+        let (render_pass, framebuffer, transient) = if let Some(depth) = depth {
+            let depth_resource = self.texture(depth)?;
+            if !depth_resource
+                .format
+                .usage
+                .contains(TextureUsage::DEPTH_STENCIL_ATTACHMENT)
+            {
+                return Err(DeviceError::InvalidArgument(
+                    "depth texture needs TextureUsage::DEPTH_STENCIL_ATTACHMENT".to_string(),
+                ));
+            }
+            if !depth_resource.format.format.is_depth() {
+                return Err(DeviceError::InvalidArgument(
+                    "depth attachment must use a depth format".to_string(),
+                ));
+            }
+            if depth_resource.format.width != color_width
+                || depth_resource.format.height != color_height
+            {
+                return Err(DeviceError::InvalidArgument(
+                    "color and depth attachments must have the same size".to_string(),
+                ));
+            }
+            let depth_format = depth_resource.format.format;
+            let depth_view = depth_resource.view;
+            let render_pass = self.render_pass_for(color_format, Some(depth_format))?;
+            let attachments = [color_view, depth_view];
+            let info = vk::FramebufferCreateInfo::default()
+                .render_pass(render_pass)
+                .attachments(&attachments)
+                .width(extent.width)
+                .height(extent.height)
+                .layers(1);
+            // SAFETY: both views are live and belong to this device.
+            let framebuffer = unsafe { self.device.create_framebuffer(&info, None) }
+                .map_err(|error| DeviceError::vulkan("vkCreateFramebuffer", error))?;
+            (render_pass, framebuffer, true)
+        } else {
+            let render_pass = self.render_pass_for(color_format, None)?;
+            (render_pass, framebuffer, false)
+        };
 
         // SAFETY: the command buffer is not pending; it was allocated from this
         // device's pool and is reset before every pass.
@@ -231,24 +335,30 @@ impl VulkanDevice {
                 .map_err(|error| DeviceError::vulkan("vkResetCommandBuffer", error))?;
         }
         self.begin_one_shot(self.command)?;
-        let render_pass = self.render_pass_for(format)?;
         let render_area = vk::Rect2D {
             offset: vk::Offset2D { x: 0, y: 0 },
             extent,
         };
-        let clear_value = vk::ClearValue {
+        let mut clear_values = vec![vk::ClearValue {
             color: vk::ClearColorValue {
                 float32: [clear.r, clear.g, clear.b, clear.a],
             },
-        };
-        let clear_values = [clear_value];
+        }];
+        if depth.is_some() {
+            clear_values.push(vk::ClearValue {
+                depth_stencil: vk::ClearDepthStencilValue {
+                    depth: depth_clear,
+                    stencil: 0,
+                },
+            });
+        }
         let begin_info = vk::RenderPassBeginInfo::default()
             .render_pass(render_pass)
             .framebuffer(framebuffer)
             .render_area(render_area)
             .clear_values(&clear_values);
-        // SAFETY: the framebuffer and render pass are live; the clear value and
-        // area are valid for the attachment.
+        // SAFETY: the framebuffer and render pass are live; the clear values and
+        // area are valid for the attachments.
         unsafe {
             self.device.cmd_begin_render_pass(
                 self.command,
@@ -271,6 +381,8 @@ impl VulkanDevice {
         }
         self.command_recording = true;
         self.active_texture = Some(texture);
+        self.active_depth = depth;
+        self.active_framebuffer = transient.then_some(framebuffer);
         Ok(())
     }
 
@@ -313,6 +425,31 @@ impl VulkanDevice {
         Ok(())
     }
 
+    pub(super) fn bind_index_buffer_impl(
+        &mut self,
+        buffer: super::super::BufferId,
+    ) -> DeviceResult<()> {
+        if !self.command_recording {
+            return Err(DeviceError::InvalidArgument(
+                "bind_index_buffer requires an active render pass".to_string(),
+            ));
+        }
+        let resource = self.buffer(buffer)?;
+        if !resource.usage.contains(super::super::BufferUsage::INDEX) {
+            return Err(DeviceError::InvalidArgument(
+                "buffer is missing BufferUsage::INDEX".to_string(),
+            ));
+        }
+        let handle = resource.buffer;
+        // SAFETY: the buffer is live and bound at offset zero. Mesh arrays use
+        // 32-bit indices, matching `index_buffer_create` without a 16-bit path.
+        unsafe {
+            self.device
+                .cmd_bind_index_buffer(self.command, handle, 0, vk::IndexType::UINT32);
+        }
+        Ok(())
+    }
+
     pub(super) fn draw_impl(&mut self, vertex_count: u32, first_vertex: u32) -> DeviceResult<()> {
         if !self.command_recording {
             return Err(DeviceError::InvalidArgument(
@@ -324,6 +461,33 @@ impl VulkanDevice {
             unsafe {
                 self.device
                     .cmd_draw(self.command, vertex_count, 1, first_vertex, 0);
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn draw_indexed_impl(
+        &mut self,
+        index_count: u32,
+        first_index: u32,
+        vertex_offset: i32,
+    ) -> DeviceResult<()> {
+        if !self.command_recording {
+            return Err(DeviceError::InvalidArgument(
+                "draw_indexed requires an active render pass".to_string(),
+            ));
+        }
+        if index_count > 0 {
+            // SAFETY: commands are recorded inside the active render pass.
+            unsafe {
+                self.device.cmd_draw_indexed(
+                    self.command,
+                    index_count,
+                    1,
+                    first_index,
+                    vertex_offset,
+                    0,
+                );
             }
         }
         Ok(())
@@ -344,7 +508,31 @@ impl VulkanDevice {
         if let Some(texture) = self.active_texture.take() {
             self.texture_mut(texture)?.layout = vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL;
         }
+        if let Some(depth) = self.active_depth.take() {
+            self.texture_mut(depth)?.layout = vk::ImageLayout::DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+        }
         Ok(())
+    }
+
+    pub(super) fn discard_frame_impl(&mut self) {
+        if self.command_recording || self.command_recorded {
+            // SAFETY: resetting a recording or executable command buffer is
+            // allowed; its recorded commands are discarded without submission.
+            unsafe {
+                let _ = self
+                    .device
+                    .reset_command_buffer(self.command, vk::CommandBufferResetFlags::empty());
+            }
+            self.command_recording = false;
+            self.command_recorded = false;
+            self.active_texture = None;
+            self.active_depth = None;
+        }
+        if let Some(framebuffer) = self.active_framebuffer.take() {
+            // SAFETY: the submission was dropped, so the transient framebuffer
+            // is no longer referenced.
+            unsafe { self.device.destroy_framebuffer(framebuffer, None) };
+        }
     }
 
     pub(super) fn submit_impl(&mut self) -> DeviceResult<()> {
@@ -366,6 +554,11 @@ impl VulkanDevice {
         }
         self.submit_and_wait(self.command)?;
         self.command_recorded = false;
+        if let Some(framebuffer) = self.active_framebuffer.take() {
+            // SAFETY: the submission has completed and the framebuffer was
+            // created for this pass only.
+            unsafe { self.device.destroy_framebuffer(framebuffer, None) };
+        }
         Ok(())
     }
 }
@@ -377,5 +570,18 @@ fn vertex_format(format: VertexFormat) -> vk::Format {
         VertexFormat::Float4 => vk::Format::R32G32B32A32_SFLOAT,
         VertexFormat::Unorm8x4 => vk::Format::R8G8B8A8_UNORM,
         VertexFormat::Uint32 => vk::Format::R32_UINT,
+    }
+}
+
+fn compare_op(operator: CompareOp) -> vk::CompareOp {
+    match operator {
+        CompareOp::Never => vk::CompareOp::NEVER,
+        CompareOp::Less => vk::CompareOp::LESS,
+        CompareOp::Equal => vk::CompareOp::EQUAL,
+        CompareOp::LessOrEqual => vk::CompareOp::LESS_OR_EQUAL,
+        CompareOp::Greater => vk::CompareOp::GREATER,
+        CompareOp::NotEqual => vk::CompareOp::NOT_EQUAL,
+        CompareOp::GreaterOrEqual => vk::CompareOp::GREATER_OR_EQUAL,
+        CompareOp::Always => vk::CompareOp::ALWAYS,
     }
 }

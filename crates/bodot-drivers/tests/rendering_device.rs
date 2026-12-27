@@ -65,6 +65,8 @@ fn render_triangle(device: &mut RenderingDevice) -> Vec<u8> {
             }],
             primitive: Primitive::Triangles,
             cull_mode: CullMode::Disabled,
+            front_face: Default::default(),
+            depth: None,
             blend: false,
         })
         .expect("graphics pipeline");
@@ -72,6 +74,8 @@ fn render_triangle(device: &mut RenderingDevice) -> Vec<u8> {
     device
         .begin_render_pass(
             texture,
+            None,
+            0.0,
             ClearColor::new(16.0 / 255.0, 24.0 / 255.0, 32.0 / 255.0, 1.0),
         )
         .expect("begin pass");
@@ -217,6 +221,8 @@ fn sampler_and_uniform_set_bind_a_texture() {
             ],
             primitive: Primitive::Triangles,
             cull_mode: CullMode::Disabled,
+            front_face: Default::default(),
+            depth: None,
             blend: false,
         })
         .expect("textured pipeline");
@@ -251,7 +257,7 @@ fn sampler_and_uniform_set_bind_a_texture() {
         .expect("target");
 
     device
-        .begin_render_pass(target, ClearColor::new(0.0, 0.0, 0.0, 1.0))
+        .begin_render_pass(target, None, 0.0, ClearColor::new(0.0, 0.0, 0.0, 1.0))
         .expect("begin pass");
     device.bind_pipeline(pipeline).expect("pipeline");
     device.bind_vertex_buffer(vertex_buffer).expect("vertices");
@@ -284,4 +290,151 @@ fn sampler_and_uniform_set_bind_a_texture() {
     device.free_texture(texture);
     device.free_texture(target);
     assert_eq!(device.allocation_count(), baseline);
+}
+
+#[test]
+fn depth_test_selects_the_nearer_indexed_quad_in_both_orders() {
+    let Some(mut device) = open_device() else {
+        return;
+    };
+    for far_first in [true, false] {
+        let pixels = depth_order_frame(&mut device, far_first);
+        let center = (4 * 8 + 4) * 4;
+        assert_eq!(
+            &pixels[center..center + 4],
+            &[255, 0, 0, 255],
+            "near quad must win when far_first={far_first}"
+        );
+    }
+}
+
+fn depth_order_frame(device: &mut RenderingDevice, far_first: bool) -> Vec<u8> {
+    use bodot_drivers::{CompareOp, DepthState, FrontFace};
+
+    let baseline = device.allocation_count();
+    let target = device
+        .create_texture(TextureFormat::rgba8(
+            8,
+            8,
+            TextureUsage::COLOR_ATTACHMENT | TextureUsage::CAN_COPY_FROM,
+        ))
+        .expect("color target");
+    let depth_format = device.depth_format();
+    let depth = device
+        .create_texture(TextureFormat {
+            width: 8,
+            height: 8,
+            format: depth_format,
+            usage: TextureUsage::DEPTH_STENCIL_ATTACHMENT,
+            mipmaps: 1,
+            layers: 1,
+            samples: 1,
+        })
+        .expect("depth texture");
+
+    let mut vertices = Vec::new();
+    let mut indices = Vec::new();
+    for (base, z) in [
+        (0u32, if far_first { 0.75f32 } else { 0.25f32 }),
+        (4, if far_first { 0.25f32 } else { 0.75f32 }),
+    ] {
+        let color = if z < 0.5 {
+            [1.0f32, 0.0, 0.0, 1.0]
+        } else {
+            [0.0f32, 0.0, 1.0, 1.0]
+        };
+        for (x, y) in [(-1.0f32, -1.0f32), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
+            vertices.extend_from_slice(&x.to_le_bytes());
+            vertices.extend_from_slice(&y.to_le_bytes());
+            vertices.extend_from_slice(&z.to_le_bytes());
+            for value in color {
+                vertices.extend_from_slice(&value.to_le_bytes());
+            }
+        }
+        indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+    }
+    let index_bytes: Vec<u8> = indices
+        .iter()
+        .flat_map(|index| index.to_le_bytes())
+        .collect();
+    let vertex_buffer = device
+        .create_buffer_with_data(
+            vertices.len() as u64,
+            &vertices,
+            BufferUsage::VERTEX,
+            BufferMemory::Gpu,
+        )
+        .expect("quad vertices");
+    let index_buffer = device
+        .create_buffer_with_data(
+            index_bytes.len() as u64,
+            &index_bytes,
+            BufferUsage::INDEX,
+            BufferMemory::Gpu,
+        )
+        .expect("quad indices");
+    let shader = device
+        .create_shader(&[
+            ShaderStageCode::vertex(include_bytes!("../shaders/depth_quad.vert.spv").to_vec()),
+            ShaderStageCode::fragment(include_bytes!("../shaders/depth_quad.frag.spv").to_vec()),
+        ])
+        .expect("depth shader");
+    let pipeline = device
+        .create_pipeline(&PipelineDescriptor {
+            shader,
+            color_format: bodot_drivers::DataFormat::Rgba8Unorm,
+            vertex_stride: 28,
+            vertex_attributes: vec![
+                VertexAttribute {
+                    location: 0,
+                    offset: 0,
+                    format: VertexFormat::Float3,
+                },
+                VertexAttribute {
+                    location: 1,
+                    offset: 12,
+                    format: VertexFormat::Float4,
+                },
+            ],
+            primitive: Primitive::Triangles,
+            cull_mode: CullMode::Disabled,
+            front_face: FrontFace::CounterClockwise,
+            depth: Some(DepthState {
+                format: depth_format,
+                test: true,
+                write: true,
+                compare: CompareOp::Less,
+            }),
+            blend: false,
+        })
+        .expect("depth pipeline");
+
+    device
+        .begin_render_pass(
+            target,
+            Some(depth),
+            1.0,
+            ClearColor::new(0.0, 0.0, 0.0, 1.0),
+        )
+        .expect("begin depth pass");
+    device.bind_pipeline(pipeline).expect("pipeline");
+    device.bind_vertex_buffer(vertex_buffer).expect("vertices");
+    device.bind_index_buffer(index_buffer).expect("indices");
+    for first_index in [0u32, 6] {
+        device
+            .draw_indexed(6, first_index, 0)
+            .expect("indexed draw");
+    }
+    device.end_render_pass().expect("end pass");
+    device.submit().expect("submit");
+    let pixels = device.texture_data(target, 0).expect("readback");
+
+    device.free_pipeline(pipeline);
+    device.free_shader(shader);
+    device.free_buffer(index_buffer);
+    device.free_buffer(vertex_buffer);
+    device.free_texture(depth);
+    device.free_texture(target);
+    assert_eq!(device.allocation_count(), baseline);
+    pixels
 }

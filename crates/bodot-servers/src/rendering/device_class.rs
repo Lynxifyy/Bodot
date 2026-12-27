@@ -22,10 +22,10 @@ use bodot_core::object::{
 use bodot_core::rid::{Rid, RidAllocator};
 use bodot_core::variant::{PackedByteArray, Variant, VariantType};
 use bodot_drivers::{
-    BufferId, BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, PipelineId, Primitive,
-    RenderingDevice, SamplerBorderColor, SamplerFilter, SamplerId, SamplerRepeatMode, SamplerState,
-    ShaderId, ShaderStageCode, TextureFormat, TextureId, TextureUsage, UniformBinding,
-    UniformSetId, UniformValue, VertexAttribute, VertexFormat,
+    BufferId, BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, FrontFace, PipelineId,
+    Primitive, RenderingDevice, SamplerBorderColor, SamplerFilter, SamplerId, SamplerRepeatMode,
+    SamplerState, ShaderId, ShaderStageCode, TextureFormat, TextureId, TextureUsage,
+    UniformBinding, UniformSetId, UniformValue, VertexAttribute, VertexFormat,
 };
 
 use super::rd_classes::{RdSamplerState, RdUniform};
@@ -423,6 +423,14 @@ fn pipeline_cull(value: i64) -> Result<CullMode, String> {
     }
 }
 
+fn pipeline_front_face(value: i64) -> Result<FrontFace, String> {
+    match value {
+        0 => Ok(FrontFace::Clockwise),
+        1 => Ok(FrontFace::CounterClockwise),
+        other => Err(format!("polygon front face {other} is invalid")),
+    }
+}
+
 fn m_buffer_update(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let offset = arg_int(args, 1, 0).max(0) as u64;
@@ -785,6 +793,7 @@ fn m_render_pipeline_create(object: &mut Object, args: &[Variant]) -> Result<Var
     let vertex_format = arg_int(args, 2, 0);
     let primitive = pipeline_primitive(arg_int(args, 3, 5))?;
     let cull = pipeline_cull(object_int(args, 4, "cull_mode"))?;
+    let front_face = pipeline_front_face(object_int(args, 4, "front_face"))?;
     let blend = pipeline_blend(args);
     let mut inner = state(object)?.lock();
     let shader = inner.shader(shader_rid)?;
@@ -806,6 +815,8 @@ fn m_render_pipeline_create(object: &mut Object, args: &[Variant]) -> Result<Var
             vertex_attributes: layout.attributes,
             primitive,
             cull_mode: cull,
+            front_face,
+            depth: None,
             blend,
         })
         .map_err(|error| error.to_string())?;
@@ -1379,6 +1390,8 @@ fn constants() -> &'static [(&'static str, i64)] {
         ("RENDER_PRIMITIVE_LINESTRIPS", 3),
         ("RENDER_PRIMITIVE_TRIANGLES", 5),
         ("RENDER_PRIMITIVE_TRIANGLE_STRIPS", 7),
+        ("POLYGON_FRONT_FACE_CLOCKWISE", 0),
+        ("POLYGON_FRONT_FACE_COUNTER_CLOCKWISE", 1),
         ("POLYGON_CULL_DISABLED", 0),
         ("POLYGON_CULL_FRONT", 1),
         ("POLYGON_CULL_BACK", 2),

@@ -15,9 +15,11 @@ use bodot_core::object::{
     method, property, register_class, ClassInfo, GetterFn, MethodFn, Object, SetterFn,
 };
 use bodot_core::rid::Rid;
-use bodot_core::variant::{Variant, VariantType};
+use bodot_core::variant::{
+    Array as VariantArray, Dictionary as VariantDictionary, Variant, VariantType,
+};
 
-use super::{camera, canvas, collect, scene};
+use super::{camera, canvas, collect, mesh_arrays, scene};
 
 #[derive(Clone, Debug)]
 pub struct RenderingServerState {
@@ -225,6 +227,31 @@ fn m_instance_create(_object: &mut Object, _args: &[Variant]) -> Result<Variant,
 
 fn m_mesh_create(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
     Ok(Variant::Rid(scene::mesh_create()))
+}
+
+fn m_mesh_add_surface_from_arrays(
+    _object: &mut Object,
+    args: &[Variant],
+) -> Result<Variant, String> {
+    let mesh = arg_rid(args, 0);
+    let primitive = scene::MeshPrimitive::from_render_server(arg_int(args, 1, 3))
+        .ok_or_else(|| "mesh primitive must be between 0 and 4".to_string())?;
+    let Some(Variant::Array(arrays)) = args.get(2) else {
+        return Err("mesh arrays argument is not an Array".to_string());
+    };
+    if let Some(Variant::Array(blend_shapes)) = args.get(3) {
+        if !blend_shapes.is_empty() {
+            return Err("blend shape arrays are not implemented yet".to_string());
+        }
+    }
+    if let Some(Variant::Dictionary(lods)) = args.get(4) {
+        if !lods.is_empty() {
+            return Err("mesh LOD arrays are not implemented yet".to_string());
+        }
+    }
+    let surface = mesh_arrays::surface_from_arrays(primitive, arrays)?;
+    scene::mesh_add_surface(mesh, surface)?;
+    Ok(Variant::Nil)
 }
 
 fn m_mesh_get_surface_count(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
@@ -667,6 +694,24 @@ fn rows() -> Vec<MethodDef> {
             Bool,
             m_texture_2d_is_valid,
         ),
+        with_defaults(
+            "mesh_add_surface_from_arrays",
+            &[
+                ("mesh", Rid),
+                ("primitive", Int),
+                ("arrays", Array),
+                ("blend_shapes", Array),
+                ("lods", Dictionary),
+                ("compress_format", Int),
+            ],
+            vec![
+                Variant::Array(VariantArray::new()),
+                Variant::Dictionary(VariantDictionary::new()),
+                Variant::Int(0),
+            ],
+            Nil,
+            m_mesh_add_surface_from_arrays,
+        ),
         def(
             "mesh_get_surface_count",
             &[("mesh", Rid)],
@@ -1059,6 +1104,25 @@ fn constants() -> &'static [(&'static str, i64)] {
         ("NINE_PATCH_STRETCH", 0),
         ("NINE_PATCH_TILE", 1),
         ("NINE_PATCH_TILE_FIT", 2),
+        ("PRIMITIVE_POINTS", 0),
+        ("PRIMITIVE_LINES", 1),
+        ("PRIMITIVE_LINE_STRIP", 2),
+        ("PRIMITIVE_TRIANGLES", 3),
+        ("PRIMITIVE_TRIANGLE_STRIP", 4),
+        ("ARRAY_VERTEX", 0),
+        ("ARRAY_NORMAL", 1),
+        ("ARRAY_TANGENT", 2),
+        ("ARRAY_COLOR", 3),
+        ("ARRAY_TEX_UV", 4),
+        ("ARRAY_TEX_UV2", 5),
+        ("ARRAY_CUSTOM0", 6),
+        ("ARRAY_CUSTOM1", 7),
+        ("ARRAY_CUSTOM2", 8),
+        ("ARRAY_CUSTOM3", 9),
+        ("ARRAY_BONES", 10),
+        ("ARRAY_WEIGHTS", 11),
+        ("ARRAY_INDEX", 12),
+        ("ARRAY_MAX", 13),
     ]
 }
 

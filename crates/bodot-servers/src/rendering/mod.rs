@@ -15,6 +15,7 @@ pub mod command;
 mod device_class;
 pub mod gpu_storage;
 pub mod gpu_submit;
+mod mesh_arrays;
 mod rd_classes;
 pub mod scene;
 
@@ -28,8 +29,8 @@ pub use collect::{command_buffer, command_count, draw, force_draw, frame_number,
 pub use command::{CanvasDraw, CanvasItemDraw, RenderCommand, SceneInstanceDraw};
 pub use device_class::{init_rendering_device_class, RenderingDeviceState};
 pub use gpu_storage::{
-    mesh_surface_count, render_viewport, texture_2d_create, texture_2d_free, texture_2d_get,
-    texture_2d_is_valid, texture_2d_update, GpuStorageError,
+    mesh_add_surface, mesh_surface_info, mesh_upload, render_viewport, texture_2d_create,
+    texture_2d_free, texture_2d_get, texture_2d_is_valid, texture_2d_update, GpuStorageError,
 };
 pub use rd_classes::init_rd_classes;
 pub use scene::{

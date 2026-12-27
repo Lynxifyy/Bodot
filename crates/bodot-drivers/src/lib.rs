@@ -12,10 +12,10 @@
 pub mod rendering_device;
 
 pub use rendering_device::{
-    BufferId, BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, DescriptorBinding,
-    DescriptorKind, DescriptorSetLayout, DeviceError, DeviceInfo, MemoryStats, PipelineDescriptor,
-    PipelineId, Primitive, RenderingDevice, SamplerBorderColor, SamplerFilter, SamplerId,
-    SamplerRepeatMode, SamplerState, ShaderId, ShaderStage, ShaderStageCode, TextureFormat,
-    TextureId, TextureUsage, UniformBinding, UniformSetId, UniformValue, VertexAttribute,
-    VertexFormat,
+    BufferId, BufferMemory, BufferUsage, ClearColor, CompareOp, CullMode, DataFormat, DepthState,
+    DescriptorBinding, DescriptorKind, DescriptorSetLayout, DeviceError, DeviceInfo, FrontFace,
+    MemoryStats, PipelineDescriptor, PipelineId, Primitive, RenderingDevice, SamplerBorderColor,
+    SamplerFilter, SamplerId, SamplerRepeatMode, SamplerState, ShaderId, ShaderStage,
+    ShaderStageCode, TextureFormat, TextureId, TextureUsage, UniformBinding, UniformSetId,
+    UniformValue, VertexAttribute, VertexFormat,
 };

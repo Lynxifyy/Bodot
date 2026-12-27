@@ -3,7 +3,7 @@ use std::sync::MutexGuard;
 use bodot_core::math::{Aabb, Basis, Color, Rect2, Transform2D, Transform3D, Vector2, Vector3};
 use bodot_core::object::Object;
 use bodot_core::rid::Rid;
-use bodot_core::variant::Variant;
+use bodot_core::variant::{Array as VariantArray, PackedInt32Array, PackedVector3Array, Variant};
 
 use super::camera;
 use super::canvas;
@@ -360,4 +360,34 @@ fn rendering_server_is_a_registered_object_with_real_methods() {
         .unwrap();
     object.call("free_rid", &[mesh]).unwrap();
     assert!(!collect::has(mesh_rid));
+}
+
+#[test]
+fn mesh_arrays_are_cpu_resident_without_a_gpu() {
+    let _guard = lock();
+    setup();
+    let mesh = scene::mesh_create();
+    let mut arrays = vec![Variant::Nil; 13];
+    arrays[0] = Variant::PackedVector3Array(PackedVector3Array(vec![
+        Vector3::new(-1.0, -1.0, 0.0),
+        Vector3::new(1.0, -1.0, 0.0),
+        Vector3::new(0.0, 1.0, 0.0),
+    ]));
+    arrays[12] = Variant::PackedInt32Array(PackedInt32Array(vec![0, 1, 2]));
+    let server = Object::new("RenderingServer").expect("RenderingServer is registered");
+    server
+        .lock()
+        .expect("server lock")
+        .call(
+            "mesh_add_surface_from_arrays",
+            &[
+                Variant::Rid(mesh),
+                Variant::Int(3),
+                Variant::Array(VariantArray::from_vec(arrays)),
+            ],
+        )
+        .expect("mesh surface arrays");
+    assert_eq!(scene::mesh_get_surface_count(mesh), 1);
+    assert!(collect::free_rid(mesh));
+    assert_eq!(scene::mesh_get_surface_count(mesh), 0);
 }

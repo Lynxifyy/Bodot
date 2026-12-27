@@ -33,6 +33,8 @@ pub enum DataFormat {
     Bgra8Srgb,
     R32Sfloat,
     Rgba16Sfloat,
+    D32Sfloat,
+    D24UnormS8Uint,
 }
 
 impl DataFormat {
@@ -43,7 +45,12 @@ impl DataFormat {
             Self::Rgba8Unorm | Self::Rgba8Srgb | Self::Bgra8Unorm | Self::Bgra8Srgb => 4,
             Self::R32Sfloat => 4,
             Self::Rgba16Sfloat => 8,
+            Self::D32Sfloat | Self::D24UnormS8Uint => 4,
         }
+    }
+
+    pub const fn is_depth(self) -> bool {
+        matches!(self, Self::D32Sfloat | Self::D24UnormS8Uint)
     }
 
     /// Converts a `RenderingDevice.DATA_FORMAT_*` constant. Unsupported
@@ -59,6 +66,8 @@ impl DataFormat {
             49 => Self::Bgra8Srgb,
             96 => Self::Rgba16Sfloat,
             99 => Self::R32Sfloat,
+            125 => Self::D32Sfloat,
+            128 => Self::D24UnormS8Uint,
             _ => return None,
         })
     }
@@ -73,6 +82,8 @@ impl DataFormat {
             Self::Bgra8Srgb => 49,
             Self::Rgba16Sfloat => 96,
             Self::R32Sfloat => 99,
+            Self::D32Sfloat => 125,
+            Self::D24UnormS8Uint => 128,
         }
     }
 }
@@ -278,6 +289,38 @@ pub enum CullMode {
     Back,
 }
 
+/// `RD::PolygonFrontFace`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FrontFace {
+    #[default]
+    Clockwise,
+    CounterClockwise,
+}
+
+/// `RD::CompareOperator`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CompareOp {
+    Never,
+    #[default]
+    Less,
+    Equal,
+    LessOrEqual,
+    Greater,
+    NotEqual,
+    GreaterOrEqual,
+    Always,
+}
+
+/// Depth attachment and pipeline state. The format must match the depth
+/// texture bound to the render pass.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DepthState {
+    pub format: DataFormat,
+    pub test: bool,
+    pub write: bool,
+    pub compare: CompareOp,
+}
+
 /// Stage selector for `create_shader`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ShaderStage {
@@ -325,6 +368,8 @@ pub struct PipelineDescriptor {
     pub vertex_attributes: Vec<VertexAttribute>,
     pub primitive: Primitive,
     pub cull_mode: CullMode,
+    pub front_face: FrontFace,
+    pub depth: Option<DepthState>,
     pub blend: bool,
 }
 

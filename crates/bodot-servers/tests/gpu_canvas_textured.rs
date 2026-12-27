@@ -229,9 +229,35 @@ fn mesh_surface_buffers_are_owned_by_the_gpu_storage() {
         }
     };
     let mesh = scene::mesh_create();
-    gpu_storage::mesh_add_surface(mesh, &[0u8; 24], 2, &[0, 1, 2]).expect("upload mesh surface");
+    let vertex = scene::MeshVertex {
+        position: bodot_core::math::Vector3::ZERO,
+        normal: bodot_core::math::Vector3::new(0.0, 0.0, 1.0),
+        color: bodot_core::math::Color::WHITE,
+        uv: bodot_core::math::Vector2::ZERO,
+    };
+    gpu_storage::mesh_add_surface(
+        mesh,
+        scene::MeshSurface {
+            primitive: scene::MeshPrimitive::Triangles,
+            vertices: vec![vertex; 3],
+            indices: vec![0, 1, 2],
+        },
+    )
+    .expect("record mesh surface");
     assert_eq!(scene::mesh_get_surface_count(mesh), 1);
-    assert_eq!(gpu_storage::mesh_surface_info(mesh, 0), Some((2, 3)));
+    gpu_storage::mesh_upload(mesh).expect("upload mesh surface");
+    assert_eq!(gpu_storage::mesh_surface_info(mesh, 0), Some((3, 3)));
+    gpu_storage::mesh_add_surface(
+        mesh,
+        scene::MeshSurface {
+            primitive: scene::MeshPrimitive::Triangles,
+            vertices: vec![vertex; 3],
+            indices: vec![0, 1, 2],
+        },
+    )
+    .expect("record second surface");
+    gpu_storage::mesh_upload(mesh).expect("refresh mesh buffers");
+    assert_eq!(gpu_storage::mesh_surface_info(mesh, 1), Some((3, 3)));
     scene::mesh_free(mesh);
     assert_eq!(scene::mesh_get_surface_count(mesh), 0);
     assert_eq!(
