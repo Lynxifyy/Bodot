@@ -11,7 +11,7 @@
 
 use std::fmt;
 
-use bodot_core::math::{Rect2i, Vector2i};
+use bodot_core::math::{Rect2i, Vector2, Vector2i};
 
 pub type WindowId = i64;
 
@@ -490,6 +490,53 @@ pub enum DisplayEvent {
         window: WindowId,
         size: Vector2i,
     },
+    /// Coarse mobile lifecycle notification. Android also exposes the richer
+    /// [`MobileInputEvent`] stream below the window-event queue.
+    Lifecycle(LifecycleState),
+}
+
+/// Phase of a single pointer in a touch stream.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TouchPhase {
+    Down,
+    Move,
+    Up,
+    Cancel,
+}
+
+/// One pointer sample. Android pointer IDs stay stable from `Down` to `Up`;
+/// pressure, tilt and orientation are zero for tools that do not report them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TouchPoint {
+    pub id: u64,
+    pub position: Vector2,
+    pub pressure: f32,
+    pub tilt: Vector2,
+    pub orientation: f32,
+    pub stylus: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TouchEvent {
+    pub phase: TouchPhase,
+    pub point: TouchPoint,
+}
+
+/// Platform-neutral gestures recognized from the touch stream.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum GestureEvent {
+    Tap { position: Vector2 },
+    DoubleTap { position: Vector2 },
+    LongPress { position: Vector2 },
+    Pan { position: Vector2, delta: Vector2 },
+    Pinch { center: Vector2, scale: f32 },
+    Rotate { center: Vector2, radians: f32 },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum MobileInputEvent {
+    Touch(TouchEvent),
+    Gesture(GestureEvent),
 }
 
 /// Lifecycle extension point for mobile backends. Desktop backends leave the
@@ -640,6 +687,11 @@ pub trait DisplayBackend: Send {
     fn set_cursor_shape(&mut self, shape: CursorShape) -> Result<(), DisplayError>;
 
     fn process_events(&mut self) -> Vec<DisplayEvent>;
+
+    /// Drains touch and gesture events. Desktop backends return an empty list.
+    fn drain_mobile_input(&mut self) -> Vec<MobileInputEvent> {
+        Vec::new()
+    }
 
     /// Mobile lifecycle hook. Android implements this; desktop backends keep
     /// the default no-op.

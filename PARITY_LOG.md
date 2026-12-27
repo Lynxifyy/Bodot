@@ -2346,3 +2346,85 @@ Verification:
 - `python3 tools/sync_manifest_status.py --check`
 - driver depth test in both submission orders; `gpu_scene_3d` golden frame;
   mesh allocation and memory baseline restored after `free_rid`.
+
+## A6 Android runtime core (2026-12-27)
+
+Upstream reference:
+
+- `platform/android/display_server_android.{h,cpp}`: single main window,
+  display size, safe area/cutouts, `virtual_keyboard_*`, `window_can_draw`,
+  `reset_window`, `notify_surface_changed`.
+- `platform/android/os_android.{h,cpp}`: native window and display-size
+  ownership, focus in/out and vibration entry points.
+- `platform/android/android_input_handler.{h,cpp}`: touch snapshots, pointer
+  IDs, move delta, magnify/pan, joypad axis/button handling.
+- `platform/android/java/lib/src/main/java/org/godotengine/godot/Godot.kt`
+  and `GodotInputHandler.java`: activity start/resume/pause/stop ordering,
+  input dispatch, IME and thermal/battery signals.
+- `platform/android/api/jni_singleton.h`: only to confirm that JNI singletons
+  are method bridges, not lifecycle state owners.
+- `drivers/vulkan/rendering_context_driver_vulkan.cpp` and
+  `platform/android/rendering_context_driver_vulkan_android.cpp`:
+  `VK_KHR_android_surface`, surface create/size/vsync/destroy contract.
+
+Implementation:
+
+- `bodot-platform/src/android/lifecycle.rs` models activity phase and surface
+  separately. Surfaces carry a generation and native window handle; destroy,
+  stop and recreation invalidate every old token. Out-of-order activity events
+  are rejected, while `surfaceDestroyed` after `stop` is treated as redundant.
+- `input.rs` preserves Android pointer IDs, pressure, tilt and orientation,
+  emits down/move/up/cancel from complete frame snapshots and recognizes tap,
+  double-tap, long-press, pan, pinch and rotation deterministically. Gesture
+  taps are delayed until the double-tap window closes; cancellation clears all
+  gesture state. Gamepad sticks use a rescaled radial deadzone. Haptics use a
+  bounded request queue.
+- `insets.rs` combines system bars and cutouts by maximum edge, then removes
+  the IME band from the bottom of the safe area. The resulting usable viewport
+  is exact in portrait and landscape, with density-independent conversion for
+  UI layout.
+- `pacing.rs` caps target FPS from `PowerManager` thermal status and battery
+  level. Thermal warnings step down immediately; cooling raises the cap one
+  step per interval instead of jumping back to full speed.
+- `display.rs` implements A4's `DisplayBackend` for the single Android main
+  window, exposing screen size/DPI/safe area/cutouts, lifecycle events, IME
+  state, touch/gesture draining, thermal/battery pacing and a surface token
+  that is cleared when the window is destroyed.
+- `ffi.rs` is compiled only for `target_os = "android"` and wraps the real
+  `ANativeWindow` NDK reference-counting, size, format and buffer geometry
+  entry points. The host build does not need the NDK.
+
+Exit tests:
+
+- Rapid pause/resume, surface destroy/recreate at a new size, stale-token
+  rejection, memory trim levels, duplicate/zero-sized surfaces and
+  out-of-order activity events.
+- Simultaneous pointers, cancellation mid-gesture, tap/double-tap/long-press
+  timing, drag pan delta, two-finger pinch scale and rotation, stylus
+  pressure/tilt preservation.
+- Portrait/landscape cutout plus IME viewport rectangles, invalid inset
+  clamping, density conversion and cutout clipping.
+- Thermal moderate/severe/critical step-down, gradual cooling recovery,
+  separate low/critical battery caps and combined minimum policy.
+- `AndroidDisplayBackend` through `DisplayBackend`: window/size/drawability,
+  surface recreation, safe area, IME, touch stream, pause cancellation,
+  thermal/memory events and explicit lifecycle events.
+
+Open until NDK/hardware validation:
+
+- This host has no `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `ANDROID_NDK_HOME`,
+  `adb`, Android target or emulator image. No APK, JNI activity registration,
+  real `ANativeWindow`, Vulkan swapchain/present or hardware pause/resume test
+  was run.
+- `AndroidDisplayBackend` is not yet registered as the `DisplayServer` backend
+  in `bodot-main`, and there is no Java/Kotlin host or `android-activity`
+  dependency. `ffi.rs` is an NDK boundary, not an Activity implementation.
+- Vulkan surface/swapchain creation and GLES3 fallback remain in
+  `bodot-drivers`/Android platform work; this milestone supplies the state and
+  input contract they consume.
+- Sensors, camera, Android gamepad event parsing, haptics JNI calls, mouse,
+  multi-window/PiP, dialogs, TTS, accessibility and status indicators are not
+  implemented. Gamepad deadzone normalization and the haptic request queue are
+  platform-independent cores only.
+- Requested screen orientation is recorded; the OS rotation must still be
+  applied by the Android host and reported through `DisplayMetrics`.

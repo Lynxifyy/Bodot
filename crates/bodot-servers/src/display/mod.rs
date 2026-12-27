@@ -16,8 +16,9 @@ mod tests;
 
 pub use backend::{
     BackendCapabilities, CursorShape, DisplayBackend, DisplayError, DisplayEvent, DisplayFeature,
-    ImeState, LifecycleState, MouseMode, ScreenInfo, ScreenOrientation, VSyncMode,
-    VirtualKeyboardRequest, VirtualKeyboardType, WindowFlag, WindowId, WindowInfo, WindowMode,
-    WindowSpec, INVALID_SCREEN, INVALID_WINDOW_ID, MAIN_WINDOW_ID,
+    GestureEvent, ImeState, LifecycleState, MobileInputEvent, MouseMode, ScreenInfo,
+    ScreenOrientation, TouchEvent, TouchPhase, TouchPoint, VSyncMode, VirtualKeyboardRequest,
+    VirtualKeyboardType, WindowFlag, WindowId, WindowInfo, WindowMode, WindowSpec, INVALID_SCREEN,
+    INVALID_WINDOW_ID, MAIN_WINDOW_ID,
 };
 pub use class::{init_display_classes, DisplayServerState};

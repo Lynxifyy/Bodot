@@ -30,6 +30,7 @@ a phase. Keep the current phase small enough to finish and verify in one sitting
 | A5b | ~~`RenderingDevice` ClassInfo + RenderingServer GPU storage~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | `RenderingDevice` class round-trips buffers and textures; A3 rectangles/lines/polygons render through the device and match `tests/golden/canvas.png` |
 | A5c | ~~Descriptor sets, samplers, uniform sets, textured canvas~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | typed RD value classes; checker texture with region UVs and tint matches `tests/golden/canvas_textured.png`; mesh surface buffers allocate and free cleanly |
 | A5d | ~~Depth buffer, indexed mesh draws, 3D scene command translation~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | depth test wins regardless of submission order; coloured indexed cube matches `tests/golden/scene_3d.png`; mesh GPU allocations return to baseline |
+| A6 | Android runtime, lifecycle and input core — **core closed 2026-12-27; device/JNI/swapchain validation open** | NDK, Android device and Vulkan present path | rapid pause/resume and surface recreation keep tokens valid; touch/gesture/inset/pacing tests pass; a real APK presents the 3D frame and survives background/foreground on hardware |
 
 ## Tier B — medium, the 919 scaffolded classes
 
@@ -70,6 +71,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | A5b RenderingDevice ClassInfo + A3 GPU frame | 2026-12-27 | 27 real `RenderingDevice` methods, buffer/texture/pipeline class tests, A3 canvas frame in `tests/golden/canvas.png` |
 | A5c Samplers and textured canvas | 2026-12-27 | typed `RDSamplerState`/`RDShaderSPIRV`/`RDTextureFormat`/`RDUniform`/`RDVertexAttribute`, real sampler/uniform-set RIDs, run-length canvas batching, textured golden frame and GPU mesh buffers |
 | A5d Depth, indexed meshes and 3D path | 2026-12-27 | D32/D24 depth attachment with cull/front-face state, indexed draws, mesh array decoding, lazy GPU mesh upload, MVP/tint UBO and `tests/golden/scene_3d.png`; lighting, shadows, PBR and materials remain open |
+| A6 Android runtime core | 2026-12-27 | typed lifecycle with generation-tagged surfaces, multi-touch/stylus/gestures, gamepad deadzone, haptic queue, insets/cutouts/IME viewport, thermal/battery pacing and `AndroidDisplayBackend`; device APK, JNI activity hook and Vulkan swapchain remain open |
 
 ## Rules
 
