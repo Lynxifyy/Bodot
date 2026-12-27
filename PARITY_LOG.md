@@ -2263,7 +2263,7 @@ Upstream read before implementing:
   rasterization cull/front-face state, pipeline depth/stencil state and
   `command_render_draw_indexed` (`vkCmdDrawIndexed`).
 - `servers/rendering/renderer_rd/forward_mobile/render_forward_mobile.cpp`:
-  pipeline cull selection and depth state setup for the mobile renderer.
+  cull-mode selection for the mobile renderer's pipeline variants.
 - `servers/rendering/renderer_rd/shaders/forward_mobile/scene_forward_mobile.glsl`:
   the scene vertex transform into clip space. Bodot's simplified scene shader
   applies the same model × view × projection chain with Vulkan's Y flip and
