@@ -13,3 +13,6 @@ rustybuzz.workspace = true
 unicode-linebreak.workspace = true
 unicode-segmentation.workspace = true
 unicode-bidi.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = "0.14"

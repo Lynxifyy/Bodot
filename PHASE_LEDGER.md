@@ -25,7 +25,7 @@ a phase. Keep the current phase small enough to finish and verify in one sitting
 | A1 | Resource format: text + binary round trip | **closed 2026-12-26** — see `PARITY_LOG.md` | save/load a scene with sub-resources and ext refs; round trip is byte-identical |
 | A2 | ~~TextServer: line breaking, font metrics~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | wrap 200 words at 3 widths; line counts 66/31/16; shaping and metric tests |
 | A3 | ~~RenderingServer: scene graph, no GPU~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | 1000 canvas items and 1000 instances produce deterministic recorded draw commands with culling |
-| A4 | DisplayServer: headless + X11 | no display in CI | headless window reports size; X11 path only on a runner with Xvfb |
+| A4 | ~~DisplayServer: headless + X11~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | headless window reports size; X11 window lifecycle runs under Xvfb |
 | A5 | RenderingDevice + Vulkan backend | no GPU; needs lavapipe | triangle renders to an offscreen image and matches a golden PNG |
 
 ## Tier B — medium, the 919 scaffolded classes
@@ -36,7 +36,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | # | Phase | Notes |
 |---|---|---|
 | B1 | `RenderingServer` (540) | A3 registered 52 CPU scene-graph methods; GPU storage and rendering belong to A5 |
-| B2 | `DisplayServer` (290) | excluded; belongs to A4 |
+| B2 | `DisplayServer` (290) | A4 registered 59 window/screen/clipboard/pointer methods; dialogs, accessibility, TTS, tray and capture remain |
 | B3 | `TextServer` (245) + `TextServerExtension` (251) | A2 covers shaping, metrics and line breaking; rasterization and the extension split remain |
 | B4 | `PhysicsServer3D` (198) + `PhysicsServer3DExtension` (140) | needs S3 |
 | B5 | `NavigationServer2D` (137) | self-contained; A* on a navmesh |
@@ -62,6 +62,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | A1 resource formats | 2026-12-26 | `.tscn` and `.scn` save/load/re-save are byte-identical with subresources and external refs; zstd compressed `.res` re-serializes byte-identically |
 | A2 TextServer | 2026-12-26 | real OpenType metrics, `rustybuzz` shaping, UAX #14 breaks; 200-word golden line counts and glyph tests |
 | A3 RenderingServer scene graph | 2026-12-26 | 1000 canvas items yield 700 ordered commands; 1000 instances yield 500 depth-sorted commands after camera-mask culling |
+| A4 DisplayServer headless + X11 | 2026-12-26 | headless lifecycle test and a real X11 window under Xvfb; 59 methods registered, 231 absent methods remain in `missing_methods` |
 
 ## Rules
 

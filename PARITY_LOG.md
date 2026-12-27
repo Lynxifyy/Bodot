@@ -2017,3 +2017,68 @@ Verification:
   free/teardown removes every parent, child-viewport, scenario and mesh-base
   reference; the `RenderingServer` object exposes its property and methods through
   `Object::call`.
+
+## 2026-12-26 — A4: DisplayServer headless + X11 window lifecycle
+
+Upstream read before implementing:
+
+- `servers/display/display_server.h`: the single virtual `DisplayServer` object, `WindowID`
+  conventions (`MAIN_WINDOW_ID`, `INVALID_WINDOW_ID`), `ScreenID` selectors and feature flags.
+- `servers/display/display_server.cpp`: feature probing, screen/window selector resolution,
+  `window_get_*` argument order, clipboard dispatch and window flag/mode handling.
+- `servers/display/display_server_headless.h` and `.cpp`: dummy screen values and the
+  no-window behavior used by `--headless`.
+- `platform/linuxbsd/x11/display_server_x11.cpp` and `display_server_x11.h`: X11 window
+  creation, `_NET_WM_NAME`, `WM_PROTOCOLS`/`WM_DELETE_WINDOW`, EWMH state requests,
+  `_NET_WORKAREA`, `WM_NORMAL_HINTS`, `WM_TRANSIENT_FOR`, pointer queries and cursor glyphs.
+- `platform/linuxbsd/x11/detect.py`: the X11/XKB/GLX dependency split that makes a pure X11
+  window backend possible without linking Xlib.
+- `doc/classes/DisplayServer.xml`: every registered signature, default, enum value and signal.
+
+Implementation:
+
+- `crates/bodot-servers/src/display/backend.rs` defines a platform-neutral `DisplayBackend`
+  trait and typed `WindowMode`, `WindowFlag`, `DisplayFeature`, `CursorShape`, `MouseMode`,
+  `VSyncMode`, `ScreenOrientation`, lifecycle/IME events, `ScreenInfo`, `WindowInfo` and
+  `WindowSpec`. `BackendCapabilities` is the single source for `has_feature`.
+- `crates/bodot-servers/src/display/class.rs` registers 59 methods on a real `DisplayServer`
+  singleton. The class resolves `SCREEN_OF_MAIN_WINDOW`/primary/mouse selectors, validates
+  window IDs, and only exposes methods backed by a real operation. The previous 290-row
+  `SCAFFOLD_158_ROWS` `nil_stub` table is deleted; the 231 absent methods stay in
+  `parity_manifest.json` as `missing_methods`.
+- `crates/bodot-servers/src/display/headless.rs` keeps a virtual 1280x720 screen and a real
+  window table (geometry, mode, flags, focus, drawability, transient parent, VSync, clipboard,
+  pointer and cursor state) so scene and editor tests exercise the same lifecycle as a desktop.
+- `crates/bodot-servers/src/display/x11.rs` uses `x11rb` for a real X11 connection: window
+  create/map/unmap/destroy, UTF-8 titles, EWMH fullscreen/maximize/above/attention requests,
+  Motif decorations, size hints, transient parents, focus, pointer position/warp, cursor font
+  glyphs, `_NET_WORKAREA`, and `CLIPBOARD`/`PRIMARY` selection ownership with
+  `SelectionRequest`/`SelectionClear`. Unsupported window flags fail instead of being silently
+  accepted.
+- `DisplayServerState::from_environment` chooses X11 when `DISPLAY` is set and falls back to
+  headless on connection failure; `BODOT_DISPLAY_DRIVER=headless|x11` overrides it.
+
+Intentional differences:
+
+- Headless owns a virtual window table; upstream headless has no window table. This is a test
+  and editor substrate, not an upstream behavior claim.
+- X11 clipboard reads return this process's owned selection. Reading another application's
+  selection needs an asynchronous `SelectionNotify` path and is not registered yet.
+- `window_request_attention` is a real EWMH request on X11 and a validated no-op on headless.
+- Decoration geometry (`window_get_position_with_decorations`, `window_get_size_with_decorations`)
+  and frame extents are not registered until `_NET_FRAME_EXTENTS` handling exists.
+- Window input callbacks, IME, dialogs, accessibility, TTS, tray, capture, HDR, tablet and
+  virtual-keyboard methods remain absent rather than returning plausible dummy values.
+
+Verification:
+
+- `cargo build --workspace`
+- `cargo test --workspace` — 717 passed, 0 failed, 1 ignored
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `python3 tools/sync_manifest_status.py --check` — 6394 stub methods, exit 0
+- New tests (`display::tests`): headless `DisplayServer` object through `Object::call` covering
+  name/features/screens/window geometry/mode/flags/min-max/transient/focus/drawability/clipboard/
+  pointer/cursor/cutouts/safe area/invalid window; a headless backend lifecycle test with child
+  windows, transient parent, close events, screen orientation and error paths; and an X11
+  lifecycle test under Xvfb that creates, titles, resizes, moves, flags, focuses, queries the
+  clipboard, changes the cursor, creates a transient child and destroys it.
