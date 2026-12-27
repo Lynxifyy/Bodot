@@ -1,0 +1,716 @@
+//! Buffer, texture and shader resources for the Vulkan backend.
+
+use ash::vk;
+use std::ffi::CString;
+
+use super::super::types::{
+    BufferId, BufferMemory, BufferUsage, DeviceError, ShaderId, ShaderStageCode, TextureFormat,
+    TextureId, TextureUsage,
+};
+use super::super::DeviceResult;
+use super::{
+    buffer_usage, texture_format, texture_usage, BufferResource, ShaderResource, StageResource,
+    TextureResource, VulkanDevice,
+};
+
+const BUFFER_ALIGNMENT: u64 = 16;
+
+impl VulkanDevice {
+    pub(super) fn create_buffer_impl(
+        &mut self,
+        size: u64,
+        usage: BufferUsage,
+        memory: BufferMemory,
+    ) -> DeviceResult<BufferId> {
+        if size == 0 {
+            return Err(DeviceError::InvalidArgument(
+                "buffer size must be greater than zero".to_string(),
+            ));
+        }
+        if usage.bits() == 0 {
+            return Err(DeviceError::InvalidArgument(
+                "buffer needs at least one usage bit".to_string(),
+            ));
+        }
+
+        let host_visible = memory == BufferMemory::Cpu;
+        let mut vk_usage = buffer_usage(usage);
+        if !host_visible {
+            vk_usage |= vk::BufferUsageFlags::TRANSFER_DST;
+        }
+        let aligned_size = size.div_ceil(BUFFER_ALIGNMENT) * BUFFER_ALIGNMENT;
+        let info = vk::BufferCreateInfo::default()
+            .size(aligned_size)
+            .usage(vk_usage)
+            .sharing_mode(vk::SharingMode::EXCLUSIVE);
+        // SAFETY: the device is live and `info` describes a valid buffer.
+        let buffer = unsafe { self.device.create_buffer(&info, None) }
+            .map_err(|error| DeviceError::vulkan("vkCreateBuffer", error))?;
+        // SAFETY: `buffer` was just created by this device.
+        let requirements = unsafe { self.device.get_buffer_memory_requirements(buffer) };
+        let properties = if host_visible {
+            vk::MemoryPropertyFlags::HOST_VISIBLE | vk::MemoryPropertyFlags::HOST_COHERENT
+        } else {
+            vk::MemoryPropertyFlags::DEVICE_LOCAL
+        };
+        let memory_handle = match self.allocate_device_memory(requirements, properties) {
+            Ok(memory_handle) => memory_handle,
+            Err(error) => {
+                // SAFETY: the buffer has not been bound and is no longer used.
+                unsafe { self.device.destroy_buffer(buffer, None) };
+                return Err(error);
+            }
+        };
+        // SAFETY: the allocation satisfies the buffer's requirements.
+        if let Err(error) = unsafe { self.device.bind_buffer_memory(buffer, memory_handle, 0) } {
+            // SAFETY: neither handle has been published.
+            unsafe {
+                self.device.destroy_buffer(buffer, None);
+                self.device.free_memory(memory_handle, None);
+            }
+            return Err(DeviceError::vulkan("vkBindBufferMemory", error));
+        }
+
+        let id = BufferId(self.allocate_id());
+        self.buffers.insert(
+            id,
+            BufferResource {
+                buffer,
+                memory: memory_handle,
+                size: aligned_size,
+                usage,
+                host_visible,
+            },
+        );
+        Ok(id)
+    }
+
+    pub(super) fn update_buffer_impl(
+        &mut self,
+        buffer: BufferId,
+        offset: u64,
+        data: &[u8],
+    ) -> DeviceResult<()> {
+        let (size, host_visible, handle) = {
+            let resource = self.buffer(buffer)?;
+            (resource.size, resource.host_visible, resource.buffer)
+        };
+        let end = offset
+            .checked_add(data.len() as u64)
+            .ok_or_else(|| DeviceError::InvalidArgument("buffer range overflows".to_string()))?;
+        if end > size {
+            return Err(DeviceError::InvalidArgument(format!(
+                "buffer update [{offset}, {end}) exceeds {size} bytes"
+            )));
+        }
+
+        if host_visible {
+            return self.write_host_buffer(buffer, offset, data, size);
+        }
+
+        if data.is_empty() {
+            return Ok(());
+        }
+        let staging = self.create_buffer_impl(
+            data.len() as u64,
+            BufferUsage::TRANSFER_FROM,
+            BufferMemory::Cpu,
+        )?;
+        self.update_buffer_impl(staging, 0, data)?;
+        let source = self.buffer(staging)?.buffer;
+        let barriered = |cmd: vk::CommandBuffer| {
+            let host_to_transfer = vk::BufferMemoryBarrier::default()
+                .src_access_mask(vk::AccessFlags::HOST_WRITE)
+                .dst_access_mask(vk::AccessFlags::TRANSFER_READ)
+                .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .buffer(source)
+                .offset(0)
+                .size(u64::MAX);
+            // SAFETY: the staging buffer was written by the host and the
+            // command buffer is recording.
+            unsafe {
+                self.device.cmd_pipeline_barrier(
+                    cmd,
+                    vk::PipelineStageFlags::HOST,
+                    vk::PipelineStageFlags::TRANSFER,
+                    vk::DependencyFlags::empty(),
+                    &[],
+                    &[host_to_transfer],
+                    &[],
+                );
+            }
+            let region = vk::BufferCopy::default()
+                .src_offset(0)
+                .dst_offset(offset)
+                .size(data.len() as u64);
+            // SAFETY: both buffers are live and the copy ranges are checked.
+            unsafe {
+                self.device.cmd_copy_buffer(cmd, source, handle, &[region]);
+            }
+            let transfer_to_device = vk::BufferMemoryBarrier::default()
+                .src_access_mask(vk::AccessFlags::TRANSFER_WRITE)
+                .dst_access_mask(vk::AccessFlags::MEMORY_READ | vk::AccessFlags::MEMORY_WRITE)
+                .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .buffer(handle)
+                .offset(offset)
+                .size(data.len() as u64);
+            // SAFETY: the barrier covers the region just copied.
+            unsafe {
+                self.device.cmd_pipeline_barrier(
+                    cmd,
+                    vk::PipelineStageFlags::TRANSFER,
+                    vk::PipelineStageFlags::ALL_COMMANDS,
+                    vk::DependencyFlags::empty(),
+                    &[],
+                    &[transfer_to_device],
+                    &[],
+                );
+            }
+            Ok(())
+        };
+        let result = self.one_shot(barriered);
+        self.free_buffer_impl(staging);
+        result
+    }
+
+    fn write_host_buffer(
+        &self,
+        buffer: BufferId,
+        offset: u64,
+        data: &[u8],
+        mapped_size: u64,
+    ) -> DeviceResult<()> {
+        let resource = self.buffer(buffer)?;
+        // SAFETY: the allocation is host-visible and `mapped_size` is its size.
+        let pointer = unsafe {
+            self.device
+                .map_memory(resource.memory, 0, mapped_size, vk::MemoryMapFlags::empty())
+        }
+        .map_err(|error| DeviceError::vulkan("vkMapMemory", error))?;
+        // SAFETY: `pointer` covers `mapped_size`, the range was validated by
+        // the caller, and the copy does not overlap the source.
+        unsafe {
+            std::ptr::copy_nonoverlapping(
+                data.as_ptr(),
+                pointer.cast::<u8>().add(offset as usize),
+                data.len(),
+            );
+            self.device.unmap_memory(resource.memory);
+        }
+        Ok(())
+    }
+
+    pub(super) fn read_buffer_impl(
+        &mut self,
+        buffer: BufferId,
+        offset: u64,
+        size: u64,
+    ) -> DeviceResult<Vec<u8>> {
+        let (buffer_size, host_visible) = {
+            let resource = self.buffer(buffer)?;
+            (resource.size, resource.host_visible)
+        };
+        let end = offset
+            .checked_add(size)
+            .ok_or_else(|| DeviceError::InvalidArgument("buffer range overflows".to_string()))?;
+        if end > buffer_size {
+            return Err(DeviceError::InvalidArgument(format!(
+                "buffer read [{offset}, {end}) exceeds {buffer_size} bytes"
+            )));
+        }
+        if host_visible {
+            return self.copy_host_range(buffer, offset, size, buffer_size);
+        }
+        if size == 0 {
+            return Ok(Vec::new());
+        }
+
+        let staging = self.create_buffer_impl(size, BufferUsage::TRANSFER_TO, BufferMemory::Cpu)?;
+        let destination = self.buffer(staging)?.buffer;
+        let result = self.one_shot(|cmd| {
+            let region = vk::BufferCopy::default()
+                .src_offset(offset)
+                .dst_offset(0)
+                .size(size);
+            // SAFETY: both buffers are live and the copy range is checked.
+            unsafe {
+                self.device.cmd_copy_buffer(
+                    cmd,
+                    self.buffer(buffer)?.buffer,
+                    destination,
+                    &[region],
+                );
+            }
+            let transfer_to_host = vk::BufferMemoryBarrier::default()
+                .src_access_mask(vk::AccessFlags::TRANSFER_WRITE)
+                .dst_access_mask(vk::AccessFlags::HOST_READ)
+                .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .buffer(destination)
+                .offset(0)
+                .size(size);
+            // SAFETY: the barrier covers the staging range.
+            unsafe {
+                self.device.cmd_pipeline_barrier(
+                    cmd,
+                    vk::PipelineStageFlags::TRANSFER,
+                    vk::PipelineStageFlags::HOST,
+                    vk::DependencyFlags::empty(),
+                    &[],
+                    &[transfer_to_host],
+                    &[],
+                );
+            }
+            Ok(())
+        });
+        if let Err(error) = result {
+            self.free_buffer_impl(staging);
+            return Err(error);
+        }
+        let data = self.copy_host_range(staging, 0, size, size)?;
+        self.free_buffer_impl(staging);
+        Ok(data)
+    }
+
+    fn copy_host_range(
+        &self,
+        buffer: BufferId,
+        offset: u64,
+        size: u64,
+        mapped_size: u64,
+    ) -> DeviceResult<Vec<u8>> {
+        let resource = self.buffer(buffer)?;
+        // SAFETY: the allocation is host-visible and `mapped_size` is its size.
+        let pointer = unsafe {
+            self.device
+                .map_memory(resource.memory, 0, mapped_size, vk::MemoryMapFlags::empty())
+        }
+        .map_err(|error| DeviceError::vulkan("vkMapMemory", error))?;
+        let mut data = vec![0u8; size as usize];
+        // SAFETY: `pointer` covers `mapped_size` and the requested range was
+        // validated by the caller.
+        unsafe {
+            std::ptr::copy_nonoverlapping(
+                pointer.cast::<u8>().add(offset as usize),
+                data.as_mut_ptr(),
+                data.len(),
+            );
+            self.device.unmap_memory(resource.memory);
+        }
+        Ok(data)
+    }
+
+    pub(super) fn free_buffer_impl(&mut self, buffer: BufferId) {
+        if let Some(resource) = self.buffers.remove(&buffer) {
+            // SAFETY: the handle was created by this device and is no longer
+            // referenced by a recording command buffer.
+            unsafe {
+                self.device.destroy_buffer(resource.buffer, None);
+                self.device.free_memory(resource.memory, None);
+            }
+        }
+    }
+
+    pub(super) fn create_texture_impl(&mut self, format: TextureFormat) -> DeviceResult<TextureId> {
+        if format.width == 0 || format.height == 0 {
+            return Err(DeviceError::InvalidArgument(
+                "texture dimensions must be greater than zero".to_string(),
+            ));
+        }
+        if format.mipmaps == 0 || format.layers == 0 {
+            return Err(DeviceError::InvalidArgument(
+                "texture needs at least one mipmap and one layer".to_string(),
+            ));
+        }
+        if format.samples != 1 {
+            return Err(DeviceError::Unsupported(format!(
+                "{} samples are not implemented yet",
+                format.samples
+            )));
+        }
+        if format.usage.bits() == 0 {
+            return Err(DeviceError::InvalidArgument(
+                "texture needs at least one usage bit".to_string(),
+            ));
+        }
+        if format.usage.contains(TextureUsage::CPU_READ) {
+            return Err(DeviceError::Unsupported(
+                "linear CPU-readable textures are not implemented yet".to_string(),
+            ));
+        }
+        if format
+            .usage
+            .contains(TextureUsage::DEPTH_STENCIL_ATTACHMENT)
+        {
+            return Err(DeviceError::Unsupported(
+                "depth/stencil textures are not implemented yet".to_string(),
+            ));
+        }
+        let max_mipmaps = 32 - format.width.max(format.height).leading_zeros();
+        if format.mipmaps > max_mipmaps {
+            return Err(DeviceError::InvalidArgument(format!(
+                "{} mipmaps exceed the {max_mipmaps} possible for {}x{}",
+                format.mipmaps, format.width, format.height
+            )));
+        }
+        if format.layers > 1 && format.usage.contains(TextureUsage::COLOR_ATTACHMENT) {
+            return Err(DeviceError::Unsupported(
+                "multiview color attachments are not implemented yet".to_string(),
+            ));
+        }
+        let render_pass = if format.usage.contains(TextureUsage::COLOR_ATTACHMENT) {
+            Some(self.render_pass_for(format.format)?)
+        } else {
+            None
+        };
+
+        let info = vk::ImageCreateInfo::default()
+            .image_type(vk::ImageType::TYPE_2D)
+            .format(texture_format(format.format))
+            .extent(vk::Extent3D {
+                width: format.width,
+                height: format.height,
+                depth: 1,
+            })
+            .mip_levels(format.mipmaps)
+            .array_layers(format.layers)
+            .samples(vk::SampleCountFlags::TYPE_1)
+            .tiling(vk::ImageTiling::OPTIMAL)
+            .usage(texture_usage(format.usage))
+            .sharing_mode(vk::SharingMode::EXCLUSIVE)
+            .initial_layout(vk::ImageLayout::UNDEFINED);
+        // SAFETY: the device is live and `info` is complete.
+        let image = unsafe { self.device.create_image(&info, None) }
+            .map_err(|error| DeviceError::vulkan("vkCreateImage", error))?;
+        // SAFETY: `image` was just created.
+        let requirements = unsafe { self.device.get_image_memory_requirements(image) };
+        let memory = match self
+            .allocate_device_memory(requirements, vk::MemoryPropertyFlags::DEVICE_LOCAL)
+        {
+            Ok(memory) => memory,
+            Err(error) => {
+                unsafe { self.device.destroy_image(image, None) };
+                return Err(error);
+            }
+        };
+        // SAFETY: the allocation satisfies the image requirements.
+        if let Err(error) = unsafe { self.device.bind_image_memory(image, memory, 0) } {
+            unsafe {
+                self.device.destroy_image(image, None);
+                self.device.free_memory(memory, None);
+            }
+            return Err(DeviceError::vulkan("vkBindImageMemory", error));
+        }
+
+        let view_type = if format.layers > 1 {
+            vk::ImageViewType::TYPE_2D_ARRAY
+        } else {
+            vk::ImageViewType::TYPE_2D
+        };
+        let view_info = vk::ImageViewCreateInfo::default()
+            .image(image)
+            .view_type(view_type)
+            .format(texture_format(format.format))
+            .subresource_range(vk::ImageSubresourceRange {
+                aspect_mask: vk::ImageAspectFlags::COLOR,
+                base_mip_level: 0,
+                level_count: format.mipmaps,
+                base_array_layer: 0,
+                layer_count: format.layers,
+            });
+        // SAFETY: the image is live and the view describes a valid subresource.
+        let view = match unsafe { self.device.create_image_view(&view_info, None) } {
+            Ok(view) => view,
+            Err(error) => {
+                unsafe {
+                    self.device.destroy_image(image, None);
+                    self.device.free_memory(memory, None);
+                }
+                return Err(DeviceError::vulkan("vkCreateImageView", error));
+            }
+        };
+
+        let framebuffer = if let Some(render_pass) = render_pass {
+            let attachments = [view];
+            let framebuffer_info = vk::FramebufferCreateInfo::default()
+                .render_pass(render_pass)
+                .attachments(&attachments)
+                .width(format.width)
+                .height(format.height)
+                .layers(format.layers);
+            // SAFETY: the render pass and attachment are live.
+            match unsafe { self.device.create_framebuffer(&framebuffer_info, None) } {
+                Ok(framebuffer) => Some(framebuffer),
+                Err(error) => {
+                    unsafe {
+                        self.device.destroy_image_view(view, None);
+                        self.device.destroy_image(image, None);
+                        self.device.free_memory(memory, None);
+                    }
+                    return Err(DeviceError::vulkan("vkCreateFramebuffer", error));
+                }
+            }
+        } else {
+            None
+        };
+
+        let id = TextureId(self.allocate_id());
+        self.textures.insert(
+            id,
+            TextureResource {
+                image,
+                memory,
+                view,
+                framebuffer,
+                format,
+                layout: vk::ImageLayout::UNDEFINED,
+            },
+        );
+        Ok(id)
+    }
+
+    pub(super) fn texture_data_impl(
+        &mut self,
+        texture: TextureId,
+        layer: u32,
+    ) -> DeviceResult<Vec<u8>> {
+        let (data_size, old_layout, image, mipmaps, width, height, pixel_size) = {
+            let resource = self.texture(texture)?;
+            if !resource.format.usage.contains(TextureUsage::CAN_COPY_FROM) {
+                return Err(DeviceError::InvalidArgument(
+                    "texture is missing TextureUsage::CAN_COPY_FROM".to_string(),
+                ));
+            }
+            if layer >= resource.format.layers {
+                return Err(DeviceError::InvalidArgument(format!(
+                    "texture layer {layer} is outside {} layers",
+                    resource.format.layers
+                )));
+            }
+            (
+                resource.format.bytes_per_layer(),
+                resource.layout,
+                resource.image,
+                resource.format.mipmaps,
+                resource.format.width,
+                resource.format.height,
+                resource.format.format.bytes_per_pixel(),
+            )
+        };
+        if self.command_recording || self.command_recorded {
+            return Err(DeviceError::InvalidArgument(
+                "submit or discard the active draw pass before reading a texture".to_string(),
+            ));
+        }
+        let readback =
+            self.create_buffer_impl(data_size, BufferUsage::TRANSFER_TO, BufferMemory::Cpu)?;
+        let readback_buffer = self.buffer(readback)?.buffer;
+
+        let result = self.one_shot(|cmd| {
+            let new_layout = vk::ImageLayout::TRANSFER_SRC_OPTIMAL;
+            let src_access = match old_layout {
+                vk::ImageLayout::UNDEFINED => vk::AccessFlags::empty(),
+                vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL => {
+                    vk::AccessFlags::COLOR_ATTACHMENT_WRITE
+                }
+                vk::ImageLayout::TRANSFER_SRC_OPTIMAL => vk::AccessFlags::TRANSFER_WRITE,
+                _ => vk::AccessFlags::MEMORY_WRITE,
+            };
+            let src_stage = match old_layout {
+                vk::ImageLayout::UNDEFINED => vk::PipelineStageFlags::TOP_OF_PIPE,
+                vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL => {
+                    vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT
+                }
+                _ => vk::PipelineStageFlags::TRANSFER,
+            };
+            let barrier = vk::ImageMemoryBarrier::default()
+                .src_access_mask(src_access)
+                .dst_access_mask(vk::AccessFlags::TRANSFER_READ)
+                .old_layout(old_layout)
+                .new_layout(new_layout)
+                .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .image(image)
+                .subresource_range(vk::ImageSubresourceRange {
+                    aspect_mask: vk::ImageAspectFlags::COLOR,
+                    base_mip_level: 0,
+                    level_count: mipmaps,
+                    base_array_layer: layer,
+                    layer_count: 1,
+                });
+            // SAFETY: the image is live and the barrier covers the requested layer.
+            unsafe {
+                self.device.cmd_pipeline_barrier(
+                    cmd,
+                    src_stage,
+                    vk::PipelineStageFlags::TRANSFER,
+                    vk::DependencyFlags::empty(),
+                    &[],
+                    &[],
+                    &[barrier],
+                );
+            }
+
+            let mut regions = Vec::with_capacity(mipmaps as usize);
+            let mut buffer_offset = 0u64;
+            for mip in 0..mipmaps {
+                let mip_width = (width >> mip).max(1);
+                let mip_height = (height >> mip).max(1);
+                regions.push(
+                    vk::BufferImageCopy::default()
+                        .buffer_offset(buffer_offset)
+                        .buffer_row_length(0)
+                        .buffer_image_height(0)
+                        .image_subresource(vk::ImageSubresourceLayers {
+                            aspect_mask: vk::ImageAspectFlags::COLOR,
+                            mip_level: mip,
+                            base_array_layer: layer,
+                            layer_count: 1,
+                        })
+                        .image_offset(vk::Offset3D { x: 0, y: 0, z: 0 })
+                        .image_extent(vk::Extent3D {
+                            width: mip_width,
+                            height: mip_height,
+                            depth: 1,
+                        }),
+                );
+                buffer_offset += mip_width as u64 * mip_height as u64 * pixel_size as u64;
+            }
+            // SAFETY: the image is in TRANSFER_SRC_OPTIMAL and the buffer is
+            // large enough for every tightly packed mip.
+            unsafe {
+                self.device.cmd_copy_image_to_buffer(
+                    cmd,
+                    image,
+                    vk::ImageLayout::TRANSFER_SRC_OPTIMAL,
+                    readback_buffer,
+                    &regions,
+                );
+            }
+            let to_host = vk::BufferMemoryBarrier::default()
+                .src_access_mask(vk::AccessFlags::TRANSFER_WRITE)
+                .dst_access_mask(vk::AccessFlags::HOST_READ)
+                .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .buffer(readback_buffer)
+                .offset(0)
+                .size(data_size);
+            // SAFETY: the barrier covers the readback range.
+            unsafe {
+                self.device.cmd_pipeline_barrier(
+                    cmd,
+                    vk::PipelineStageFlags::TRANSFER,
+                    vk::PipelineStageFlags::HOST,
+                    vk::DependencyFlags::empty(),
+                    &[],
+                    &[to_host],
+                    &[],
+                );
+            }
+            Ok(())
+        });
+        if let Err(error) = result {
+            self.free_buffer_impl(readback);
+            return Err(error);
+        }
+        let data = self.copy_host_range(readback, 0, data_size, data_size)?;
+        self.free_buffer_impl(readback);
+        self.texture_mut(texture)?.layout = vk::ImageLayout::TRANSFER_SRC_OPTIMAL;
+        Ok(data)
+    }
+
+    pub(super) fn free_texture_impl(&mut self, texture: TextureId) {
+        if let Some(resource) = self.textures.remove(&texture) {
+            // SAFETY: the handles were created by this device and are no longer
+            // recorded in a pending command buffer.
+            unsafe {
+                if let Some(framebuffer) = resource.framebuffer {
+                    self.device.destroy_framebuffer(framebuffer, None);
+                }
+                self.device.destroy_image_view(resource.view, None);
+                self.device.destroy_image(resource.image, None);
+                self.device.free_memory(resource.memory, None);
+            }
+        }
+    }
+
+    pub(super) fn create_shader_impl(
+        &mut self,
+        stages: &[ShaderStageCode],
+    ) -> DeviceResult<ShaderId> {
+        if stages.is_empty() {
+            return Err(DeviceError::InvalidArgument(
+                "shader needs at least one stage".to_string(),
+            ));
+        }
+        let prepared = stages
+            .iter()
+            .map(|stage| {
+                if stage.spirv.len() % 4 != 0 {
+                    return Err(DeviceError::InvalidArgument(
+                        "SPIR-V length must be a multiple of four".to_string(),
+                    ));
+                }
+                let mut words = Vec::with_capacity(stage.spirv.len() / 4);
+                for chunk in stage.spirv.chunks_exact(4) {
+                    words.push(u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]));
+                }
+                if words.first().copied() != Some(0x0723_0203) {
+                    return Err(DeviceError::InvalidArgument(
+                        "shader data does not start with the SPIR-V magic word".to_string(),
+                    ));
+                }
+                let entry = CString::new(stage.entry_point.clone()).map_err(|_| {
+                    DeviceError::InvalidArgument(
+                        "shader entry point contains a NUL byte".to_string(),
+                    )
+                })?;
+                Ok((stage.stage, words, entry))
+            })
+            .collect::<DeviceResult<Vec<_>>>()?;
+
+        let mut resources: Vec<StageResource> = Vec::with_capacity(prepared.len());
+        for (stage, words, entry) in prepared {
+            let info = vk::ShaderModuleCreateInfo::default().code(&words);
+            // SAFETY: `words` is a well-formed SPIR-V module and the device is live.
+            let module = match unsafe { self.device.create_shader_module(&info, None) } {
+                Ok(module) => module,
+                Err(error) => {
+                    // SAFETY: no pipeline references these modules yet.
+                    unsafe {
+                        for resource in resources {
+                            self.device.destroy_shader_module(resource.module, None);
+                        }
+                    }
+                    return Err(DeviceError::vulkan("vkCreateShaderModule", error));
+                }
+            };
+            resources.push(StageResource {
+                stage: match stage {
+                    super::super::ShaderStage::Vertex => vk::ShaderStageFlags::VERTEX,
+                    super::super::ShaderStage::Fragment => vk::ShaderStageFlags::FRAGMENT,
+                },
+                module,
+                entry,
+            });
+        }
+        let id = ShaderId(self.allocate_id());
+        self.shaders
+            .insert(id, ShaderResource { stages: resources });
+        Ok(id)
+    }
+
+    pub(super) fn free_shader_impl(&mut self, shader: ShaderId) {
+        if let Some(resource) = self.shaders.remove(&shader) {
+            // SAFETY: the modules were created by this device. Pipelines keep
+            // their own compiled state after creation.
+            unsafe {
+                for stage in resource.stages {
+                    self.device.destroy_shader_module(stage.module, None);
+                }
+            }
+        }
+    }
+}

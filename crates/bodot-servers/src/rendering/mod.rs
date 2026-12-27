@@ -1,9 +1,10 @@
 //! Headless rendering server (`servers/rendering/rendering_server_default.cpp`).
 //!
 //! A3 covers the CPU side of the renderer: the canvas and 3D scene graphs,
-//! viewport/camera binding, culling and a recorded command buffer. No GPU
-//! resources are created here. `RenderingDevice` and the Vulkan backend arrive
-//! in A5 and consume [`RenderCommand`] without re-walking the scene.
+//! viewport/camera binding, culling and a recorded command buffer. A5 adds the
+//! real Vulkan device in `bodot-drivers`; wiring these commands into GPU
+//! resources and draw lists is the next step, so no GPU resources are created
+//! here yet. The device consumes [`RenderCommand`] without re-walking the scene.
 
 pub mod camera;
 pub mod canvas;

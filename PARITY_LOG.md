@@ -2082,3 +2082,75 @@ Verification:
   windows, transient parent, close events, screen orientation and error paths; and an X11
   lifecycle test under Xvfb that creates, titles, resizes, moves, flags, focuses, queries the
   clipboard, changes the cursor, creates a transient child and destroys it.
+
+## 2026-12-27 — A5a: Vulkan RenderingDevice and golden offscreen frame
+
+Upstream read before implementing:
+
+- `servers/rendering/rendering_device_commons.h`: `DataFormat`, texture and
+  buffer usage bits, texture type/sample rules.
+- `servers/rendering/rendering_device_driver.h`: the `RenderingDeviceDriver`
+  contract for buffers, textures, shaders, pipelines, command buffers,
+  barriers and draw commands.
+- `servers/rendering/rendering_device.cpp`: texture validation and creation,
+  tightly packed `texture_get_data` readback, vertex buffer usage and
+  initialization, graphics pipeline creation arguments.
+- `drivers/vulkan/rendering_context_driver_vulkan.cpp`: physical-device
+  enumeration, queue-family selection and logical-device creation.
+- `drivers/vulkan/rendering_device_driver_vulkan.cpp`: device initialization,
+  buffer allocation/alignment, staging updates, image creation and view
+  creation, render-pass begin, viewport/scissor, draw and pipeline state.
+- `doc/classes/RenderingDevice.xml`: public method and constant semantics for
+  the class surface that A5b will register.
+
+Implementation:
+
+- `crates/bodot-drivers/src/rendering_device/types.rs` defines typed resource
+  IDs, `DataFormat`, `BufferUsage`, `TextureUsage`, `TextureFormat`,
+  `ShaderStageCode`, `PipelineDescriptor`, `ClearColor` and `DeviceInfo`.
+  Usage bits intentionally match upstream values.
+- `crates/bodot-drivers/src/rendering_device/mod.rs` defines the
+  backend-neutral `RenderingBackend` trait and `RenderingDevice` wrapper. The
+  trait is the seam for the GLES3 compatibility backend; the wrapper is the
+  only type scene code will hold.
+- `crates/bodot-drivers/src/rendering_device/vulkan/mod.rs` creates the Vulkan
+  instance, picks a graphics queue, creates the logical device and command
+  pool, owns resource tables, and allocates typed memory. Initialization uses
+  an `InitGuard` so partial failure does not leak instance/device/pool handles.
+- `resources.rs` implements GPU and CPU buffers, aligned allocation, mapped
+  writes, staging copies and readback, 2D images with views/framebuffers,
+  shader modules from SPIR-V, and texture readback for every mip level.
+- `pipeline.rs` implements one color-attachment render pass per format,
+  vertex-input/pipeline creation with dynamic viewport/scissor, render-pass
+  recording, draw submission and readback layout barriers.
+- `shaders/triangle.vert` and `triangle.frag` are the source for the committed
+  `.spv` fixtures. The test uploads a GPU vertex buffer, renders a triangle into
+  a 64x64 RGBA8 image, copies it back and compares every byte with
+  `tests/golden/triangle.png`.
+
+Intentional differences and limits:
+
+- The public Rust API is immediate (`begin_render_pass`/`draw`/`submit`)
+  rather than upstream's RID-based draw lists. This is the driver seam, not the
+  `RenderingDevice` ClassInfo; A5b adds RID tables and draw-list translation.
+- Buffers and images use direct `vkAllocateMemory`, not VMA. An allocator and
+  memory budgets are required before the Android low-memory work.
+- Only one graphics queue, one color attachment, one vertex binding (`vec2`)
+  and one subpass exist. Descriptor sets, compute, depth/stencil, MSAA,
+  multiview, storage images, indirect draws, async readback and timestamp
+  queries remain unimplemented and return `Unsupported` or are absent.
+- `CPU_READ` textures are rejected instead of pretending that an optimal-tiled
+  image is directly CPU-readable.
+- Vulkan tests skip with a printed reason when no ICD is installed. On this
+  host lavapipe (`mesa-vulkan-drivers`) is the test device; the golden image is
+  deterministic because the triangle and clear are solid colors.
+
+Verification:
+
+- `cargo build --workspace`
+- `cargo test --workspace` — 721 passed, 0 failed, 1 ignored
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `python3 tools/sync_manifest_status.py --check` — 6394 stub methods, exit 0
+- `cargo test -p bodot-drivers`: 64x64 offscreen triangle matches the golden
+  PNG byte-for-byte; GPU buffer update/readback returns the written bytes and
+  rejects an out-of-range read.

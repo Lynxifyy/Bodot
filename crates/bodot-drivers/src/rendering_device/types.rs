@@ -1,0 +1,307 @@
+//! Public RenderingDevice value types.
+//!
+//! Enum values and bit flags follow `servers/rendering/rendering_device_commons.h`
+//! and `servers/rendering/rendering_device_driver.h` so a scene-layer
+//! `RenderingDevice` class can translate Variants without a second mapping table.
+
+use std::fmt;
+
+/// Handle to a device buffer. Zero is never a valid ID.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct BufferId(pub u64);
+
+/// Handle to a device texture. Zero is never a valid ID.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct TextureId(pub u64);
+
+/// Handle to a compiled shader with one or more stages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct ShaderId(pub u64);
+
+/// Handle to a graphics pipeline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct PipelineId(pub u64);
+
+/// `RD::DataFormat`, limited to formats the Vulkan backend can create today.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum DataFormat {
+    R8Unorm,
+    Rg8Unorm,
+    Rgba8Unorm,
+    Rgba8Srgb,
+    Bgra8Unorm,
+    Bgra8Srgb,
+    R32Sfloat,
+    Rgba16Sfloat,
+}
+
+impl DataFormat {
+    pub const fn bytes_per_pixel(self) -> u32 {
+        match self {
+            Self::R8Unorm => 1,
+            Self::Rg8Unorm => 2,
+            Self::Rgba8Unorm | Self::Rgba8Srgb | Self::Bgra8Unorm | Self::Bgra8Srgb => 4,
+            Self::R32Sfloat => 4,
+            Self::Rgba16Sfloat => 8,
+        }
+    }
+}
+
+/// `RenderingDevice::TextureUsageBits`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct TextureUsage(u32);
+
+impl TextureUsage {
+    pub const SAMPLING: Self = Self(1 << 0);
+    pub const COLOR_ATTACHMENT: Self = Self(1 << 1);
+    pub const DEPTH_STENCIL_ATTACHMENT: Self = Self(1 << 2);
+    pub const STORAGE: Self = Self(1 << 3);
+    pub const CPU_READ: Self = Self(1 << 5);
+    pub const CAN_UPDATE: Self = Self(1 << 6);
+    pub const CAN_COPY_FROM: Self = Self(1 << 7);
+    pub const CAN_COPY_TO: Self = Self(1 << 8);
+
+    pub const fn empty() -> Self {
+        Self(0)
+    }
+
+    pub const fn bits(self) -> u32 {
+        self.0
+    }
+
+    pub const fn from_bits(bits: u32) -> Self {
+        Self(bits)
+    }
+
+    pub const fn contains(self, other: Self) -> bool {
+        self.0 & other.0 == other.0
+    }
+
+    pub const fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+}
+
+impl std::ops::BitOr for TextureUsage {
+    type Output = Self;
+
+    fn bitor(self, rhs: Self) -> Self {
+        self.union(rhs)
+    }
+}
+
+/// `RenderingDevice::BufferUsageBits`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct BufferUsage(u32);
+
+impl BufferUsage {
+    pub const TRANSFER_FROM: Self = Self(1 << 0);
+    pub const TRANSFER_TO: Self = Self(1 << 1);
+    pub const TEXEL: Self = Self(1 << 2);
+    pub const UNIFORM: Self = Self(1 << 4);
+    pub const STORAGE: Self = Self(1 << 5);
+    pub const INDEX: Self = Self(1 << 6);
+    pub const VERTEX: Self = Self(1 << 7);
+    pub const INDIRECT: Self = Self(1 << 8);
+
+    pub const fn empty() -> Self {
+        Self(0)
+    }
+
+    pub const fn bits(self) -> u32 {
+        self.0
+    }
+
+    pub const fn from_bits(bits: u32) -> Self {
+        Self(bits)
+    }
+
+    pub const fn contains(self, other: Self) -> bool {
+        self.0 & other.0 == other.0
+    }
+
+    pub const fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+}
+
+impl std::ops::BitOr for BufferUsage {
+    type Output = Self;
+
+    fn bitor(self, rhs: Self) -> Self {
+        self.union(rhs)
+    }
+}
+
+/// Where a buffer lives. `Cpu` buffers are host-visible, `Gpu` buffers are
+/// device-local and updated through a staging copy.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BufferMemory {
+    Gpu,
+    Cpu,
+}
+
+/// `RenderingDevice::TextureType` for 2D textures.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TextureFormat {
+    pub width: u32,
+    pub height: u32,
+    pub format: DataFormat,
+    pub usage: TextureUsage,
+    pub mipmaps: u32,
+    pub layers: u32,
+    pub samples: u32,
+}
+
+impl TextureFormat {
+    pub fn rgba8(width: u32, height: u32, usage: TextureUsage) -> Self {
+        Self {
+            width,
+            height,
+            format: DataFormat::Rgba8Unorm,
+            usage,
+            mipmaps: 1,
+            layers: 1,
+            samples: 1,
+        }
+    }
+
+    pub fn bytes_per_layer(&self) -> u64 {
+        let mut total = 0u64;
+        for mip in 0..self.mipmaps {
+            let width = (self.width >> mip).max(1) as u64;
+            let height = (self.height >> mip).max(1) as u64;
+            total += width * height * self.format.bytes_per_pixel() as u64;
+        }
+        total
+    }
+}
+
+/// `RD::RenderPrimitive` subset used by the 2D and 3D renderers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Primitive {
+    Points,
+    Lines,
+    LineStrip,
+    Triangles,
+    TriangleStrip,
+}
+
+/// `RD::PolygonCullMode`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CullMode {
+    Disabled,
+    Front,
+    Back,
+}
+
+/// Stage selector for `create_shader`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShaderStage {
+    Vertex,
+    Fragment,
+}
+
+/// One SPIR-V module. `spirv` is word-aligned little-endian SPIR-V, as Vulkan
+/// expects; `entry_point` is almost always `main`.
+#[derive(Clone, Debug)]
+pub struct ShaderStageCode {
+    pub stage: ShaderStage,
+    pub spirv: Vec<u8>,
+    pub entry_point: String,
+}
+
+impl ShaderStageCode {
+    pub fn vertex(spirv: impl Into<Vec<u8>>) -> Self {
+        Self {
+            stage: ShaderStage::Vertex,
+            spirv: spirv.into(),
+            entry_point: "main".to_string(),
+        }
+    }
+
+    pub fn fragment(spirv: impl Into<Vec<u8>>) -> Self {
+        Self {
+            stage: ShaderStage::Fragment,
+            spirv: spirv.into(),
+            entry_point: "main".to_string(),
+        }
+    }
+}
+
+/// State needed to create a graphics pipeline. The first version is
+/// intentionally the subset the offscreen path uses; states not present here
+/// keep the Vulkan defaults (no depth, no blending, no stencil).
+#[derive(Clone, Debug)]
+pub struct PipelineDescriptor {
+    pub shader: ShaderId,
+    pub color_format: DataFormat,
+    /// Byte stride of binding 0. One `vec2` position at location 0 is the only
+    /// attribute for now, so a stride of 8 selects the built-in vertex layout.
+    pub vertex_stride: u32,
+    pub primitive: Primitive,
+    pub cull_mode: CullMode,
+    pub blend: bool,
+}
+
+/// Linear clear color.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ClearColor {
+    pub r: f32,
+    pub g: f32,
+    pub b: f32,
+    pub a: f32,
+}
+
+impl ClearColor {
+    pub const fn new(r: f32, g: f32, b: f32, a: f32) -> Self {
+        Self { r, g, b, a }
+    }
+}
+
+/// Human-readable device properties.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeviceInfo {
+    pub name: String,
+    pub vendor: String,
+    pub driver: String,
+    pub api_version: String,
+}
+
+impl fmt::Display for DeviceInfo {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} ({}, {})", self.name, self.vendor, self.driver)
+    }
+}
+
+#[derive(Debug)]
+pub enum DeviceError {
+    NoVulkanDevice(String),
+    Vulkan { call: &'static str, result: i32 },
+    Unsupported(String),
+    InvalidArgument(String),
+    InvalidResource { kind: &'static str, id: u64 },
+}
+
+impl DeviceError {
+    pub(crate) fn vulkan(call: &'static str, result: ash::vk::Result) -> Self {
+        Self::Vulkan {
+            call,
+            result: result.as_raw(),
+        }
+    }
+}
+
+impl fmt::Display for DeviceError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NoVulkanDevice(message) => write!(f, "no usable Vulkan device: {message}"),
+            Self::Vulkan { call, result } => write!(f, "{call} failed with VkResult {result}"),
+            Self::Unsupported(message) => write!(f, "unsupported: {message}"),
+            Self::InvalidArgument(message) => write!(f, "invalid argument: {message}"),
+            Self::InvalidResource { kind, id } => write!(f, "invalid {kind} handle {id}"),
+        }
+    }
+}
+
+impl std::error::Error for DeviceError {}
