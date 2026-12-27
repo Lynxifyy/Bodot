@@ -2,15 +2,18 @@
 //!
 //! A3 covers the CPU side of the renderer: the canvas and 3D scene graphs,
 //! viewport/camera binding, culling and a recorded command buffer. A5 adds the
-//! real Vulkan device in `bodot-drivers`; wiring these commands into GPU
-//! resources and draw lists is the next step, so no GPU resources are created
-//! here yet. The device consumes [`RenderCommand`] without re-walking the scene.
+//! real Vulkan device in `bodot-drivers`; `gpu_submit` translates canvas
+//! commands into GPU vertices, and `device_class` exposes the device to
+//! `ClassDB`. Textured canvas items, 3D mesh storage and draw lists are still
+//! pending. The device consumes [`RenderCommand`] without re-walking the scene.
 
 pub mod camera;
 pub mod canvas;
 pub mod class;
 pub mod collect;
 pub mod command;
+mod device_class;
+pub mod gpu_submit;
 pub mod scene;
 
 pub use camera::{
@@ -21,6 +24,7 @@ pub use camera::{
 pub use class::{init_rendering_classes, RenderingServerState};
 pub use collect::{command_buffer, command_count, draw, force_draw, frame_number, free_rid, has};
 pub use command::{CanvasDraw, CanvasItemDraw, RenderCommand, SceneInstanceDraw};
+pub use device_class::{init_rendering_device_class, RenderingDeviceState};
 pub use scene::{
     instance_count, instance_create, instance_free, instance_get, instance_set_aabb,
     instance_set_custom_aabb, instance_set_layers, instance_set_scenario, instance_set_transform,
@@ -32,6 +36,14 @@ use bodot_core::math::Vector2;
 use std::sync::{OnceLock, RwLock};
 
 static VIEWPORT_SIZE: RwLock<(i32, i32)> = RwLock::new((1152, 648));
+
+/// Tests share the global render tables; serializing them keeps RID counts and
+/// command buffers deterministic.
+#[cfg(test)]
+pub(crate) fn test_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
 
 pub fn viewport_size() -> Vector2 {
     let (width, height) = *VIEWPORT_SIZE.read().unwrap_or_else(|e| e.into_inner());

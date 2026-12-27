@@ -27,7 +27,7 @@ a phase. Keep the current phase small enough to finish and verify in one sitting
 | A3 | ~~RenderingServer: scene graph, no GPU~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | 1000 canvas items and 1000 instances produce deterministic recorded draw commands with culling |
 | A4 | ~~DisplayServer: headless + X11~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | headless window reports size; X11 window lifecycle runs under Xvfb |
 | A5a | ~~RenderingDevice + Vulkan backend~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | triangle renders to an offscreen image and matches a golden PNG |
-| A5b | `RenderingDevice` ClassInfo + RenderingServer GPU storage | A5a device; RID tables and draw-list translation | `RenderingDevice` class round-trips a buffer and texture, and `RenderingServer` submits the A3 command buffer to the device |
+| A5b | ~~`RenderingDevice` ClassInfo + RenderingServer GPU storage~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | `RenderingDevice` class round-trips buffers and textures; A3 rectangles/lines/polygons render through the device and match `tests/golden/canvas.png` |
 
 ## Tier B — medium, the 919 scaffolded classes
 
@@ -36,7 +36,7 @@ implementations for their methods, and removes them from `stub_methods`.
 
 | # | Phase | Notes |
 |---|---|---|
-| B1 | `RenderingServer` (540) | A3 registered 52 CPU scene-graph methods; GPU storage and rendering belong to A5b |
+| B1 | `RenderingServer` (540) | A3 registered 52 CPU scene-graph methods; A5b adds the real canvas GPU path, while GPU texture/mesh storage and 3D draw lists remain |
 | B2 | `DisplayServer` (290) | A4 registered 59 window/screen/clipboard/pointer methods; dialogs, accessibility, TTS, tray and capture remain |
 | B3 | `TextServer` (245) + `TextServerExtension` (251) | A2 covers shaping, metrics and line breaking; rasterization and the extension split remain |
 | B4 | `PhysicsServer3D` (198) + `PhysicsServer3DExtension` (140) | needs S3 |
@@ -65,6 +65,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | A3 RenderingServer scene graph | 2026-12-26 | 1000 canvas items yield 700 ordered commands; 1000 instances yield 500 depth-sorted commands after camera-mask culling |
 | A4 DisplayServer headless + X11 | 2026-12-26 | headless lifecycle test and a real X11 window under Xvfb; 59 methods registered, 231 absent methods remain in `missing_methods` |
 | A5a RenderingDevice + Vulkan | 2026-12-27 | real Vulkan device, GPU buffers, shaders, pipeline, offscreen pass and readback; 64x64 triangle matches a committed golden PNG |
+| A5b RenderingDevice ClassInfo + A3 GPU frame | 2026-12-27 | 27 real `RenderingDevice` methods, buffer/texture/pipeline class tests, A3 canvas frame in `tests/golden/canvas.png` |
 
 ## Rules
 
@@ -72,5 +73,6 @@ implementations for their methods, and removes them from `stub_methods`.
    does not close it.
 2. A method that returns a plausible value with wrong semantics goes in
    `deviations`, never in `parity_verified`.
-3. Every remaining stub is listed in `stub_methods`; unlisted no-ops are a
-   defect.
+3. A method either has a working implementation or is absent. Absent methods
+   appear in `missing_methods`; the only `stub_methods` allowed are generated
+   classes explicitly waiting for their subsystem, never a silent no-op.

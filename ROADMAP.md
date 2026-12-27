@@ -93,10 +93,15 @@ per-class status. `PARITY_LOG.md` records semantic differences and their justifi
       `tools/sync_manifest_status.py` reports the exact gap (0/62 and 29/106).
 - [ ] `ScriptLanguage` bridges for GDExtension.
 
-### M5 — Drivers
-- Vulkan 1.3 device, swapchain, memory allocator with budget accounting; GLES3/WebGL2 path.
-- Audio drivers (CoreAudio/WASAPI/ALSA/AAudio), text shaping (FreeType/HarfBuzz ports via
-  `bodot-modules`), image codecs.
+### M5 — Drivers (in progress)
+- [x] Vulkan `RenderingDevice`: instance/device selection, buffers, 2D textures with mip and
+      layer uploads, SPIR-V shaders, graphics pipelines, offscreen render pass and readback.
+- [x] `RenderingDevice` `ClassInfo` and A3 command translation: canvas rectangles, lines and
+      polygons render through the real device (A5b).
+- [ ] Swapchain and window presentation, uniform sets, compute and draw lists, samplers.
+- [ ] GLES3/WebGL2 compatibility backend for older Android GPUs.
+- [ ] Audio drivers (CoreAudio/WASAPI/ALSA/AAudio), text shaping (FreeType/HarfBuzz ports via
+      `bodot-modules`), image codecs.
 
 ### M6 — Servers (in progress)
 - [x] `PhysicsServer2D` (`bodot-servers/src/physics_2d`): spaces, static/kinematic/rigid

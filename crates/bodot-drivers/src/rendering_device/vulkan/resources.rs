@@ -4,8 +4,8 @@ use ash::vk;
 use std::ffi::CString;
 
 use super::super::types::{
-    BufferId, BufferMemory, BufferUsage, DeviceError, ShaderId, ShaderStageCode, TextureFormat,
-    TextureId, TextureUsage,
+    BufferId, BufferMemory, BufferUsage, ClearColor, DeviceError, ShaderId, ShaderStageCode,
+    TextureFormat, TextureId, TextureUsage,
 };
 use super::super::DeviceResult;
 use super::{
@@ -34,10 +34,12 @@ impl VulkanDevice {
         }
 
         let host_visible = memory == BufferMemory::Cpu;
-        let mut vk_usage = buffer_usage(usage);
-        if !host_visible {
-            vk_usage |= vk::BufferUsageFlags::TRANSFER_DST;
-        }
+        // Every buffer can move through the transfer stage. Upstream's
+        // creation helpers request these bits explicitly; giving them to all
+        // buffers keeps copy/readback valid for class-created resources.
+        let vk_usage = buffer_usage(usage)
+            | vk::BufferUsageFlags::TRANSFER_SRC
+            | vk::BufferUsageFlags::TRANSFER_DST;
         let aligned_size = size.div_ceil(BUFFER_ALIGNMENT) * BUFFER_ALIGNMENT;
         let info = vk::BufferCreateInfo::default()
             .size(aligned_size)
@@ -72,12 +74,14 @@ impl VulkanDevice {
         }
 
         let id = BufferId(self.allocate_id());
+        self.buffer_bytes += requirements.size;
         self.buffers.insert(
             id,
             BufferResource {
                 buffer,
                 memory: memory_handle,
                 size: aligned_size,
+                allocation_size: requirements.size,
                 usage,
                 host_visible,
             },
@@ -302,8 +306,126 @@ impl VulkanDevice {
         Ok(data)
     }
 
+    pub(super) fn clear_buffer_impl(
+        &mut self,
+        buffer: BufferId,
+        offset: u64,
+        size: u64,
+    ) -> DeviceResult<()> {
+        let (buffer_size, handle) = {
+            let resource = self.buffer(buffer)?;
+            (resource.size, resource.buffer)
+        };
+        if size % 4 != 0 {
+            return Err(DeviceError::InvalidArgument(
+                "buffer clear size must be a multiple of four".to_string(),
+            ));
+        }
+        let end = offset
+            .checked_add(size)
+            .ok_or_else(|| DeviceError::InvalidArgument("buffer range overflows".to_string()))?;
+        if end > buffer_size {
+            return Err(DeviceError::InvalidArgument(format!(
+                "buffer clear [{offset}, {end}) exceeds {buffer_size} bytes"
+            )));
+        }
+        if size == 0 {
+            return Ok(());
+        }
+        self.one_shot(|cmd| {
+            // SAFETY: the buffer is live and the validated range is 4-byte aligned.
+            unsafe { self.device.cmd_fill_buffer(cmd, handle, offset, size, 0) };
+            let barrier = vk::BufferMemoryBarrier::default()
+                .src_access_mask(vk::AccessFlags::TRANSFER_WRITE)
+                .dst_access_mask(vk::AccessFlags::MEMORY_READ | vk::AccessFlags::MEMORY_WRITE)
+                .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .buffer(handle)
+                .offset(offset)
+                .size(size);
+            // SAFETY: the barrier covers the cleared range.
+            unsafe {
+                self.device.cmd_pipeline_barrier(
+                    cmd,
+                    vk::PipelineStageFlags::TRANSFER,
+                    vk::PipelineStageFlags::ALL_COMMANDS,
+                    vk::DependencyFlags::empty(),
+                    &[],
+                    &[barrier],
+                    &[],
+                );
+            }
+            Ok(())
+        })
+    }
+
+    pub(super) fn copy_buffer_impl(
+        &mut self,
+        src: BufferId,
+        dst: BufferId,
+        src_offset: u64,
+        dst_offset: u64,
+        size: u64,
+    ) -> DeviceResult<()> {
+        let (src_size, src_handle) = {
+            let resource = self.buffer(src)?;
+            (resource.size, resource.buffer)
+        };
+        let (dst_size, dst_handle) = {
+            let resource = self.buffer(dst)?;
+            (resource.size, resource.buffer)
+        };
+        let src_end = src_offset
+            .checked_add(size)
+            .ok_or_else(|| DeviceError::InvalidArgument("source range overflows".to_string()))?;
+        let dst_end = dst_offset.checked_add(size).ok_or_else(|| {
+            DeviceError::InvalidArgument("destination range overflows".to_string())
+        })?;
+        if src_end > src_size || dst_end > dst_size {
+            return Err(DeviceError::InvalidArgument(
+                "buffer copy range exceeds a buffer".to_string(),
+            ));
+        }
+        if size == 0 {
+            return Ok(());
+        }
+        self.one_shot(|cmd| {
+            let region = vk::BufferCopy::default()
+                .src_offset(src_offset)
+                .dst_offset(dst_offset)
+                .size(size);
+            // SAFETY: both buffers are live and the ranges were checked.
+            unsafe {
+                self.device
+                    .cmd_copy_buffer(cmd, src_handle, dst_handle, &[region])
+            };
+            let barrier = vk::BufferMemoryBarrier::default()
+                .src_access_mask(vk::AccessFlags::TRANSFER_WRITE)
+                .dst_access_mask(vk::AccessFlags::MEMORY_READ | vk::AccessFlags::MEMORY_WRITE)
+                .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                .buffer(dst_handle)
+                .offset(dst_offset)
+                .size(size);
+            // SAFETY: the barrier covers the copied destination range.
+            unsafe {
+                self.device.cmd_pipeline_barrier(
+                    cmd,
+                    vk::PipelineStageFlags::TRANSFER,
+                    vk::PipelineStageFlags::ALL_COMMANDS,
+                    vk::DependencyFlags::empty(),
+                    &[],
+                    &[barrier],
+                    &[],
+                );
+            }
+            Ok(())
+        })
+    }
+
     pub(super) fn free_buffer_impl(&mut self, buffer: BufferId) {
         if let Some(resource) = self.buffers.remove(&buffer) {
+            self.buffer_bytes = self.buffer_bytes.saturating_sub(resource.allocation_size);
             // SAFETY: the handle was created by this device and is no longer
             // referenced by a recording command buffer.
             unsafe {
@@ -457,11 +579,13 @@ impl VulkanDevice {
         };
 
         let id = TextureId(self.allocate_id());
+        self.texture_bytes += requirements.size;
         self.textures.insert(
             id,
             TextureResource {
                 image,
                 memory,
+                allocation_size: requirements.size,
                 view,
                 framebuffer,
                 format,
@@ -469,6 +593,240 @@ impl VulkanDevice {
             },
         );
         Ok(id)
+    }
+
+    pub(super) fn create_texture_with_data_impl(
+        &mut self,
+        format: TextureFormat,
+        data: &[Vec<u8>],
+    ) -> DeviceResult<TextureId> {
+        if !data.is_empty() && data.len() != format.layers as usize {
+            return Err(DeviceError::InvalidArgument(format!(
+                "texture got {} layer payloads for {} layers",
+                data.len(),
+                format.layers
+            )));
+        }
+        let texture = self.create_texture_impl(format)?;
+        if let Err(error) = (|| {
+            for (layer, bytes) in data.iter().enumerate() {
+                self.update_texture_impl(texture, layer as u32, bytes)?;
+            }
+            Ok(())
+        })() {
+            self.free_texture_impl(texture);
+            return Err(error);
+        }
+        Ok(texture)
+    }
+
+    pub(super) fn update_texture_impl(
+        &mut self,
+        texture: TextureId,
+        layer: u32,
+        data: &[u8],
+    ) -> DeviceResult<()> {
+        let (image, old_layout, format) = {
+            let resource = self.texture(texture)?;
+            if layer >= resource.format.layers {
+                return Err(DeviceError::InvalidArgument(format!(
+                    "texture layer {layer} is outside {} layers",
+                    resource.format.layers
+                )));
+            }
+            if !resource.format.usage.contains(TextureUsage::CAN_UPDATE)
+                && !resource.format.usage.contains(TextureUsage::CAN_COPY_TO)
+            {
+                return Err(DeviceError::InvalidArgument(
+                    "texture is missing TextureUsage::CAN_UPDATE".to_string(),
+                ));
+            }
+            if data.len() as u64 != resource.format.bytes_per_layer() {
+                return Err(DeviceError::InvalidArgument(format!(
+                    "texture layer needs {} bytes, got {}",
+                    resource.format.bytes_per_layer(),
+                    data.len()
+                )));
+            }
+            (resource.image, resource.layout, resource.format)
+        };
+        if self.command_recording || self.command_recorded {
+            return Err(DeviceError::InvalidArgument(
+                "submit or discard the active draw pass before updating a texture".to_string(),
+            ));
+        }
+        if data.is_empty() {
+            return Ok(());
+        }
+        let staging = self.create_buffer_impl(
+            data.len() as u64,
+            BufferUsage::TRANSFER_FROM,
+            BufferMemory::Cpu,
+        )?;
+        self.update_buffer_impl(staging, 0, data)?;
+        let staging_buffer = self.buffer(staging)?.buffer;
+        let final_layout = texture_final_layout(format.usage);
+        let result = self.one_shot(|cmd| {
+            let range = vk::ImageSubresourceRange {
+                aspect_mask: vk::ImageAspectFlags::COLOR,
+                base_mip_level: 0,
+                level_count: format.mipmaps,
+                base_array_layer: 0,
+                layer_count: format.layers,
+            };
+            transition_image(
+                &self.device,
+                cmd,
+                image,
+                old_layout,
+                vk::ImageLayout::TRANSFER_DST_OPTIMAL,
+                let_stage(old_layout),
+                let_access(old_layout),
+                vk::PipelineStageFlags::TRANSFER,
+                vk::AccessFlags::TRANSFER_WRITE,
+                range,
+            );
+            let pixel_size = format.format.bytes_per_pixel() as u64;
+            let mut regions = Vec::with_capacity(format.mipmaps as usize);
+            let mut offset = 0u64;
+            for mip in 0..format.mipmaps {
+                let width = (format.width >> mip).max(1);
+                let height = (format.height >> mip).max(1);
+                regions.push(
+                    vk::BufferImageCopy::default()
+                        .buffer_offset(offset)
+                        .image_subresource(vk::ImageSubresourceLayers {
+                            aspect_mask: vk::ImageAspectFlags::COLOR,
+                            mip_level: mip,
+                            base_array_layer: layer,
+                            layer_count: 1,
+                        })
+                        .image_extent(vk::Extent3D {
+                            width,
+                            height,
+                            depth: 1,
+                        }),
+                );
+                offset += width as u64 * height as u64 * pixel_size;
+            }
+            // SAFETY: the image is in TRANSFER_DST and the staging buffer
+            // holds exactly the tightly packed mip chain.
+            unsafe {
+                self.device.cmd_copy_buffer_to_image(
+                    cmd,
+                    staging_buffer,
+                    image,
+                    vk::ImageLayout::TRANSFER_DST_OPTIMAL,
+                    &regions,
+                );
+            }
+            transition_image(
+                &self.device,
+                cmd,
+                image,
+                vk::ImageLayout::TRANSFER_DST_OPTIMAL,
+                final_layout.0,
+                vk::PipelineStageFlags::TRANSFER,
+                vk::AccessFlags::TRANSFER_WRITE,
+                final_layout.1,
+                final_layout.2,
+                range,
+            );
+            Ok(())
+        });
+        self.free_buffer_impl(staging);
+        if result.is_ok() {
+            self.texture_mut(texture)?.layout = final_layout.0;
+        }
+        result
+    }
+
+    pub(super) fn clear_texture_impl(
+        &mut self,
+        texture: TextureId,
+        color: ClearColor,
+        base_mipmap: u32,
+        mipmap_count: u32,
+        base_layer: u32,
+        layer_count: u32,
+    ) -> DeviceResult<()> {
+        let (image, old_layout, format) = {
+            let resource = self.texture(texture)?;
+            if base_mipmap + mipmap_count > resource.format.mipmaps
+                || base_layer + layer_count > resource.format.layers
+                || mipmap_count == 0
+                || layer_count == 0
+            {
+                return Err(DeviceError::InvalidArgument(
+                    "texture clear range is outside the texture".to_string(),
+                ));
+            }
+            (resource.image, resource.layout, resource.format)
+        };
+        if self.command_recording || self.command_recorded {
+            return Err(DeviceError::InvalidArgument(
+                "submit or discard the active draw pass before clearing a texture".to_string(),
+            ));
+        }
+        let final_layout = texture_final_layout(format.usage);
+        let result = self.one_shot(|cmd| {
+            let all = vk::ImageSubresourceRange {
+                aspect_mask: vk::ImageAspectFlags::COLOR,
+                base_mip_level: 0,
+                level_count: format.mipmaps,
+                base_array_layer: 0,
+                layer_count: format.layers,
+            };
+            transition_image(
+                &self.device,
+                cmd,
+                image,
+                old_layout,
+                vk::ImageLayout::TRANSFER_DST_OPTIMAL,
+                let_stage(old_layout),
+                let_access(old_layout),
+                vk::PipelineStageFlags::TRANSFER,
+                vk::AccessFlags::TRANSFER_WRITE,
+                all,
+            );
+            let range = vk::ImageSubresourceRange {
+                aspect_mask: vk::ImageAspectFlags::COLOR,
+                base_mip_level: base_mipmap,
+                level_count: mipmap_count,
+                base_array_layer: base_layer,
+                layer_count,
+            };
+            let value = vk::ClearColorValue {
+                float32: [color.r, color.g, color.b, color.a],
+            };
+            // SAFETY: the range was validated and the image is in TRANSFER_DST.
+            unsafe {
+                self.device.cmd_clear_color_image(
+                    cmd,
+                    image,
+                    vk::ImageLayout::TRANSFER_DST_OPTIMAL,
+                    &value,
+                    &[range],
+                );
+            }
+            transition_image(
+                &self.device,
+                cmd,
+                image,
+                vk::ImageLayout::TRANSFER_DST_OPTIMAL,
+                final_layout.0,
+                vk::PipelineStageFlags::TRANSFER,
+                vk::AccessFlags::TRANSFER_WRITE,
+                final_layout.1,
+                final_layout.2,
+                all,
+            );
+            Ok(())
+        });
+        if result.is_ok() {
+            self.texture_mut(texture)?.layout = final_layout.0;
+        }
+        result
     }
 
     pub(super) fn texture_data_impl(
@@ -623,6 +981,7 @@ impl VulkanDevice {
 
     pub(super) fn free_texture_impl(&mut self, texture: TextureId) {
         if let Some(resource) = self.textures.remove(&texture) {
+            self.texture_bytes = self.texture_bytes.saturating_sub(resource.allocation_size);
             // SAFETY: the handles were created by this device and are no longer
             // recorded in a pending command buffer.
             unsafe {
@@ -712,5 +1071,85 @@ impl VulkanDevice {
                 }
             }
         }
+    }
+}
+
+/// Final layout after a host-side write. Sampling wins over attachment use so a
+/// texture created for both paths can be read by a shader.
+fn texture_final_layout(
+    usage: TextureUsage,
+) -> (vk::ImageLayout, vk::PipelineStageFlags, vk::AccessFlags) {
+    if usage.contains(TextureUsage::SAMPLING) {
+        (
+            vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL,
+            vk::PipelineStageFlags::FRAGMENT_SHADER,
+            vk::AccessFlags::SHADER_READ,
+        )
+    } else if usage.contains(TextureUsage::COLOR_ATTACHMENT) {
+        (
+            vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL,
+            vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT,
+            vk::AccessFlags::COLOR_ATTACHMENT_WRITE,
+        )
+    } else {
+        (
+            vk::ImageLayout::GENERAL,
+            vk::PipelineStageFlags::ALL_COMMANDS,
+            vk::AccessFlags::MEMORY_READ | vk::AccessFlags::MEMORY_WRITE,
+        )
+    }
+}
+
+fn let_stage(layout: vk::ImageLayout) -> vk::PipelineStageFlags {
+    match layout {
+        vk::ImageLayout::UNDEFINED => vk::PipelineStageFlags::TOP_OF_PIPE,
+        vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL => {
+            vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT
+        }
+        _ => vk::PipelineStageFlags::TRANSFER,
+    }
+}
+
+fn let_access(layout: vk::ImageLayout) -> vk::AccessFlags {
+    match layout {
+        vk::ImageLayout::UNDEFINED => vk::AccessFlags::empty(),
+        vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL => vk::AccessFlags::COLOR_ATTACHMENT_WRITE,
+        _ => vk::AccessFlags::TRANSFER_WRITE,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn transition_image(
+    device: &ash::Device,
+    command: vk::CommandBuffer,
+    image: vk::Image,
+    old_layout: vk::ImageLayout,
+    new_layout: vk::ImageLayout,
+    src_stage: vk::PipelineStageFlags,
+    src_access: vk::AccessFlags,
+    dst_stage: vk::PipelineStageFlags,
+    dst_access: vk::AccessFlags,
+    range: vk::ImageSubresourceRange,
+) {
+    let barrier = vk::ImageMemoryBarrier::default()
+        .src_access_mask(src_access)
+        .dst_access_mask(dst_access)
+        .old_layout(old_layout)
+        .new_layout(new_layout)
+        .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+        .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+        .image(image)
+        .subresource_range(range);
+    // SAFETY: the image is live and the caller validated the subresource range.
+    unsafe {
+        device.cmd_pipeline_barrier(
+            command,
+            src_stage,
+            dst_stage,
+            vk::DependencyFlags::empty(),
+            &[],
+            &[],
+            &[barrier],
+        );
     }
 }

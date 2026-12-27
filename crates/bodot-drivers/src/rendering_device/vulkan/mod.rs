@@ -22,7 +22,7 @@ use ash::{vk, Device, Entry, Instance};
 
 use super::types::{
     BufferId, BufferMemory, BufferUsage, ClearColor, DataFormat, DeviceError, DeviceInfo,
-    PipelineDescriptor, PipelineId, ShaderId, TextureFormat, TextureId, TextureUsage,
+    MemoryStats, PipelineDescriptor, PipelineId, ShaderId, TextureFormat, TextureId, TextureUsage,
 };
 use super::{DeviceResult, RenderingBackend};
 
@@ -32,6 +32,7 @@ struct BufferResource {
     buffer: vk::Buffer,
     memory: vk::DeviceMemory,
     size: u64,
+    allocation_size: u64,
     usage: BufferUsage,
     host_visible: bool,
 }
@@ -39,6 +40,7 @@ struct BufferResource {
 struct TextureResource {
     image: vk::Image,
     memory: vk::DeviceMemory,
+    allocation_size: u64,
     view: vk::ImageView,
     framebuffer: Option<vk::Framebuffer>,
     format: TextureFormat,
@@ -115,6 +117,8 @@ pub struct VulkanDevice {
     pipelines: HashMap<PipelineId, PipelineResource>,
     render_passes: HashMap<DataFormat, vk::RenderPass>,
     next_id: u64,
+    buffer_bytes: u64,
+    texture_bytes: u64,
     info: DeviceInfo,
 }
 
@@ -145,14 +149,18 @@ impl VulkanDevice {
 
         let (physical_device, queue_family) =
             pick_physical_device(guard.instance.as_ref().expect("instance initialized"))?;
-        let properties = unsafe {
-            guard
-                .instance
-                .as_ref()
-                .expect("instance initialized")
-                .get_physical_device_properties(physical_device)
-        };
-        let info = device_info(&properties);
+        let instance = guard.instance.as_ref().expect("instance initialized");
+        // SAFETY: `physical_device` belongs to the live instance.
+        let properties = unsafe { instance.get_physical_device_properties(physical_device) };
+        // SAFETY: same lifetime rule as above.
+        let memory_properties =
+            unsafe { instance.get_physical_device_memory_properties(physical_device) };
+        let total_device_memory = memory_properties.memory_heaps
+            [..memory_properties.memory_heap_count as usize]
+            .iter()
+            .map(|heap| heap.size)
+            .sum();
+        let info = device_info(&properties, total_device_memory);
 
         let priority = [1.0f32];
         let queue_info = vk::DeviceQueueCreateInfo::default()
@@ -213,6 +221,8 @@ impl VulkanDevice {
             pipelines: HashMap::new(),
             render_passes: HashMap::new(),
             next_id: 1,
+            buffer_bytes: 0,
+            texture_bytes: 0,
             info,
         })
     }
@@ -400,6 +410,13 @@ impl RenderingBackend for VulkanDevice {
         &self.info
     }
 
+    fn memory_usage(&self) -> MemoryStats {
+        MemoryStats {
+            textures: self.texture_bytes,
+            buffers: self.buffer_bytes,
+        }
+    }
+
     fn create_buffer(
         &mut self,
         size: u64,
@@ -417,12 +434,58 @@ impl RenderingBackend for VulkanDevice {
         self.read_buffer_impl(buffer, offset, size)
     }
 
+    fn clear_buffer(&mut self, buffer: BufferId, offset: u64, size: u64) -> DeviceResult<()> {
+        self.clear_buffer_impl(buffer, offset, size)
+    }
+
+    fn copy_buffer(
+        &mut self,
+        src: BufferId,
+        dst: BufferId,
+        src_offset: u64,
+        dst_offset: u64,
+        size: u64,
+    ) -> DeviceResult<()> {
+        self.copy_buffer_impl(src, dst, src_offset, dst_offset, size)
+    }
+
     fn free_buffer(&mut self, buffer: BufferId) {
         self.free_buffer_impl(buffer);
     }
 
     fn create_texture(&mut self, format: TextureFormat) -> DeviceResult<TextureId> {
         self.create_texture_impl(format)
+    }
+
+    fn create_texture_with_data(
+        &mut self,
+        format: TextureFormat,
+        data: &[Vec<u8>],
+    ) -> DeviceResult<TextureId> {
+        self.create_texture_with_data_impl(format, data)
+    }
+
+    fn update_texture(&mut self, texture: TextureId, layer: u32, data: &[u8]) -> DeviceResult<()> {
+        self.update_texture_impl(texture, layer, data)
+    }
+
+    fn clear_texture(
+        &mut self,
+        texture: TextureId,
+        color: ClearColor,
+        base_mipmap: u32,
+        mipmap_count: u32,
+        base_layer: u32,
+        layer_count: u32,
+    ) -> DeviceResult<()> {
+        self.clear_texture_impl(
+            texture,
+            color,
+            base_mipmap,
+            mipmap_count,
+            base_layer,
+            layer_count,
+        )
     }
 
     fn texture_data(&mut self, texture: TextureId, layer: u32) -> DeviceResult<Vec<u8>> {
@@ -508,7 +571,7 @@ fn allocate_primary_command_buffer(
     })
 }
 
-fn device_info(properties: &vk::PhysicalDeviceProperties) -> DeviceInfo {
+fn device_info(properties: &vk::PhysicalDeviceProperties, total_device_memory: u64) -> DeviceInfo {
     // SAFETY: Vulkan guarantees NUL-terminated device and driver names.
     let name = unsafe { CStr::from_ptr(properties.device_name.as_ptr()) }
         .to_string_lossy()
@@ -528,6 +591,7 @@ fn device_info(properties: &vk::PhysicalDeviceProperties) -> DeviceInfo {
         vendor,
         driver: "Vulkan".to_string(),
         api_version: format!("{major}.{minor}.{patch}"),
+        total_device_memory,
     }
 }
 
@@ -545,7 +609,10 @@ fn texture_usage(usage: TextureUsage) -> vk::ImageUsageFlags {
     if usage.contains(TextureUsage::STORAGE) {
         flags |= vk::ImageUsageFlags::STORAGE;
     }
-    if usage.contains(TextureUsage::CAN_UPDATE) || usage.contains(TextureUsage::CAN_COPY_TO) {
+    if usage.contains(TextureUsage::CAN_UPDATE)
+        || usage.contains(TextureUsage::CAN_COPY_TO)
+        || usage.contains(TextureUsage::COLOR_ATTACHMENT)
+    {
         flags |= vk::ImageUsageFlags::TRANSFER_DST;
     }
     if usage.contains(TextureUsage::CAN_COPY_FROM) || usage.contains(TextureUsage::CPU_READ) {

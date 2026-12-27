@@ -974,5 +974,6 @@ pub fn init_rendering_classes() {
             builder = builder.method(info);
         }
         register_class(builder).unwrap();
+        super::device_class::init_rendering_device_class();
     });
 }

@@ -6,7 +6,7 @@ use bodot_core::io::image::{ImageFormat, ImageState};
 use bodot_core::io::png::{decode_png, encode_png};
 use bodot_drivers::{
     BufferMemory, BufferUsage, ClearColor, CullMode, DeviceError, PipelineDescriptor, Primitive,
-    RenderingDevice, ShaderStageCode, TextureFormat, TextureUsage,
+    RenderingDevice, ShaderStageCode, TextureFormat, TextureUsage, VertexAttribute, VertexFormat,
 };
 
 const WIDTH: u32 = 64;
@@ -58,6 +58,11 @@ fn render_triangle(device: &mut RenderingDevice) -> Vec<u8> {
             shader,
             color_format: bodot_drivers::DataFormat::Rgba8Unorm,
             vertex_stride: 8,
+            vertex_attributes: vec![VertexAttribute {
+                location: 0,
+                offset: 0,
+                format: VertexFormat::Float2,
+            }],
             primitive: Primitive::Triangles,
             cull_mode: CullMode::Disabled,
             blend: false,

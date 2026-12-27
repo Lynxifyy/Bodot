@@ -4,7 +4,7 @@ use ash::vk;
 
 use super::super::types::{
     ClearColor, CullMode, DataFormat, DeviceError, PipelineDescriptor, PipelineId, Primitive,
-    TextureId, TextureUsage,
+    TextureId, TextureUsage, VertexFormat,
 };
 use super::super::DeviceResult;
 use super::{texture_format, PipelineResource, VulkanDevice};
@@ -86,20 +86,25 @@ impl VulkanDevice {
             .binding(0)
             .stride(descriptor.vertex_stride)
             .input_rate(vk::VertexInputRate::VERTEX);
-        let attribute = vk::VertexInputAttributeDescription::default()
-            .location(0)
-            .binding(0)
-            .format(vk::Format::R32G32_SFLOAT)
-            .offset(0);
         let bindings = if descriptor.vertex_stride == 0 {
             Vec::new()
         } else {
             vec![binding]
         };
-        let attributes = if descriptor.vertex_stride == 0 {
+        let attributes: Vec<_> = if descriptor.vertex_stride == 0 {
             Vec::new()
         } else {
-            vec![attribute]
+            descriptor
+                .vertex_attributes
+                .iter()
+                .map(|attribute| {
+                    vk::VertexInputAttributeDescription::default()
+                        .location(attribute.location)
+                        .binding(0)
+                        .format(vertex_format(attribute.format))
+                        .offset(attribute.offset)
+                })
+                .collect()
         };
         let vertex_input = vk::PipelineVertexInputStateCreateInfo::default()
             .vertex_binding_descriptions(&bindings)
@@ -340,7 +345,9 @@ impl VulkanDevice {
         }
         self.command_recording = false;
         self.command_recorded = true;
-        self.active_texture = None;
+        if let Some(texture) = self.active_texture.take() {
+            self.texture_mut(texture)?.layout = vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL;
+        }
         Ok(())
     }
 
@@ -364,5 +371,15 @@ impl VulkanDevice {
         self.submit_and_wait(self.command)?;
         self.command_recorded = false;
         Ok(())
+    }
+}
+
+fn vertex_format(format: VertexFormat) -> vk::Format {
+    match format {
+        VertexFormat::Float2 => vk::Format::R32G32_SFLOAT,
+        VertexFormat::Float3 => vk::Format::R32G32B32_SFLOAT,
+        VertexFormat::Float4 => vk::Format::R32G32B32A32_SFLOAT,
+        VertexFormat::Unorm8x4 => vk::Format::R8G8B8A8_UNORM,
+        VertexFormat::Uint32 => vk::Format::R32_UINT,
     }
 }

@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 26 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 61 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 62 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **93** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **94** |
 
 ## Upstream unit tests
 
@@ -863,7 +863,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `TextLine` | `RefCounted` | 21 | 9 | 0 |
 | [x] | `TextMesh` | `PrimitiveMesh` | 0 | 18 | 0 |
 | [ ] | `TextParagraph` | `RefCounted` | 36 | 13 | 0 |
-| [~] | `Texture` | `Resource` | 0 | 0 | 0 |
+| [x] | `Texture` | `Resource` | 0 | 0 | 0 |
 | [~] | `Texture2D` | `Texture` | 23 | 0 | 0 |
 | [~] | `Texture2DArray` | `ImageTextureLayered` | 1 | 0 | 0 |
 | [~] | `Texture2DArrayRD` | `TextureLayeredRD` | 0 | 0 | 0 |

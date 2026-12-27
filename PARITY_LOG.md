@@ -56,6 +56,44 @@ Anything not listed is intended to match upstream exactly.
 - Removable: A5 replays `RenderCommand` on Vulkan; canvas clipping/Y-sort and the precise
   sector cull are added with their `CanvasItem`/`RendererSceneCull` surfaces.
 
+### `RenderingDevice` ClassInfo and A3 canvas GPU submission (A5b)
+- Upstream: `servers/rendering/rendering_device.h` and
+  `servers/rendering/rendering_device.cpp` define the public device API, RID tables and error
+  handling; `servers/rendering/renderer_canvas_cull.cpp` builds canvas commands and
+  `servers/rendering/renderer_rd/renderer_canvas_render_rd.cpp` turns them into RD draws.
+- Bodot: `bodot-drivers` implements the backend-neutral device. `bodot-servers` adds a
+  `RenderingDevice` `ClassInfo` (`rendering/device_class.rs`) and translates the recorded A3
+  command buffer into Vulkan vertices (`rendering/gpu_submit.rs`). The class registers 27
+  methods: buffer create/update/clear/copy/read for vertex, index, uniform and storage
+  buffers; 2D texture create with payloads, update, clear, readback and validity; SPIR-V
+  vertex/fragment shader creation; vertex and framebuffer format creation; graphics pipeline
+  creation and validity; vertex/index array RIDs; `free_rid`; and device/memory queries.
+  `tests/gpu_canvas.rs` renders overlapping canvas rectangles to a 64x64 texture and compares
+  a committed golden PNG.
+- Intentional differences:
+  - Canvas polygons are fan-triangulated. Upstream calls `Geometry2D::triangulate_polygon`,
+    which handles concave polygons; a concave A3 polygon is under-filled here until an ear
+    clipper lands.
+  - `TextureRect`, `TextureRectRegion`, `Mesh` and 3D instance commands are counted in
+    `SubmitStats::skipped_commands` and not drawn. Their texture/mesh storage is the next
+    RenderingServer milestone; drawing them as untextured quads would be a false result.
+  - `texture_create` accepts a 2D texture or 2D array with a single sample and ignores
+    `RDTextureView` swizzles, format overrides and shareable formats. `texture_update` also
+    requires `CAN_COPY_TO` because the upload path stages through a transfer command.
+  - `buffer_get_data` with `size_bytes = 0` reads from `offset` to the end of the buffer;
+    upstream reads the whole buffer.
+  - Vertex arrays and index arrays are validated and tracked but are not consumed by a draw
+    list yet. Only single-buffer vertex arrays at offset zero and single-colour-attachment,
+    single-view framebuffer formats are accepted; unsupported storage-buffer usage flags,
+    restart indices and multiview formats return an error instead of being ignored.
+    `render_pipeline_create` ignores multisample, stencil, specialization constants and
+    dynamic state; `blend` is read from the color-blend state when present.
+  - `RDTextureFormat`, `RDShaderSPIRV`, `RDVertexAttribute` and pipeline state classes remain
+    scaffold classes; the device reads their registered properties through `Object::get`.
+    They are not marked as verified and move to typed state in the Tier B pass.
+- Removable: add ear clipping, texture/mesh storage and draw lists, then pass the remaining
+  `missing_methods` through the same class boundary with tests.
+
 ## `bodot-core`
 
 ### `Basis::affine_inverse` on a singular matrix

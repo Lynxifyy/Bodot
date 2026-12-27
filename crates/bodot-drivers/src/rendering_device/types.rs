@@ -45,6 +45,89 @@ impl DataFormat {
             Self::Rgba16Sfloat => 8,
         }
     }
+
+    /// Converts a `RenderingDevice.DATA_FORMAT_*` constant. Unsupported
+    /// formats return `None` so callers report an error instead of silently
+    /// changing the format.
+    pub const fn from_render_device(value: i64) -> Option<Self> {
+        Some(match value {
+            8 => Self::R8Unorm,
+            15 => Self::Rg8Unorm,
+            36 => Self::Rgba8Unorm,
+            42 => Self::Rgba8Srgb,
+            43 => Self::Bgra8Unorm,
+            49 => Self::Bgra8Srgb,
+            96 => Self::Rgba16Sfloat,
+            99 => Self::R32Sfloat,
+            _ => return None,
+        })
+    }
+
+    pub const fn render_device_value(self) -> i64 {
+        match self {
+            Self::R8Unorm => 8,
+            Self::Rg8Unorm => 15,
+            Self::Rgba8Unorm => 36,
+            Self::Rgba8Srgb => 42,
+            Self::Bgra8Unorm => 43,
+            Self::Bgra8Srgb => 49,
+            Self::Rgba16Sfloat => 96,
+            Self::R32Sfloat => 99,
+        }
+    }
+}
+
+/// Vertex attribute component layout (`RD::DataFormat` subset valid for vertex
+/// input).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VertexFormat {
+    Float2,
+    Float3,
+    Float4,
+    Unorm8x4,
+    Uint32,
+}
+
+impl VertexFormat {
+    pub const fn bytes(self) -> u32 {
+        match self {
+            Self::Float2 => 8,
+            Self::Float3 => 12,
+            Self::Float4 | Self::Unorm8x4 | Self::Uint32 => 16,
+        }
+    }
+
+    pub const fn from_render_device(value: i64) -> Option<Self> {
+        Some(match value {
+            36 => Self::Unorm8x4, // R8G8B8A8_UNORM
+            101 => Self::Float2,  // R32G32_SFLOAT
+            102 => Self::Float3,  // R32G32B32_SFLOAT
+            103 => Self::Float4,  // R32G32B32A32_SFLOAT
+            133 => Self::Uint32,  // R32_UINT
+            _ => return None,
+        })
+    }
+}
+
+/// One vertex-input attribute on binding 0.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct VertexAttribute {
+    pub location: u32,
+    pub offset: u32,
+    pub format: VertexFormat,
+}
+
+/// Bytes currently allocated by the driver.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MemoryStats {
+    pub textures: u64,
+    pub buffers: u64,
+}
+
+impl MemoryStats {
+    pub const fn total(self) -> u64 {
+        self.textures + self.buffers
+    }
 }
 
 /// `RenderingDevice::TextureUsageBits`.
@@ -236,9 +319,10 @@ impl ShaderStageCode {
 pub struct PipelineDescriptor {
     pub shader: ShaderId,
     pub color_format: DataFormat,
-    /// Byte stride of binding 0. One `vec2` position at location 0 is the only
-    /// attribute for now, so a stride of 8 selects the built-in vertex layout.
+    /// Byte stride of binding 0.
     pub vertex_stride: u32,
+    /// Attributes in binding 0. Empty selects a pipeline without vertex input.
+    pub vertex_attributes: Vec<VertexAttribute>,
     pub primitive: Primitive,
     pub cull_mode: CullMode,
     pub blend: bool,
@@ -266,6 +350,8 @@ pub struct DeviceInfo {
     pub vendor: String,
     pub driver: String,
     pub api_version: String,
+    /// Sum of the physical device's memory heaps; zero if unavailable.
+    pub total_device_memory: u64,
 }
 
 impl fmt::Display for DeviceInfo {

@@ -13,6 +13,6 @@ pub mod rendering_device;
 
 pub use rendering_device::{
     BufferId, BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, DeviceError, DeviceInfo,
-    PipelineDescriptor, PipelineId, Primitive, RenderingDevice, ShaderId, ShaderStage,
-    ShaderStageCode, TextureFormat, TextureId, TextureUsage,
+    MemoryStats, PipelineDescriptor, PipelineId, Primitive, RenderingDevice, ShaderId, ShaderStage,
+    ShaderStageCode, TextureFormat, TextureId, TextureUsage, VertexAttribute, VertexFormat,
 };

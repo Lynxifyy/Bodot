@@ -9,6 +9,7 @@ authors.workspace = true
 
 [dependencies]
 bodot-core.workspace = true
+bodot-drivers = { path = "../bodot-drivers" }
 rustybuzz.workspace = true
 unicode-linebreak.workspace = true
 unicode-segmentation.workspace = true

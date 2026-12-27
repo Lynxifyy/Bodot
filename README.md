@@ -16,9 +16,10 @@ This is an in-progress engine, not a usable editor yet. What exists today:
 |---|---|
 | `bodot-core` | Object/ClassDB model, `Variant`, `GString`, math, RID allocator, JSON, XML, crypto hashes, image/PNG, resource text/binary formats |
 | `bodot-modules` | GDScript tokenizer, parser, analyzer, bytecode compiler and VM |
-| `bodot-servers` | 2D/3D physics servers, navigation, camera/viewport and recorded canvas drawing |
+| `bodot-servers` | 2D/3D physics, navigation, camera/viewport, recorded canvas drawing and A3→Vulkan frame submission |
 | `bodot-scene` | Scene tree and the registered class surface (builtin types, nodes, resources) |
-| `bodot-drivers` / `bodot-platform` / `bodot-editor` | Placeholders; work in progress |
+| `bodot-drivers` | Vulkan `RenderingDevice` (buffers, textures, shaders, pipelines, offscreen readback) |
+| `bodot-platform` / `bodot-editor` | Placeholders; work in progress |
 
 `PARITY_MANIFEST.md` is the authoritative list of the 1,112 upstream classes and
 their status. `[x]` means every method and property is registered **and** the

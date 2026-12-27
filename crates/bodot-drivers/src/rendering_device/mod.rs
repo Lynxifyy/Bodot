@@ -15,8 +15,8 @@ mod vulkan;
 
 pub use types::{
     BufferId, BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, DeviceError, DeviceInfo,
-    PipelineDescriptor, PipelineId, Primitive, ShaderId, ShaderStage, ShaderStageCode,
-    TextureFormat, TextureId, TextureUsage,
+    MemoryStats, PipelineDescriptor, PipelineId, Primitive, ShaderId, ShaderStage, ShaderStageCode,
+    TextureFormat, TextureId, TextureUsage, VertexAttribute, VertexFormat,
 };
 
 use std::result::Result;
@@ -27,9 +27,10 @@ pub type DeviceResult<T> = Result<T, DeviceError>;
 
 /// Operations every graphics driver must provide. The trait keeps the Vulkan
 /// backend replaceable by a GLES3 compatibility backend on older Android GPUs.
-pub trait RenderingBackend {
+pub trait RenderingBackend: Send {
     fn driver_name(&self) -> &'static str;
     fn device_info(&self) -> &DeviceInfo;
+    fn memory_usage(&self) -> MemoryStats;
 
     fn create_buffer(
         &mut self,
@@ -39,9 +40,33 @@ pub trait RenderingBackend {
     ) -> DeviceResult<BufferId>;
     fn update_buffer(&mut self, buffer: BufferId, offset: u64, data: &[u8]) -> DeviceResult<()>;
     fn read_buffer(&mut self, buffer: BufferId, offset: u64, size: u64) -> DeviceResult<Vec<u8>>;
+    fn clear_buffer(&mut self, buffer: BufferId, offset: u64, size: u64) -> DeviceResult<()>;
+    fn copy_buffer(
+        &mut self,
+        src: BufferId,
+        dst: BufferId,
+        src_offset: u64,
+        dst_offset: u64,
+        size: u64,
+    ) -> DeviceResult<()>;
     fn free_buffer(&mut self, buffer: BufferId);
 
     fn create_texture(&mut self, format: TextureFormat) -> DeviceResult<TextureId>;
+    fn create_texture_with_data(
+        &mut self,
+        format: TextureFormat,
+        data: &[Vec<u8>],
+    ) -> DeviceResult<TextureId>;
+    fn update_texture(&mut self, texture: TextureId, layer: u32, data: &[u8]) -> DeviceResult<()>;
+    fn clear_texture(
+        &mut self,
+        texture: TextureId,
+        color: ClearColor,
+        base_mipmap: u32,
+        mipmap_count: u32,
+        base_layer: u32,
+        layer_count: u32,
+    ) -> DeviceResult<()>;
     fn texture_data(&mut self, texture: TextureId, layer: u32) -> DeviceResult<Vec<u8>>;
     fn free_texture(&mut self, texture: TextureId);
 
@@ -79,6 +104,10 @@ impl RenderingDevice {
 
     pub fn device_info(&self) -> &DeviceInfo {
         self.backend.device_info()
+    }
+
+    pub fn memory_usage(&self) -> MemoryStats {
+        self.backend.memory_usage()
     }
 
     pub fn create_buffer(
@@ -129,12 +158,64 @@ impl RenderingDevice {
         self.backend.read_buffer(buffer, offset, size)
     }
 
+    pub fn clear_buffer(&mut self, buffer: BufferId, offset: u64, size: u64) -> DeviceResult<()> {
+        self.backend.clear_buffer(buffer, offset, size)
+    }
+
+    pub fn copy_buffer(
+        &mut self,
+        src: BufferId,
+        dst: BufferId,
+        src_offset: u64,
+        dst_offset: u64,
+        size: u64,
+    ) -> DeviceResult<()> {
+        self.backend
+            .copy_buffer(src, dst, src_offset, dst_offset, size)
+    }
+
     pub fn free_buffer(&mut self, buffer: BufferId) {
         self.backend.free_buffer(buffer);
     }
 
     pub fn create_texture(&mut self, format: TextureFormat) -> DeviceResult<TextureId> {
         self.backend.create_texture(format)
+    }
+
+    pub fn create_texture_with_data(
+        &mut self,
+        format: TextureFormat,
+        data: &[Vec<u8>],
+    ) -> DeviceResult<TextureId> {
+        self.backend.create_texture_with_data(format, data)
+    }
+
+    pub fn update_texture(
+        &mut self,
+        texture: TextureId,
+        layer: u32,
+        data: &[u8],
+    ) -> DeviceResult<()> {
+        self.backend.update_texture(texture, layer, data)
+    }
+
+    pub fn clear_texture(
+        &mut self,
+        texture: TextureId,
+        color: ClearColor,
+        base_mipmap: u32,
+        mipmap_count: u32,
+        base_layer: u32,
+        layer_count: u32,
+    ) -> DeviceResult<()> {
+        self.backend.clear_texture(
+            texture,
+            color,
+            base_mipmap,
+            mipmap_count,
+            base_layer,
+            layer_count,
+        )
     }
 
     pub fn texture_data(&mut self, texture: TextureId, layer: u32) -> DeviceResult<Vec<u8>> {

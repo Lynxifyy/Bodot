@@ -1,4 +1,4 @@
-use std::sync::{Mutex, MutexGuard};
+use std::sync::MutexGuard;
 
 use bodot_core::math::{Aabb, Basis, Color, Rect2, Transform2D, Transform3D, Vector2, Vector3};
 use bodot_core::object::Object;
@@ -12,8 +12,7 @@ use super::command::{CanvasItemDraw, RenderCommand};
 use super::scene;
 
 fn lock() -> MutexGuard<'static, ()> {
-    static LOCK: Mutex<()> = Mutex::new(());
-    LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    super::test_lock()
 }
 
 fn setup() {
