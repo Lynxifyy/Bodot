@@ -2192,3 +2192,64 @@ Verification:
 - `cargo test -p bodot-drivers`: 64x64 offscreen triangle matches the golden
   PNG byte-for-byte; GPU buffer update/readback returns the written bytes and
   rejects an out-of-range read.
+
+## 2026-12-27 — A5c: descriptor sets, samplers, uniform sets and textured canvas
+
+Upstream read before implementing:
+
+- `servers/rendering/rendering_device_binds.h` and `doc/classes/RDSamplerState.xml`,
+  `RDShaderSPIRV.xml`, `RDTextureFormat.xml`, `RDUniform.xml`,
+  `RDVertexAttribute.xml`: value-class fields, defaults, method semantics and
+  the sampler/texture ID order for `UNIFORM_TYPE_SAMPLER_WITH_TEXTURE`.
+- `servers/rendering/rendering_device.cpp`: uniform-set validation, the
+  sampler-then-texture pair rule, and texture usage requirements for sampling.
+- `servers/rendering/renderer_canvas_cull.cpp` and
+  `servers/rendering/renderer_rd/renderer_canvas_render_rd.cpp`: canvas item
+  ordering and the translation of textured canvas items into draw lists.
+
+Implementation:
+
+- `crates/bodot-servers/src/rendering/rd_classes/` replaces the five scaffold
+  rows with typed state and named modules (`sampler`, `shader_spirv`,
+  `texture_format`, `uniform`, `vertex_attribute`). Defaults match 4.8, and
+  each class is exercised through `Object::set`/`Object::call`.
+- `RenderingDevice.sampler_create`, `uniform_set_create` and
+  `uniform_set_is_valid` now allocate real driver resources. Uniform types 0,
+  1, 2, 7 and 8 are translated; unsupported types return an error instead of a
+  fake RID.
+- `gpu_storage.rs` owns RenderingServer textures, samplers, uniform sets and
+  mesh vertex/index buffers. `texture_2d_create/update/get/free/is_valid` and
+  `mesh_get_surface_count` are registered on `RenderingServer`; texture
+  creation converts `Image` to RGBA8 before upload.
+- `gpu_submit` batches run-length-adjacent canvas draws by texture, emits UVs
+  for `TextureRect`, `TextureRectRegion` and textured polygons, and binds one
+  combined image sampler per batch. Solid draws use a permanent white texture.
+- `texture_data_impl` restores the image's previous layout after readback, so a
+  texture remains sampleable after `texture_2d_get`.
+- Textured rects now use the Vulkan NDC convention (`-1` is the top edge) and
+  the solid-canvas golden was regenerated to match.
+
+Intentional differences and limits:
+
+- Uniform arrays, storage images and separate image/sampler bindings are not
+  accepted by the Vulkan backend yet; only scalar combined image samplers are
+  bound in the canvas path.
+- `texture_2d_update` rejects layers above zero until array textures have a
+  driver path. It does not silently update layer 0.
+- The canvas renderer still has no scissor/clip rect, antialiasing, mesh draws,
+  3D draws, multiple attachments, MSAA or depth. Those commands stay counted
+  as skipped or remain absent from ClassInfo.
+- Mesh surfaces own GPU buffers and expose their counts, but mesh drawing is
+  still absent; the 3D draw-list milestone will consume them.
+- `gpu_storage` is a process-wide mutex around one device. This matches the
+  current single-render-thread model, not a multi-window renderer.
+
+Verification:
+
+- `cargo build --workspace`
+- `cargo test --workspace`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `python3 tools/sync_manifest_status.py --check`
+- `cargo test -p bodot-servers --test gpu_canvas_textured`: checker texture,
+  region UVs, tint and vertex/index mesh storage; 64x64 frame matches
+  `tests/golden/canvas_textured.png` and allocation count returns to baseline.

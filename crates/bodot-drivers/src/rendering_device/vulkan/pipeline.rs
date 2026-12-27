@@ -59,18 +59,13 @@ impl VulkanDevice {
             });
         }
         let render_pass = self.render_pass_for(descriptor.color_format)?;
-        let layout_info = vk::PipelineLayoutCreateInfo::default();
-        // SAFETY: the device is live and an empty layout is valid.
+        let shader = self.shader(descriptor.shader)?;
+        let set_layouts = shader.descriptor_layouts.clone();
+        let layout_info = vk::PipelineLayoutCreateInfo::default().set_layouts(&set_layouts);
+        // SAFETY: the device is live and every descriptor set layout belongs to
+        // a live shader.
         let layout = unsafe { self.device.create_pipeline_layout(&layout_info, None) }
             .map_err(|error| DeviceError::vulkan("vkCreatePipelineLayout", error))?;
-
-        let shader = match self.shader(descriptor.shader) {
-            Ok(shader) => shader,
-            Err(error) => {
-                unsafe { self.device.destroy_pipeline_layout(layout, None) };
-                return Err(error);
-            }
-        };
         let stage_infos: Vec<_> = shader
             .stages
             .iter()
@@ -318,7 +313,7 @@ impl VulkanDevice {
         Ok(())
     }
 
-    pub(super) fn draw_impl(&mut self, vertex_count: u32) -> DeviceResult<()> {
+    pub(super) fn draw_impl(&mut self, vertex_count: u32, first_vertex: u32) -> DeviceResult<()> {
         if !self.command_recording {
             return Err(DeviceError::InvalidArgument(
                 "draw requires an active render pass".to_string(),
@@ -327,7 +322,8 @@ impl VulkanDevice {
         if vertex_count > 0 {
             // SAFETY: commands are recorded inside the active render pass.
             unsafe {
-                self.device.cmd_draw(self.command, vertex_count, 1, 0, 0);
+                self.device
+                    .cmd_draw(self.command, vertex_count, 1, first_vertex, 0);
             }
         }
         Ok(())

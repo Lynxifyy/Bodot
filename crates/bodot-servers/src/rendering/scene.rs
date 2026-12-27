@@ -391,6 +391,7 @@ pub fn mesh_free(rid: Rid) -> bool {
     if meshes().free(rid).is_none() {
         return false;
     }
+    super::gpu_storage::mesh_free(rid);
     for instance in instances().iter_live() {
         instances().with_mut(instance, |state| {
             if state.base == rid {
@@ -401,8 +402,8 @@ pub fn mesh_free(rid: Rid) -> bool {
     true
 }
 
-pub fn mesh_get_surface_count(_rid: Rid) -> usize {
-    0
+pub fn mesh_get_surface_count(rid: Rid) -> usize {
+    super::gpu_storage::mesh_surface_count(rid)
 }
 
 pub fn mesh_count() -> usize {

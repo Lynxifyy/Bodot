@@ -967,6 +967,26 @@ impl VulkanDevice {
                     &[],
                 );
             }
+            if old_layout != vk::ImageLayout::TRANSFER_SRC_OPTIMAL {
+                transition_image(
+                    &self.device,
+                    cmd,
+                    image,
+                    vk::ImageLayout::TRANSFER_SRC_OPTIMAL,
+                    old_layout,
+                    vk::PipelineStageFlags::TRANSFER,
+                    vk::AccessFlags::TRANSFER_WRITE,
+                    let_stage(old_layout),
+                    let_access(old_layout),
+                    vk::ImageSubresourceRange {
+                        aspect_mask: vk::ImageAspectFlags::COLOR,
+                        base_mip_level: 0,
+                        level_count: mipmaps,
+                        base_array_layer: layer,
+                        layer_count: 1,
+                    },
+                );
+            }
             Ok(())
         });
         if let Err(error) = result {
@@ -975,7 +995,7 @@ impl VulkanDevice {
         }
         let data = self.copy_host_range(readback, 0, data_size, data_size)?;
         self.free_buffer_impl(readback);
-        self.texture_mut(texture)?.layout = vk::ImageLayout::TRANSFER_SRC_OPTIMAL;
+        self.texture_mut(texture)?.layout = old_layout;
         Ok(data)
     }
 
@@ -1030,6 +1050,12 @@ impl VulkanDevice {
             })
             .collect::<DeviceResult<Vec<_>>>()?;
 
+        let modules: Vec<&[u32]> = prepared
+            .iter()
+            .map(|(_, words, _)| words.as_slice())
+            .collect();
+        let descriptor_sets = super::super::spirv::reflect_descriptor_sets(&modules)?;
+
         let mut resources: Vec<StageResource> = Vec::with_capacity(prepared.len());
         for (stage, words, entry) in prepared {
             let info = vk::ShaderModuleCreateInfo::default().code(&words);
@@ -1055,19 +1081,61 @@ impl VulkanDevice {
                 entry,
             });
         }
+        let mut descriptor_layouts = Vec::with_capacity(descriptor_sets.len());
+        for layout in &descriptor_sets {
+            let bindings: Vec<vk::DescriptorSetLayoutBinding> = layout
+                .bindings
+                .iter()
+                .map(|binding| {
+                    vk::DescriptorSetLayoutBinding::default()
+                        .binding(binding.binding)
+                        .descriptor_type(descriptor_type(binding.kind))
+                        .descriptor_count(binding.count)
+                        .stage_flags(vk::ShaderStageFlags::ALL_GRAPHICS)
+                })
+                .collect();
+            let info = vk::DescriptorSetLayoutCreateInfo::default().bindings(&bindings);
+            // SAFETY: the device is live and every binding describes a valid
+            // descriptor type reflected from the SPIR-V module.
+            let layout = match unsafe { self.device.create_descriptor_set_layout(&info, None) } {
+                Ok(layout) => layout,
+                Err(error) => {
+                    // SAFETY: no pipeline or descriptor set uses these layouts yet.
+                    unsafe {
+                        for layout in descriptor_layouts {
+                            self.device.destroy_descriptor_set_layout(layout, None);
+                        }
+                        for resource in resources {
+                            self.device.destroy_shader_module(resource.module, None);
+                        }
+                    }
+                    return Err(DeviceError::vulkan("vkCreateDescriptorSetLayout", error));
+                }
+            };
+            descriptor_layouts.push(layout);
+        }
         let id = ShaderId(self.allocate_id());
-        self.shaders
-            .insert(id, ShaderResource { stages: resources });
+        self.shaders.insert(
+            id,
+            ShaderResource {
+                stages: resources,
+                descriptor_layouts,
+                descriptor_sets,
+            },
+        );
         Ok(id)
     }
 
     pub(super) fn free_shader_impl(&mut self, shader: ShaderId) {
         if let Some(resource) = self.shaders.remove(&shader) {
-            // SAFETY: the modules were created by this device. Pipelines keep
-            // their own compiled state after creation.
+            // SAFETY: the modules and layouts were created by this device.
+            // Pipelines keep their own compiled state after creation.
             unsafe {
                 for stage in resource.stages {
                     self.device.destroy_shader_module(stage.module, None);
+                }
+                for layout in resource.descriptor_layouts {
+                    self.device.destroy_descriptor_set_layout(layout, None);
                 }
             }
         }
@@ -1076,6 +1144,18 @@ impl VulkanDevice {
 
 /// Final layout after a host-side write. Sampling wins over attachment use so a
 /// texture created for both paths can be read by a shader.
+fn descriptor_type(kind: super::super::DescriptorKind) -> vk::DescriptorType {
+    match kind {
+        super::super::DescriptorKind::CombinedImageSampler => {
+            vk::DescriptorType::COMBINED_IMAGE_SAMPLER
+        }
+        super::super::DescriptorKind::Sampler => vk::DescriptorType::SAMPLER,
+        super::super::DescriptorKind::SampledImage => vk::DescriptorType::SAMPLED_IMAGE,
+        super::super::DescriptorKind::UniformBuffer => vk::DescriptorType::UNIFORM_BUFFER,
+        super::super::DescriptorKind::StorageBuffer => vk::DescriptorType::STORAGE_BUFFER,
+    }
+}
+
 fn texture_final_layout(
     usage: TextureUsage,
 ) -> (vk::ImageLayout, vk::PipelineStageFlags, vk::AccessFlags) {
@@ -1106,6 +1186,8 @@ fn let_stage(layout: vk::ImageLayout) -> vk::PipelineStageFlags {
         vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL => {
             vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT
         }
+        vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL => vk::PipelineStageFlags::FRAGMENT_SHADER,
+        vk::ImageLayout::GENERAL => vk::PipelineStageFlags::ALL_COMMANDS,
         _ => vk::PipelineStageFlags::TRANSFER,
     }
 }
@@ -1114,6 +1196,8 @@ fn let_access(layout: vk::ImageLayout) -> vk::AccessFlags {
     match layout {
         vk::ImageLayout::UNDEFINED => vk::AccessFlags::empty(),
         vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL => vk::AccessFlags::COLOR_ATTACHMENT_WRITE,
+        vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL => vk::AccessFlags::SHADER_READ,
+        vk::ImageLayout::GENERAL => vk::AccessFlags::MEMORY_READ | vk::AccessFlags::MEMORY_WRITE,
         _ => vk::AccessFlags::TRANSFER_WRITE,
     }
 }

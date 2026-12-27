@@ -11,13 +11,13 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 26 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
-| `bodot-servers` | 135 | 3088 | 458 | 33 | 5 |
+| `bodot-servers` | 135 | 3088 | 458 | 33 | 10 |
 | `bodot-scene` | 472 | 3701 | 3312 | 334 | 62 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **94** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **99** |
 
 ## Upstream unit tests
 
@@ -410,14 +410,14 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `RDPipelineRasterizationState` | `RefCounted` | 0 | 11 | 0 |
 | [ ] | `RDPipelineShader` | `RefCounted` | 0 | 2 | 0 |
 | [ ] | `RDPipelineSpecializationConstant` | `RefCounted` | 0 | 2 | 0 |
-| [ ] | `RDSamplerState` | `RefCounted` | 0 | 15 | 0 |
+| [x] | `RDSamplerState` | `RefCounted` | 0 | 15 | 0 |
 | [ ] | `RDShaderFile` | `Resource` | 3 | 1 | 0 |
-| [ ] | `RDShaderSPIRV` | `Resource` | 4 | 20 | 0 |
+| [x] | `RDShaderSPIRV` | `Resource` | 4 | 20 | 0 |
 | [ ] | `RDShaderSource` | `RefCounted` | 2 | 11 | 0 |
-| [ ] | `RDTextureFormat` | `RefCounted` | 2 | 11 | 0 |
+| [x] | `RDTextureFormat` | `RefCounted` | 2 | 11 | 0 |
 | [ ] | `RDTextureView` | `RefCounted` | 0 | 5 | 0 |
-| [ ] | `RDUniform` | `RefCounted` | 3 | 2 | 0 |
-| [ ] | `RDVertexAttribute` | `RefCounted` | 0 | 6 | 0 |
+| [x] | `RDUniform` | `RefCounted` | 3 | 2 | 0 |
+| [x] | `RDVertexAttribute` | `RefCounted` | 0 | 6 | 0 |
 | [~] | `RenderData` | `Object` | 4 | 0 | 0 |
 | [~] | `RenderDataExtension` | `RenderData` | 4 | 0 | 0 |
 | [~] | `RenderDataRD` | `RenderData` | 0 | 0 | 0 |

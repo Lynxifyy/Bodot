@@ -10,13 +10,16 @@
 //! scene renderer needs multi-pass, descriptor and compute support. New
 //! operations are added only with a test.
 
+mod spirv;
 mod types;
 mod vulkan;
 
 pub use types::{
-    BufferId, BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, DeviceError, DeviceInfo,
-    MemoryStats, PipelineDescriptor, PipelineId, Primitive, ShaderId, ShaderStage, ShaderStageCode,
-    TextureFormat, TextureId, TextureUsage, VertexAttribute, VertexFormat,
+    BufferId, BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, DescriptorBinding,
+    DescriptorKind, DescriptorSetLayout, DeviceError, DeviceInfo, MemoryStats, PipelineDescriptor,
+    PipelineId, Primitive, SamplerBorderColor, SamplerFilter, SamplerId, SamplerRepeatMode,
+    SamplerState, ShaderId, ShaderStage, ShaderStageCode, TextureFormat, TextureId, TextureUsage,
+    UniformBinding, UniformSetId, UniformValue, VertexAttribute, VertexFormat,
 };
 
 use std::result::Result;
@@ -76,12 +79,33 @@ pub trait RenderingBackend: Send {
     fn create_pipeline(&mut self, descriptor: &PipelineDescriptor) -> DeviceResult<PipelineId>;
     fn free_pipeline(&mut self, pipeline: PipelineId);
 
+    fn create_sampler(&mut self, state: SamplerState) -> DeviceResult<SamplerId>;
+    fn free_sampler(&mut self, sampler: SamplerId);
+    fn shader_descriptor_sets(&self, shader: ShaderId) -> DeviceResult<Vec<DescriptorSetLayout>>;
+    fn create_uniform_set(
+        &mut self,
+        shader: ShaderId,
+        set: u32,
+        bindings: &[UniformBinding],
+    ) -> DeviceResult<UniformSetId>;
+    fn free_uniform_set(&mut self, set: UniformSetId);
+    fn bind_uniform_set(
+        &mut self,
+        pipeline: PipelineId,
+        set: UniformSetId,
+        first_set: u32,
+    ) -> DeviceResult<()>;
+
     fn begin_render_pass(&mut self, texture: TextureId, clear: ClearColor) -> DeviceResult<()>;
     fn bind_pipeline(&mut self, pipeline: PipelineId) -> DeviceResult<()>;
     fn bind_vertex_buffer(&mut self, buffer: BufferId) -> DeviceResult<()>;
     fn draw(&mut self, vertex_count: u32) -> DeviceResult<()>;
+    fn draw_range(&mut self, first_vertex: u32, vertex_count: u32) -> DeviceResult<()>;
     fn end_render_pass(&mut self) -> DeviceResult<()>;
     fn submit(&mut self) -> DeviceResult<()>;
+
+    /// Number of live driver resources; used by tests to prove teardown.
+    fn allocation_count(&self) -> usize;
 }
 
 /// A backend-neutral rendering device.
@@ -242,6 +266,43 @@ impl RenderingDevice {
         self.backend.free_pipeline(pipeline);
     }
 
+    pub fn create_sampler(&mut self, state: SamplerState) -> DeviceResult<SamplerId> {
+        self.backend.create_sampler(state)
+    }
+
+    pub fn free_sampler(&mut self, sampler: SamplerId) {
+        self.backend.free_sampler(sampler);
+    }
+
+    pub fn shader_descriptor_sets(
+        &self,
+        shader: ShaderId,
+    ) -> DeviceResult<Vec<DescriptorSetLayout>> {
+        self.backend.shader_descriptor_sets(shader)
+    }
+
+    pub fn create_uniform_set(
+        &mut self,
+        shader: ShaderId,
+        set: u32,
+        bindings: &[UniformBinding],
+    ) -> DeviceResult<UniformSetId> {
+        self.backend.create_uniform_set(shader, set, bindings)
+    }
+
+    pub fn free_uniform_set(&mut self, set: UniformSetId) {
+        self.backend.free_uniform_set(set);
+    }
+
+    pub fn bind_uniform_set(
+        &mut self,
+        pipeline: PipelineId,
+        set: UniformSetId,
+        first_set: u32,
+    ) -> DeviceResult<()> {
+        self.backend.bind_uniform_set(pipeline, set, first_set)
+    }
+
     pub fn begin_render_pass(&mut self, texture: TextureId, clear: ClearColor) -> DeviceResult<()> {
         self.backend.begin_render_pass(texture, clear)
     }
@@ -256,6 +317,14 @@ impl RenderingDevice {
 
     pub fn draw(&mut self, vertex_count: u32) -> DeviceResult<()> {
         self.backend.draw(vertex_count)
+    }
+
+    pub fn draw_range(&mut self, first_vertex: u32, vertex_count: u32) -> DeviceResult<()> {
+        self.backend.draw_range(first_vertex, vertex_count)
+    }
+
+    pub fn allocation_count(&self) -> usize {
+        self.backend.allocation_count()
     }
 
     pub fn end_render_pass(&mut self) -> DeviceResult<()> {

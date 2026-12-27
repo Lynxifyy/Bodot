@@ -100,10 +100,10 @@ impl VertexFormat {
     pub const fn from_render_device(value: i64) -> Option<Self> {
         Some(match value {
             36 => Self::Unorm8x4, // R8G8B8A8_UNORM
-            101 => Self::Float2,  // R32G32_SFLOAT
-            102 => Self::Float3,  // R32G32B32_SFLOAT
-            103 => Self::Float4,  // R32G32B32A32_SFLOAT
-            133 => Self::Uint32,  // R32_UINT
+            102 => Self::Float2,  // R32G32_SFLOAT
+            105 => Self::Float3,  // R32G32B32_SFLOAT
+            108 => Self::Float4,  // R32G32B32A32_SFLOAT
+            97 => Self::Uint32,   // R32_UINT
             _ => return None,
         })
     }
@@ -358,6 +358,167 @@ impl fmt::Display for DeviceInfo {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} ({}, {})", self.name, self.vendor, self.driver)
     }
+}
+
+/// `RenderingDevice.SamplerFilter`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SamplerFilter {
+    #[default]
+    Nearest,
+    Linear,
+}
+
+/// `RenderingDevice.SamplerRepeatMode`; values match Vulkan's
+/// `VkSamplerAddressMode`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SamplerRepeatMode {
+    Repeat = 0,
+    MirroredRepeat = 1,
+    #[default]
+    ClampToEdge = 2,
+    ClampToBorder = 3,
+    MirrorClampToEdge = 4,
+}
+
+impl SamplerRepeatMode {
+    pub const fn from_render_device(value: i64) -> Option<Self> {
+        Some(match value {
+            0 => Self::Repeat,
+            1 => Self::MirroredRepeat,
+            2 => Self::ClampToEdge,
+            3 => Self::ClampToBorder,
+            4 => Self::MirrorClampToEdge,
+            _ => return None,
+        })
+    }
+}
+
+/// `RenderingDevice.SamplerBorderColor`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SamplerBorderColor {
+    FloatTransparentBlack = 0,
+    IntTransparentBlack = 1,
+    #[default]
+    FloatOpaqueBlack = 2,
+    IntOpaqueBlack = 3,
+    FloatOpaqueWhite = 4,
+    IntOpaqueWhite = 5,
+}
+
+impl SamplerBorderColor {
+    pub const fn from_render_device(value: i64) -> Option<Self> {
+        Some(match value {
+            0 => Self::FloatTransparentBlack,
+            1 => Self::IntTransparentBlack,
+            2 => Self::FloatOpaqueBlack,
+            3 => Self::IntOpaqueBlack,
+            4 => Self::FloatOpaqueWhite,
+            5 => Self::IntOpaqueWhite,
+            _ => return None,
+        })
+    }
+}
+
+/// Sampler state mirrored from `RDSamplerState` and
+/// `RenderingDeviceDriverVulkan::sampler_create`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SamplerState {
+    pub mag_filter: SamplerFilter,
+    pub min_filter: SamplerFilter,
+    pub mip_filter: SamplerFilter,
+    pub repeat_u: SamplerRepeatMode,
+    pub repeat_v: SamplerRepeatMode,
+    pub repeat_w: SamplerRepeatMode,
+    pub lod_bias: f32,
+    pub anisotropy_max: f32,
+    pub use_anisotropy: bool,
+    pub enable_compare: bool,
+    pub compare_op: i32,
+    pub min_lod: f32,
+    pub max_lod: f32,
+    pub border_color: SamplerBorderColor,
+    pub unnormalized_uvw: bool,
+}
+
+impl Default for SamplerState {
+    fn default() -> Self {
+        Self {
+            mag_filter: SamplerFilter::Nearest,
+            min_filter: SamplerFilter::Nearest,
+            mip_filter: SamplerFilter::Nearest,
+            repeat_u: SamplerRepeatMode::ClampToEdge,
+            repeat_v: SamplerRepeatMode::ClampToEdge,
+            repeat_w: SamplerRepeatMode::ClampToEdge,
+            lod_bias: 0.0,
+            anisotropy_max: 1.0,
+            use_anisotropy: false,
+            enable_compare: false,
+            compare_op: 7,
+            min_lod: 0.0,
+            max_lod: 1.0e20,
+            border_color: SamplerBorderColor::FloatOpaqueBlack,
+            unnormalized_uvw: false,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct SamplerId(pub u64);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct UniformSetId(pub u64);
+
+/// Descriptor class reflected from a shader's SPIR-V.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DescriptorKind {
+    CombinedImageSampler,
+    Sampler,
+    SampledImage,
+    UniformBuffer,
+    StorageBuffer,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DescriptorBinding {
+    pub binding: u32,
+    pub kind: DescriptorKind,
+    pub count: u32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DescriptorSetLayout {
+    pub bindings: Vec<DescriptorBinding>,
+}
+
+/// One value bound to a shader uniform.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UniformValue {
+    CombinedImageSampler {
+        sampler: SamplerId,
+        texture: TextureId,
+    },
+    Sampler(SamplerId),
+    Texture(TextureId),
+    UniformBuffer(BufferId),
+    StorageBuffer(BufferId),
+}
+
+impl UniformValue {
+    pub const fn kind(self) -> DescriptorKind {
+        match self {
+            Self::CombinedImageSampler { .. } => DescriptorKind::CombinedImageSampler,
+            Self::Sampler(_) => DescriptorKind::Sampler,
+            Self::Texture(_) => DescriptorKind::SampledImage,
+            Self::UniformBuffer(_) => DescriptorKind::UniformBuffer,
+            Self::StorageBuffer(_) => DescriptorKind::StorageBuffer,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UniformBinding {
+    pub binding: u32,
+    pub values: Vec<UniformValue>,
 }
 
 #[derive(Debug)]

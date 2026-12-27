@@ -28,6 +28,7 @@ a phase. Keep the current phase small enough to finish and verify in one sitting
 | A4 | ~~DisplayServer: headless + X11~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | headless window reports size; X11 window lifecycle runs under Xvfb |
 | A5a | ~~RenderingDevice + Vulkan backend~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | triangle renders to an offscreen image and matches a golden PNG |
 | A5b | ~~`RenderingDevice` ClassInfo + RenderingServer GPU storage~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | `RenderingDevice` class round-trips buffers and textures; A3 rectangles/lines/polygons render through the device and match `tests/golden/canvas.png` |
+| A5c | ~~Descriptor sets, samplers, uniform sets, textured canvas~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | typed RD value classes; checker texture with region UVs and tint matches `tests/golden/canvas_textured.png`; mesh surface buffers allocate and free cleanly |
 
 ## Tier B — medium, the 919 scaffolded classes
 
@@ -66,6 +67,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | A4 DisplayServer headless + X11 | 2026-12-26 | headless lifecycle test and a real X11 window under Xvfb; 59 methods registered, 231 absent methods remain in `missing_methods` |
 | A5a RenderingDevice + Vulkan | 2026-12-27 | real Vulkan device, GPU buffers, shaders, pipeline, offscreen pass and readback; 64x64 triangle matches a committed golden PNG |
 | A5b RenderingDevice ClassInfo + A3 GPU frame | 2026-12-27 | 27 real `RenderingDevice` methods, buffer/texture/pipeline class tests, A3 canvas frame in `tests/golden/canvas.png` |
+| A5c Samplers and textured canvas | 2026-12-27 | typed `RDSamplerState`/`RDShaderSPIRV`/`RDTextureFormat`/`RDUniform`/`RDVertexAttribute`, real sampler/uniform-set RIDs, run-length canvas batching, textured golden frame and GPU mesh buffers |
 
 ## Rules
 

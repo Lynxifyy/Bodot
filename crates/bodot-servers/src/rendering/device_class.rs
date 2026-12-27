@@ -7,10 +7,10 @@
 //! are not registered; they stay listed in `parity_manifest.json` instead of
 //! returning a plausible but false result.
 //!
-//! `RDTextureFormat`, `RDShaderSPIRV`, `RDVertexAttribute` and the pipeline
-//! state objects are still scaffold classes in `bodot-scene`. Reading their
-//! properties through `Object::get` keeps the class boundary working without a
-//! second copy table; those classes gain typed state in their own milestone.
+//! `RDTextureFormat`, `RDShaderSPIRV`, `RDVertexAttribute`, `RDSamplerState`
+//! and `RDUniform` are typed classes in [`super::rd_classes`]. Methods read
+//! their properties or state directly; pipeline state objects that are not
+//! implemented yet remain unregistered and listed in `parity_manifest.json`.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock};
@@ -23,9 +23,12 @@ use bodot_core::rid::{Rid, RidAllocator};
 use bodot_core::variant::{PackedByteArray, Variant, VariantType};
 use bodot_drivers::{
     BufferId, BufferMemory, BufferUsage, ClearColor, CullMode, DataFormat, PipelineId, Primitive,
-    RenderingDevice, ShaderId, ShaderStageCode, TextureFormat, TextureId, TextureUsage,
-    VertexAttribute, VertexFormat,
+    RenderingDevice, SamplerBorderColor, SamplerFilter, SamplerId, SamplerRepeatMode, SamplerState,
+    ShaderId, ShaderStageCode, TextureFormat, TextureId, TextureUsage, UniformBinding,
+    UniformSetId, UniformValue, VertexAttribute, VertexFormat,
 };
+
+use super::rd_classes::{RdSamplerState, RdUniform};
 
 const MEMORY_TEXTURES: i64 = 0;
 const MEMORY_BUFFERS: i64 = 1;
@@ -68,6 +71,12 @@ enum DeviceResource {
     },
     Pipeline {
         id: PipelineId,
+    },
+    Sampler {
+        id: SamplerId,
+    },
+    UniformSet {
+        id: UniformSetId,
     },
     // The driver draw-list that consumes these arrays arrives with the
     // RenderingDevice draw-list milestone; for now the RID table entry records
@@ -157,6 +166,19 @@ impl DeviceInner {
         }
     }
 
+    fn sampler(&self, rid: Rid) -> Result<SamplerId, String> {
+        match self.resources.with(rid, |resource| match resource {
+            DeviceResource::Sampler { id } => Some(*id),
+            _ => None,
+        }) {
+            Some(Some(id)) => Ok(id),
+            _ => Err(format!(
+                "Sampler argument is not a valid sampler (RID {})",
+                rid.get_id()
+            )),
+        }
+    }
+
     fn shader(&self, rid: Rid) -> Result<ShaderId, String> {
         match self.resources.with(rid, |resource| match resource {
             DeviceResource::Shader { id } => Some(*id),
@@ -228,6 +250,50 @@ fn object_property(args: &[Variant], index: usize, property: &str) -> Variant {
 
 fn object_int(args: &[Variant], index: usize, property: &str) -> i64 {
     object_property(args, index, property).as_int()
+}
+
+fn object_state<T: Clone + 'static>(args: &[Variant], index: usize) -> Option<T> {
+    let Some(Variant::Object(id)) = args.get(index) else {
+        return None;
+    };
+    let handle = ObjectDb::get(bodot_core::object::ObjectId::from_raw(*id))?;
+    let state = handle.lock().ok()?.state::<T>().cloned();
+    state
+}
+
+fn sampler_filter(value: i64) -> SamplerFilter {
+    if value == 1 {
+        SamplerFilter::Linear
+    } else {
+        SamplerFilter::Nearest
+    }
+}
+
+fn sampler_state(args: &[Variant]) -> Result<SamplerState, String> {
+    let Some(state) = object_state::<RdSamplerState>(args, 0) else {
+        return Err("RDSamplerState argument is missing".to_string());
+    };
+    Ok(SamplerState {
+        mag_filter: sampler_filter(state.mag_filter),
+        min_filter: sampler_filter(state.min_filter),
+        mip_filter: sampler_filter(state.mip_filter),
+        repeat_u: SamplerRepeatMode::from_render_device(state.repeat_u)
+            .ok_or_else(|| format!("sampler repeat_u {} is invalid", state.repeat_u))?,
+        repeat_v: SamplerRepeatMode::from_render_device(state.repeat_v)
+            .ok_or_else(|| format!("sampler repeat_v {} is invalid", state.repeat_v))?,
+        repeat_w: SamplerRepeatMode::from_render_device(state.repeat_w)
+            .ok_or_else(|| format!("sampler repeat_w {} is invalid", state.repeat_w))?,
+        lod_bias: state.lod_bias as f32,
+        anisotropy_max: state.anisotropy_max as f32,
+        use_anisotropy: state.use_anisotropy,
+        enable_compare: state.enable_compare,
+        compare_op: state.compare_op as i32,
+        min_lod: state.min_lod as f32,
+        max_lod: state.max_lod as f32,
+        border_color: SamplerBorderColor::from_render_device(state.border_color)
+            .ok_or_else(|| format!("sampler border_color {} is invalid", state.border_color))?,
+        unnormalized_uvw: state.unnormalized_uvw,
+    })
 }
 
 fn data_format(value: i64) -> Result<DataFormat, String> {
@@ -807,6 +873,114 @@ fn m_index_array_create(object: &mut Object, args: &[Variant]) -> Result<Variant
     Ok(Variant::Rid(rid))
 }
 
+fn m_sampler_create(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let sampler = sampler_state(args)?;
+    let mut inner = state(object)?.lock();
+    let id = inner
+        .device_mut()?
+        .create_sampler(sampler)
+        .map_err(|error| error.to_string())?;
+    let rid = inner.insert(DeviceResource::Sampler { id });
+    Ok(Variant::Rid(rid))
+}
+
+fn m_uniform_set_create(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let shader_rid = arg_rid(args, 1);
+    let set = arg_int(args, 2, 0);
+    let uniforms = match args.first() {
+        Some(Variant::Array(array)) => {
+            let mut uniforms = Vec::with_capacity(array.size());
+            for slot in 0..array.size() {
+                let Some(Variant::Object(id)) = array.get(slot) else {
+                    return Err("uniform_set_create expects RDUniform objects".to_string());
+                };
+                let Some(handle) = ObjectDb::get(bodot_core::object::ObjectId::from_raw(id)) else {
+                    return Err("uniform_set_create received a freed object".to_string());
+                };
+                let Some(uniform) = handle
+                    .lock()
+                    .ok()
+                    .and_then(|object| object.state::<RdUniform>().cloned())
+                else {
+                    return Err("uniform_set_create expects RDUniform objects".to_string());
+                };
+                uniforms.push(uniform);
+            }
+            uniforms
+        }
+        _ => return Err("uniform_set_create expects an Array of RDUniform".to_string()),
+    };
+    let mut inner = state(object)?.lock();
+    let shader_id = inner.shader(shader_rid)?;
+    let mut bindings = Vec::with_capacity(uniforms.len());
+    for uniform in &uniforms {
+        let values = match uniform.uniform_type {
+            0 => uniform
+                .ids
+                .iter()
+                .map(|rid| Ok(UniformValue::Sampler(inner.sampler(*rid)?)))
+                .collect::<Result<Vec<_>, String>>()?,
+            1 => {
+                if uniform.ids.len() % 2 != 0 {
+                    return Err("uniform type 1 needs sampler/texture pairs".to_string());
+                }
+                uniform
+                    .ids
+                    .chunks_exact(2)
+                    .map(|pair| {
+                        Ok(UniformValue::CombinedImageSampler {
+                            sampler: inner.sampler(pair[0])?,
+                            texture: inner.texture(pair[1])?.0,
+                        })
+                    })
+                    .collect::<Result<Vec<_>, String>>()?
+            }
+            2 => uniform
+                .ids
+                .iter()
+                .map(|rid| Ok(UniformValue::Texture(inner.texture(*rid)?.0)))
+                .collect::<Result<Vec<_>, String>>()?,
+            7 => uniform
+                .ids
+                .iter()
+                .map(|rid| Ok(UniformValue::UniformBuffer(inner.buffer(*rid)?.id)))
+                .collect::<Result<Vec<_>, String>>()?,
+            8 => uniform
+                .ids
+                .iter()
+                .map(|rid| Ok(UniformValue::StorageBuffer(inner.buffer(*rid)?.id)))
+                .collect::<Result<Vec<_>, String>>()?,
+            other => {
+                return Err(format!(
+                    "uniform type {other} is not supported by the Vulkan backend yet"
+                ))
+            }
+        };
+        bindings.push(UniformBinding {
+            binding: uniform.binding as u32,
+            values,
+        });
+    }
+    let id = inner
+        .device_mut()?
+        .create_uniform_set(shader_id, set as u32, &bindings)
+        .map_err(|error| error.to_string())?;
+    let rid = inner.insert(DeviceResource::UniformSet { id });
+    Ok(Variant::Rid(rid))
+}
+
+fn m_uniform_set_is_valid(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let rid = arg_rid(args, 0);
+    let inner = state(object)?.lock();
+    Ok(Variant::Bool(matches!(
+        inner.resources.with(rid, |resource| matches!(
+            resource,
+            DeviceResource::UniformSet { .. }
+        )),
+        Some(true)
+    )))
+}
+
 fn m_free_rid(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let rid = arg_rid(args, 0);
     let mut inner = state(object)?.lock();
@@ -818,6 +992,8 @@ fn m_free_rid(object: &mut Object, args: &[Variant]) -> Result<Variant, String> 
         DeviceResource::Texture { id, .. } => inner.device_mut()?.free_texture(id),
         DeviceResource::Shader { id } => inner.device_mut()?.free_shader(id),
         DeviceResource::Pipeline { id } => inner.device_mut()?.free_pipeline(id),
+        DeviceResource::Sampler { id } => inner.device_mut()?.free_sampler(id),
+        DeviceResource::UniformSet { id } => inner.device_mut()?.free_uniform_set(id),
         DeviceResource::VertexArray | DeviceResource::IndexArray => {}
     }
     Ok(Variant::Nil)
@@ -1067,6 +1243,24 @@ fn rows() -> Vec<MethodDef> {
             Bool,
             m_texture_is_valid,
         ),
+        def(
+            "sampler_create",
+            &[("state", Object)],
+            Rid,
+            m_sampler_create,
+        ),
+        def(
+            "uniform_set_create",
+            &[("uniforms", Array), ("shader", Rid), ("set_index", Int)],
+            Rid,
+            m_uniform_set_create,
+        ),
+        def(
+            "uniform_set_is_valid",
+            &[("uniform_set", Rid)],
+            Bool,
+            m_uniform_set_is_valid,
+        ),
         with_defaults(
             "shader_create_from_spirv",
             &[("spirv_data", Object), ("name", String)],
@@ -1243,8 +1437,11 @@ mod tests {
         Object::new("RenderingDevice").expect("RenderingDevice is registered")
     }
 
-    fn property_object(properties: &[(&str, Variant)]) -> bodot_core::object::ObjectHandle {
-        let object = Object::new("Object").expect("Object is registered");
+    fn class_object(
+        class: &str,
+        properties: &[(&str, Variant)],
+    ) -> bodot_core::object::ObjectHandle {
+        let object = Object::new(class).expect("class is registered");
         {
             let mut object = object.lock().expect("object lock");
             for (name, value) in properties {
@@ -1335,16 +1532,19 @@ mod tests {
                 .expect("uint16 index array"),
         );
 
-        let format = property_object(&[
-            ("texture_type", Variant::Int(TEXTURE_TYPE_2D)),
-            ("width", Variant::Int(2)),
-            ("height", Variant::Int(2)),
-            ("mipmaps", Variant::Int(1)),
-            ("array_layers", Variant::Int(1)),
-            ("samples", Variant::Int(0)),
-            ("format", Variant::Int(36)),
-            ("usage_bits", Variant::Int(1 | 64 | 128)),
-        ]);
+        let format = class_object(
+            "RDTextureFormat",
+            &[
+                ("texture_type", Variant::Int(TEXTURE_TYPE_2D)),
+                ("width", Variant::Int(2)),
+                ("height", Variant::Int(2)),
+                ("mipmaps", Variant::Int(1)),
+                ("array_layers", Variant::Int(1)),
+                ("samples", Variant::Int(0)),
+                ("format", Variant::Int(36)),
+                ("usage_bits", Variant::Int(1 | 64 | 128)),
+            ],
+        );
         let pixels = vec![
             255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 0, 255,
         ];
@@ -1467,25 +1667,28 @@ mod tests {
     }
 
     #[test]
-    fn class_builds_a_real_render_pipeline() {
+    fn class_binds_a_textured_uniform_set() {
         let _guard = crate::rendering::test_lock();
         let device = device();
         let mut device = device.lock().expect("device lock");
 
-        let shader_data = property_object(&[
-            (
-                "bytecode_vertex",
-                Variant::PackedByteArray(PackedByteArray(
-                    include_bytes!("../../shaders/canvas2d.vert.spv").to_vec(),
-                )),
-            ),
-            (
-                "bytecode_fragment",
-                Variant::PackedByteArray(PackedByteArray(
-                    include_bytes!("../../shaders/canvas2d.frag.spv").to_vec(),
-                )),
-            ),
-        ]);
+        let shader_data = class_object(
+            "RDShaderSPIRV",
+            &[
+                (
+                    "bytecode_vertex",
+                    Variant::PackedByteArray(PackedByteArray(
+                        include_bytes!("../../shaders/canvas2d_textured.vert.spv").to_vec(),
+                    )),
+                ),
+                (
+                    "bytecode_fragment",
+                    Variant::PackedByteArray(PackedByteArray(
+                        include_bytes!("../../shaders/canvas2d_textured.frag.spv").to_vec(),
+                    )),
+                ),
+            ],
+        );
         let shader = as_rid(
             device
                 .call(
@@ -1495,22 +1698,144 @@ mod tests {
                 .expect("shader create"),
         );
 
-        let position = property_object(&[
-            ("binding", Variant::Int(0)),
-            ("format", Variant::Int(101)),
-            ("frequency", Variant::Int(0)),
-            ("location", Variant::Int(0)),
-            ("offset", Variant::Int(0)),
-            ("stride", Variant::Int(24)),
-        ]);
-        let colour = property_object(&[
-            ("binding", Variant::Int(0)),
-            ("format", Variant::Int(103)),
-            ("frequency", Variant::Int(0)),
-            ("location", Variant::Int(1)),
-            ("offset", Variant::Int(8)),
-            ("stride", Variant::Int(24)),
-        ]);
+        let sampler_state = class_object(
+            "RDSamplerState",
+            &[
+                ("mag_filter", Variant::Int(0)),
+                ("min_filter", Variant::Int(0)),
+            ],
+        );
+        let sampler = as_rid(
+            device
+                .call("sampler_create", &[object_variant(&sampler_state)])
+                .expect("sampler create"),
+        );
+
+        let format = class_object(
+            "RDTextureFormat",
+            &[
+                ("texture_type", Variant::Int(TEXTURE_TYPE_2D)),
+                ("width", Variant::Int(1)),
+                ("height", Variant::Int(1)),
+                ("format", Variant::Int(36)),
+                ("usage_bits", Variant::Int(1 | 64 | 128)),
+            ],
+        );
+        let texture = as_rid(
+            device
+                .call(
+                    "texture_create",
+                    &[
+                        object_variant(&format),
+                        Variant::Nil,
+                        Variant::Array(bodot_core::variant::Array::from_vec(vec![
+                            Variant::PackedByteArray(PackedByteArray(vec![255, 0, 255, 255])),
+                        ])),
+                    ],
+                )
+                .expect("texture create"),
+        );
+        let uniform = Object::new("RDUniform").expect("RDUniform is registered");
+        {
+            let mut uniform = uniform.lock().expect("uniform lock");
+            uniform.set("uniform_type", Variant::Int(1));
+            uniform.set("binding", Variant::Int(0));
+            uniform
+                .call("add_id", &[Variant::Rid(sampler)])
+                .expect("sampler id");
+            uniform
+                .call("add_id", &[Variant::Rid(texture)])
+                .expect("texture id");
+        }
+        let set = as_rid(
+            device
+                .call(
+                    "uniform_set_create",
+                    &[
+                        Variant::Array(bodot_core::variant::Array::from_vec(vec![object_variant(
+                            &uniform,
+                        )])),
+                        Variant::Rid(shader),
+                        Variant::Int(0),
+                    ],
+                )
+                .expect("uniform set create"),
+        );
+        assert_eq!(
+            device
+                .call("uniform_set_is_valid", &[Variant::Rid(set)])
+                .expect("uniform set valid"),
+            Variant::Bool(true)
+        );
+
+        device
+            .call("free_rid", &[Variant::Rid(set)])
+            .expect("free set");
+        device
+            .call("free_rid", &[Variant::Rid(sampler)])
+            .expect("free sampler");
+        device
+            .call("free_rid", &[Variant::Rid(shader)])
+            .expect("free shader");
+        device
+            .call("free_rid", &[Variant::Rid(texture)])
+            .expect("free texture");
+    }
+
+    #[test]
+    fn class_builds_a_real_render_pipeline() {
+        let _guard = crate::rendering::test_lock();
+        let device = device();
+        let mut device = device.lock().expect("device lock");
+
+        let shader_data = class_object(
+            "RDShaderSPIRV",
+            &[
+                (
+                    "bytecode_vertex",
+                    Variant::PackedByteArray(PackedByteArray(
+                        include_bytes!("../../shaders/canvas2d.vert.spv").to_vec(),
+                    )),
+                ),
+                (
+                    "bytecode_fragment",
+                    Variant::PackedByteArray(PackedByteArray(
+                        include_bytes!("../../shaders/canvas2d.frag.spv").to_vec(),
+                    )),
+                ),
+            ],
+        );
+        let shader = as_rid(
+            device
+                .call(
+                    "shader_create_from_spirv",
+                    &[object_variant(&shader_data), Variant::String("".into())],
+                )
+                .expect("shader create"),
+        );
+
+        let position = class_object(
+            "RDVertexAttribute",
+            &[
+                ("binding", Variant::Int(0)),
+                ("format", Variant::Int(102)),
+                ("frequency", Variant::Int(0)),
+                ("location", Variant::Int(0)),
+                ("offset", Variant::Int(0)),
+                ("stride", Variant::Int(24)),
+            ],
+        );
+        let colour = class_object(
+            "RDVertexAttribute",
+            &[
+                ("binding", Variant::Int(0)),
+                ("format", Variant::Int(108)),
+                ("frequency", Variant::Int(0)),
+                ("location", Variant::Int(1)),
+                ("offset", Variant::Int(8)),
+                ("stride", Variant::Int(24)),
+            ],
+        );
         let vertex_format = device
             .call(
                 "vertex_format_create",
@@ -1521,11 +1846,14 @@ mod tests {
             )
             .expect("vertex format")
             .as_int();
-        let attachment = property_object(&[
-            ("format", Variant::Int(36)),
-            ("samples", Variant::Int(0)),
-            ("usage_flags", Variant::Int(2)),
-        ]);
+        let attachment = class_object(
+            "RDTextureFormat",
+            &[
+                ("format", Variant::Int(36)),
+                ("samples", Variant::Int(0)),
+                ("usage_flags", Variant::Int(2)),
+            ],
+        );
         let framebuffer_format = device
             .call(
                 "framebuffer_format_create",

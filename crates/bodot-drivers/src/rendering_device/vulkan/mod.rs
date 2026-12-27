@@ -12,6 +12,7 @@
 //! submission has completed, and mapped memory is unmapped before the owning
 //! resource is freed.
 
+mod bindings;
 mod pipeline;
 mod resources;
 
@@ -21,8 +22,9 @@ use std::ffi::{CStr, CString};
 use ash::{vk, Device, Entry, Instance};
 
 use super::types::{
-    BufferId, BufferMemory, BufferUsage, ClearColor, DataFormat, DeviceError, DeviceInfo,
-    MemoryStats, PipelineDescriptor, PipelineId, ShaderId, TextureFormat, TextureId, TextureUsage,
+    BufferId, BufferMemory, BufferUsage, ClearColor, DataFormat, DescriptorSetLayout, DeviceError,
+    DeviceInfo, MemoryStats, PipelineDescriptor, PipelineId, SamplerId, SamplerState, ShaderId,
+    TextureFormat, TextureId, TextureUsage, UniformBinding, UniformSetId,
 };
 use super::{DeviceResult, RenderingBackend};
 
@@ -55,11 +57,23 @@ struct StageResource {
 
 struct ShaderResource {
     stages: Vec<StageResource>,
+    descriptor_layouts: Vec<vk::DescriptorSetLayout>,
+    descriptor_sets: Vec<DescriptorSetLayout>,
 }
 
 struct PipelineResource {
     pipeline: vk::Pipeline,
     layout: vk::PipelineLayout,
+}
+
+struct SamplerResource {
+    sampler: vk::Sampler,
+}
+
+struct UniformSetResource {
+    set: vk::DescriptorSet,
+    pool: vk::DescriptorPool,
+    set_index: u32,
 }
 
 #[derive(Default)]
@@ -115,6 +129,8 @@ pub struct VulkanDevice {
     textures: HashMap<TextureId, TextureResource>,
     shaders: HashMap<ShaderId, ShaderResource>,
     pipelines: HashMap<PipelineId, PipelineResource>,
+    samplers: HashMap<SamplerId, SamplerResource>,
+    uniform_sets: HashMap<UniformSetId, UniformSetResource>,
     render_passes: HashMap<DataFormat, vk::RenderPass>,
     next_id: u64,
     buffer_bytes: u64,
@@ -219,6 +235,8 @@ impl VulkanDevice {
             textures: HashMap::new(),
             shaders: HashMap::new(),
             pipelines: HashMap::new(),
+            samplers: HashMap::new(),
+            uniform_sets: HashMap::new(),
             render_passes: HashMap::new(),
             next_id: 1,
             buffer_bytes: 0,
@@ -525,7 +543,54 @@ impl RenderingBackend for VulkanDevice {
     }
 
     fn draw(&mut self, vertex_count: u32) -> DeviceResult<()> {
-        self.draw_impl(vertex_count)
+        self.draw_impl(vertex_count, 0)
+    }
+
+    fn draw_range(&mut self, first_vertex: u32, vertex_count: u32) -> DeviceResult<()> {
+        self.draw_impl(vertex_count, first_vertex)
+    }
+
+    fn create_sampler(&mut self, state: SamplerState) -> DeviceResult<SamplerId> {
+        self.create_sampler_impl(state)
+    }
+
+    fn free_sampler(&mut self, sampler: SamplerId) {
+        self.free_sampler_impl(sampler);
+    }
+
+    fn shader_descriptor_sets(&self, shader: ShaderId) -> DeviceResult<Vec<DescriptorSetLayout>> {
+        Ok(self.shader(shader)?.descriptor_sets.clone())
+    }
+
+    fn create_uniform_set(
+        &mut self,
+        shader: ShaderId,
+        set: u32,
+        bindings: &[UniformBinding],
+    ) -> DeviceResult<UniformSetId> {
+        self.create_uniform_set_impl(shader, set, bindings)
+    }
+
+    fn free_uniform_set(&mut self, set: UniformSetId) {
+        self.free_uniform_set_impl(set);
+    }
+
+    fn bind_uniform_set(
+        &mut self,
+        pipeline: PipelineId,
+        set: UniformSetId,
+        first_set: u32,
+    ) -> DeviceResult<()> {
+        self.bind_uniform_set_impl(pipeline, set, first_set)
+    }
+
+    fn allocation_count(&self) -> usize {
+        self.buffers.len()
+            + self.textures.len()
+            + self.shaders.len()
+            + self.pipelines.len()
+            + self.samplers.len()
+            + self.uniform_sets.len()
     }
 
     fn end_render_pass(&mut self) -> DeviceResult<()> {

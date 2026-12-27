@@ -9,6 +9,7 @@
 
 use std::sync::OnceLock;
 
+use bodot_core::io::image::{ImageFormat, ImageState};
 use bodot_core::math::{Aabb, Color, Rect2, Transform2D, Transform3D, Vector2};
 use bodot_core::object::{
     method, property, register_class, ClassInfo, GetterFn, MethodFn, Object, SetterFn,
@@ -103,6 +104,97 @@ fn arg_aabb(args: &[Variant], index: usize) -> Aabb {
     }
 }
 
+fn arg_image(args: &[Variant], index: usize) -> Result<ImageState, String> {
+    let Some(Variant::Object(id)) = args.get(index) else {
+        return Err("argument is not an Image".to_string());
+    };
+    let Some(handle) =
+        bodot_core::object::ObjectDb::get(bodot_core::object::ObjectId::from_raw(*id))
+    else {
+        return Err("Image argument has been freed".to_string());
+    };
+    let state = handle
+        .lock()
+        .map_err(|_| "Image argument is locked".to_string())?
+        .state::<ImageState>()
+        .cloned();
+    state.ok_or_else(|| "argument is not an Image".to_string())
+}
+
+fn image_variant(state: ImageState) -> Result<Variant, String> {
+    bodot_core::io::image::init_image_class();
+    let image = bodot_core::object::Object::new("Image")
+        .ok_or_else(|| "Image class is not registered".to_string())?;
+    {
+        let mut image = image.lock().map_err(|_| "Image is locked".to_string())?;
+        *image
+            .state_mut::<ImageState>()
+            .ok_or_else(|| "Image state is missing".to_string())? = state;
+    }
+    let id = image
+        .lock()
+        .map_err(|_| "Image is locked".to_string())?
+        .get_instance_id()
+        .get_id();
+    Ok(Variant::Object(id))
+}
+
+fn rgba_image(state: &ImageState) -> Result<(u32, u32, Vec<u8>), String> {
+    let mut state = state.clone();
+    if state.format != ImageFormat::Rgba8 as i32 {
+        state.convert(ImageFormat::Rgba8);
+    }
+    if state.width <= 0 || state.height <= 0 {
+        return Err("Image has no pixels".to_string());
+    }
+    Ok((state.width as u32, state.height as u32, state.data))
+}
+
+fn m_texture_2d_create(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let image = arg_image(args, 0)?;
+    let (width, height, pixels) = rgba_image(&image)?;
+    super::gpu_storage::texture_2d_create(width, height, &pixels)
+        .map(Variant::Rid)
+        .map_err(|error| error.to_string())
+}
+
+fn m_texture_2d_update(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let rid = arg_rid(args, 0);
+    let image = arg_image(args, 1)?;
+    if arg_int(args, 2, 0) != 0 {
+        return Err("texture_2d_update layer must be 0 until array textures are supported".into());
+    }
+    let (width, height, pixels) = rgba_image(&image)?;
+    super::gpu_storage::texture_2d_update(rid, width, height, &pixels)
+        .map_err(|error| error.to_string())?;
+    Ok(Variant::Nil)
+}
+
+fn m_texture_2d_get(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let rid = arg_rid(args, 0);
+    let (width, height) = super::gpu_storage::texture_size(rid)
+        .ok_or_else(|| format!("texture RID {} does not exist", rid.get_id()))?;
+    let data = super::gpu_storage::texture_2d_get(rid).map_err(|error| error.to_string())?;
+    image_variant(ImageState {
+        width: width as i32,
+        height: height as i32,
+        mipmaps: false,
+        format: ImageFormat::Rgba8 as i32,
+        data,
+    })
+}
+
+fn m_texture_2d_free(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    super::gpu_storage::texture_2d_free(arg_rid(args, 0));
+    Ok(Variant::Nil)
+}
+
+fn m_texture_2d_is_valid(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    Ok(Variant::Bool(super::gpu_storage::texture_2d_is_valid(
+        arg_rid(args, 0),
+    )))
+}
+
 fn white() -> Color {
     canvas::WHITE
 }
@@ -136,8 +228,9 @@ fn m_mesh_create(_object: &mut Object, _args: &[Variant]) -> Result<Variant, Str
 }
 
 fn m_mesh_get_surface_count(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let _mesh = arg_rid(args, 0);
-    Ok(Variant::Int(0))
+    Ok(Variant::Int(
+        scene::mesh_get_surface_count(arg_rid(args, 0)) as i64,
+    ))
 }
 
 fn m_free_rid(_object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
@@ -544,6 +637,37 @@ fn rows() -> Vec<MethodDef> {
         def("instance_create", &[], Rid, m_instance_create),
         def("mesh_create", &[], Rid, m_mesh_create),
         def(
+            "texture_2d_create",
+            &[("image", Object)],
+            Rid,
+            m_texture_2d_create,
+        ),
+        with_defaults(
+            "texture_2d_update",
+            &[("texture", Rid), ("image", Object), ("layer", Int)],
+            vec![Variant::Int(0)],
+            Nil,
+            m_texture_2d_update,
+        ),
+        def(
+            "texture_2d_get",
+            &[("texture", Rid)],
+            Object,
+            m_texture_2d_get,
+        ),
+        def(
+            "texture_2d_free",
+            &[("texture", Rid)],
+            Nil,
+            m_texture_2d_free,
+        ),
+        def(
+            "texture_2d_is_valid",
+            &[("texture", Rid)],
+            Bool,
+            m_texture_2d_is_valid,
+        ),
+        def(
             "mesh_get_surface_count",
             &[("mesh", Rid)],
             Int,
@@ -943,6 +1067,7 @@ pub fn init_rendering_classes() {
     static ONCE: OnceLock<()> = OnceLock::new();
     ONCE.get_or_init(|| {
         bodot_core::object::init_object_classes();
+        bodot_core::io::image::init_image_class();
         let mut builder = ClassInfo::new("RenderingServer", Some("Object"))
             .constructor(|| Box::new(RenderingServerState::default()))
             .property(property(
@@ -975,5 +1100,6 @@ pub fn init_rendering_classes() {
         }
         register_class(builder).unwrap();
         super::device_class::init_rendering_device_class();
+        super::rd_classes::init_rd_classes();
     });
 }

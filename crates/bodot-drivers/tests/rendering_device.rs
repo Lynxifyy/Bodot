@@ -137,3 +137,151 @@ fn device_buffer_round_trip_reports_invalid_ranges() {
     assert!(matches!(error, DeviceError::InvalidArgument(_)));
     device.free_buffer(buffer);
 }
+
+#[test]
+fn sampler_and_uniform_set_bind_a_texture() {
+    use bodot_drivers::{
+        DescriptorBinding, DescriptorKind, SamplerFilter, SamplerRepeatMode, SamplerState,
+        UniformBinding, UniformValue,
+    };
+
+    let Some(mut device) = open_device() else {
+        return;
+    };
+    let baseline = device.allocation_count();
+    let pixels = vec![
+        255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255,
+    ];
+    let texture = device
+        .create_texture_with_data(
+            TextureFormat::rgba8(2, 2, TextureUsage::SAMPLING | TextureUsage::CAN_UPDATE),
+            &[pixels],
+        )
+        .expect("texture");
+    let sampler = device
+        .create_sampler(SamplerState {
+            mag_filter: SamplerFilter::Nearest,
+            min_filter: SamplerFilter::Nearest,
+            repeat_u: SamplerRepeatMode::ClampToEdge,
+            repeat_v: SamplerRepeatMode::ClampToEdge,
+            ..SamplerState::default()
+        })
+        .expect("sampler");
+    let shader = device
+        .create_shader(&[
+            ShaderStageCode::vertex(include_bytes!("../shaders/textured.vert.spv").to_vec()),
+            ShaderStageCode::fragment(include_bytes!("../shaders/textured.frag.spv").to_vec()),
+        ])
+        .expect("textured shader");
+    assert_eq!(
+        device.shader_descriptor_sets(shader).expect("reflection"),
+        vec![bodot_drivers::DescriptorSetLayout {
+            bindings: vec![DescriptorBinding {
+                binding: 0,
+                kind: DescriptorKind::CombinedImageSampler,
+                count: 1,
+            }],
+        }]
+    );
+    let uniform_set = device
+        .create_uniform_set(
+            shader,
+            0,
+            &[UniformBinding {
+                binding: 0,
+                values: vec![UniformValue::CombinedImageSampler { sampler, texture }],
+            }],
+        )
+        .expect("uniform set");
+    let pipeline = device
+        .create_pipeline(&PipelineDescriptor {
+            shader,
+            color_format: bodot_drivers::DataFormat::Rgba8Unorm,
+            vertex_stride: 32,
+            vertex_attributes: vec![
+                VertexAttribute {
+                    location: 0,
+                    offset: 0,
+                    format: VertexFormat::Float2,
+                },
+                VertexAttribute {
+                    location: 1,
+                    offset: 8,
+                    format: VertexFormat::Float2,
+                },
+                VertexAttribute {
+                    location: 2,
+                    offset: 16,
+                    format: VertexFormat::Float4,
+                },
+            ],
+            primitive: Primitive::Triangles,
+            cull_mode: CullMode::Disabled,
+            blend: false,
+        })
+        .expect("textured pipeline");
+
+    let mut vertices = Vec::new();
+    for (position, uv) in [
+        ([-1.0f32, -1.0], [0.0f32, 0.0f32]),
+        ([1.0, -1.0], [1.0, 0.0]),
+        ([1.0, 1.0], [1.0, 1.0]),
+        ([-1.0, -1.0], [0.0, 0.0]),
+        ([1.0, 1.0], [1.0, 1.0]),
+        ([-1.0, 1.0], [0.0, 1.0]),
+    ] {
+        for value in position.into_iter().chain(uv).chain([1.0, 1.0, 1.0, 1.0]) {
+            vertices.extend_from_slice(&value.to_le_bytes());
+        }
+    }
+    let vertex_buffer = device
+        .create_buffer_with_data(
+            vertices.len() as u64,
+            &vertices,
+            BufferUsage::VERTEX,
+            BufferMemory::Gpu,
+        )
+        .expect("vertices");
+    let target = device
+        .create_texture(TextureFormat::rgba8(
+            8,
+            8,
+            TextureUsage::COLOR_ATTACHMENT | TextureUsage::CAN_COPY_FROM,
+        ))
+        .expect("target");
+
+    device
+        .begin_render_pass(target, ClearColor::new(0.0, 0.0, 0.0, 1.0))
+        .expect("begin pass");
+    device.bind_pipeline(pipeline).expect("pipeline");
+    device.bind_vertex_buffer(vertex_buffer).expect("vertices");
+    device
+        .bind_uniform_set(pipeline, uniform_set, 0)
+        .expect("uniform set");
+    device.draw(6).expect("draw");
+    device.end_render_pass().expect("end pass");
+    device.submit().expect("submit");
+    let frame = device.texture_data(target, 0).expect("readback");
+    let at = |x: usize, y: usize| {
+        let offset = (y * 8 + x) * 4;
+        [
+            frame[offset],
+            frame[offset + 1],
+            frame[offset + 2],
+            frame[offset + 3],
+        ]
+    };
+    assert_eq!(at(2, 2), [255, 0, 0, 255]);
+    assert_eq!(at(5, 2), [0, 255, 0, 255]);
+    assert_eq!(at(2, 5), [0, 0, 255, 255]);
+    assert_eq!(at(5, 5), [255, 255, 255, 255]);
+
+    device.free_uniform_set(uniform_set);
+    device.free_sampler(sampler);
+    device.free_pipeline(pipeline);
+    device.free_shader(shader);
+    device.free_buffer(vertex_buffer);
+    device.free_texture(texture);
+    device.free_texture(target);
+    assert_eq!(device.allocation_count(), baseline);
+}

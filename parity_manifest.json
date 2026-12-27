@@ -867,8 +867,12 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "start",
+     "update"
+    ],
     "stub_methods": 4
    },
    "inherits": "RefCounted",
@@ -1265,8 +1269,84 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 75,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create_element",
+     "create_sub_element",
+     "create_sub_text_edit_elements",
+     "element_get_meta",
+     "element_set_meta",
+     "free_element",
+     "get_window_root",
+     "has_element",
+     "set_window_focused",
+     "set_window_rect",
+     "update_add_action",
+     "update_add_child",
+     "update_add_custom_action",
+     "update_add_related_controls",
+     "update_add_related_described_by",
+     "update_add_related_details",
+     "update_add_related_flow_to",
+     "update_add_related_labeled_by",
+     "update_add_related_radio_group",
+     "update_set_active_descendant",
+     "update_set_background_color",
+     "update_set_bounds",
+     "update_set_braille_label",
+     "update_set_braille_role_description",
+     "update_set_checked",
+     "update_set_classname",
+     "update_set_color_value",
+     "update_set_description",
+     "update_set_error_message",
+     "update_set_extra_info",
+     "update_set_flag",
+     "update_set_focus",
+     "update_set_foreground_color",
+     "update_set_in_page_link_target",
+     "update_set_language",
+     "update_set_list_item_count",
+     "update_set_list_item_expanded",
+     "update_set_list_item_index",
+     "update_set_list_item_level",
+     "update_set_list_item_selected",
+     "update_set_list_orientation",
+     "update_set_live",
+     "update_set_member_of",
+     "update_set_name",
+     "update_set_next_on_line",
+     "update_set_num_jump",
+     "update_set_num_range",
+     "update_set_num_step",
+     "update_set_num_value",
+     "update_set_placeholder",
+     "update_set_popup_type",
+     "update_set_previous_on_line",
+     "update_set_role",
+     "update_set_role_description",
+     "update_set_scroll_x",
+     "update_set_scroll_x_range",
+     "update_set_scroll_y",
+     "update_set_scroll_y_range",
+     "update_set_shortcut",
+     "update_set_state_description",
+     "update_set_table_cell_position",
+     "update_set_table_cell_span",
+     "update_set_table_column_count",
+     "update_set_table_column_index",
+     "update_set_table_row_count",
+     "update_set_table_row_index",
+     "update_set_text_align",
+     "update_set_text_decorations",
+     "update_set_text_orientation",
+     "update_set_text_selection",
+     "update_set_tooltip",
+     "update_set_transform",
+     "update_set_url",
+     "update_set_value"
+    ],
     "stub_methods": 75
    },
    "inherits": "Object",
@@ -2325,8 +2405,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_process_animation_node",
+     "get_remaining_time",
+     "is_looping"
+    ],
     "stub_methods": 3
    },
    "inherits": "AnimationNode",
@@ -3575,8 +3660,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_band_gain_db",
+     "set_band_gain_db"
+    ],
     "stub_methods": 3
    },
    "inherits": "AudioEffect",
@@ -3735,8 +3824,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_process"
+    ],
     "stub_methods": 2
    },
    "inherits": "RefCounted",
@@ -3986,8 +4078,11 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 1,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_magnitude_for_frequency_range"
+    ],
     "stub_methods": 1
    },
    "inherits": "AudioEffectInstance",
@@ -4260,8 +4355,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "can_push_buffer",
+     "push_buffer",
+     "push_frame"
+    ],
     "stub_methods": 6
    },
    "inherits": "AudioStreamPlaybackResampled",
@@ -4310,8 +4410,15 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 19,
+    "implemented_methods": 14,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_clip_auto_advance_next_clip",
+     "get_transition_filler_clip",
+     "is_transition_holding_previous",
+     "is_transition_using_filler_clip",
+     "set_clip_auto_advance_next_clip"
+    ],
     "missing_properties": [
      "clip_count",
      "initial_clip"
@@ -4959,8 +5066,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 1,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "set_timeout"
+    ],
     "stub_methods": 1
    },
    "inherits": "Tweener",
@@ -5410,8 +5520,20 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 13,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create",
+     "create_from_image_alpha",
+     "get_bit",
+     "get_bitv",
+     "grow_mask",
+     "opaque_to_polygons",
+     "resize",
+     "set_bit",
+     "set_bit_rect",
+     "set_bitv"
+    ],
     "stub_methods": 13
    },
    "inherits": "Resource",
@@ -5555,8 +5677,25 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 17,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_amount",
+     "get_apply_bone",
+     "get_apply_bone_name",
+     "get_reference_bone",
+     "get_reference_bone_name",
+     "get_reference_node",
+     "get_reference_type",
+     "set_amount",
+     "set_apply_bone",
+     "set_apply_bone_name",
+     "set_reference_bone",
+     "set_reference_bone_name",
+     "set_reference_node",
+     "set_reference_type",
+     "set_setting_count"
+    ],
     "stub_methods": 17
    },
    "inherits": "SkeletonModifier3D",
@@ -5610,8 +5749,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "find_profile_bone_name",
+     "get_skeleton_bone_name",
+     "set_skeleton_bone_name"
+    ],
     "missing_properties": [
      "profile"
     ],
@@ -6547,8 +6691,16 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 21,
+    "implemented_methods": 15,
     "implemented_properties": 0,
+    "missing_methods": [
+     "bindv",
+     "callv",
+     "create",
+     "get_unbound_arguments_count",
+     "rpc_id",
+     "unbind"
+    ],
     "stub_methods": 21
    },
    "inherits": "",
@@ -7383,8 +7535,27 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 17,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_end_bone",
+     "get_end_bone_direction",
+     "get_end_bone_length",
+     "get_end_bone_name",
+     "get_joint_bone",
+     "get_joint_bone_name",
+     "get_joint_count",
+     "get_root_bone",
+     "get_root_bone_name",
+     "is_end_bone_extended",
+     "set_end_bone",
+     "set_end_bone_direction",
+     "set_end_bone_length",
+     "set_end_bone_name",
+     "set_extend_end_bone",
+     "set_root_bone",
+     "set_root_bone_name"
+    ],
     "stub_methods": 17
    },
    "inherits": "IKModifier3D",
@@ -9716,8 +9887,14 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "load",
+     "load_from_string",
+     "save",
+     "save_to_string"
+    ],
     "stub_methods": 5
    },
    "inherits": "Resource",
@@ -10123,8 +10300,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "setup",
+     "take_connection"
+    ],
     "stub_methods": 2
    },
    "inherits": "RefCounted",
@@ -11417,8 +11598,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_command",
+     "remove_command"
+    ],
     "stub_methods": 2
    },
    "inherits": "ConfirmationDialog",
@@ -11451,8 +11636,16 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_menu_options",
+     "_popup_menu",
+     "add_context_menu_item",
+     "add_context_menu_item_from_shortcut",
+     "add_context_submenu_item",
+     "add_menu_shortcut"
+    ],
     "stub_methods": 6
    },
    "inherits": "RefCounted",
@@ -11484,8 +11677,17 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 8,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_breakpoint_set_in_tree",
+     "_breakpoints_cleared_in_tree",
+     "_capture",
+     "_goto_script_line",
+     "_has_capture",
+     "_setup_session",
+     "get_session"
+    ],
     "stub_methods": 8
    },
    "inherits": "RefCounted",
@@ -11521,8 +11723,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 8,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_session_tab",
+     "remove_session_tab",
+     "send_message",
+     "set_breakpoint",
+     "toggle_profiler"
+    ],
     "stub_methods": 8
    },
    "inherits": "RefCounted",
@@ -11644,8 +11853,31 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 27,
+    "implemented_methods": 6,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_message",
+     "export_pack",
+     "export_pack_patch",
+     "export_project",
+     "export_project_files",
+     "export_zip",
+     "export_zip_patch",
+     "find_export_template",
+     "gen_export_flags",
+     "get_forced_export_files",
+     "get_internal_export_files",
+     "get_message_category",
+     "get_message_text",
+     "get_message_type",
+     "save_pack",
+     "save_pack_patch",
+     "save_zip",
+     "save_zip_patch",
+     "ssh_push_to_remote",
+     "ssh_run_on_remote",
+     "ssh_run_on_remote_no_wait"
+    ],
     "stub_methods": 27
    },
    "inherits": "RefCounted",
@@ -12170,8 +12402,33 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 35,
+    "implemented_methods": 12,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_can_export",
+     "_export_pack",
+     "_export_pack_patch",
+     "_export_project",
+     "_export_zip",
+     "_export_zip_patch",
+     "_get_binary_extensions",
+     "_get_device_architecture",
+     "_get_export_option_visibility",
+     "_get_export_option_warning",
+     "_get_option_icon",
+     "_get_option_label",
+     "_get_option_tooltip",
+     "_get_platform_features",
+     "_get_preset_features",
+     "_has_valid_export_configuration",
+     "_has_valid_project_configuration",
+     "_is_executable",
+     "_run",
+     "_should_update_export_options",
+     "get_config_missing_templates",
+     "set_config_error",
+     "set_config_missing_templates"
+    ],
     "stub_methods": 35
    },
    "inherits": "EditorExportPlatform",
@@ -13908,8 +14165,51 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 48,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_begin_customize_resources",
+     "_begin_customize_scenes",
+     "_customize_resource",
+     "_customize_scene",
+     "_end_generate_apple_embedded_project",
+     "_export_begin",
+     "_export_file",
+     "_get_android_dependencies",
+     "_get_android_dependencies_maven_repos",
+     "_get_android_libraries",
+     "_get_android_manifest_activity_element_contents",
+     "_get_android_manifest_application_element_contents",
+     "_get_android_manifest_element_contents",
+     "_get_customization_configuration_hash",
+     "_get_export_features",
+     "_get_export_option_visibility",
+     "_get_export_option_warning",
+     "_get_export_options",
+     "_get_export_options_overrides",
+     "_should_update_export_options",
+     "_supports_platform",
+     "_update_android_prebuilt_manifest",
+     "add_apple_embedded_platform_bundle_file",
+     "add_apple_embedded_platform_cpp_code",
+     "add_apple_embedded_platform_embedded_framework",
+     "add_apple_embedded_platform_framework",
+     "add_apple_embedded_platform_linker_flags",
+     "add_apple_embedded_platform_plist_content",
+     "add_apple_embedded_platform_project_static_lib",
+     "add_apple_embedded_platform_spm_package",
+     "add_file",
+     "add_ios_bundle_file",
+     "add_ios_cpp_code",
+     "add_ios_embedded_framework",
+     "add_ios_framework",
+     "add_ios_linker_flags",
+     "add_ios_plist_content",
+     "add_ios_project_static_lib",
+     "add_macos_plugin_file",
+     "add_shared_object",
+     "get_option"
+    ],
     "stub_methods": 48
    },
    "inherits": "RefCounted",
@@ -14038,8 +14338,23 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 26,
+    "implemented_methods": 13,
     "implemented_properties": 0,
+    "missing_methods": [
+     "are_advanced_options_enabled",
+     "get_customized_files",
+     "get_customized_files_count",
+     "get_encryption_ex_filter",
+     "get_encryption_in_filter",
+     "get_file_export_mode",
+     "get_files_to_export",
+     "get_or_env",
+     "get_project_setting",
+     "get_version",
+     "has",
+     "has_export_file",
+     "resolve_encryption_key"
+    ],
     "stub_methods": 26
    },
    "inherits": "RefCounted",
@@ -14124,8 +14439,21 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 11,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_feature_name",
+     "is_class_disabled",
+     "is_class_editor_disabled",
+     "is_class_property_disabled",
+     "is_feature_disabled",
+     "load_from_file",
+     "save_to_file",
+     "set_disable_class",
+     "set_disable_class_editor",
+     "set_disable_class_property",
+     "set_disable_feature"
+    ],
     "stub_methods": 11
    },
    "inherits": "RefCounted",
@@ -14190,8 +14518,14 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 10,
+    "implemented_methods": 6,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_file_type",
+     "get_filesystem_path",
+     "reimport_files",
+     "update_file"
+    ],
     "stub_methods": 10
    },
    "inherits": "Node",
@@ -14238,8 +14572,19 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 14,
+    "implemented_methods": 5,
     "implemented_properties": 0,
+    "missing_methods": [
+     "find_dir_index",
+     "find_file_index",
+     "get_file",
+     "get_file_import_is_valid",
+     "get_file_path",
+     "get_file_script_class_extends",
+     "get_file_script_class_name",
+     "get_file_type",
+     "get_subdir"
+    ],
     "stub_methods": 14
    },
    "inherits": "Object",
@@ -14287,8 +14632,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_file_extensions"
+    ],
     "stub_methods": 3
    },
    "inherits": "RefCounted",
@@ -14314,8 +14662,16 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 15,
+    "implemented_methods": 9,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_import_options",
+     "_get_option_visibility",
+     "_get_preset_name",
+     "_get_recognized_extensions",
+     "_import",
+     "append_import_external_resource"
+    ],
     "stub_methods": 15
    },
    "inherits": "ResourceImporter",
@@ -14419,8 +14775,19 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 9,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_can_handle",
+     "_parse_begin",
+     "_parse_category",
+     "_parse_end",
+     "_parse_group",
+     "_parse_property",
+     "add_custom_control",
+     "add_property_editor",
+     "add_property_editor_for_multiple_properties"
+    ],
     "stub_methods": 9
    },
    "inherits": "RefCounted",
@@ -14620,8 +14987,31 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 26,
+    "implemented_methods": 5,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_begin_handle_action",
+     "_commit_handle",
+     "_commit_subgizmos",
+     "_get_handle_name",
+     "_get_handle_value",
+     "_get_subgizmo_transform",
+     "_is_handle_highlighted",
+     "_set_handle",
+     "_set_subgizmo_transform",
+     "_subgizmos_intersect_frustum",
+     "_subgizmos_intersect_ray",
+     "add_collision_segments",
+     "add_collision_triangles",
+     "add_handles",
+     "add_lines",
+     "add_mesh",
+     "add_unscaled_billboard",
+     "get_subgizmo_selection",
+     "is_subgizmo_selected",
+     "set_hidden",
+     "set_node_3d"
+    ],
     "stub_methods": 26
    },
    "inherits": "Node3DGizmo",
@@ -14693,8 +15083,31 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 24,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_begin_handle_action",
+     "_can_commit_handle_on_click",
+     "_commit_handle",
+     "_commit_subgizmos",
+     "_create_gizmo",
+     "_get_handle_name",
+     "_get_handle_value",
+     "_get_subgizmo_transform",
+     "_has_gizmo",
+     "_is_handle_highlighted",
+     "_is_selectable_when_hidden",
+     "_redraw",
+     "_set_handle",
+     "_set_subgizmo_transform",
+     "_subgizmos_intersect_frustum",
+     "_subgizmos_intersect_ray",
+     "add_material",
+     "create_handle_material",
+     "create_icon_material",
+     "create_material",
+     "get_material"
+    ],
     "stub_methods": 24
    },
    "inherits": "Resource",
@@ -14762,8 +15175,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_project_settings_dir",
+     "get_self_contained_file"
+    ],
     "stub_methods": 6
    },
    "inherits": "Object",
@@ -14822,8 +15239,68 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 76,
+    "implemented_methods": 18,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_edit",
+     "_forward_3d_draw_over_viewport",
+     "_forward_3d_force_draw_over_viewport",
+     "_forward_3d_gui_input",
+     "_forward_canvas_draw_over_viewport",
+     "_forward_canvas_force_draw_over_viewport",
+     "_forward_canvas_gui_input",
+     "_get_breakpoints",
+     "_get_unsaved_status",
+     "_get_window_layout",
+     "_handles",
+     "_make_visible",
+     "_run_scene",
+     "_set_state",
+     "_set_window_layout",
+     "add_autoload_singleton",
+     "add_context_menu_plugin",
+     "add_control_to_bottom_panel",
+     "add_control_to_container",
+     "add_control_to_dock",
+     "add_custom_type",
+     "add_debugger_plugin",
+     "add_dock",
+     "add_export_platform",
+     "add_export_plugin",
+     "add_import_plugin",
+     "add_inspector_plugin",
+     "add_node_3d_gizmo_plugin",
+     "add_resource_conversion_plugin",
+     "add_scene_format_importer_plugin",
+     "add_scene_post_import_plugin",
+     "add_tool_menu_item",
+     "add_tool_submenu_item",
+     "add_translation_parser_plugin",
+     "add_undo_redo_inspector_hook_callback",
+     "make_bottom_panel_item_visible",
+     "remove_autoload_singleton",
+     "remove_context_menu_plugin",
+     "remove_control_from_bottom_panel",
+     "remove_control_from_container",
+     "remove_control_from_docks",
+     "remove_custom_type",
+     "remove_debugger_plugin",
+     "remove_dock",
+     "remove_export_platform",
+     "remove_export_plugin",
+     "remove_import_plugin",
+     "remove_inspector_plugin",
+     "remove_node_3d_gizmo_plugin",
+     "remove_resource_conversion_plugin",
+     "remove_scene_format_importer_plugin",
+     "remove_scene_post_import_plugin",
+     "remove_tool_menu_item",
+     "remove_translation_parser_plugin",
+     "remove_undo_redo_inspector_hook_callback",
+     "set_dock_tab_icon",
+     "set_force_draw_over_forwarding_enabled",
+     "set_input_event_forwarding_always_enabled"
+    ],
     "stub_methods": 76
    },
    "inherits": "Node",
@@ -15075,8 +15552,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_convert",
+     "_handles"
+    ],
     "stub_methods": 3
    },
    "inherits": "RefCounted",
@@ -15137,8 +15618,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_preview_generator",
+     "check_for_invalidation",
+     "queue_edited_resource_preview",
+     "queue_resource_preview",
+     "remove_preview_generator"
+    ],
     "stub_methods": 5
    },
    "inherits": "Node",
@@ -15170,8 +15658,16 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_can_generate_small_preview",
+     "_generate",
+     "_generate_from_path",
+     "_generate_small_preview_automatically",
+     "_handles",
+     "request_draw_and_wait"
+    ],
     "stub_methods": 6
    },
    "inherits": "RefCounted",
@@ -15203,8 +15699,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_handles",
+     "_make_tooltip_for_path",
+     "request_thumbnail"
+    ],
     "stub_methods": 3
    },
    "inherits": "RefCounted",
@@ -15238,8 +15739,16 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_extensions",
+     "_get_import_options",
+     "_get_option_visibility",
+     "_import_scene",
+     "add_import_option",
+     "add_import_option_advanced"
+    ],
     "stub_methods": 6
    },
    "inherits": "RefCounted",
@@ -15339,8 +15848,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_post_import"
+    ],
     "stub_methods": 2
    },
    "inherits": "RefCounted",
@@ -15373,8 +15885,21 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 11,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_import_options",
+     "_get_internal_import_options",
+     "_get_internal_option_update_view_required",
+     "_get_internal_option_visibility",
+     "_get_option_visibility",
+     "_internal_process",
+     "_post_process",
+     "_pre_process",
+     "add_import_option",
+     "add_import_option_advanced",
+     "get_option_value"
+    ],
     "stub_methods": 11
    },
    "inherits": "RefCounted",
@@ -15416,8 +15941,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_root_node"
+    ],
     "stub_methods": 4
    },
    "inherits": "RefCounted",
@@ -15467,8 +15995,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_node",
+     "get_transformable_selected_nodes",
+     "remove_node"
+    ],
     "stub_methods": 6
    },
    "inherits": "Object",
@@ -16089,8 +16622,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_supported_languages"
+    ],
     "stub_methods": 3
    },
    "inherits": "SyntaxHighlighter",
@@ -16120,8 +16656,11 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 1,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "push_toast"
+    ],
     "stub_methods": 1
    },
    "inherits": "HBoxContainer",
@@ -16143,8 +16682,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_customize_strings",
+     "_get_recognized_extensions",
+     "_parse_file"
+    ],
     "stub_methods": 3
    },
    "inherits": "RefCounted",
@@ -16174,8 +16718,21 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 13,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_do_method",
+     "add_do_property",
+     "add_do_reference",
+     "add_undo_method",
+     "add_undo_property",
+     "add_undo_reference",
+     "clear_history",
+     "commit_action",
+     "create_action",
+     "get_history_undo_redo",
+     "get_object_history_id"
+    ],
     "stub_methods": 13
    },
    "inherits": "Object",
@@ -16234,8 +16791,36 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 32,
+    "implemented_methods": 6,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_checkout_branch",
+     "_commit",
+     "_create_branch",
+     "_create_remote",
+     "_discard_file",
+     "_fetch",
+     "_get_current_branch_name",
+     "_get_diff",
+     "_get_line_diff",
+     "_get_previous_commits",
+     "_initialize",
+     "_pull",
+     "_push",
+     "_remove_branch",
+     "_remove_remote",
+     "_set_credentials",
+     "_stage_file",
+     "_unstage_file",
+     "add_diff_hunks_into_diff_file",
+     "add_line_diffs_into_diff_hunk",
+     "create_commit",
+     "create_diff_file",
+     "create_diff_hunk",
+     "create_diff_line",
+     "create_status_file",
+     "popup_error"
+    ],
     "stub_methods": 32
    },
    "inherits": "Object",
@@ -16390,8 +16975,27 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 6,
     "implemented_properties": 0,
+    "missing_methods": [
+     "debug",
+     "has_capture",
+     "has_profiler",
+     "insert_breakpoint",
+     "is_breakpoint",
+     "is_profiling",
+     "profiler_add_frame_data",
+     "profiler_enable",
+     "register_message_capture",
+     "register_profiler",
+     "remove_breakpoint",
+     "script_debug",
+     "send_message",
+     "set_depth",
+     "set_lines_left",
+     "unregister_message_capture",
+     "unregister_profiler"
+    ],
     "stub_methods": 23
    },
    "inherits": "Object",
@@ -16457,8 +17061,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_add_frame",
+     "_tick",
+     "_toggle"
+    ],
     "stub_methods": 3
    },
    "inherits": "RefCounted",
@@ -17080,8 +17689,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_resource_tooltip_plugin",
+     "navigate_to_path",
+     "remove_resource_tooltip_plugin"
+    ],
     "stub_methods": 3
    },
    "inherits": "EditorDock",
@@ -17270,8 +17884,36 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 35,
+    "implemented_methods": 9,
     "implemented_properties": 0,
+    "missing_methods": [
+     "draw_char",
+     "draw_char_outline",
+     "draw_multiline_string",
+     "draw_multiline_string_outline",
+     "draw_string",
+     "draw_string_outline",
+     "find_variation",
+     "get_ascent",
+     "get_char_size",
+     "get_descent",
+     "get_height",
+     "get_multiline_string_size",
+     "get_opentype_features",
+     "get_ot_name_strings",
+     "get_palette_colors",
+     "get_palette_name",
+     "get_spacing",
+     "get_string_size",
+     "get_supported_feature_list",
+     "get_supported_variation_list",
+     "get_underline_position",
+     "get_underline_thickness",
+     "has_char",
+     "is_language_supported",
+     "is_script_supported",
+     "set_cache_capacity"
+    ],
     "missing_properties": [
      "fallbacks"
     ],
@@ -17656,8 +18298,11 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_minimum_library_initialization_level"
+    ],
     "stub_methods": 2
    },
    "inherits": "Resource",
@@ -17687,8 +18332,17 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 7,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_extension",
+     "get_loaded_extensions",
+     "is_extension_loaded",
+     "load_extension",
+     "load_extension_from_function",
+     "reload_extension",
+     "unload_extension"
+    ],
     "stub_methods": 7
    },
    "inherits": "Object",
@@ -17802,8 +18456,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 18,
+    "implemented_methods": 17,
     "implemented_properties": 0,
+    "missing_methods": [
+     "show_native_symbol_in_editor"
+    ],
     "stub_methods": 18
    },
    "inherits": "RefCounted",
@@ -18103,8 +18760,15 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 11,
+    "implemented_methods": 6,
     "implemented_properties": 0,
+    "missing_methods": [
+     "export_object_model_property",
+     "get_supported_gltf_extensions",
+     "import_object_model_property",
+     "register_gltf_document_extension",
+     "unregister_gltf_document_extension"
+    ],
     "missing_properties": [
      "fallback_image_format",
      "fallback_image_quality",
@@ -18163,8 +18827,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 24,
+    "implemented_methods": 21,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_export_object_model_property",
+     "_get_saveable_image_formats",
+     "_import_object_model_property"
+    ],
     "stub_methods": 24
    },
    "inherits": "Resource",
@@ -18682,8 +19351,13 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 41,
+    "implemented_methods": 38,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_animation_players_count",
+     "get_unique_animation_names",
+     "set_unique_animation_names"
+    ],
     "missing_properties": [
      "bake_fps",
      "base_path",
@@ -20268,8 +20942,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "start",
+     "update"
+    ],
     "stub_methods": 3
    },
    "inherits": "RefCounted",
@@ -20718,8 +21396,19 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 10,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "clear_cache",
+     "erase_resolve_item",
+     "get_local_addresses",
+     "get_resolve_item_address",
+     "get_resolve_item_addresses",
+     "get_resolve_item_status",
+     "resolve_hostname",
+     "resolve_hostname_addresses",
+     "resolve_hostname_queue_item"
+    ],
     "stub_methods": 10
    },
    "inherits": "Object",
@@ -21015,8 +21704,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_recognized_extensions",
+     "_load_image"
+    ],
     "stub_methods": 4
    },
    "inherits": "ImageFormatLoader",
@@ -21075,8 +21768,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create",
+     "update"
+    ],
     "stub_methods": 2
    },
    "inherits": "Texture3D",
@@ -21100,8 +21797,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create_from_images",
+     "update_layer"
+    ],
     "stub_methods": 2
    },
    "inherits": "TextureLayered",
@@ -21154,8 +21855,31 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 25,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_blend_shape",
+     "add_surface",
+     "from_mesh",
+     "generate_lods",
+     "get_blend_shape_name",
+     "get_lightmap_size_hint",
+     "get_mesh",
+     "get_surface_arrays",
+     "get_surface_blend_shape_arrays",
+     "get_surface_format",
+     "get_surface_lod_count",
+     "get_surface_lod_indices",
+     "get_surface_lod_size",
+     "get_surface_material",
+     "get_surface_name",
+     "get_surface_primitive_type",
+     "merge_importer_meshes",
+     "set_blend_shape_mode",
+     "set_lightmap_size_hint",
+     "set_surface_material",
+     "set_surface_name"
+    ],
     "stub_methods": 25
    },
    "inherits": "Resource",
@@ -21917,8 +22641,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create_instance",
+     "get_stored_values"
+    ],
     "stub_methods": 3
    },
    "inherits": "Node",
@@ -22223,8 +22951,17 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 7,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "make_notification",
+     "make_request",
+     "make_response",
+     "make_response_error",
+     "process_action",
+     "process_string",
+     "set_method"
+    ],
     "stub_methods": 7
    },
    "inherits": "Object",
@@ -22275,8 +23012,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "has_java_method"
+    ],
     "stub_methods": 4
    },
    "inherits": "RefCounted",
@@ -22304,8 +23044,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create_proxy",
+     "create_sam_callback",
+     "wrap"
+    ],
     "stub_methods": 4
    },
    "inherits": "Object",
@@ -22333,8 +23078,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "has_java_method"
+    ],
     "stub_methods": 2
    },
    "inherits": "RefCounted",
@@ -22358,8 +23106,17 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 10,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create_callback",
+     "create_object",
+     "download_buffer",
+     "eval",
+     "get_interface",
+     "is_js_buffer",
+     "js_buffer_to_packed_byte_array"
+    ],
     "stub_methods": 10
    },
    "inherits": "Object",
@@ -22509,8 +23266,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 13,
+    "implemented_methods": 12,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_angle"
+    ],
     "stub_methods": 13
    },
    "inherits": "RefCounted",
@@ -22556,8 +23316,20 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 14,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_angle",
+     "get_collider",
+     "get_collider_id",
+     "get_collider_rid",
+     "get_collider_shape",
+     "get_collider_shape_index",
+     "get_collider_velocity",
+     "get_local_shape",
+     "get_normal",
+     "get_position"
+    ],
     "stub_methods": 14
    },
    "inherits": "RefCounted",
@@ -23414,8 +24186,12 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_log_error",
+     "_log_message"
+    ],
     "stub_methods": 2
    },
    "inherits": "RefCounted",
@@ -23901,8 +24677,42 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 38,
+    "implemented_methods": 6,
     "implemented_properties": 0,
+    "missing_methods": [
+     "commit_to_surface",
+     "create_from_surface",
+     "get_edge_faces",
+     "get_edge_meta",
+     "get_edge_vertex",
+     "get_face_edge",
+     "get_face_meta",
+     "get_face_normal",
+     "get_face_vertex",
+     "get_vertex",
+     "get_vertex_bones",
+     "get_vertex_color",
+     "get_vertex_edges",
+     "get_vertex_faces",
+     "get_vertex_meta",
+     "get_vertex_normal",
+     "get_vertex_tangent",
+     "get_vertex_uv",
+     "get_vertex_uv2",
+     "get_vertex_weights",
+     "set_edge_meta",
+     "set_face_meta",
+     "set_material",
+     "set_vertex",
+     "set_vertex_bones",
+     "set_vertex_color",
+     "set_vertex_meta",
+     "set_vertex_normal",
+     "set_vertex_tangent",
+     "set_vertex_uv",
+     "set_vertex_uv2",
+     "set_vertex_weights"
+    ],
     "stub_methods": 38
    },
    "inherits": "RefCounted",
@@ -24270,8 +25080,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 8,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_supported_extensions",
+     "_handles_file",
+     "_write_begin",
+     "_write_frame",
+     "add_writer"
+    ],
     "stub_methods": 8
    },
    "inherits": "Object",
@@ -24407,8 +25224,15 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 12,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_default_interface",
+     "object_configuration_add",
+     "object_configuration_remove",
+     "rpc",
+     "set_default_interface"
+    ],
     "missing_properties": [
      "multiplayer_peer"
     ],
@@ -24463,8 +25287,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 9,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_peer_ids",
+     "_object_configuration_add",
+     "_object_configuration_remove",
+     "_rpc",
+     "_set_multiplayer_peer"
+    ],
     "stub_methods": 9
    },
    "inherits": "MultiplayerAPI",
@@ -24559,8 +25390,22 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 11,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_disconnect_peer",
+     "_get_available_packet_count",
+     "_get_packet",
+     "_get_packet_script",
+     "_is_refusing_new_connections",
+     "_is_server_relay_supported",
+     "_put_packet",
+     "_put_packet_script",
+     "_set_refuse_new_connections",
+     "_set_target_peer",
+     "_set_transfer_channel",
+     "_set_transfer_mode"
+    ],
     "stub_methods": 23
    },
    "inherits": "MultiplayerPeer",
@@ -24754,8 +25599,80 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 71,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_check_item",
+     "add_icon_check_item",
+     "add_icon_item",
+     "add_icon_radio_check_item",
+     "add_item",
+     "add_multistate_item",
+     "add_radio_check_item",
+     "add_separator",
+     "add_submenu_item",
+     "clear",
+     "find_item_index_with_submenu",
+     "find_item_index_with_tag",
+     "find_item_index_with_text",
+     "free_menu",
+     "get_item_accelerator",
+     "get_item_callback",
+     "get_item_count",
+     "get_item_icon",
+     "get_item_indentation_level",
+     "get_item_key_callback",
+     "get_item_max_states",
+     "get_item_state",
+     "get_item_submenu",
+     "get_item_tag",
+     "get_item_text",
+     "get_item_tooltip",
+     "get_minimum_width",
+     "get_popup_close_callback",
+     "get_popup_open_callback",
+     "get_size",
+     "get_system_menu",
+     "get_system_menu_name",
+     "get_system_menu_text",
+     "has_feature",
+     "has_menu",
+     "has_system_menu",
+     "is_item_checkable",
+     "is_item_checked",
+     "is_item_disabled",
+     "is_item_hidden",
+     "is_item_indeterminate",
+     "is_item_radio_checkable",
+     "is_opened",
+     "is_system_menu",
+     "popup",
+     "remove_item",
+     "set_interface_direction",
+     "set_item_accelerator",
+     "set_item_callback",
+     "set_item_checkable",
+     "set_item_checked",
+     "set_item_disabled",
+     "set_item_hidden",
+     "set_item_hover_callbacks",
+     "set_item_icon",
+     "set_item_indentation_level",
+     "set_item_indeterminate",
+     "set_item_index",
+     "set_item_key_callback",
+     "set_item_max_states",
+     "set_item_radio_checkable",
+     "set_item_state",
+     "set_item_submenu",
+     "set_item_tag",
+     "set_item_text",
+     "set_item_tooltip",
+     "set_minimum_width",
+     "set_popup_close_callback",
+     "set_popup_open_callback",
+     "set_system_menu_text"
+    ],
     "stub_methods": 71
    },
    "inherits": "Object",
@@ -25233,8 +26150,14 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "bake",
+     "bake_from_source_geometry_data",
+     "clear",
+     "parse_source_geometry_data"
+    ],
     "stub_methods": 4
    },
    "inherits": "Object",
@@ -25262,8 +26185,21 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 16,
+    "implemented_methods": 5,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_obstruction_outline",
+     "add_projected_obstruction",
+     "add_traversable_outline",
+     "append_obstruction_outlines",
+     "append_traversable_outlines",
+     "clear_projected_obstructions",
+     "get_projected_obstructions",
+     "merge",
+     "set_obstruction_outlines",
+     "set_projected_obstructions",
+     "set_traversable_outlines"
+    ],
     "stub_methods": 16
    },
    "inherits": "Resource",
@@ -25315,8 +26251,22 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 16,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_faces",
+     "add_mesh",
+     "add_mesh_array",
+     "add_projected_obstruction",
+     "append_arrays",
+     "clear_projected_obstructions",
+     "get_projected_obstructions",
+     "get_vertices",
+     "merge",
+     "set_indices",
+     "set_projected_obstructions",
+     "set_vertices"
+    ],
     "stub_methods": 16
    },
    "inherits": "Resource",
@@ -25747,8 +26697,140 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 137,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "agent_get_avoidance_enabled",
+     "agent_get_avoidance_layers",
+     "agent_get_avoidance_mask",
+     "agent_get_avoidance_priority",
+     "agent_get_map",
+     "agent_get_max_neighbors",
+     "agent_get_max_speed",
+     "agent_get_neighbor_distance",
+     "agent_get_paused",
+     "agent_get_position",
+     "agent_get_radius",
+     "agent_get_time_horizon_agents",
+     "agent_get_time_horizon_obstacles",
+     "agent_get_velocity",
+     "agent_has_avoidance_callback",
+     "agent_is_map_changed",
+     "agent_set_avoidance_callback",
+     "agent_set_avoidance_enabled",
+     "agent_set_avoidance_layers",
+     "agent_set_avoidance_mask",
+     "agent_set_avoidance_priority",
+     "agent_set_map",
+     "agent_set_max_neighbors",
+     "agent_set_max_speed",
+     "agent_set_neighbor_distance",
+     "agent_set_paused",
+     "agent_set_position",
+     "agent_set_radius",
+     "agent_set_time_horizon_agents",
+     "agent_set_time_horizon_obstacles",
+     "agent_set_velocity",
+     "agent_set_velocity_forced",
+     "bake_from_source_geometry_data",
+     "bake_from_source_geometry_data_async",
+     "free_rid",
+     "get_process_info",
+     "is_baking_navigation_polygon",
+     "link_get_enabled",
+     "link_get_end_position",
+     "link_get_enter_cost",
+     "link_get_iteration_id",
+     "link_get_map",
+     "link_get_navigation_layers",
+     "link_get_owner_id",
+     "link_get_start_position",
+     "link_get_travel_cost",
+     "link_is_bidirectional",
+     "link_set_bidirectional",
+     "link_set_enabled",
+     "link_set_end_position",
+     "link_set_enter_cost",
+     "link_set_map",
+     "link_set_navigation_layers",
+     "link_set_owner_id",
+     "link_set_start_position",
+     "link_set_travel_cost",
+     "map_force_update",
+     "map_get_agents",
+     "map_get_cell_size",
+     "map_get_closest_point",
+     "map_get_closest_point_owner",
+     "map_get_edge_connection_margin",
+     "map_get_iteration_id",
+     "map_get_link_connection_radius",
+     "map_get_links",
+     "map_get_merge_rasterizer_cell_scale",
+     "map_get_obstacles",
+     "map_get_path",
+     "map_get_random_point",
+     "map_get_regions",
+     "map_get_use_async_iterations",
+     "map_get_use_edge_connections",
+     "map_is_active",
+     "map_set_active",
+     "map_set_cell_size",
+     "map_set_edge_connection_margin",
+     "map_set_link_connection_radius",
+     "map_set_merge_rasterizer_cell_scale",
+     "map_set_use_async_iterations",
+     "map_set_use_edge_connections",
+     "obstacle_get_avoidance_enabled",
+     "obstacle_get_avoidance_layers",
+     "obstacle_get_map",
+     "obstacle_get_paused",
+     "obstacle_get_position",
+     "obstacle_get_radius",
+     "obstacle_get_velocity",
+     "obstacle_get_vertices",
+     "obstacle_set_avoidance_enabled",
+     "obstacle_set_avoidance_layers",
+     "obstacle_set_map",
+     "obstacle_set_paused",
+     "obstacle_set_position",
+     "obstacle_set_radius",
+     "obstacle_set_velocity",
+     "obstacle_set_vertices",
+     "parse_source_geometry_data",
+     "query_path",
+     "region_get_bounds",
+     "region_get_closest_point",
+     "region_get_connection_pathway_end",
+     "region_get_connection_pathway_start",
+     "region_get_connections_count",
+     "region_get_enabled",
+     "region_get_enter_cost",
+     "region_get_iteration_id",
+     "region_get_map",
+     "region_get_navigation_layers",
+     "region_get_owner_id",
+     "region_get_random_point",
+     "region_get_transform",
+     "region_get_travel_cost",
+     "region_get_use_async_iterations",
+     "region_get_use_edge_connections",
+     "region_owns_point",
+     "region_set_enabled",
+     "region_set_enter_cost",
+     "region_set_map",
+     "region_set_navigation_layers",
+     "region_set_navigation_polygon",
+     "region_set_owner_id",
+     "region_set_transform",
+     "region_set_travel_cost",
+     "region_set_use_async_iterations",
+     "region_set_use_edge_connections",
+     "set_active",
+     "set_debug_enabled",
+     "simplify_path",
+     "source_geometry_parser_create",
+     "source_geometry_parser_set_callback"
+    ],
     "stub_methods": 137
    },
    "inherits": "Object",
@@ -26046,8 +27128,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "register_server",
+     "set_default_server"
+    ],
     "stub_methods": 2
    },
    "inherits": "Object",
@@ -26259,8 +27345,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "register_server",
+     "set_default_server"
+    ],
     "stub_methods": 2
    },
    "inherits": "Object",
@@ -27327,8 +28417,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_vertices"
+    ],
     "stub_methods": 2
    },
    "inherits": "Resource",
@@ -27501,8 +28594,26 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 52,
+    "implemented_methods": 36,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_predicted_display_time",
+     "get_supported_swapchain_formats",
+     "is_environment_blend_mode_alpha_supported",
+     "openxr_swapchain_get_image",
+     "openxr_swapchain_get_swapchain",
+     "register_composition_layer_provider",
+     "register_frame_info_extension",
+     "register_projection_layer_extension",
+     "register_projection_views_extension",
+     "set_emulate_environment_blend_mode_alpha_blend",
+     "set_velocity_depth_texture",
+     "unregister_composition_layer_provider",
+     "unregister_frame_info_extension",
+     "unregister_projection_layer_extension",
+     "unregister_projection_views_extension",
+     "update_main_swapchain_size"
+    ],
     "stub_methods": 52
    },
    "inherits": "RefCounted",
@@ -27674,8 +28785,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 11,
+    "implemented_methods": 8,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create_default_action_sets",
+     "get_interaction_profile_count",
+     "remove_interaction_profile"
+    ],
     "missing_properties": [
      "action_sets",
      "interaction_profiles"
@@ -27823,8 +28939,11 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 1,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "set_application_thread_type"
+    ],
     "stub_methods": 1
    },
    "inherits": "OpenXRExtensionWrapper",
@@ -28105,8 +29224,37 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 51,
+    "implemented_methods": 24,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_composition_layer_count",
+     "_get_composition_layer_order",
+     "_get_suggested_tracker_names",
+     "_get_viewport_composition_layer_extension_properties",
+     "_get_viewport_composition_layer_extension_property_defaults",
+     "_on_before_instance_created",
+     "_on_main_swapchains_created",
+     "_on_viewport_composition_layer_destroyed",
+     "_prepare_view_configuration",
+     "_print_view_configuration_info",
+     "_set_android_surface_swapchain_create_info_and_get_next_pointer",
+     "_set_frame_end_info_and_get_next_pointer",
+     "_set_frame_wait_info_and_get_next_pointer",
+     "_set_hand_joint_locations_and_get_next_pointer",
+     "_set_instance_create_info_and_get_next_pointer",
+     "_set_projection_layer_and_get_next_pointer",
+     "_set_projection_views_and_get_next_pointer",
+     "_set_reference_space_create_info_and_get_next_pointer",
+     "_set_session_create_and_get_next_pointer",
+     "_set_spatial_container_create_info_and_get_next_pointer",
+     "_set_spatial_container_views_locate_info_and_get_next_pointer",
+     "_set_swapchain_create_info_and_get_next_pointer",
+     "_set_system_properties_and_get_next_pointer",
+     "_set_view_configuration_and_get_next_pointer",
+     "_set_view_locate_info_and_get_next_pointer",
+     "_set_viewport_composition_layer_and_get_next_pointer",
+     "register_extension_wrapper"
+    ],
     "stub_methods": 51
    },
    "inherits": "Object",
@@ -28459,8 +29607,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 5,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_binding_modifier_count"
+    ],
     "missing_properties": [
      "action",
      "binding_modifiers",
@@ -28520,8 +29671,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_binding_modifier_count"
+    ],
     "missing_properties": [
      "binding_modifiers",
      "bindings",
@@ -28598,8 +29752,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "register_interaction_profile"
+    ],
     "stub_methods": 5
    },
    "inherits": "Object",
@@ -28698,8 +29855,19 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 24,
+    "implemented_methods": 15,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_active_view_configuration",
+     "get_available_display_refresh_rates",
+     "get_hand_joint_angular_velocity",
+     "get_hand_joint_linear_velocity",
+     "get_recommended_target_size",
+     "is_eye_gaze_interaction_supported",
+     "is_hand_interaction_supported",
+     "is_hand_tracking_supported",
+     "is_user_presence_supported"
+    ],
     "missing_properties": [
      "display_refresh_rate",
      "foveation_dynamic",
@@ -28907,8 +30075,19 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 13,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "render_model_get_animatable_node_count",
+     "render_model_get_animatable_node_name",
+     "render_model_get_animatable_node_transform",
+     "render_model_get_confidence",
+     "render_model_get_root_transform",
+     "render_model_get_subaction_paths",
+     "render_model_get_top_level_path",
+     "render_model_is_animatable_node_visible",
+     "render_model_new_scene_instance"
+    ],
     "stub_methods": 13
    },
    "inherits": "OpenXRExtensionWrapper",
@@ -28993,8 +30172,16 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 13,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create_default_persistence_context",
+     "create_persistence_context",
+     "get_persistence_context_handle",
+     "is_persistence_scope_supported",
+     "is_spatial_anchor_supported",
+     "is_spatial_persistence_supported"
+    ],
     "stub_methods": 13
    },
    "inherits": "OpenXRExtensionWrapper",
@@ -29565,8 +30752,16 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 7,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_spatial_container_bounds",
+     "get_spatial_container_state",
+     "get_supported_bounds_modes",
+     "is_spatial_container_active",
+     "request_spatial_container_bounds_mode",
+     "request_spatial_container_visible"
+    ],
     "stub_methods": 7
    },
    "inherits": "OpenXRExtensionWrapper",
@@ -29660,8 +30855,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "remove_persistence_context"
+    ],
     "stub_methods": 3
    },
    "inherits": "OpenXRStructureBase",
@@ -29711,8 +30909,15 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 26,
+    "implemented_methods": 21,
     "implemented_properties": 0,
+    "missing_methods": [
+     "discover_spatial_entities_with_component_data",
+     "get_spatial_context_handle",
+     "get_spatial_entity_context",
+     "get_spatial_snapshot_context",
+     "get_spatial_snapshot_handle"
+    ],
     "stub_methods": 26
    },
    "inherits": "OpenXRExtensionWrapper",
@@ -29838,8 +31043,11 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 9,
+    "implemented_methods": 8,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_built_in_tracking_state"
+    ],
     "stub_methods": 9
    },
    "inherits": "OpenXRExtensionWrapper",
@@ -29877,8 +31085,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_built_in_tracking_state"
+    ],
     "stub_methods": 5
    },
    "inherits": "OpenXRExtensionWrapper",
@@ -29984,8 +31195,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 1,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "generate"
+    ],
     "stub_methods": 1
    },
    "inherits": "Translation",
@@ -30104,8 +31318,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_file",
+     "add_file_from_buffer",
+     "add_file_removal",
+     "flush",
+     "pck_start"
+    ],
     "stub_methods": 5
    },
    "inherits": "RefCounted",
@@ -30135,8 +31356,66 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 69,
+    "implemented_methods": 13,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "bswap16",
+     "bswap32",
+     "bswap64",
+     "compress",
+     "count",
+     "decode_double",
+     "decode_float",
+     "decode_half",
+     "decode_s16",
+     "decode_s32",
+     "decode_s64",
+     "decode_s8",
+     "decode_u16",
+     "decode_u32",
+     "decode_u64",
+     "decode_u8",
+     "decode_var",
+     "decode_var_size",
+     "decompress",
+     "decompress_dynamic",
+     "encode_double",
+     "encode_float",
+     "encode_half",
+     "encode_s16",
+     "encode_s32",
+     "encode_s64",
+     "encode_s8",
+     "encode_u16",
+     "encode_u32",
+     "encode_u64",
+     "encode_u8",
+     "encode_var",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "get_string_from_multibyte_char",
+     "has",
+     "has_encoded_var",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice",
+     "to_color_array",
+     "to_float32_array",
+     "to_float64_array",
+     "to_int32_array",
+     "to_int64_array",
+     "to_vector2_array",
+     "to_vector3_array"
+    ],
     "stub_methods": 69
    },
    "inherits": "",
@@ -30294,8 +31573,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "count",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "has",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice"
+    ],
     "stub_methods": 23
    },
    "inherits": "",
@@ -30361,8 +31658,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "pack"
+    ],
     "stub_methods": 2
    },
    "inherits": "Resource",
@@ -30403,8 +31703,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "count",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "has",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice"
+    ],
     "stub_methods": 23
    },
    "inherits": "",
@@ -30470,8 +31788,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "count",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "has",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice"
+    ],
     "stub_methods": 23
    },
    "inherits": "",
@@ -30537,8 +31873,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "count",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "has",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice"
+    ],
     "stub_methods": 23
    },
    "inherits": "",
@@ -30604,8 +31958,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "count",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "has",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice"
+    ],
     "stub_methods": 23
    },
    "inherits": "",
@@ -30703,8 +32075,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "count",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "has",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice"
+    ],
     "stub_methods": 23
    },
    "inherits": "",
@@ -30770,8 +32160,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "count",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "has",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice"
+    ],
     "stub_methods": 23
    },
    "inherits": "",
@@ -30837,8 +32245,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "count",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "has",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice"
+    ],
     "stub_methods": 23
    },
    "inherits": "",
@@ -30904,8 +32330,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 23,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "append",
+     "append_array",
+     "bsearch",
+     "count",
+     "erase",
+     "fill",
+     "find",
+     "get",
+     "has",
+     "insert",
+     "push_back",
+     "remove_at",
+     "resize",
+     "rfind",
+     "set",
+     "slice"
+    ],
     "stub_methods": 23
    },
    "inherits": "",
@@ -31010,8 +32454,11 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "connect_to_peer"
+    ],
     "stub_methods": 4
    },
    "inherits": "PacketPeer",
@@ -31039,8 +32486,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_available_packet_count",
+     "_get_packet",
+     "_put_packet"
+    ],
     "stub_methods": 4
    },
    "inherits": "PacketPeer",
@@ -31089,8 +32541,16 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 13,
+    "implemented_methods": 7,
     "implemented_properties": 0,
+    "missing_methods": [
+     "bind",
+     "connect_to_host",
+     "join_multicast_group",
+     "leave_multicast_group",
+     "set_broadcast_enabled",
+     "set_dest_address"
+    ],
     "stub_methods": 13
    },
    "inherits": "PacketPeer",
@@ -31755,8 +33215,14 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "physical_bones_add_collision_exception",
+     "physical_bones_remove_collision_exception",
+     "physical_bones_start_simulation",
+     "physical_bones_stop_simulation"
+    ],
     "stub_methods": 5
    },
    "inherits": "SkeletonModifier3D",
@@ -32052,8 +33518,40 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 48,
+    "implemented_methods": 18,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_add_constant_central_force",
+     "_add_constant_force",
+     "_add_constant_torque",
+     "_apply_central_force",
+     "_apply_central_impulse",
+     "_apply_force",
+     "_apply_impulse",
+     "_apply_torque",
+     "_apply_torque_impulse",
+     "_get_center_of_mass_local",
+     "_get_contact_collider",
+     "_get_contact_collider_id",
+     "_get_contact_collider_object",
+     "_get_contact_collider_position",
+     "_get_contact_collider_shape",
+     "_get_contact_collider_velocity_at_position",
+     "_get_contact_impulse",
+     "_get_contact_local_normal",
+     "_get_contact_local_position",
+     "_get_contact_local_shape",
+     "_get_contact_local_velocity_at_position",
+     "_get_velocity_at_local_position",
+     "_set_angular_velocity",
+     "_set_collision_layer",
+     "_set_collision_mask",
+     "_set_constant_force",
+     "_set_constant_torque",
+     "_set_linear_velocity",
+     "_set_sleep_state",
+     "_set_transform"
+    ],
     "stub_methods": 48
    },
    "inherits": "PhysicsDirectBodyState2D",
@@ -32276,8 +33774,42 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 50,
+    "implemented_methods": 18,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_add_constant_central_force",
+     "_add_constant_force",
+     "_add_constant_torque",
+     "_apply_central_force",
+     "_apply_central_impulse",
+     "_apply_force",
+     "_apply_impulse",
+     "_apply_torque",
+     "_apply_torque_impulse",
+     "_get_center_of_mass_local",
+     "_get_contact_collider",
+     "_get_contact_collider_id",
+     "_get_contact_collider_object",
+     "_get_contact_collider_position",
+     "_get_contact_collider_shape",
+     "_get_contact_collider_velocity_at_position",
+     "_get_contact_impulse",
+     "_get_contact_local_normal",
+     "_get_contact_local_position",
+     "_get_contact_local_shape",
+     "_get_contact_local_velocity_at_position",
+     "_get_inverse_inertia_tensor",
+     "_get_principal_inertia_axes",
+     "_get_velocity_at_local_position",
+     "_set_angular_velocity",
+     "_set_collision_layer",
+     "_set_collision_mask",
+     "_set_constant_force",
+     "_set_constant_torque",
+     "_set_linear_velocity",
+     "_set_sleep_state",
+     "_set_transform"
+    ],
     "stub_methods": 50
    },
    "inherits": "PhysicsDirectBodyState3D",
@@ -32425,8 +33957,17 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 7,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_cast_motion",
+     "_collide_shape",
+     "_intersect_point",
+     "_intersect_ray",
+     "_intersect_shape",
+     "_rest_info",
+     "is_body_excluded_from_query"
+    ],
     "stub_methods": 7
    },
    "inherits": "PhysicsDirectSpaceState2D",
@@ -32499,8 +34040,18 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 8,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_cast_motion",
+     "_collide_shape",
+     "_get_closest_point_to_object_volume",
+     "_intersect_point",
+     "_intersect_ray",
+     "_intersect_shape",
+     "_rest_info",
+     "is_body_excluded_from_query"
+    ],
     "stub_methods": 8
    },
    "inherits": "PhysicsDirectSpaceState3D",
@@ -33093,8 +34644,136 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 140,
+    "implemented_methods": 14,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_area_add_shape",
+     "_area_attach_canvas_instance_id",
+     "_area_attach_object_instance_id",
+     "_area_clear_shapes",
+     "_area_get_canvas_instance_id",
+     "_area_get_collision_layer",
+     "_area_get_collision_mask",
+     "_area_get_object_instance_id",
+     "_area_get_param",
+     "_area_get_shape",
+     "_area_get_shape_count",
+     "_area_get_shape_transform",
+     "_area_get_space",
+     "_area_get_transform",
+     "_area_remove_shape",
+     "_area_set_area_monitor_callback",
+     "_area_set_collision_layer",
+     "_area_set_collision_mask",
+     "_area_set_monitor_callback",
+     "_area_set_monitorable",
+     "_area_set_param",
+     "_area_set_pickable",
+     "_area_set_shape",
+     "_area_set_shape_disabled",
+     "_area_set_shape_transform",
+     "_area_set_space",
+     "_area_set_transform",
+     "_body_add_collision_exception",
+     "_body_add_constant_central_force",
+     "_body_add_constant_force",
+     "_body_add_constant_torque",
+     "_body_add_shape",
+     "_body_apply_central_force",
+     "_body_apply_central_impulse",
+     "_body_apply_force",
+     "_body_apply_impulse",
+     "_body_apply_torque",
+     "_body_apply_torque_impulse",
+     "_body_attach_canvas_instance_id",
+     "_body_attach_object_instance_id",
+     "_body_clear_shapes",
+     "_body_collide_shape",
+     "_body_get_canvas_instance_id",
+     "_body_get_collision_exceptions",
+     "_body_get_collision_layer",
+     "_body_get_collision_mask",
+     "_body_get_collision_priority",
+     "_body_get_constant_force",
+     "_body_get_constant_torque",
+     "_body_get_contacts_reported_depth_threshold",
+     "_body_get_continuous_collision_detection_mode",
+     "_body_get_direct_state",
+     "_body_get_max_contacts_reported",
+     "_body_get_mode",
+     "_body_get_object_instance_id",
+     "_body_get_param",
+     "_body_get_shape",
+     "_body_get_shape_count",
+     "_body_get_shape_transform",
+     "_body_get_space",
+     "_body_get_state",
+     "_body_is_omitting_force_integration",
+     "_body_remove_collision_exception",
+     "_body_remove_shape",
+     "_body_reset_mass_properties",
+     "_body_set_axis_velocity",
+     "_body_set_collision_layer",
+     "_body_set_collision_mask",
+     "_body_set_collision_priority",
+     "_body_set_constant_force",
+     "_body_set_constant_torque",
+     "_body_set_contacts_reported_depth_threshold",
+     "_body_set_continuous_collision_detection_mode",
+     "_body_set_force_integration_callback",
+     "_body_set_max_contacts_reported",
+     "_body_set_mode",
+     "_body_set_omit_force_integration",
+     "_body_set_param",
+     "_body_set_pickable",
+     "_body_set_shape",
+     "_body_set_shape_as_one_way_collision",
+     "_body_set_shape_disabled",
+     "_body_set_shape_transform",
+     "_body_set_space",
+     "_body_set_state",
+     "_body_set_state_sync_callback",
+     "_body_test_motion",
+     "_concave_polygon_shape_create",
+     "_convex_polygon_shape_create",
+     "_damped_spring_joint_get_param",
+     "_damped_spring_joint_set_param",
+     "_free_rid",
+     "_get_process_info",
+     "_joint_clear",
+     "_joint_disable_collisions_between_bodies",
+     "_joint_get_param",
+     "_joint_get_type",
+     "_joint_is_disabled_collisions_between_bodies",
+     "_joint_make_damped_spring",
+     "_joint_make_groove",
+     "_joint_make_pin",
+     "_joint_set_param",
+     "_pin_joint_get_flag",
+     "_pin_joint_get_param",
+     "_pin_joint_set_flag",
+     "_pin_joint_set_param",
+     "_separation_ray_shape_create",
+     "_set_active",
+     "_shape_collide",
+     "_shape_get_custom_solver_bias",
+     "_shape_get_data",
+     "_shape_get_type",
+     "_shape_set_custom_solver_bias",
+     "_shape_set_data",
+     "_space_get_contact_count",
+     "_space_get_contacts",
+     "_space_get_direct_state",
+     "_space_get_param",
+     "_space_is_active",
+     "_space_set_active",
+     "_space_set_debug_contacts",
+     "_space_set_param",
+     "_step",
+     "_world_boundary_shape_create",
+     "body_test_motion_is_excluding_body",
+     "body_test_motion_is_excluding_object"
+    ],
     "stub_methods": 140
    },
    "inherits": "PhysicsServer2D",
@@ -33394,8 +35073,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "register_server",
+     "set_default_server"
+    ],
     "stub_methods": 2
    },
    "inherits": "Object",
@@ -33767,8 +35450,191 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 198,
+    "implemented_methods": 17,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_area_add_shape",
+     "_area_attach_object_instance_id",
+     "_area_clear_shapes",
+     "_area_get_collision_layer",
+     "_area_get_collision_mask",
+     "_area_get_object_instance_id",
+     "_area_get_param",
+     "_area_get_shape",
+     "_area_get_shape_count",
+     "_area_get_shape_transform",
+     "_area_get_space",
+     "_area_get_transform",
+     "_area_remove_shape",
+     "_area_set_area_monitor_callback",
+     "_area_set_collision_layer",
+     "_area_set_collision_mask",
+     "_area_set_monitor_callback",
+     "_area_set_monitorable",
+     "_area_set_param",
+     "_area_set_ray_pickable",
+     "_area_set_shape",
+     "_area_set_shape_disabled",
+     "_area_set_shape_transform",
+     "_area_set_space",
+     "_area_set_transform",
+     "_body_add_collision_exception",
+     "_body_add_constant_central_force",
+     "_body_add_constant_force",
+     "_body_add_constant_torque",
+     "_body_add_shape",
+     "_body_apply_central_force",
+     "_body_apply_central_impulse",
+     "_body_apply_force",
+     "_body_apply_impulse",
+     "_body_apply_torque",
+     "_body_apply_torque_impulse",
+     "_body_attach_object_instance_id",
+     "_body_clear_shapes",
+     "_body_get_collision_exceptions",
+     "_body_get_collision_layer",
+     "_body_get_collision_mask",
+     "_body_get_collision_priority",
+     "_body_get_constant_force",
+     "_body_get_constant_torque",
+     "_body_get_contacts_reported_depth_threshold",
+     "_body_get_direct_state",
+     "_body_get_max_contacts_reported",
+     "_body_get_mode",
+     "_body_get_object_instance_id",
+     "_body_get_param",
+     "_body_get_shape",
+     "_body_get_shape_count",
+     "_body_get_shape_transform",
+     "_body_get_space",
+     "_body_get_state",
+     "_body_get_user_flags",
+     "_body_is_axis_locked",
+     "_body_is_continuous_collision_detection_enabled",
+     "_body_is_omitting_force_integration",
+     "_body_remove_collision_exception",
+     "_body_remove_shape",
+     "_body_reset_mass_properties",
+     "_body_set_axis_lock",
+     "_body_set_axis_velocity",
+     "_body_set_collision_layer",
+     "_body_set_collision_mask",
+     "_body_set_collision_priority",
+     "_body_set_constant_force",
+     "_body_set_constant_torque",
+     "_body_set_contacts_reported_depth_threshold",
+     "_body_set_enable_continuous_collision_detection",
+     "_body_set_force_integration_callback",
+     "_body_set_max_contacts_reported",
+     "_body_set_mode",
+     "_body_set_omit_force_integration",
+     "_body_set_param",
+     "_body_set_ray_pickable",
+     "_body_set_shape",
+     "_body_set_shape_disabled",
+     "_body_set_shape_transform",
+     "_body_set_space",
+     "_body_set_state",
+     "_body_set_state_sync_callback",
+     "_body_set_user_flags",
+     "_body_test_motion",
+     "_concave_polygon_shape_create",
+     "_cone_twist_joint_get_param",
+     "_cone_twist_joint_set_param",
+     "_convex_polygon_shape_create",
+     "_free_rid",
+     "_generic_6dof_joint_get_angular_target_rotation",
+     "_generic_6dof_joint_get_flag",
+     "_generic_6dof_joint_get_param",
+     "_generic_6dof_joint_set_angular_target_rotation",
+     "_generic_6dof_joint_set_flag",
+     "_generic_6dof_joint_set_param",
+     "_get_process_info",
+     "_hinge_joint_get_flag",
+     "_hinge_joint_get_param",
+     "_hinge_joint_set_flag",
+     "_hinge_joint_set_param",
+     "_joint_clear",
+     "_joint_disable_collisions_between_bodies",
+     "_joint_get_solver_priority",
+     "_joint_get_type",
+     "_joint_is_disabled_collisions_between_bodies",
+     "_joint_make_cone_twist",
+     "_joint_make_generic_6dof",
+     "_joint_make_hinge",
+     "_joint_make_hinge_simple",
+     "_joint_make_pin",
+     "_joint_make_slider",
+     "_joint_set_solver_priority",
+     "_pin_joint_get_local_a",
+     "_pin_joint_get_local_b",
+     "_pin_joint_get_param",
+     "_pin_joint_set_local_a",
+     "_pin_joint_set_local_b",
+     "_pin_joint_set_param",
+     "_separation_ray_shape_create",
+     "_set_active",
+     "_shape_get_custom_solver_bias",
+     "_shape_get_data",
+     "_shape_get_margin",
+     "_shape_get_type",
+     "_shape_set_custom_solver_bias",
+     "_shape_set_data",
+     "_shape_set_margin",
+     "_slider_joint_get_param",
+     "_slider_joint_set_param",
+     "_soft_body_add_collision_exception",
+     "_soft_body_apply_central_force",
+     "_soft_body_apply_central_impulse",
+     "_soft_body_apply_point_force",
+     "_soft_body_apply_point_impulse",
+     "_soft_body_get_bounds",
+     "_soft_body_get_collision_exceptions",
+     "_soft_body_get_collision_layer",
+     "_soft_body_get_collision_mask",
+     "_soft_body_get_damping_coefficient",
+     "_soft_body_get_drag_coefficient",
+     "_soft_body_get_linear_stiffness",
+     "_soft_body_get_point_global_position",
+     "_soft_body_get_pressure_coefficient",
+     "_soft_body_get_shrinking_factor",
+     "_soft_body_get_simulation_precision",
+     "_soft_body_get_space",
+     "_soft_body_get_state",
+     "_soft_body_get_total_mass",
+     "_soft_body_is_point_pinned",
+     "_soft_body_move_point",
+     "_soft_body_pin_point",
+     "_soft_body_remove_all_pinned_points",
+     "_soft_body_remove_collision_exception",
+     "_soft_body_set_collision_layer",
+     "_soft_body_set_collision_mask",
+     "_soft_body_set_damping_coefficient",
+     "_soft_body_set_drag_coefficient",
+     "_soft_body_set_linear_stiffness",
+     "_soft_body_set_mesh",
+     "_soft_body_set_pressure_coefficient",
+     "_soft_body_set_ray_pickable",
+     "_soft_body_set_shrinking_factor",
+     "_soft_body_set_simulation_precision",
+     "_soft_body_set_space",
+     "_soft_body_set_state",
+     "_soft_body_set_total_mass",
+     "_soft_body_set_transform",
+     "_soft_body_update_rendering_server",
+     "_space_get_contact_count",
+     "_space_get_contacts",
+     "_space_get_direct_state",
+     "_space_get_param",
+     "_space_is_active",
+     "_space_set_active",
+     "_space_set_debug_contacts",
+     "_space_set_param",
+     "_step",
+     "_world_boundary_shape_create",
+     "body_test_motion_is_excluding_body",
+     "body_test_motion_is_excluding_object"
+    ],
     "stub_methods": 198
    },
    "inherits": "PhysicsServer3D",
@@ -34184,8 +36050,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "register_server",
+     "set_default_server"
+    ],
     "stub_methods": 2
    },
    "inherits": "Object",
@@ -34209,8 +36079,16 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_set_aabb",
+     "_set_normal",
+     "_set_vertex",
+     "set_aabb",
+     "set_normal",
+     "set_vertex"
+    ],
     "stub_methods": 6
    },
    "inherits": "Object",
@@ -34807,8 +36685,17 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 8,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "find_path",
+     "get_closest_point",
+     "get_intersections",
+     "get_point_penalty",
+     "is_point_inside",
+     "set_point_penalty",
+     "setup"
+    ],
     "stub_methods": 8
    },
    "inherits": "Resource",
@@ -36755,7 +38642,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 15
    },
    "inherits": "RefCounted",
    "methods": [],
@@ -36777,10 +38664,9 @@
     "unnormalized_uvw",
     "use_anisotropy"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
-   "stub_methods": [],
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "RDShaderFile": {
@@ -36814,8 +38700,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 4,
+    "implemented_properties": 20
    },
    "inherits": "Resource",
    "methods": [
@@ -36847,15 +38733,9 @@
     "compile_error_tesselation_evaluation",
     "compile_error_vertex"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
-   "stub_methods": [
-    "get_stage_bytecode",
-    "get_stage_compile_error",
-    "set_stage_bytecode",
-    "set_stage_compile_error"
-   ],
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "RDShaderSource": {
@@ -36897,8 +38777,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 2,
+    "implemented_properties": 11
    },
    "inherits": "RefCounted",
    "methods": [
@@ -36919,13 +38799,9 @@
     "usage_bits",
     "width"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
-   "stub_methods": [
-    "add_shareable_format",
-    "remove_shareable_format"
-   ],
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "RDTextureView": {
@@ -36955,8 +38831,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 3,
+    "implemented_properties": 2
    },
    "inherits": "RefCounted",
    "methods": [
@@ -36969,14 +38845,9 @@
     "binding",
     "uniform_type"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
-   "stub_methods": [
-    "add_id",
-    "clear_ids",
-    "get_ids"
-   ],
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "RDVertexAttribute": {
@@ -36984,7 +38855,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 6
    },
    "inherits": "RefCounted",
    "methods": [],
@@ -36997,10 +38868,9 @@
     "offset",
     "stride"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
-   "stub_methods": [],
+   "status": "parity_verified",
    "subsystem": "servers"
   },
   "RID": {
@@ -37635,8 +39505,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_configure",
+     "_set_anisotropic_filtering_level",
+     "_set_fsr_sharpness",
+     "_set_texture_mipmap_bias",
+     "_set_use_debanding"
+    ],
     "stub_methods": 5
    },
    "inherits": "RenderSceneBuffers",
@@ -37666,8 +39543,26 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 27,
+    "implemented_methods": 11,
     "implemented_properties": 0,
+    "missing_methods": [
+     "clear_context",
+     "create_texture",
+     "create_texture_from_format",
+     "create_texture_view",
+     "get_color_layer",
+     "get_color_texture",
+     "get_depth_layer",
+     "get_depth_texture",
+     "get_texture",
+     "get_texture_format",
+     "get_texture_slice",
+     "get_texture_slice_size",
+     "get_texture_slice_view",
+     "get_velocity_layer",
+     "get_velocity_texture",
+     "has_texture"
+    ],
     "stub_methods": 27
    },
    "inherits": "RenderSceneBuffers",
@@ -37741,8 +39636,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_view_eye_offset",
+     "get_view_projection"
+    ],
     "stub_methods": 6
    },
    "inherits": "Object",
@@ -37774,8 +39673,14 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_cam_projection",
+     "_get_cam_transform",
+     "_get_view_eye_offset",
+     "_get_view_projection"
+    ],
     "stub_methods": 6
    },
    "inherits": "RenderSceneData",
@@ -38409,7 +40314,7 @@
    ],
    "implemented": {
     "deviations": 6,
-    "implemented_methods": 27,
+    "implemented_methods": 30,
     "implemented_properties": 0,
     "missing_methods": [
      "barrier",
@@ -38490,7 +40395,6 @@
      "raytracing_list_trace_rays",
      "raytracing_pipeline_create",
      "raytracing_pipeline_is_valid",
-     "sampler_create",
      "sampler_is_format_supported_for_filter",
      "screen_get_framebuffer_format",
      "screen_get_height",
@@ -38518,9 +40422,7 @@
      "texture_resolve_multisample",
      "texture_set_discardable",
      "tlas_build",
-     "tlas_create",
-     "uniform_set_create",
-     "uniform_set_is_valid"
+     "tlas_create"
     ]
    },
    "inherits": "Object",
@@ -39192,7 +41094,7 @@
     "VOXEL_GI_QUALITY_LOW"
    ],
    "implemented": {
-    "implemented_methods": 52,
+    "implemented_methods": 55,
     "implemented_properties": 1,
     "missing_methods": [
      "area_light_create",
@@ -39596,13 +41498,10 @@
      "spot_light_create",
      "sub_surface_scattering_set_quality",
      "sub_surface_scattering_set_scale",
-     "texture_2d_create",
-     "texture_2d_get",
      "texture_2d_layer_get",
      "texture_2d_layered_create",
      "texture_2d_layered_placeholder_create",
      "texture_2d_placeholder_create",
-     "texture_2d_update",
      "texture_3d_create",
      "texture_3d_get",
      "texture_3d_placeholder_create",
@@ -40318,8 +42217,21 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 11,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_exists",
+     "_get_classes_used",
+     "_get_dependencies",
+     "_get_recognized_extensions",
+     "_get_resource_script_class",
+     "_get_resource_type",
+     "_get_resource_uid",
+     "_handles_type",
+     "_load",
+     "_recognize_path",
+     "_rename_dependencies"
+    ],
     "stub_methods": 11
    },
    "inherits": "RefCounted",
@@ -40361,8 +42273,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_recognized_extensions",
+     "_recognize",
+     "_recognize_path",
+     "_save",
+     "_set_uid"
+    ],
     "stub_methods": 5
    },
    "inherits": "RefCounted",
@@ -40935,8 +42854,16 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_resource",
+     "get_resource",
+     "get_resource_list",
+     "has_resource",
+     "remove_resource",
+     "rename_resource"
+    ],
     "stub_methods": 6
    },
    "inherits": "Node",
@@ -41108,8 +43035,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 1,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_process_custom_fx"
+    ],
     "stub_methods": 1
    },
    "inherits": "Resource",
@@ -41667,8 +43597,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "register_scene_provider",
+     "set_painted_scene",
+     "unregister_scene_provider"
+    ],
     "stub_methods": 4
    },
    "inherits": "Control",
@@ -41702,8 +43637,12 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 13,
+    "implemented_methods": 11,
     "implemented_properties": 0,
+    "missing_methods": [
+     "property_get_replication_mode",
+     "property_set_replication_mode"
+    ],
     "stub_methods": 13
    },
    "inherits": "Resource",
@@ -41983,8 +43922,22 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 16,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "format",
+     "get_frame_file",
+     "get_frame_function",
+     "get_frame_line",
+     "get_global_variable_name",
+     "get_global_variable_value",
+     "get_local_variable_count",
+     "get_local_variable_name",
+     "get_local_variable_value",
+     "get_member_variable_count",
+     "get_member_variable_name",
+     "get_member_variable_value"
+    ],
     "stub_methods": 16
    },
    "inherits": "RefCounted",
@@ -42063,8 +44016,20 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 16,
+    "implemented_methods": 6,
     "implemented_properties": 0,
+    "missing_methods": [
+     "clear_docs_from_script",
+     "close_file",
+     "get_breakpoints",
+     "get_unsaved_files",
+     "goto_help",
+     "goto_line",
+     "open_script_create_dialog",
+     "register_syntax_highlighter",
+     "unregister_syntax_highlighter",
+     "update_docs_from_script"
+    ],
     "stub_methods": 16
    },
    "inherits": "EditorDock",
@@ -42119,8 +44084,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_syntax_highlighter"
+    ],
     "stub_methods": 2
    },
    "inherits": "VBoxContainer",
@@ -42155,8 +44123,29 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 37,
+    "implemented_methods": 18,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_editor_can_reload_from_file",
+     "_get_doc_class_name",
+     "_get_instance_base_type",
+     "_get_member_line",
+     "_get_method_info",
+     "_get_property_default_value",
+     "_get_script_method_argument_count",
+     "_has_method",
+     "_has_property_default_value",
+     "_has_script_signal",
+     "_has_static_method",
+     "_inherits_script",
+     "_instance_create",
+     "_instance_has",
+     "_is_placeholder_fallback_enabled",
+     "_placeholder_erased",
+     "_placeholder_instance_create",
+     "_reload",
+     "_set_source_code"
+    ],
     "stub_methods": 37
    },
    "inherits": "Script",
@@ -42302,8 +44291,49 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 60,
+    "implemented_methods": 21,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_add_global_constant",
+     "_add_named_global_constant",
+     "_auto_indent_code",
+     "_complete_code",
+     "_debug_get_current_stack_info",
+     "_debug_get_globals",
+     "_debug_get_stack_level_count",
+     "_debug_get_stack_level_function",
+     "_debug_get_stack_level_instance",
+     "_debug_get_stack_level_line",
+     "_debug_get_stack_level_locals",
+     "_debug_get_stack_level_members",
+     "_debug_get_stack_level_source",
+     "_debug_parse_stack_level_expression",
+     "_find_function",
+     "_get_built_in_templates",
+     "_get_comment_delimiters",
+     "_get_doc_comment_delimiters",
+     "_get_global_class_name",
+     "_get_public_constants",
+     "_get_recognized_extensions",
+     "_get_reserved_words",
+     "_get_string_delimiters",
+     "_handles_global_class_type",
+     "_is_control_flow_keyword",
+     "_lookup_code",
+     "_make_function",
+     "_make_template",
+     "_open_in_external_editor",
+     "_overrides_external_editor",
+     "_preferred_file_name_casing",
+     "_profiling_get_accumulated_data",
+     "_profiling_get_frame_data",
+     "_profiling_set_save_native_calls",
+     "_reload_scripts",
+     "_reload_tool_script",
+     "_remove_named_global_constant",
+     "_validate",
+     "_validate_path"
+    ],
     "stub_methods": 60
    },
    "inherits": "ScriptLanguage",
@@ -42700,8 +44730,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_built_in_include_file",
+     "has_built_in_include_file",
+     "list_built_in_include_files"
+    ],
     "stub_methods": 3
    },
    "inherits": "Object",
@@ -42727,8 +44762,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_shader_parameter",
+     "set_shader_parameter"
+    ],
     "missing_properties": [
      "shader"
     ],
@@ -42996,8 +45035,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 8,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "execute_modifications",
+     "get_bone",
+     "get_bone_local_pose_override",
+     "set_bone_local_pose_override",
+     "set_modification_stack"
+    ],
     "stub_methods": 8
    },
    "inherits": "Node2D",
@@ -43481,8 +45527,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_held_modification_stack",
+     "set_held_modification_stack"
+    ],
     "stub_methods": 2
    },
    "inherits": "SkeletonModification2D",
@@ -43742,8 +45792,19 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 11,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_bind",
+     "add_named_bind",
+     "get_bind_bone",
+     "get_bind_name",
+     "get_bind_pose",
+     "set_bind_bone",
+     "set_bind_count",
+     "set_bind_name",
+     "set_bind_pose"
+    ],
     "stub_methods": 11
    },
    "inherits": "Resource",
@@ -44673,8 +46734,29 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 20,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_animation",
+     "add_frame",
+     "clear",
+     "duplicate_animation",
+     "get_animation_loop",
+     "get_animation_loop_mode",
+     "get_animation_names",
+     "get_animation_speed",
+     "get_frame_count",
+     "get_frame_duration",
+     "get_frame_texture",
+     "has_animation",
+     "remove_animation",
+     "remove_frame",
+     "rename_animation",
+     "set_animation_loop",
+     "set_animation_loop_mode",
+     "set_animation_speed",
+     "set_frame"
+    ],
     "stub_methods": 20
    },
    "inherits": "Resource",
@@ -44951,8 +47033,14 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_data",
+     "_get_partial_data",
+     "_put_data",
+     "_put_partial_data"
+    ],
     "stub_methods": 5
    },
    "inherits": "StreamPeer",
@@ -44982,8 +47070,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "start_compression",
+     "start_decompression"
+    ],
     "stub_methods": 4
    },
    "inherits": "StreamPeer",
@@ -45043,8 +47135,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "bind",
+     "connect_to_host",
+     "set_no_delay"
+    ],
     "stub_methods": 6
    },
    "inherits": "StreamPeerSocket",
@@ -45082,8 +47179,12 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 4,
     "implemented_properties": 0,
+    "missing_methods": [
+     "accept_stream",
+     "connect_to_stream"
+    ],
     "stub_methods": 6
    },
    "inherits": "StreamPeer",
@@ -45115,8 +47216,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "bind",
+     "connect_to_host"
+    ],
     "stub_methods": 3
    },
    "inherits": "StreamPeerSocket",
@@ -45698,8 +47803,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 1,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "set_delay"
+    ],
     "stub_methods": 1
    },
    "inherits": "Tweener",
@@ -45785,8 +47893,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 7,
+    "implemented_methods": 5,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_line_syntax_highlighting",
+     "get_line_syntax_highlighting"
+    ],
     "stub_methods": 7
    },
    "inherits": "Resource",
@@ -45855,8 +47967,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 3,
+    "implemented_methods": 2,
     "implemented_properties": 0,
+    "missing_methods": [
+     "listen"
+    ],
     "stub_methods": 3
    },
    "inherits": "SocketServer",
@@ -45882,8 +47997,14 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 9,
+    "implemented_methods": 5,
     "implemented_properties": 0,
+    "missing_methods": [
+     "client",
+     "client_unsafe",
+     "get_common_name_override",
+     "server"
+    ],
     "stub_methods": 9
    },
    "inherits": "RefCounted",
@@ -47404,8 +49525,255 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 251,
+    "implemented_methods": 6,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_create_font_linked_variation",
+     "_create_shaped_text",
+     "_draw_hex_code_box",
+     "_font_clear_glyphs",
+     "_font_clear_kerning_map",
+     "_font_clear_size_cache",
+     "_font_clear_system_fallback_cache",
+     "_font_clear_textures",
+     "_font_draw_glyph",
+     "_font_draw_glyph_outline",
+     "_font_get_antialiasing",
+     "_font_get_ascent",
+     "_font_get_baseline_offset",
+     "_font_get_char_from_glyph_index",
+     "_font_get_descent",
+     "_font_get_disable_embedded_bitmaps",
+     "_font_get_embolden",
+     "_font_get_face_count",
+     "_font_get_face_index",
+     "_font_get_fixed_size",
+     "_font_get_fixed_size_scale_mode",
+     "_font_get_generate_mipmaps",
+     "_font_get_global_oversampling",
+     "_font_get_glyph_advance",
+     "_font_get_glyph_contours",
+     "_font_get_glyph_index",
+     "_font_get_glyph_list",
+     "_font_get_glyph_offset",
+     "_font_get_glyph_size",
+     "_font_get_glyph_texture_idx",
+     "_font_get_glyph_texture_rid",
+     "_font_get_glyph_texture_size",
+     "_font_get_glyph_uv_rect",
+     "_font_get_hinting",
+     "_font_get_keep_rounding_remainders",
+     "_font_get_kerning",
+     "_font_get_kerning_list",
+     "_font_get_language_support_override",
+     "_font_get_language_support_overrides",
+     "_font_get_msdf_pixel_range",
+     "_font_get_msdf_size",
+     "_font_get_name",
+     "_font_get_opentype_feature_overrides",
+     "_font_get_ot_name_strings",
+     "_font_get_oversampling",
+     "_font_get_palette_colors",
+     "_font_get_palette_count",
+     "_font_get_palette_custom_colors",
+     "_font_get_palette_name",
+     "_font_get_scale",
+     "_font_get_script_support_override",
+     "_font_get_script_support_overrides",
+     "_font_get_size_cache_info",
+     "_font_get_size_cache_list",
+     "_font_get_spacing",
+     "_font_get_stretch",
+     "_font_get_style",
+     "_font_get_style_name",
+     "_font_get_subpixel_positioning",
+     "_font_get_supported_chars",
+     "_font_get_supported_glyphs",
+     "_font_get_texture_count",
+     "_font_get_texture_image",
+     "_font_get_texture_offsets",
+     "_font_get_transform",
+     "_font_get_underline_position",
+     "_font_get_underline_thickness",
+     "_font_get_used_palette",
+     "_font_get_variation_coordinates",
+     "_font_get_weight",
+     "_font_has_char",
+     "_font_is_allow_system_fallback",
+     "_font_is_force_autohinter",
+     "_font_is_language_supported",
+     "_font_is_modulate_color_glyphs",
+     "_font_is_multichannel_signed_distance_field",
+     "_font_is_script_supported",
+     "_font_remove_glyph",
+     "_font_remove_kerning",
+     "_font_remove_language_support_override",
+     "_font_remove_script_support_override",
+     "_font_remove_size_cache",
+     "_font_remove_texture",
+     "_font_render_glyph",
+     "_font_render_range",
+     "_font_set_allow_system_fallback",
+     "_font_set_antialiasing",
+     "_font_set_ascent",
+     "_font_set_baseline_offset",
+     "_font_set_data",
+     "_font_set_data_ptr",
+     "_font_set_descent",
+     "_font_set_disable_embedded_bitmaps",
+     "_font_set_embolden",
+     "_font_set_face_index",
+     "_font_set_fixed_size",
+     "_font_set_fixed_size_scale_mode",
+     "_font_set_force_autohinter",
+     "_font_set_generate_mipmaps",
+     "_font_set_global_oversampling",
+     "_font_set_glyph_advance",
+     "_font_set_glyph_offset",
+     "_font_set_glyph_size",
+     "_font_set_glyph_texture_idx",
+     "_font_set_glyph_uv_rect",
+     "_font_set_hinting",
+     "_font_set_keep_rounding_remainders",
+     "_font_set_kerning",
+     "_font_set_language_support_override",
+     "_font_set_modulate_color_glyphs",
+     "_font_set_msdf_pixel_range",
+     "_font_set_msdf_size",
+     "_font_set_multichannel_signed_distance_field",
+     "_font_set_name",
+     "_font_set_opentype_feature_overrides",
+     "_font_set_oversampling",
+     "_font_set_palette_custom_colors",
+     "_font_set_scale",
+     "_font_set_script_support_override",
+     "_font_set_spacing",
+     "_font_set_stretch",
+     "_font_set_style",
+     "_font_set_style_name",
+     "_font_set_subpixel_positioning",
+     "_font_set_texture_image",
+     "_font_set_texture_offsets",
+     "_font_set_transform",
+     "_font_set_underline_position",
+     "_font_set_underline_thickness",
+     "_font_set_used_palette",
+     "_font_set_variation_coordinates",
+     "_font_set_weight",
+     "_font_supported_feature_list",
+     "_font_supported_variation_list",
+     "_font_validate",
+     "_format_number",
+     "_free_rid",
+     "_get_hex_code_box_size",
+     "_get_support_data",
+     "_get_support_data_filename",
+     "_has",
+     "_has_feature",
+     "_is_confusable",
+     "_is_locale_right_to_left",
+     "_is_locale_using_support_data",
+     "_is_valid_identifier",
+     "_is_valid_letter",
+     "_load_support_data",
+     "_name_to_tag",
+     "_parse_number",
+     "_parse_structured_text",
+     "_percent_sign",
+     "_reference_oversampling_level",
+     "_save_support_data",
+     "_shaped_get_run_count",
+     "_shaped_get_run_direction",
+     "_shaped_get_run_font_rid",
+     "_shaped_get_run_font_size",
+     "_shaped_get_run_glyph_range",
+     "_shaped_get_run_language",
+     "_shaped_get_run_object",
+     "_shaped_get_run_range",
+     "_shaped_get_run_text",
+     "_shaped_get_span_count",
+     "_shaped_get_span_embedded_object",
+     "_shaped_get_span_meta",
+     "_shaped_get_span_object",
+     "_shaped_get_span_text",
+     "_shaped_get_text",
+     "_shaped_set_span_update_font",
+     "_shaped_text_add_object",
+     "_shaped_text_add_string",
+     "_shaped_text_clear",
+     "_shaped_text_closest_character_pos",
+     "_shaped_text_draw",
+     "_shaped_text_draw_outline",
+     "_shaped_text_duplicate",
+     "_shaped_text_fit_to_width",
+     "_shaped_text_get_ascent",
+     "_shaped_text_get_carets",
+     "_shaped_text_get_character_breaks",
+     "_shaped_text_get_custom_ellipsis",
+     "_shaped_text_get_custom_punctuation",
+     "_shaped_text_get_descent",
+     "_shaped_text_get_direction",
+     "_shaped_text_get_dominant_direction_in_range",
+     "_shaped_text_get_ellipsis_glyph_count",
+     "_shaped_text_get_ellipsis_glyphs",
+     "_shaped_text_get_ellipsis_pos",
+     "_shaped_text_get_glyph_count",
+     "_shaped_text_get_glyphs",
+     "_shaped_text_get_grapheme_bounds",
+     "_shaped_text_get_inferred_direction",
+     "_shaped_text_get_line_breaks",
+     "_shaped_text_get_line_breaks_adv",
+     "_shaped_text_get_object_glyph",
+     "_shaped_text_get_object_range",
+     "_shaped_text_get_object_rect",
+     "_shaped_text_get_objects",
+     "_shaped_text_get_orientation",
+     "_shaped_text_get_parent",
+     "_shaped_text_get_preserve_control",
+     "_shaped_text_get_preserve_invalid",
+     "_shaped_text_get_range",
+     "_shaped_text_get_selection",
+     "_shaped_text_get_size",
+     "_shaped_text_get_spacing",
+     "_shaped_text_get_trim_pos",
+     "_shaped_text_get_underline_position",
+     "_shaped_text_get_underline_thickness",
+     "_shaped_text_get_width",
+     "_shaped_text_get_word_breaks",
+     "_shaped_text_has_object",
+     "_shaped_text_hit_test_grapheme",
+     "_shaped_text_hit_test_position",
+     "_shaped_text_is_ready",
+     "_shaped_text_next_character_pos",
+     "_shaped_text_next_grapheme_pos",
+     "_shaped_text_overrun_trim_to_width",
+     "_shaped_text_prev_character_pos",
+     "_shaped_text_prev_grapheme_pos",
+     "_shaped_text_resize_object",
+     "_shaped_text_set_bidi_override",
+     "_shaped_text_set_custom_ellipsis",
+     "_shaped_text_set_custom_punctuation",
+     "_shaped_text_set_direction",
+     "_shaped_text_set_orientation",
+     "_shaped_text_set_preserve_control",
+     "_shaped_text_set_preserve_invalid",
+     "_shaped_text_set_spacing",
+     "_shaped_text_shape",
+     "_shaped_text_sort_logical",
+     "_shaped_text_substr",
+     "_shaped_text_tab_align",
+     "_shaped_text_update_breaks",
+     "_shaped_text_update_justification_ops",
+     "_spoof_check",
+     "_string_get_character_breaks",
+     "_string_get_word_breaks",
+     "_string_to_lower",
+     "_string_to_title",
+     "_string_to_upper",
+     "_strip_diacritics",
+     "_tag_to_name",
+     "_unreference_oversampling_level"
+    ],
     "stub_methods": 251
    },
    "inherits": "TextServer",
@@ -47944,8 +50312,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 8,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "add_interface",
+     "find_interface",
+     "get_interface",
+     "remove_interface",
+     "set_primary_interface"
+    ],
     "stub_methods": 8
    },
    "inherits": "Object",
@@ -48260,8 +50635,12 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 14,
+    "implemented_methods": 12,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_layer_data",
+     "get_layer_data"
+    ],
     "stub_methods": 14
    },
    "inherits": "Texture",
@@ -48683,8 +51062,27 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 32,
+    "implemented_methods": 15,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_collision_polygon_one_way_margin",
+     "get_collision_polygon_points",
+     "get_collision_polygons_count",
+     "get_constant_angular_velocity",
+     "get_constant_linear_velocity",
+     "get_custom_data_by_layer_id",
+     "get_occluder_polygons_count",
+     "is_collision_polygon_one_way",
+     "is_valid_terrain_peering_bit",
+     "set_collision_polygon_one_way",
+     "set_collision_polygon_one_way_margin",
+     "set_collision_polygon_points",
+     "set_collision_polygons_count",
+     "set_constant_angular_velocity",
+     "set_constant_linear_velocity",
+     "set_custom_data_by_layer_id",
+     "set_occluder_polygons_count"
+    ],
     "missing_properties": [
      "flip_h",
      "flip_v",
@@ -48799,8 +51197,14 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 53,
+    "implemented_methods": 49,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_use_tile_data_runtime_update",
+     "is_layer_navigation_enabled",
+     "notify_runtime_tile_data_update",
+     "set_layer_navigation_enabled"
+    ],
     "missing_properties": [
      "collision_animatable",
      "collision_visibility_mode",
@@ -48945,8 +51349,12 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 32,
+    "implemented_methods": 30,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_use_tile_data_runtime_update",
+     "notify_runtime_tile_data_update"
+    ],
     "missing_properties": [
      "collision_enabled",
      "collision_visibility_mode",
@@ -49134,8 +51542,48 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 80,
+    "implemented_methods": 42,
     "implemented_properties": 0,
+    "missing_methods": [
+     "cleanup_invalid_tile_proxies",
+     "get_alternative_level_tile_proxy",
+     "get_coords_level_tile_proxy",
+     "get_custom_data_layer_by_name",
+     "get_custom_data_layer_name",
+     "get_custom_data_layer_type",
+     "get_custom_data_layers_count",
+     "get_navigation_layer_layer_value",
+     "get_navigation_layer_layers",
+     "get_navigation_layers_count",
+     "get_occlusion_layer_light_mask",
+     "get_occlusion_layer_sdf_collision",
+     "get_occlusion_layers_count",
+     "get_physics_layer_collision_layer",
+     "get_physics_layer_collision_mask",
+     "get_physics_layer_collision_priority",
+     "get_physics_layer_physics_material",
+     "get_source_level_tile_proxy",
+     "has_alternative_level_tile_proxy",
+     "has_coords_level_tile_proxy",
+     "has_custom_data_layer_by_name",
+     "has_source_level_tile_proxy",
+     "remove_alternative_level_tile_proxy",
+     "remove_coords_level_tile_proxy",
+     "remove_source_level_tile_proxy",
+     "set_alternative_level_tile_proxy",
+     "set_coords_level_tile_proxy",
+     "set_custom_data_layer_name",
+     "set_custom_data_layer_type",
+     "set_navigation_layer_layer_value",
+     "set_navigation_layer_layers",
+     "set_occlusion_layer_light_mask",
+     "set_occlusion_layer_sdf_collision",
+     "set_physics_layer_collision_layer",
+     "set_physics_layer_collision_mask",
+     "set_physics_layer_collision_priority",
+     "set_physics_layer_physics_material",
+     "set_source_level_tile_proxy"
+    ],
     "missing_properties": [
      "tile_layout",
      "tile_offset_axis",
@@ -49335,8 +51783,23 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 31,
+    "implemented_methods": 18,
     "implemented_properties": 0,
+    "missing_methods": [
+     "clear_tiles_outside_texture",
+     "get_next_alternative_tile_id",
+     "get_runtime_tile_texture_region",
+     "get_tile_animation_columns",
+     "get_tile_animation_frame_duration",
+     "get_tile_animation_frames_count",
+     "get_tile_animation_separation",
+     "get_tile_animation_total_duration",
+     "get_tiles_to_be_removed_on_change",
+     "set_tile_animation_columns",
+     "set_tile_animation_frame_duration",
+     "set_tile_animation_frames_count",
+     "set_tile_animation_separation"
+    ],
     "missing_properties": [
      "margins",
      "separation",
@@ -49431,8 +51894,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 11,
+    "implemented_methods": 9,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_scene_tile_display_placeholder",
+     "set_scene_tile_display_placeholder"
+    ],
     "stub_methods": 11
    },
    "inherits": "TileSetSource",
@@ -49474,8 +51941,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 6,
+    "implemented_methods": 5,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_alternative_tiles_count"
+    ],
     "stub_methods": 6
    },
    "inherits": "Resource",
@@ -50357,8 +52827,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "create_from_faces",
+     "intersect_ray",
+     "intersect_segment"
+    ],
     "stub_methods": 4
    },
    "inherits": "RefCounted",
@@ -50641,8 +53116,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 2,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "listen"
+    ],
     "stub_methods": 2
    },
    "inherits": "SocketServer",
@@ -50851,8 +53329,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 1,
+    "implemented_methods": 0,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_cache"
+    ],
     "stub_methods": 1
    },
    "inherits": "Object",
@@ -51490,8 +53971,15 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 14,
+    "implemented_methods": 9,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_seek",
+     "_set_audio_track",
+     "_set_paused",
+     "_update",
+     "mix_audio"
+    ],
     "stub_methods": 14
    },
    "inherits": "Resource",
@@ -52320,8 +54808,14 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 7,
+    "implemented_methods": 3,
     "implemented_properties": 0,
+    "missing_methods": [
+     "clear_default_input_values",
+     "get_input_port_default_value",
+     "remove_input_port_default_value",
+     "set_input_port_default_value"
+    ],
     "missing_properties": [
      "linked_parent_graph_frame",
      "output_port_for_preview"
@@ -52757,8 +55251,12 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 22,
+    "implemented_methods": 20,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_input_port_default_value",
+     "_get_property_default_index"
+    ],
     "stub_methods": 22
    },
    "inherits": "VisualShaderNode",
@@ -55337,8 +57835,11 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 18,
+    "implemented_methods": 17,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_available_packet_count"
+    ],
     "stub_methods": 18
    },
    "inherits": "WebRTCDataChannel",
@@ -55592,8 +58093,11 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 16,
+    "implemented_methods": 15,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_current_outbound_buffered_amount"
+    ],
     "missing_properties": [
      "handshake_headers",
      "heartbeat_interval",
@@ -55665,8 +58169,12 @@
    ],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 7,
+    "implemented_methods": 5,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_available_display_refresh_rates",
+     "get_input_source_target_ray_mode"
+    ],
     "missing_properties": [
      "disable_webxr_layers",
      "enabled_features",
@@ -56203,8 +58711,13 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 4,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "load",
+     "load_from_string",
+     "save"
+    ],
     "stub_methods": 4
    },
    "inherits": "Resource",
@@ -56474,8 +58987,14 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 5,
+    "implemented_methods": 1,
     "implemented_properties": 0,
+    "missing_methods": [
+     "get_float",
+     "get_input",
+     "get_vector2",
+     "is_button_pressed"
+    ],
     "stub_methods": 5
    },
    "inherits": "XRNode3D",
@@ -56928,8 +59447,28 @@
    "constants": [],
    "implemented": {
     "faithful_methods": 0,
-    "implemented_methods": 39,
+    "implemented_methods": 21,
     "implemented_properties": 0,
+    "missing_methods": [
+     "_get_anchor_detection_is_enabled",
+     "_get_camera_offsets",
+     "_get_camera_projections",
+     "_get_camera_transform",
+     "_get_play_area",
+     "_get_projection_for_view",
+     "_get_render_target_size",
+     "_get_suggested_pose_names",
+     "_get_suggested_tracker_names",
+     "_get_transform_for_view",
+     "_post_draw_viewport",
+     "_pre_draw_viewport",
+     "_set_anchor_detection_is_enabled",
+     "_set_play_area_mode",
+     "_supports_play_area_mode",
+     "_trigger_haptic_pulse",
+     "add_blit",
+     "get_render_target_texture"
+    ],
     "stub_methods": 39
    },
    "inherits": "XRInterface",

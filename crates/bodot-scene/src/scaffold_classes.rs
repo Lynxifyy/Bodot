@@ -12775,59 +12775,6 @@ fn ctor_546() -> Box<dyn std::any::Any + Send + Sync> {
     state.values.insert("constant_id".to_string(), default_for(VariantType::Int));
     Box::new(state)
 }
-const SCAFFOLD_547_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_547_anisotropy_max, sp_547_anisotropy_max, "anisotropy_max");
-prop_accessors!(gp_547_border_color, sp_547_border_color, "border_color");
-prop_accessors!(gp_547_compare_op, sp_547_compare_op, "compare_op");
-prop_accessors!(gp_547_enable_compare, sp_547_enable_compare, "enable_compare");
-prop_accessors!(gp_547_lod_bias, sp_547_lod_bias, "lod_bias");
-prop_accessors!(gp_547_mag_filter, sp_547_mag_filter, "mag_filter");
-prop_accessors!(gp_547_max_lod, sp_547_max_lod, "max_lod");
-prop_accessors!(gp_547_min_filter, sp_547_min_filter, "min_filter");
-prop_accessors!(gp_547_min_lod, sp_547_min_lod, "min_lod");
-prop_accessors!(gp_547_mip_filter, sp_547_mip_filter, "mip_filter");
-prop_accessors!(gp_547_repeat_u, sp_547_repeat_u, "repeat_u");
-prop_accessors!(gp_547_repeat_v, sp_547_repeat_v, "repeat_v");
-prop_accessors!(gp_547_repeat_w, sp_547_repeat_w, "repeat_w");
-prop_accessors!(gp_547_unnormalized_uvw, sp_547_unnormalized_uvw, "unnormalized_uvw");
-prop_accessors!(gp_547_use_anisotropy, sp_547_use_anisotropy, "use_anisotropy");
-const SCAFFOLD_547_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("anisotropy_max", VariantType::Float, gp_547_anisotropy_max, sp_547_anisotropy_max),
-    ("border_color", VariantType::Int, gp_547_border_color, sp_547_border_color),
-    ("compare_op", VariantType::Int, gp_547_compare_op, sp_547_compare_op),
-    ("enable_compare", VariantType::Bool, gp_547_enable_compare, sp_547_enable_compare),
-    ("lod_bias", VariantType::Float, gp_547_lod_bias, sp_547_lod_bias),
-    ("mag_filter", VariantType::Int, gp_547_mag_filter, sp_547_mag_filter),
-    ("max_lod", VariantType::Float, gp_547_max_lod, sp_547_max_lod),
-    ("min_filter", VariantType::Int, gp_547_min_filter, sp_547_min_filter),
-    ("min_lod", VariantType::Float, gp_547_min_lod, sp_547_min_lod),
-    ("mip_filter", VariantType::Int, gp_547_mip_filter, sp_547_mip_filter),
-    ("repeat_u", VariantType::Int, gp_547_repeat_u, sp_547_repeat_u),
-    ("repeat_v", VariantType::Int, gp_547_repeat_v, sp_547_repeat_v),
-    ("repeat_w", VariantType::Int, gp_547_repeat_w, sp_547_repeat_w),
-    ("unnormalized_uvw", VariantType::Bool, gp_547_unnormalized_uvw, sp_547_unnormalized_uvw),
-    ("use_anisotropy", VariantType::Bool, gp_547_use_anisotropy, sp_547_use_anisotropy),
-];
-fn ctor_547() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("anisotropy_max".to_string(), default_for(VariantType::Float));
-    state.values.insert("border_color".to_string(), default_for(VariantType::Int));
-    state.values.insert("compare_op".to_string(), default_for(VariantType::Int));
-    state.values.insert("enable_compare".to_string(), default_for(VariantType::Bool));
-    state.values.insert("lod_bias".to_string(), default_for(VariantType::Float));
-    state.values.insert("mag_filter".to_string(), default_for(VariantType::Int));
-    state.values.insert("max_lod".to_string(), default_for(VariantType::Float));
-    state.values.insert("min_filter".to_string(), default_for(VariantType::Int));
-    state.values.insert("min_lod".to_string(), default_for(VariantType::Float));
-    state.values.insert("mip_filter".to_string(), default_for(VariantType::Int));
-    state.values.insert("repeat_u".to_string(), default_for(VariantType::Int));
-    state.values.insert("repeat_v".to_string(), default_for(VariantType::Int));
-    state.values.insert("repeat_w".to_string(), default_for(VariantType::Int));
-    state.values.insert("unnormalized_uvw".to_string(), default_for(VariantType::Bool));
-    state.values.insert("use_anisotropy".to_string(), default_for(VariantType::Bool));
-    Box::new(state)
-}
 const SCAFFOLD_548_ROWS: &[Row] = &[
     ("get_spirv", &[("version", VariantType::StringName)], VariantType::Nil, nil_stub),
     ("get_version_list", &[], VariantType::Nil, nil_stub),
@@ -12840,78 +12787,6 @@ const SCAFFOLD_548_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bo
 fn ctor_548() -> Box<dyn std::any::Any + Send + Sync> {
     let mut state = BagState::default();
     state.values.insert("base_error".to_string(), default_for(VariantType::String));
-    Box::new(state)
-}
-const SCAFFOLD_549_ROWS: &[Row] = &[
-    ("get_stage_bytecode", &[("stage", VariantType::Int)], VariantType::PackedByteArray, nil_stub),
-    ("get_stage_compile_error", &[("stage", VariantType::Int)], VariantType::String, nil_stub),
-    ("set_stage_bytecode", &[("stage", VariantType::Int), ("bytecode", VariantType::PackedByteArray)], VariantType::Nil, nil_stub),
-    ("set_stage_compile_error", &[("stage", VariantType::Int), ("compile_error", VariantType::String)], VariantType::Nil, nil_stub),
-];
-prop_accessors!(gp_549_bytecode_any_hit, sp_549_bytecode_any_hit, "bytecode_any_hit");
-prop_accessors!(gp_549_bytecode_closest_hit, sp_549_bytecode_closest_hit, "bytecode_closest_hit");
-prop_accessors!(gp_549_bytecode_compute, sp_549_bytecode_compute, "bytecode_compute");
-prop_accessors!(gp_549_bytecode_fragment, sp_549_bytecode_fragment, "bytecode_fragment");
-prop_accessors!(gp_549_bytecode_intersection, sp_549_bytecode_intersection, "bytecode_intersection");
-prop_accessors!(gp_549_bytecode_miss, sp_549_bytecode_miss, "bytecode_miss");
-prop_accessors!(gp_549_bytecode_raygen, sp_549_bytecode_raygen, "bytecode_raygen");
-prop_accessors!(gp_549_bytecode_tesselation_control, sp_549_bytecode_tesselation_control, "bytecode_tesselation_control");
-prop_accessors!(gp_549_bytecode_tesselation_evaluation, sp_549_bytecode_tesselation_evaluation, "bytecode_tesselation_evaluation");
-prop_accessors!(gp_549_bytecode_vertex, sp_549_bytecode_vertex, "bytecode_vertex");
-prop_accessors!(gp_549_compile_error_any_hit, sp_549_compile_error_any_hit, "compile_error_any_hit");
-prop_accessors!(gp_549_compile_error_closest_hit, sp_549_compile_error_closest_hit, "compile_error_closest_hit");
-prop_accessors!(gp_549_compile_error_compute, sp_549_compile_error_compute, "compile_error_compute");
-prop_accessors!(gp_549_compile_error_fragment, sp_549_compile_error_fragment, "compile_error_fragment");
-prop_accessors!(gp_549_compile_error_intersection, sp_549_compile_error_intersection, "compile_error_intersection");
-prop_accessors!(gp_549_compile_error_miss, sp_549_compile_error_miss, "compile_error_miss");
-prop_accessors!(gp_549_compile_error_raygen, sp_549_compile_error_raygen, "compile_error_raygen");
-prop_accessors!(gp_549_compile_error_tesselation_control, sp_549_compile_error_tesselation_control, "compile_error_tesselation_control");
-prop_accessors!(gp_549_compile_error_tesselation_evaluation, sp_549_compile_error_tesselation_evaluation, "compile_error_tesselation_evaluation");
-prop_accessors!(gp_549_compile_error_vertex, sp_549_compile_error_vertex, "compile_error_vertex");
-const SCAFFOLD_549_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("bytecode_any_hit", VariantType::PackedByteArray, gp_549_bytecode_any_hit, sp_549_bytecode_any_hit),
-    ("bytecode_closest_hit", VariantType::PackedByteArray, gp_549_bytecode_closest_hit, sp_549_bytecode_closest_hit),
-    ("bytecode_compute", VariantType::PackedByteArray, gp_549_bytecode_compute, sp_549_bytecode_compute),
-    ("bytecode_fragment", VariantType::PackedByteArray, gp_549_bytecode_fragment, sp_549_bytecode_fragment),
-    ("bytecode_intersection", VariantType::PackedByteArray, gp_549_bytecode_intersection, sp_549_bytecode_intersection),
-    ("bytecode_miss", VariantType::PackedByteArray, gp_549_bytecode_miss, sp_549_bytecode_miss),
-    ("bytecode_raygen", VariantType::PackedByteArray, gp_549_bytecode_raygen, sp_549_bytecode_raygen),
-    ("bytecode_tesselation_control", VariantType::PackedByteArray, gp_549_bytecode_tesselation_control, sp_549_bytecode_tesselation_control),
-    ("bytecode_tesselation_evaluation", VariantType::PackedByteArray, gp_549_bytecode_tesselation_evaluation, sp_549_bytecode_tesselation_evaluation),
-    ("bytecode_vertex", VariantType::PackedByteArray, gp_549_bytecode_vertex, sp_549_bytecode_vertex),
-    ("compile_error_any_hit", VariantType::String, gp_549_compile_error_any_hit, sp_549_compile_error_any_hit),
-    ("compile_error_closest_hit", VariantType::String, gp_549_compile_error_closest_hit, sp_549_compile_error_closest_hit),
-    ("compile_error_compute", VariantType::String, gp_549_compile_error_compute, sp_549_compile_error_compute),
-    ("compile_error_fragment", VariantType::String, gp_549_compile_error_fragment, sp_549_compile_error_fragment),
-    ("compile_error_intersection", VariantType::String, gp_549_compile_error_intersection, sp_549_compile_error_intersection),
-    ("compile_error_miss", VariantType::String, gp_549_compile_error_miss, sp_549_compile_error_miss),
-    ("compile_error_raygen", VariantType::String, gp_549_compile_error_raygen, sp_549_compile_error_raygen),
-    ("compile_error_tesselation_control", VariantType::String, gp_549_compile_error_tesselation_control, sp_549_compile_error_tesselation_control),
-    ("compile_error_tesselation_evaluation", VariantType::String, gp_549_compile_error_tesselation_evaluation, sp_549_compile_error_tesselation_evaluation),
-    ("compile_error_vertex", VariantType::String, gp_549_compile_error_vertex, sp_549_compile_error_vertex),
-];
-fn ctor_549() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("bytecode_any_hit".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("bytecode_closest_hit".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("bytecode_compute".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("bytecode_fragment".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("bytecode_intersection".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("bytecode_miss".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("bytecode_raygen".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("bytecode_tesselation_control".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("bytecode_tesselation_evaluation".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("bytecode_vertex".to_string(), default_for(VariantType::PackedByteArray));
-    state.values.insert("compile_error_any_hit".to_string(), default_for(VariantType::String));
-    state.values.insert("compile_error_closest_hit".to_string(), default_for(VariantType::String));
-    state.values.insert("compile_error_compute".to_string(), default_for(VariantType::String));
-    state.values.insert("compile_error_fragment".to_string(), default_for(VariantType::String));
-    state.values.insert("compile_error_intersection".to_string(), default_for(VariantType::String));
-    state.values.insert("compile_error_miss".to_string(), default_for(VariantType::String));
-    state.values.insert("compile_error_raygen".to_string(), default_for(VariantType::String));
-    state.values.insert("compile_error_tesselation_control".to_string(), default_for(VariantType::String));
-    state.values.insert("compile_error_tesselation_evaluation".to_string(), default_for(VariantType::String));
-    state.values.insert("compile_error_vertex".to_string(), default_for(VariantType::String));
     Box::new(state)
 }
 const SCAFFOLD_550_ROWS: &[Row] = &[
@@ -12957,49 +12832,6 @@ fn ctor_550() -> Box<dyn std::any::Any + Send + Sync> {
     state.values.insert("source_vertex".to_string(), default_for(VariantType::String));
     Box::new(state)
 }
-const SCAFFOLD_551_ROWS: &[Row] = &[
-    ("add_shareable_format", &[("format", VariantType::Int)], VariantType::Nil, nil_stub),
-    ("remove_shareable_format", &[("format", VariantType::Int)], VariantType::Nil, nil_stub),
-];
-prop_accessors!(gp_551_array_layers, sp_551_array_layers, "array_layers");
-prop_accessors!(gp_551_depth, sp_551_depth, "depth");
-prop_accessors!(gp_551_format, sp_551_format, "format");
-prop_accessors!(gp_551_height, sp_551_height, "height");
-prop_accessors!(gp_551_is_discardable, sp_551_is_discardable, "is_discardable");
-prop_accessors!(gp_551_is_resolve_buffer, sp_551_is_resolve_buffer, "is_resolve_buffer");
-prop_accessors!(gp_551_mipmaps, sp_551_mipmaps, "mipmaps");
-prop_accessors!(gp_551_samples, sp_551_samples, "samples");
-prop_accessors!(gp_551_texture_type, sp_551_texture_type, "texture_type");
-prop_accessors!(gp_551_usage_bits, sp_551_usage_bits, "usage_bits");
-prop_accessors!(gp_551_width, sp_551_width, "width");
-const SCAFFOLD_551_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("array_layers", VariantType::Int, gp_551_array_layers, sp_551_array_layers),
-    ("depth", VariantType::Int, gp_551_depth, sp_551_depth),
-    ("format", VariantType::Int, gp_551_format, sp_551_format),
-    ("height", VariantType::Int, gp_551_height, sp_551_height),
-    ("is_discardable", VariantType::Bool, gp_551_is_discardable, sp_551_is_discardable),
-    ("is_resolve_buffer", VariantType::Bool, gp_551_is_resolve_buffer, sp_551_is_resolve_buffer),
-    ("mipmaps", VariantType::Int, gp_551_mipmaps, sp_551_mipmaps),
-    ("samples", VariantType::Int, gp_551_samples, sp_551_samples),
-    ("texture_type", VariantType::Int, gp_551_texture_type, sp_551_texture_type),
-    ("usage_bits", VariantType::Int, gp_551_usage_bits, sp_551_usage_bits),
-    ("width", VariantType::Int, gp_551_width, sp_551_width),
-];
-fn ctor_551() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("array_layers".to_string(), default_for(VariantType::Int));
-    state.values.insert("depth".to_string(), default_for(VariantType::Int));
-    state.values.insert("format".to_string(), default_for(VariantType::Int));
-    state.values.insert("height".to_string(), default_for(VariantType::Int));
-    state.values.insert("is_discardable".to_string(), default_for(VariantType::Bool));
-    state.values.insert("is_resolve_buffer".to_string(), default_for(VariantType::Bool));
-    state.values.insert("mipmaps".to_string(), default_for(VariantType::Int));
-    state.values.insert("samples".to_string(), default_for(VariantType::Int));
-    state.values.insert("texture_type".to_string(), default_for(VariantType::Int));
-    state.values.insert("usage_bits".to_string(), default_for(VariantType::Int));
-    state.values.insert("width".to_string(), default_for(VariantType::Int));
-    Box::new(state)
-}
 const SCAFFOLD_552_ROWS: &[Row] = &[
 ];
 prop_accessors!(gp_552_format_override, sp_552_format_override, "format_override");
@@ -13021,49 +12853,6 @@ fn ctor_552() -> Box<dyn std::any::Any + Send + Sync> {
     state.values.insert("swizzle_b".to_string(), default_for(VariantType::Int));
     state.values.insert("swizzle_g".to_string(), default_for(VariantType::Int));
     state.values.insert("swizzle_r".to_string(), default_for(VariantType::Int));
-    Box::new(state)
-}
-const SCAFFOLD_553_ROWS: &[Row] = &[
-    ("add_id", &[("id", VariantType::Rid)], VariantType::Nil, nil_stub),
-    ("clear_ids", &[], VariantType::Nil, nil_stub),
-    ("get_ids", &[], VariantType::Nil, nil_stub),
-];
-prop_accessors!(gp_553_binding, sp_553_binding, "binding");
-prop_accessors!(gp_553_uniform_type, sp_553_uniform_type, "uniform_type");
-const SCAFFOLD_553_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("binding", VariantType::Int, gp_553_binding, sp_553_binding),
-    ("uniform_type", VariantType::Int, gp_553_uniform_type, sp_553_uniform_type),
-];
-fn ctor_553() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("binding".to_string(), default_for(VariantType::Int));
-    state.values.insert("uniform_type".to_string(), default_for(VariantType::Int));
-    Box::new(state)
-}
-const SCAFFOLD_554_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_554_binding, sp_554_binding, "binding");
-prop_accessors!(gp_554_format, sp_554_format, "format");
-prop_accessors!(gp_554_frequency, sp_554_frequency, "frequency");
-prop_accessors!(gp_554_location, sp_554_location, "location");
-prop_accessors!(gp_554_offset, sp_554_offset, "offset");
-prop_accessors!(gp_554_stride, sp_554_stride, "stride");
-const SCAFFOLD_554_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("binding", VariantType::Int, gp_554_binding, sp_554_binding),
-    ("format", VariantType::Int, gp_554_format, sp_554_format),
-    ("frequency", VariantType::Int, gp_554_frequency, sp_554_frequency),
-    ("location", VariantType::Int, gp_554_location, sp_554_location),
-    ("offset", VariantType::Int, gp_554_offset, sp_554_offset),
-    ("stride", VariantType::Int, gp_554_stride, sp_554_stride),
-];
-fn ctor_554() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("binding".to_string(), default_for(VariantType::Int));
-    state.values.insert("format".to_string(), default_for(VariantType::Int));
-    state.values.insert("frequency".to_string(), default_for(VariantType::Int));
-    state.values.insert("location".to_string(), default_for(VariantType::Int));
-    state.values.insert("offset".to_string(), default_for(VariantType::Int));
-    state.values.insert("stride".to_string(), default_for(VariantType::Int));
     Box::new(state)
 }
 const SCAFFOLD_555_ROWS: &[Row] = &[
@@ -19640,14 +19429,9 @@ pub(crate) fn register_all() {
     reg_props_full("RDPipelineRasterizationState", "RefCounted", SCAFFOLD_544_ROWS, SCAFFOLD_544_PROPS, ctor_544);
     reg_props_full("RDPipelineShader", "RefCounted", SCAFFOLD_545_ROWS, SCAFFOLD_545_PROPS, ctor_545);
     reg_props_full("RDPipelineSpecializationConstant", "RefCounted", SCAFFOLD_546_ROWS, SCAFFOLD_546_PROPS, ctor_546);
-    reg_props_full("RDSamplerState", "RefCounted", SCAFFOLD_547_ROWS, SCAFFOLD_547_PROPS, ctor_547);
     reg_props_full("RDShaderFile", "Resource", SCAFFOLD_548_ROWS, SCAFFOLD_548_PROPS, ctor_548);
-    reg_props_full("RDShaderSPIRV", "Resource", SCAFFOLD_549_ROWS, SCAFFOLD_549_PROPS, ctor_549);
     reg_props_full("RDShaderSource", "RefCounted", SCAFFOLD_550_ROWS, SCAFFOLD_550_PROPS, ctor_550);
-    reg_props_full("RDTextureFormat", "RefCounted", SCAFFOLD_551_ROWS, SCAFFOLD_551_PROPS, ctor_551);
     reg_props_full("RDTextureView", "RefCounted", SCAFFOLD_552_ROWS, SCAFFOLD_552_PROPS, ctor_552);
-    reg_props_full("RDUniform", "RefCounted", SCAFFOLD_553_ROWS, SCAFFOLD_553_PROPS, ctor_553);
-    reg_props_full("RDVertexAttribute", "RefCounted", SCAFFOLD_554_ROWS, SCAFFOLD_554_PROPS, ctor_554);
     reg("RID", "Object", SCAFFOLD_555_ROWS);
     reg_props_full("Range", "Control", SCAFFOLD_556_ROWS, SCAFFOLD_556_PROPS, ctor_556);
     reg_props_full("RayCast2D", "Node2D", SCAFFOLD_557_ROWS, SCAFFOLD_557_PROPS, ctor_557);

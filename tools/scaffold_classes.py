@@ -56,7 +56,19 @@ TYPES = {
 
 def generate(manifest):
     # These virtual classes are implemented by hand in `global_scope_class.rs`.
-    manual = {"@GlobalScope", "@GDScript", "String", "StringName", "NodePath", "RenderingDevice"}
+    manual = {
+        "@GlobalScope",
+        "@GDScript",
+        "String",
+        "StringName",
+        "NodePath",
+        "RenderingDevice",
+        "RDSamplerState",
+        "RDShaderSPIRV",
+        "RDTextureFormat",
+        "RDUniform",
+        "RDVertexAttribute",
+    }
     done = sorted(
         name for name, entry in manifest["classes"].items()
         if entry.get("scaffolded") and name not in manual
