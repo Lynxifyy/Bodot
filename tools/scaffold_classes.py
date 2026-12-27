@@ -71,6 +71,7 @@ def generate(manifest):
         "Label",
         "LinkButton",
         "TextEdit",
+        "RichTextLabel",
     }
     done = sorted(
         name for name, entry in manifest["classes"].items()

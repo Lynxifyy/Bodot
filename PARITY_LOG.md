@@ -2591,3 +2591,73 @@ Exit tests (all passing):
 `fn methods() -> Vec<MethodInfo>` tables, so the manifest counts the methods
 that are actually registered.
 
+## B6: RichTextLabel (2026-12-27)
+
+Upstream reference read before implementing:
+
+- `scene/gui/rich_text_label.h` — item types, list/meta/image constants and the
+  `RichTextLabel` surface.
+- `scene/gui/rich_text_label.cpp` — `add_text`, `_add_item`, `append_text`,
+  `parse_bbcode`, `push_*`, `pop`/`pop_all`/`pop_context`, `clear`,
+  `_get_tag_value`, `_find_unquoted`, `_split_unquoted`, `get_parsed_text`,
+  `get_total_character_count`, `get_paragraph_count`, `get_line_count`,
+  `get_line_range`, `get_line_height`, `get_line_width`, `get_line_offset`,
+  `get_paragraph_offset`, `get_content_width`, `get_content_height`,
+  `set_text`, `_apply_translation`, `set_use_bbcode`, meta signal emission and
+  `_gui_input`.
+- `doc/classes/RichTextLabel.xml` — property defaults, method signatures,
+  constants and signal descriptions.
+
+`crates/bodot-scene/src/rich_text_label/` replaces the generated scaffold rows
+with three typed modules:
+
+- `mod.rs` owns the item arena, style stack, parser-independent editing API,
+  paragraph/line construction, meta ranges and selection.
+- `bbcode.rs` parses the documented BBCode tags into typed items and keeps the
+  upstream literal-text behavior for unknown, mismatched and unclosed tags.
+- `class.rs` mirrors the ClassDB surface and binds only implemented methods.
+
+The class registers 53 of 79 documented methods, all 36 documented properties,
+all 26 documented constants and four signals (`finished`, `meta_clicked`,
+`meta_hover_started`, `meta_hover_ended`). Eight tests cover defaults, nested
+styles, malformed tags, parsed text, push/pop stack balance, shaped wrapping,
+character/paragraph queries, `select_all`, clear and meta clicks. The 26
+unregistered methods are listed in `parity_manifest.json` under
+`missing_methods`; none is a nil-returning stub.
+
+Deviations:
+
+- Layout is recomputed from the current control width instead of cached line
+  buffers. The item tree is unchanged, but every query remeasures shaped text.
+- All runs use the shared GUI face and metrics. `[b]`/`[i]`/`[font_size]` carry
+  typed style state for the future renderer, but do not yet change glyph
+  advances, so wrapping is based on regular-font widths.
+- Paragraph tags set the current paragraph alignment. Closing one does not force
+  a second paragraph; following text remains in that paragraph, matching the
+  upstream item stack rather than a separate line buffer.
+- BBCode image tags become a typed placeholder item with a single-character
+  parsed width. `add_image` and `update_image` are absent because Texture2D and
+  RenderingServer texture binding are not wired here.
+- Tables, cells, drop caps, custom `RichTextEffect`s, fonts, menus, scrollbars
+  and paragraph removal are absent. Their methods are not registered.
+- Meta hit testing maps a pointer position through shaped character advances,
+  then through the meta ranges. Drag selection and hover tooltips are not
+  implemented.
+- `visible_characters`/`visible_ratio` truncate line layout and are kept in
+  sync, but `visible_characters_behavior`, vertical alignment, bidi overrides,
+  justification, tab stops, `fit_content`, `resize_font_to_fit` and scroll
+  following are stored without a renderer or viewport to act on.
+- Processing is synchronous and `is_finished` is always true; `threaded` is
+  accepted but ignored.
+
+Exit tests (all passing):
+
+- `rich_text_label::class::tests::defaults_match_the_class_reference`
+- `rich_text_label::class::tests::bbcode_builds_typed_styles_and_parsed_text`
+- `rich_text_label::class::tests::nested_tags_and_malformed_tags_stay_stable`
+- `rich_text_label::class::tests::push_and_pop_keep_the_item_stack_balanced`
+- `rich_text_label::class::tests::wrapping_uses_shaped_line_ranges`
+- `rich_text_label::class::tests::meta_click_emits_the_url_and_clear_resets_content`
+- `rich_text_label::class::tests::paragraph_and_character_queries_cover_newlines`
+- `rich_text_label::class::tests::visible_characters_truncate_layout_and_sync_ratio`
+

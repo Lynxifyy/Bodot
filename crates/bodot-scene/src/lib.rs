@@ -10,6 +10,7 @@ pub mod control;
 pub mod gui_text;
 pub mod label;
 pub mod line_edit;
+pub mod rich_text_label;
 pub mod text_edit;
 pub mod link_button;
 pub mod mesh_3d;

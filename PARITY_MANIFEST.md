@@ -782,7 +782,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `RetargetModifier3D` | `SkeletonModifier3D` | 6 | 4 | 0 |
 | [ ] | `RibbonTrailMesh` | `PrimitiveMesh` | 0 | 6 | 0 |
 | [~] | `RichTextEffect` | `Resource` | 1 | 0 | 0 |
-| [ ] | `RichTextLabel` | `Control` | 79 | 36 | 4 |
+| [~] | `RichTextLabel` | `Control` | 79 | 36 | 4 |
 | [~] | `RigidBody2D` | `PhysicsBody2D` | 15 | 23 | 5 |
 | [~] | `RigidBody3D` | `PhysicsBody3D` | 16 | 23 | 5 |
 | [ ] | `RootMotionView` | `VisualInstance3D` | 0 | 5 | 0 |

@@ -45,7 +45,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | B3 | `TextServer` (245) + `TextServerExtension` (251) | A2 covers shaping, metrics and line breaking; rasterization and the extension split remain |
 | B4 | `PhysicsServer3D` (198) + `PhysicsServer3DExtension` (140) | S3 solver and server types are in place; binding coverage remains |
 | B5 | `NavigationServer2D` (137) | self-contained; A* on a navmesh |
-| B6 | `TextEdit`/`LineEdit`/`RichTextLabel` (~400) | A2 supplies shaping and metrics; Control text layout and input remain |
+| B6 | ~~`TextEdit`/`LineEdit`/`Label`/`LinkButton`/`RichTextLabel` core~~ **closed 2026-12-27** — see `PARITY_LOG.md` | A2 shaping and metrics drive every control. Gutters, minimap, tables, custom effects, image textures and scrollbar widgets remain explicitly absent |
 | B7 | Resource/curve/gradient families | self-contained |
 
 ## Tier C — easy, mechanical
@@ -78,6 +78,8 @@ implementations for their methods, and removes them from `stub_methods`.
 | `Label` (Tier B) | 2026-12-27 | typed label state; all 27 properties and 6 methods; shaped wrapping, visible characters and character bounds covered by tests |
 | `LinkButton` (Tier B) | 2026-12-27 | typed link state; 11 properties, URI and underlined text; 3 tests |
 | `TextEdit` editing core (Tier B) | 2026-12-27 | typed line buffer and carets; 50 properties, 102 methods; selection, multi-caret, undo/redo, clipboard, search, IME and shaped caret layout; 13 tests. Gutters, minimap and scrollbars remain absent |
+| B6 core text controls | 2026-12-27 | `Label`, `LinkButton`, `LineEdit`, `TextEdit` and `RichTextLabel` register typed state; `RichTextLabel` adds a typed BBCode item tree, 53 methods, 36 properties, 4 signals and 8 tests. Advanced table/effect/image/scrollbar methods remain absent |
+| `RichTextLabel` (Tier B) | 2026-12-27 | typed item tree and BBCode parser; 53 of 79 methods, all 36 properties and 4 signals; parsed text, push/pop, shaped wrapping, selection and meta click/hover tests |
 | S3 Physics 3D solver | 2026-12-26 | 100 boxes settle on a world boundary; sphere/box and box/box narrow phase; sequential impulses with upstream bias and friction; pin/hinge/slider/cone/generic joints; CCD sweep; a hanging pin-joint bob stays within 0.2 m of its anchor |
 | S4 Physics 2D solver | 2026-12-26 | 100 circles settle on a floor deterministically across two runs; contact bias and friction use upstream defaults and impulse units; CCD, pin/groove/spring joints and area monitoring covered by tests |
 
