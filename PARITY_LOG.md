@@ -31,6 +31,29 @@ Anything not listed is intended to match upstream exactly.
 - Removable: add per-character fallback and a glyph atlas in the rendering milestone; forward
   `language`/features once `rustybuzz` language and feature tags are mapped from `TextServer`.
 
+### `LineEdit` editing surface
+- Upstream: `scene/gui/line_edit.cpp` and `scene/gui/line_edit.h` keep the text in a
+  `String`, use `TextServer` for shaped advances and caret hit-testing, and route
+  input through `_gui_input`, `_text_changed`, undo snapshots and the context menu.
+- Bodot: `crates/bodot-scene/src/line_edit.rs` is a typed `LineEditState` (UTF-8 text,
+  character columns, undo/redo snapshots) with the same 25 methods, 38 properties,
+  four signals and `MENU_*`/`KEYBOARD_TYPE_*` constants. Caret and selection geometry
+  use `rustybuzz` advances from the bundled Inter face.
+- Intentional differences:
+  - The context menu copies and pastes through `LineEditState::clipboard`; the OS
+    clipboard is not wired until `DisplayServer` exposes `clipboard_set`/`clipboard_get`.
+  - IME composition is committed with `apply_ime`; the popup candidate window and
+    `DisplayServer` IME lifecycle are not implemented yet.
+  - `edit()` does not require keyboard focus because the scene input/focus layer is
+    not connected to `Control` yet.
+  - Theme fonts, icons and the clear button are not drawn; geometry uses Inter at
+    16 px, so pixel positions differ from a themed Godot build while logical columns
+    and edit behavior match.
+- Removable: add the clipboard and IME methods to the platform `DisplayServer`, bind
+  `LineEdit` focus/theme callbacks in `Control`, and pass the themed font to the shaping
+  calls. Tests in `line_edit::tests` cover editing, selection replacement, max length,
+  secret display, read-only editing, undo/redo, signal emission and grapheme columns.
+
 ### `RenderingServer` headless command recorder
 - Upstream: `servers/rendering/renderer_canvas_cull.cpp` keeps per-item command lists and
   builds Z-sorted draw lists; `renderer_viewport.cpp` composes the global, canvas and item

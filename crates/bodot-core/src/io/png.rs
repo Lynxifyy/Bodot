@@ -14,7 +14,11 @@ fn crc32(data: &[u8]) -> u32 {
     for (i, entry) in table.iter_mut().enumerate() {
         let mut c = i as u32;
         for _ in 0..8 {
-            c = if c & 1 != 0 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
+            c = if c & 1 != 0 {
+                0xedb8_8320 ^ (c >> 1)
+            } else {
+                c >> 1
+            };
         }
         *entry = c;
     }
@@ -99,7 +103,6 @@ pub fn encode_png(image: &ImageState) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-
 fn paeth(a: u8, b: u8, c: u8) -> u8 {
     let p = a as i32 + b as i32 - c as i32;
     let pa = (p - a as i32).abs();
@@ -114,11 +117,20 @@ fn paeth(a: u8, b: u8, c: u8) -> u8 {
     }
 }
 
-fn unfilter(raw: &[u8], out: &mut [u8], width: usize, height: usize, channels: usize) {
+fn unfilter(
+    raw: &[u8],
+    out: &mut [u8],
+    width: usize,
+    height: usize,
+    channels: usize,
+) -> Result<()> {
     let stride = width * channels;
     for y in 0..height {
         let base = y * (stride + 1);
         let filter = raw[base];
+        if filter > 4 {
+            return Err(Error::FileCorrupt);
+        }
         let line = &raw[base + 1..base + 1 + stride];
         let (previous, current) = out.split_at_mut(y * stride);
         let above = if y == 0 {
@@ -127,7 +139,11 @@ fn unfilter(raw: &[u8], out: &mut [u8], width: usize, height: usize, channels: u
             Some(&previous[(y - 1) * stride..])
         };
         for x in 0..stride {
-            let left = if x >= channels { current[x - channels] } else { 0 };
+            let left = if x >= channels {
+                current[x - channels]
+            } else {
+                0
+            };
             let up = above.map(|line| line[x]).unwrap_or(0);
             let corner = if x >= channels {
                 above.map(|line| line[x - channels]).unwrap_or(0)
@@ -140,47 +156,93 @@ fn unfilter(raw: &[u8], out: &mut [u8], width: usize, height: usize, channels: u
                 2 => line[x].wrapping_add(up),
                 3 => line[x].wrapping_add(((left as u16 + up as u16) / 2) as u8),
                 4 => line[x].wrapping_add(paeth(left, up, corner)),
-                _ => line[x],
+                _ => unreachable!("filter byte validated above"),
             };
         }
     }
+    Ok(())
 }
 
 /// Decodes a PNG file into an RGBA8 image.
+///
+/// Chunk CRCs and the IHDR/IEND structure are validated the way libpng rejects
+/// corrupt files; unsupported pixel layouts return [`Error::Unavailable`].
 pub fn decode_png(bytes: &[u8]) -> Result<ImageState> {
     if bytes.len() < 8 || bytes[..8] != SIGNATURE {
         return Err(Error::FileUnrecognized);
     }
     let mut pos = 8;
-    let mut width = 0usize;
-    let mut height = 0usize;
-    let mut depth = 8u8;
-    let mut color = 6u8;
-    let mut interlace = 0u8;
+    let mut header: Option<(usize, usize, u8, u8, u8)> = None;
     let mut data = Vec::new();
-    while pos + 8 <= bytes.len() {
-        let length = u32::from_be_bytes([bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]])
-            as usize;
-        let kind = &bytes[pos + 4..pos + 8];
-        let payload = bytes.get(pos + 8..pos + 8 + length).ok_or(Error::FileCorrupt)?;
+    let mut saw_iend = false;
+    while pos < bytes.len() {
+        if pos + 12 > bytes.len() {
+            return Err(Error::FileCorrupt);
+        }
+        let length =
+            u32::from_be_bytes([bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]])
+                as usize;
+        let data_start = pos + 8;
+        let data_end = data_start.checked_add(length).ok_or(Error::FileCorrupt)?;
+        if data_end + 4 > bytes.len() {
+            return Err(Error::FileCorrupt);
+        }
+        let kind = &bytes[pos + 4..data_start];
+        let payload = &bytes[data_start..data_end];
+        let stored_crc = u32::from_be_bytes([
+            bytes[data_end],
+            bytes[data_end + 1],
+            bytes[data_end + 2],
+            bytes[data_end + 3],
+        ]);
+        if crc32(&bytes[pos + 4..data_end]) != stored_crc {
+            return Err(Error::FileCorrupt);
+        }
         match kind {
             b"IHDR" => {
-                if payload.len() < 13 {
+                if header.is_some() || payload.len() != 13 {
                     return Err(Error::FileCorrupt);
                 }
-                width = u32::from_be_bytes([payload[0], payload[1], payload[2], payload[3]]) as usize;
-                height = u32::from_be_bytes([payload[4], payload[5], payload[6], payload[7]]) as usize;
-                depth = payload[8];
-                color = payload[9];
-                interlace = payload[12];
+                let width =
+                    u32::from_be_bytes([payload[0], payload[1], payload[2], payload[3]]) as usize;
+                let height =
+                    u32::from_be_bytes([payload[4], payload[5], payload[6], payload[7]]) as usize;
+                let depth = payload[8];
+                let color = payload[9];
+                let compression = payload[10];
+                let filter = payload[11];
+                let interlace = payload[12];
+                if width == 0
+                    || height == 0
+                    || width > i32::MAX as usize
+                    || height > i32::MAX as usize
+                {
+                    return Err(Error::FileCorrupt);
+                }
+                if compression != 0 || filter != 0 {
+                    return Err(Error::Unavailable);
+                }
+                header = Some((width, height, depth, color, interlace));
             }
-            b"IDAT" => data.extend_from_slice(payload),
-            b"IEND" => break,
+            b"IDAT" if header.is_some() => data.extend_from_slice(payload),
+            b"IEND" => {
+                if length != 0 || header.is_none() {
+                    return Err(Error::FileCorrupt);
+                }
+                saw_iend = true;
+                break;
+            }
             _ => {}
         }
-        pos += 12 + length;
+        pos = data_end + 4;
     }
-    if depth != 8 || interlace != 0 || width == 0 || height == 0 {
+    let Some((width, height, depth, color, interlace)) = header else {
+        return Err(Error::FileCorrupt);
+    };
+    if !saw_iend || data.is_empty() {
+        return Err(Error::FileCorrupt);
+    }
+    if depth != 8 || interlace != 0 {
         return Err(Error::Unavailable);
     }
     let channels = match color {
@@ -192,11 +254,11 @@ pub fn decode_png(bytes: &[u8]) -> Result<ImageState> {
     };
     let raw = crate::io::inflate::inflate_zlib(&data)?;
     let stride = width * channels;
-    if raw.len() < height * (stride + 1) {
+    if raw.len() != height * (stride + 1) {
         return Err(Error::FileCorrupt);
     }
     let mut pixels = vec![0u8; height * stride];
-    unfilter(&raw, &mut pixels, width, height, channels);
+    unfilter(&raw, &mut pixels, width, height, channels)?;
     let mut rgba = Vec::with_capacity(width * height * 4);
     for pixel in pixels.chunks_exact(channels) {
         match channels {
@@ -255,7 +317,33 @@ mod tests {
 
     #[test]
     fn decode_rejects_foreign_bytes() {
-        assert_eq!(decode_png(b"not a png").unwrap_err(), Error::FileUnrecognized);
+        assert_eq!(
+            decode_png(b"not a png").unwrap_err(),
+            Error::FileUnrecognized
+        );
+        assert_eq!(decode_png(&[]).unwrap_err(), Error::FileUnrecognized);
+    }
+
+    #[test]
+    fn decode_rejects_corrupt_headers() {
+        let png = encode_png(&gradient(4, 4)).unwrap();
+
+        let mut bad_signature = png.clone();
+        bad_signature[1] = b'X';
+        assert_eq!(
+            decode_png(&bad_signature).unwrap_err(),
+            Error::FileUnrecognized
+        );
+
+        assert_eq!(decode_png(&png[..20]).unwrap_err(), Error::FileCorrupt);
+
+        let mut bad_crc = png.clone();
+        bad_crc[32] ^= 0xff; // last byte of the IHDR CRC
+        assert_eq!(decode_png(&bad_crc).unwrap_err(), Error::FileCorrupt);
+
+        let mut no_iend = png;
+        no_iend.truncate(no_iend.len() - 12);
+        assert_eq!(decode_png(&no_iend).unwrap_err(), Error::FileCorrupt);
     }
 
     #[test]

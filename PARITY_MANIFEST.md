@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 26 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 9 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 62 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 63 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 0 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **98** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **99** |
 
 ## Upstream unit tests
 
@@ -675,7 +675,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `LimitAngularVelocityModifier3D` | `SkeletonModifier3D` | 10 | 4 | 0 |
 | [ ] | `Line2D` | `Node2D` | 6 | 14 | 0 |
 | [~] | `LineBase3D` | `GeometryInstance3D` | 0 | 0 | 0 |
-| [ ] | `LineEdit` | `Control` | 25 | 38 | 4 |
+| [x] | `LineEdit` | `Control` | 25 | 38 | 4 |
 | [ ] | `LinkButton` | `BaseButton` | 0 | 11 | 0 |
 | [ ] | `LookAtModifier3D` | `SkeletonModifier3D` | 3 | 31 | 0 |
 | [x] | `MarginContainer` | `Container` | 0 | 0 | 0 |

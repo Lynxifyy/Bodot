@@ -10,3 +10,4 @@ authors.workspace = true
 [dependencies]
 bodot-core.workspace = true
 bodot-servers.workspace = true
+unicode-segmentation.workspace = true

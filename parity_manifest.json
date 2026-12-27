@@ -23261,9 +23261,16 @@
     "MENU_SUBMENU_TEXT_DIR",
     "MENU_UNDO"
    ],
+   "deviations": [
+    "context menu clipboard is internal; OS clipboard wiring is not implemented",
+    "IME composition is committed through LineEdit APIs; DisplayServer IME window is not implemented",
+    "caret and selection geometry use the bundled Inter fallback font until theme fonts exist",
+    "edit mode does not require focus (the scene input layer is not wired yet)"
+   ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "deviations": 4,
+    "implemented_methods": 25,
+    "implemented_properties": 38
    },
    "inherits": "Control",
    "methods": [
@@ -23334,41 +23341,14 @@
     "virtual_keyboard_show_on_focus",
     "virtual_keyboard_type"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [
     "editing_toggled",
     "text_change_rejected",
     "text_changed",
     "text_submitted"
    ],
-   "status": "not_started",
-   "stub_methods": [
-    "apply_ime",
-    "cancel_ime",
-    "clear",
-    "delete_char_at_caret",
-    "delete_text",
-    "deselect",
-    "edit",
-    "get_menu",
-    "get_next_composite_character_column",
-    "get_previous_composite_character_column",
-    "get_scroll_offset",
-    "get_selected_text",
-    "get_selection_from_column",
-    "get_selection_to_column",
-    "has_ime_text",
-    "has_redo",
-    "has_selection",
-    "has_undo",
-    "insert_text_at_caret",
-    "is_editing",
-    "is_menu_visible",
-    "menu_option",
-    "select",
-    "select_all",
-    "unedit"
-   ],
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "LinkButton": {

@@ -7,6 +7,7 @@ pub mod canvas_item;
 pub mod canvas_renderer;
 pub mod containers;
 pub mod control;
+pub mod line_edit;
 pub mod mesh_3d;
 pub mod primitive_mesh;
 pub mod surface_tool;
