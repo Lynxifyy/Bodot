@@ -19,14 +19,10 @@ use bodot_core::object::{
 };
 use bodot_core::string::GString;
 use bodot_core::variant::{Array, Variant, VariantType};
-use bodot_servers::text::font::{self, Font};
-use bodot_servers::text::shaped;
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::control::ControlState;
-
-const FONT_BYTES: &[u8] = include_bytes!("../assets/Inter_Regular.ttf");
-const FONT_SIZE: i64 = 16;
+use crate::gui_text::text_width;
 
 pub const MENU_CUT: i64 = 0;
 pub const MENU_COPY: i64 = 1;
@@ -262,33 +258,6 @@ impl LineEditState {
         self.selection_end = 0;
         self.selection_enabled = false;
     }
-}
-
-static DEFAULT_FONT: OnceLock<bodot_core::rid::Rid> = OnceLock::new();
-
-fn default_font() -> bodot_core::rid::Rid {
-    *DEFAULT_FONT.get_or_init(|| {
-        font::fonts().allocate(Font {
-            data: FONT_BYTES.to_vec(),
-            ..Font::default()
-        })
-    })
-}
-
-pub(crate) fn text_width(text: &str) -> f32 {
-    if text.is_empty() {
-        return 0.0;
-    }
-    let rid = shaped::create_shaped_text();
-    let width = shaped::shaped_texts()
-        .with_mut(rid, |state| {
-            state.add_string(text, vec![default_font()], FONT_SIZE, "en");
-            state.shape();
-            state.width as f32
-        })
-        .unwrap_or(0.0);
-    shaped::shaped_texts().free(rid);
-    width
 }
 
 fn byte_index(text: &str, column: usize) -> usize {

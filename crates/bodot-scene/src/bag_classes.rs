@@ -392,8 +392,11 @@ pub fn init_bag_classes() {
     reg("Gradient", "Resource", GRADIENT_ROWS);
     reg("Curve2D", "Resource", CURVE2D_ROWS);
     reg("SceneState", "RefCounted", SCENE_STATE_ROWS);
+    crate::label::init_label_class();
     crate::line_edit::init_line_edit_class();
+    crate::text_edit::init_text_edit_class();
     scaffold_classes::register_all();
+    crate::link_button::init_link_button_class();
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);
 }
 

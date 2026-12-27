@@ -27,7 +27,9 @@ import sys
 from pathlib import Path
 
 CLASS_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"|register_joint_class\(\s*"([^"]+)"')
-METHOD_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults)\(\s*"([^"]+)"')
+METHOD_RE = re.compile(
+    r'\.method\(\s*(?:(?:[A-Za-z_][\w:]*::)?method|method_with_defaults)\(\s*"([^"]+)"'
+)
 PROPERTY_TABLE_RE = re.compile(r"\w+_properties!\s*\{([^}]*)\}", re.S)
 PROP_CLASS_TABLE_RE = re.compile(r"prop_class!\s*\{\s*(\w+)\s*,([^}]*)\}", re.S)
 PROPERTY_ROW_RE = re.compile(r'^\s*"([^"]+)"\s*,', re.M)
@@ -38,7 +40,9 @@ PROPERTY_RE = re.compile(
 )
 TEST_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
 # `reg("Name", "Parent", NAME_ROWS)` tables in bag_classes.rs.
-METHODDEF_RE = re.compile(r'\.method\(\s*(?:method|method_with_defaults|method_vararg)\(\s*"([^"]+)"')
+METHODDEF_RE = re.compile(
+    r'\.method\(\s*(?:(?:[A-Za-z_][\w:]*::)?method|method_with_defaults|method_vararg)\(\s*"([^"]+)"'
+)
 # Server classes with a `rows() -> Vec<MethodDef>` table use `def("name", ...)`.
 METHODDEF_ROW_RE = re.compile(r'\b(?:def|with_defaults)\(\s*"([a-z0-9_]+)"')
 CLASSINFO_RE = re.compile(r'ClassInfo::new\(\s*"([^"]+)"')
@@ -106,6 +110,14 @@ def scan_sources(crates: Path) -> tuple[dict[str, dict], set[str]]:
             row_methods = METHODDEF_ROW_RE.findall(text)
             for class_name in CLASSINFO_RE.findall(text):
                 registered[class_name]["methods"].update(row_methods)
+        for body in re.findall(
+            r"fn methods\(\)\s*->\s*Vec<[^>]+>\s*\{(.*?)\n\}", text, re.S
+        ):
+            builder_methods = re.findall(
+                r"\b(?:method|method_with_defaults)\(\s*\"([^\"]+)\"", body
+            )
+            for class_name in CLASSINFO_RE.findall(text):
+                registered[class_name]["methods"].update(builder_methods)
         if "pub const IMPLEMENTED: &[&str]" in text:
             block = re.search(
                 r"pub const IMPLEMENTED: &\[&str\] = &\[(.*?)\n\];", text, re.S

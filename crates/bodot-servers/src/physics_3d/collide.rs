@@ -214,9 +214,9 @@ fn box_axes(transform: Transform3D) -> [Vector3; 3] {
 fn box_support(transform: Transform3D, half: Vector3, direction: Vector3) -> Vector3 {
     let axes = box_axes(transform);
     let mut point = transform.origin;
-    for axis in 0..3 {
+    for (axis, axis_direction) in axes.iter().enumerate() {
         let extent = [half.x, half.y, half.z][axis];
-        let dot = direction.dot(axes[axis]);
+        let dot = direction.dot(*axis_direction);
         // A zero projection has two equally valid supports; taking neither
         // keeps the contact point on the face instead of at a far corner.
         let offset = if dot > 0.0 {
@@ -226,7 +226,7 @@ fn box_support(transform: Transform3D, half: Vector3, direction: Vector3) -> Vec
         } else {
             0.0
         };
-        point += axes[axis] * offset;
+        point += *axis_direction * offset;
     }
     point
 }

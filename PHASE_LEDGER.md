@@ -17,7 +17,7 @@ a phase. Keep the current phase small enough to finish and verify in one sitting
 | S2 | ~~GDScript: VM + object binding~~ **already present** (`vm.rs`, 2359 lines; match, lambdas, signals, await, super) | verify exit test | same script runs against a Node tree; signal emit reaches a connected Callable |
 | S3 | ~~Physics 3D: broadphase, solver, constraints~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | 100 boxes settle on a plane; positions match golden within 1e-3; no tunnelling at 60 Hz |
 | S4 | ~~Physics 2D: broadphase, solver~~ **closed 2026-12-26** — see `PARITY_LOG.md` | — | 100 circles settle; deterministic across two runs |
-| S5 | Image: RGBA8 buffer + PNG encode/decode | none | encode a gradient, decode it, byte-identical pixels; 1x1, 1024x1024, alpha |
+| S5 | ~~Image: RGBA8 buffer + PNG encode/decode~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | encode a gradient, decode it, byte-identical pixels; 1x1, 1024x1024, alpha |
 
 ## Tier A — hard, partially blocked by missing substrate
 
@@ -64,6 +64,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | `String` | 2026-12-26 | 116 methods in `bodot_core::string_methods`; registration in `bodot_scene::string_class`; dispatcher, registration and VM tests |
 | `StringName` | 2026-12-26 | 110 methods in `bodot_core::string_methods`; registration in `bodot_scene::string_name_class`; dispatch, registration and VM tests |
 | `NodePath` | 2026-12-26 | 11 methods in `bodot_core::node_path_methods`; parser, slice, hash and registration tests |
+| S5 Image/PNG | 2026-12-27 | RGBA8 encode/decode is byte-identical at 1x1, 16x9 and 1024x1024; per-pixel alpha survives; foreign, truncated, bad-CRC and missing-IEND files are rejected |
 | A1 resource formats | 2026-12-26 | `.tscn` and `.scn` save/load/re-save are byte-identical with subresources and external refs; zstd compressed `.res` re-serializes byte-identically |
 | A2 TextServer | 2026-12-26 | real OpenType metrics, `rustybuzz` shaping, UAX #14 breaks; 200-word golden line counts and glyph tests |
 | A3 RenderingServer scene graph | 2026-12-26 | 1000 canvas items yield 700 ordered commands; 1000 instances yield 500 depth-sorted commands after camera-mask culling |
@@ -74,6 +75,9 @@ implementations for their methods, and removes them from `stub_methods`.
 | A5d Depth, indexed meshes and 3D path | 2026-12-27 | D32/D24 depth attachment with cull/front-face state, indexed draws, mesh array decoding, lazy GPU mesh upload, MVP/tint UBO and `tests/golden/scene_3d.png`; lighting, shadows, PBR and materials remain open |
 | A6 Android runtime core | 2026-12-27 | typed lifecycle with generation-tagged surfaces, multi-touch/stylus/gestures, gamepad deadzone, haptic queue, insets/cutouts/IME viewport, thermal/battery pacing and `AndroidDisplayBackend`; device APK, JNI activity hook and Vulkan swapchain remain open |
 | `LineEdit` (Tier B) | 2026-12-27 | typed state; 25 methods, 38 properties and 4 signals; shaped caret/selection; editing, selection, max length, secret mode, undo/redo and signal tests |
+| `Label` (Tier B) | 2026-12-27 | typed label state; all 27 properties and 6 methods; shaped wrapping, visible characters and character bounds covered by tests |
+| `LinkButton` (Tier B) | 2026-12-27 | typed link state; 11 properties, URI and underlined text; 3 tests |
+| `TextEdit` editing core (Tier B) | 2026-12-27 | typed line buffer and carets; 50 properties, 102 methods; selection, multi-caret, undo/redo, clipboard, search, IME and shaped caret layout; 13 tests. Gutters, minimap and scrollbars remain absent |
 | S3 Physics 3D solver | 2026-12-26 | 100 boxes settle on a world boundary; sphere/box and box/box narrow phase; sequential impulses with upstream bias and friction; pin/hinge/slider/cone/generic joints; CCD sweep; a hanging pin-joint bob stays within 0.2 m of its anchor |
 | S4 Physics 2D solver | 2026-12-26 | 100 circles settle on a floor deterministically across two runs; contact bias and friction use upstream defaults and impulse units; CCD, pin/groove/spring joints and area monitoring covered by tests |
 

@@ -301,11 +301,16 @@ Anything not listed is intended to match upstream exactly.
   `Transform2D`-aware rect bounds. It produces a straight-alpha RGBA8 framebuffer that
   converts to an `Image`. This is the headless render path; the GPU `RenderingServer`
   backends remain ROADMAP items.
-- `io/png.rs` is a dependency-free PNG encoder: signature, `IHDR` (8-bit RGBA), an
-  `IDAT` zlib stream built from stored deflate blocks, `IEND`, with CRC32 and Adler32
-  implemented and checked against known vectors. `Image.save_png` uses it.
-  **Deviation:** there is no PNG *decoder* yet (needs an inflater) and only RGBA8 is
-  emitted; both are tracked in ROADMAP.md.
+- `io/png.rs` is a dependency-free PNG codec. It writes signature, `IHDR`
+  (8-bit RGBA), an `IDAT` zlib stream built from stored deflate blocks and `IEND`,
+  with CRC32 and Adler32 checked against known vectors. The decoder validates every
+  chunk CRC and the IHDR/IEND structure, inflates the zlib stream, applies all five
+  filter types and converts 8-bit greyscale, RGB, greyscale+alpha and RGBA to RGBA8.
+  `Image.save_png` uses the encoder.
+  **Deviation:** the encoder emits stored deflate blocks instead of libpng's
+  compressor, so files are larger but bit-exact on decode. The decoder deliberately
+  rejects 16-bit, palette, interlaced and unknown-colour-type files with
+  `ERR_UNAVAILABLE`; they remain ROADMAP items rather than being decoded incorrectly.
 - `bodot --render <file> [--render-size WxH]` loads the main scene, finds the first
   enabled current `Camera2D` (identity canvas transform otherwise), renders one frame
   and writes a PNG, so a project can be verified end to end without a window.
@@ -2523,3 +2528,66 @@ Open until NDK/hardware validation:
 The full workspace test run also needs a Vulkan ICD for the A5 tests. This
 container required `mesa-vulkan-drivers`; the physics tests themselves are
 CPU-only.
+
+## S5 / B7: Label, LinkButton and TextEdit (2026-12-27)
+
+Upstream reference: `scene/gui/text_edit.cpp` (`_set_text`, `set_text`,
+`set_caret_line`, `set_caret_column`, `set_selection_origin_line`,
+`set_selection_origin_column`, `get_indent_level`,
+`get_first_non_whitespace_column`, `get_line_width`, `get_line_height`,
+`get_visible_line_count_in_range`, `is_line_in_viewport`, `search`,
+`get_line_ranges_from_carets`, `get_selection_line`/`get_selection_column`,
+`get_selection_at_line_column`) and `doc/classes/TextEdit.xml`. Label and
+LinkButton were rebuilt from `scene/gui/label.cpp` and
+`scene/gui/link_button.cpp` in the same milestone.
+
+`Label` and `LinkButton` are typed classes with complete documented properties;
+`Label` registers all six documented methods and is exercised by five tests.
+`LinkButton` has no documented methods in 4.8, only properties and the
+`pressed`/`toggled` behaviour inherited from `BaseButton`. `TextEdit` now owns a
+typed line buffer and caret list, shaped layout through `gui_text`, selection
+with multiple carets, undo/redo, clipboard, search, IME composition, line
+queries and keyboard/pointer input. It registers 102 of the 161 documented
+methods and all 50 documented properties. The 59 absent methods are listed in
+`parity_manifest.json` under `missing_methods`; none is registered as a
+nil-returning stub.
+
+Deviations:
+
+- Undo stores a full-buffer snapshot per edit, capped at 256 entries. Upstream
+  stores reversible text operations. The result is correctness at the cost of
+  memory proportional to buffer size and undo depth.
+- Clipboard and primary clipboard are per-instance string fields. The display
+  layer owns the real system clipboard, so copying in one `TextEdit` does not
+  reach another process.
+- Gutters, minimap, scrollbar objects, syntax highlighting, line background
+  colours, drag-and-drop and the context menu are absent. The methods that own
+  them are not registered.
+- `search` compares case-folded characters one by one and treats word
+  boundaries as ASCII alphanumerics plus `_`. Upstream uses `TextServer` word
+  breaks, so mixed-script whole-word search can differ.
+- `get_line_column_at_pos` clamps to wrapped visual line bounds; upstream also
+  reports the exact x offset of the caret within the shaped line.
+
+Exit tests (all passing):
+
+- `text_edit::class::tests::defaults_match_the_class_reference`
+- `text_edit::class::tests::set_text_splits_lines_and_keeps_trailing_empties`
+- `text_edit::class::tests::typing_replaces_selection_and_backspace_joins_lines`
+- `text_edit::class::tests::composite_character_backspace_removes_the_whole_grapheme`
+- `text_edit::class::tests::undo_and_redo_restore_text_and_carets`
+- `text_edit::class::tests::multiple_carets_insert_independently`
+- `text_edit::class::tests::line_operations_insert_remove_and_swap`
+- `text_edit::class::tests::search_honours_case_whole_words_and_backwards`
+- `text_edit::class::tests::word_queries_and_indentation_follow_upstream`
+- `text_edit::class::tests::ime_composition_is_visible_and_committed`
+- `text_edit::class::tests::keyboard_input_inserts_unicode_and_backspaces`
+- `text_edit::class::tests::version_tracks_edits_until_tagged`
+- `text_edit::class::tests::caret_draw_positions_follow_shaped_columns`
+- `label::tests` (5 tests)
+- `link_button::tests` (3 tests)
+
+`tools/sync_manifest_status.py` now recognises qualified method builders and
+`fn methods() -> Vec<MethodInfo>` tables, so the manifest counts the methods
+that are actually registered.
+

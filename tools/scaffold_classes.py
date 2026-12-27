@@ -68,6 +68,9 @@ def generate(manifest):
         "RDTextureFormat",
         "RDUniform",
         "RDVertexAttribute",
+        "Label",
+        "LinkButton",
+        "TextEdit",
     }
     done = sorted(
         name for name, entry in manifest["classes"].items()
