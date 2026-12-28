@@ -7,10 +7,10 @@
 
 use crate::node_3d::init_node3d_class;
 use bodot_core::math::{Basis, Transform3D, Vector3};
-use bodot_core::object::{class_db, method_with_defaults, property, register_class, ClassInfo, Object};
-use bodot_core::variant::{
-    PackedFloat32Array, PackedVector3Array, Variant, VariantType,
+use bodot_core::object::{
+    class_db, method, method_with_defaults, property, register_class, signal, ClassInfo, Object,
 };
+use bodot_core::variant::{PackedFloat32Array, PackedVector3Array, Variant, VariantType};
 use std::sync::Mutex;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -26,6 +26,7 @@ pub struct CurvePoint {
 #[derive(Clone, Debug, Default)]
 struct Baked {
     points: Vec<Vector3>,
+    forwards: Vec<Vector3>,
     tilts: Vec<f32>,
     up_vectors: Vec<Vector3>,
     lengths: Vec<f32>,
@@ -93,11 +94,82 @@ fn curve_mut(object: &mut Object) -> Option<&mut Curve3DState> {
     object.state_mut::<Curve3DState>()
 }
 
+fn emit_changed(object: &mut Object) {
+    let _ = object.emit_signal("changed", &[]);
+}
+
+fn invalidate(state: &mut Curve3DState) {
+    *state.baked.lock().unwrap_or_else(|e| e.into_inner()) = None;
+}
+
 fn bezier(t: f32, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> Vector3 {
     let omt = 1.0 - t;
     let omt2 = omt * omt;
     let t2 = t * t;
     a * (omt2 * omt) + b * (3.0 * omt2 * t) + c * (3.0 * omt * t2) + d * (t2 * t)
+}
+
+fn tangent_3d(
+    begin: Vector3,
+    control_1: Vector3,
+    control_2: Vector3,
+    end: Vector3,
+    t: f32,
+) -> Vector3 {
+    if bodot_core::math::is_zero_approx(t) && control_1.is_equal_approx(begin) {
+        return if control_1.is_equal_approx(control_2) {
+            (end - begin).normalized()
+        } else {
+            (control_2 - begin).normalized()
+        };
+    }
+    if bodot_core::math::is_zero_approx(t - 1.0) && control_2.is_equal_approx(end) {
+        return if control_2.is_equal_approx(control_1) {
+            (end - begin).normalized()
+        } else {
+            (end - control_1).normalized()
+        };
+    }
+    if control_1.is_equal_approx(end) && control_2.is_equal_approx(begin) {
+        return (end - begin).normalized();
+    }
+    begin
+        .bezier_derivative(control_1, control_2, end, t)
+        .normalized()
+}
+
+fn rotation_between(from: Vector3, to: Vector3) -> Basis {
+    let dot = from.dot(to).clamp(-1.0, 1.0);
+    if dot > 1.0 - 1e-5 {
+        return Basis::IDENTITY;
+    }
+    if dot < -1.0 + 1e-5 {
+        let mut axis = from.cross(Vector3::UP);
+        if axis.length_squared() < 1e-8 {
+            axis = from.cross(Vector3::RIGHT);
+        }
+        return Basis::from_axis_angle(axis.normalized(), std::f32::consts::PI);
+    }
+    Basis::from_axis_angle(from.cross(to).normalized(), dot.acos())
+}
+
+fn quaternion_between(from: Vector3, to: Vector3) -> bodot_core::math::Quaternion {
+    let dot = from.dot(to).clamp(-1.0, 1.0);
+    if dot > 1.0 - 1e-5 {
+        return bodot_core::math::Quaternion::IDENTITY;
+    }
+    if dot < -1.0 + 1e-5 {
+        let mut axis = from.cross(Vector3::UP);
+        if axis.length_squared() < 1e-8 {
+            axis = from.cross(Vector3::RIGHT);
+        }
+        return bodot_core::math::Quaternion::from_axis_angle(
+            axis.normalized(),
+            std::f32::consts::PI,
+        );
+    }
+    let cross = from.cross(to);
+    bodot_core::math::Quaternion::new(cross.x, cross.y, cross.z, 1.0 + dot).normalized()
 }
 
 fn bake(state: &Curve3DState) -> Baked {
@@ -110,9 +182,23 @@ fn bake(state: &Curve3DState) -> Baked {
     baked.tilts.push(state.points[0].tilt);
     if count == 1 {
         baked.lengths.push(0.0);
-        baked.up_vectors.push(Vector3::UP);
+        baked.forwards.push(Vector3::new(0.0, 0.0, 1.0));
+        if state.up_vector_enabled {
+            baked.up_vectors.push(Vector3::UP);
+        }
         return baked;
     }
+
+    let first = state.points[0];
+    let second = state.points[1];
+    baked.forwards.push(tangent_3d(
+        first.position,
+        first.position + first.out,
+        second.position + second.in_,
+        second.position,
+        0.0,
+    ));
+
     let interval = state.bake_interval.max(0.01);
     let segments = if state.closed { count } else { count - 1 };
     for index in 0..segments {
@@ -132,10 +218,12 @@ fn bake(state: &Curve3DState) -> Baked {
                 stack.push((t0, mid, depth + 1));
             } else {
                 baked.points.push(end);
+                baked.forwards.push(tangent_3d(p0, p1, p2, p3, t1));
                 baked.tilts.push(a.tilt + (b.tilt - a.tilt) * t1);
             }
         }
     }
+
     let mut total = 0.0f32;
     for (index, point) in baked.points.iter().enumerate() {
         if index > 0 {
@@ -145,25 +233,47 @@ fn bake(state: &Curve3DState) -> Baked {
     }
     baked.total_length = total;
 
-    let mut up = Vector3::UP;
-    for index in 0..baked.points.len() {
-        let forward = if index + 1 < baked.points.len() {
-            baked.points[index + 1] - baked.points[index]
-        } else if index > 0 {
-            baked.points[index] - baked.points[index - 1]
+    if !state.up_vector_enabled {
+        return baked;
+    }
+
+    let seed = if baked.forwards[0].dot(Vector3::UP).abs() > 1.0 - 1e-4 {
+        Vector3::RIGHT
+    } else {
+        Vector3::UP
+    };
+    let mut frame_prev = Basis::looking_at(baked.forwards[0], seed, false);
+    baked.up_vectors.push(frame_prev.get_column(1));
+    for index in 1..baked.points.len() {
+        let rotate = rotation_between(-frame_prev.get_column(2), baked.forwards[index]);
+        let mut frame = rotate * frame_prev;
+        frame.orthonormalize();
+        baked.up_vectors.push(frame.get_column(1));
+        frame_prev = frame;
+    }
+
+    let last = baked.points.len() - 1;
+    if baked.points[0].is_equal_approx(baked.points[last])
+        && baked.forwards[0].dot(baked.forwards[last]) > 1.0 - 1e-4
+    {
+        let up_start = baked.up_vectors[0];
+        let up_end = baked.up_vectors[last];
+        let sign = if up_end.cross(up_start).dot(baked.forwards[0]) < 0.0 {
+            -1.0
         } else {
-            Vector3::FORWARD
+            1.0
         };
-        let forward = if forward.length_squared() > 1e-12 {
-            forward.normalized()
-        } else {
-            Vector3::FORWARD
-        };
-        let projected = up - forward * up.dot(forward);
-        if projected.length_squared() > 1e-8 {
-            up = projected.normalized();
+        let full_angle = quaternion_between(up_end, up_start).get_angle();
+        if full_angle.abs() >= 1e-5 && baked.total_length > f32::EPSILON {
+            for index in 1..baked.points.len() {
+                let fraction = baked.lengths[index] / baked.total_length;
+                let twist = bodot_core::math::Quaternion::from_axis_angle(
+                    baked.forwards[index] * sign,
+                    full_angle * fraction,
+                );
+                baked.up_vectors[index] = twist * baked.up_vectors[index];
+            }
         }
-        baked.up_vectors.push(up);
     }
     baked
 }
@@ -176,28 +286,57 @@ fn with_baked<R>(state: &Curve3DState, f: impl FnOnce(&Baked) -> R) -> R {
     f(guard.as_ref().expect("baked cache"))
 }
 
-fn sample_baked_at(baked: &Baked, offset: f32) -> Vector3 {
+fn sample_baked_at(baked: &Baked, offset: f32, cubic: bool) -> Vector3 {
     if baked.points.is_empty() {
         return Vector3::ZERO;
     }
-    if baked.points.len() == 1 || offset <= 0.0 {
+    if baked.points.len() == 1 {
+        return baked.points[0];
+    }
+    let offset = offset.clamp(0.0, baked.total_length);
+    if offset <= 0.0 {
         return baked.points[0];
     }
     if offset >= baked.total_length {
         return *baked.points.last().unwrap_or(&Vector3::ZERO);
     }
+    let Some((index, weight)) = interval_at(baked, offset) else {
+        return baked.points[0];
+    };
+    if cubic {
+        let pre = if index > 0 {
+            baked.points[index - 1]
+        } else {
+            baked.points[index]
+        };
+        let post = if index + 2 < baked.points.len() {
+            baked.points[index + 2]
+        } else {
+            baked.points[index + 1]
+        };
+        baked.points[index].cubic_interpolate(baked.points[index + 1], pre, post, weight)
+    } else {
+        baked.points[index].lerp(baked.points[index + 1], weight)
+    }
+}
+
+fn interval_at(baked: &Baked, offset: f32) -> Option<(usize, f32)> {
+    if baked.points.len() < 2 {
+        return None;
+    }
+    let offset = offset.clamp(0.0, baked.total_length);
     let index = baked
         .lengths
         .partition_point(|length| *length <= offset)
         .saturating_sub(1)
         .min(baked.points.len() - 2);
     let segment = baked.lengths[index + 1] - baked.lengths[index];
-    let weight = if segment > 0.0 {
-        (offset - baked.lengths[index]) / segment
+    let weight = if segment <= f32::EPSILON {
+        0.5
     } else {
-        0.0
+        (offset - baked.lengths[index]) / segment
     };
-    baked.points[index].lerp(baked.points[index + 1], weight)
+    Some((index, weight))
 }
 
 fn tilt_at(baked: &Baked, offset: f32) -> f32 {
@@ -231,24 +370,20 @@ fn up_vector_at(baked: &Baked, offset: f32, apply_tilt: bool) -> Vector3 {
     if baked.up_vectors.len() == 1 {
         return baked.up_vectors[0];
     }
-    let index = baked
-        .lengths
-        .partition_point(|length| *length <= offset)
-        .saturating_sub(1)
-        .min(baked.up_vectors.len() - 2);
-    let up = baked.up_vectors[index].lerp(baked.up_vectors[index + 1], 0.5).normalized();
+    let Some((index, weight)) = interval_at(baked, offset) else {
+        return baked.up_vectors[0];
+    };
+    let up = baked.up_vectors[index]
+        .lerp(baked.up_vectors[index + 1], weight)
+        .normalized();
     if !apply_tilt {
         return up;
     }
-    let forward = sample_baked_at(baked, offset + 0.01) - sample_baked_at(baked, offset - 0.01);
-    let forward = if forward.length_squared() > 1e-12 {
-        forward.normalized()
-    } else {
-        Vector3::FORWARD
-    };
-    let tilt = tilt_at(baked, offset);
-    let (sin, cos) = (tilt.sin(), tilt.cos());
-    (up * cos + forward.cross(up) * sin).normalized()
+    let forward = baked.forwards[index]
+        .lerp(baked.forwards[index + 1], weight)
+        .normalized();
+    let twist = bodot_core::math::Quaternion::from_axis_angle(forward, tilt_at(baked, offset));
+    (twist * up).normalized()
 }
 
 fn arg_index(args: &[Variant], index: usize) -> i64 {
@@ -263,11 +398,15 @@ fn arg_vector(args: &[Variant], index: usize) -> Vector3 {
 }
 
 fn arg_float(args: &[Variant], index: usize) -> f32 {
-    args.get(index).map(|value| value.as_float() as f32).unwrap_or(0.0)
+    args.get(index)
+        .map(|value| value.as_float() as f32)
+        .unwrap_or(0.0)
 }
 
 fn arg_bool(args: &[Variant], index: usize) -> bool {
-    args.get(index).map(|value| value.as_bool()).unwrap_or(false)
+    args.get(index)
+        .map(|value| value.as_bool())
+        .unwrap_or(false)
 }
 
 fn m_add_point(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
@@ -287,40 +426,89 @@ fn m_add_point(object: &mut Object, args: &[Variant]) -> Result<Variant, String>
         } else {
             state.points.insert(index as usize, point);
         }
-        *state.baked.lock().unwrap() = None;
+        invalidate(state);
+    }
+    emit_changed(object);
+    Ok(Variant::Nil)
+}
+
+fn m_set_point_count(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
+    let count = arg_index(args, 0).max(0) as usize;
+    let mut changed = false;
+    if let Some(state) = curve_mut(object) {
+        let old = state.points.len();
+        match old.cmp(&count) {
+            std::cmp::Ordering::Greater => {
+                state.points.truncate(count);
+                changed = true;
+            }
+            std::cmp::Ordering::Less => {
+                state
+                    .points
+                    .extend(std::iter::repeat_n(CurvePoint::default(), count - old));
+                changed = true;
+            }
+            std::cmp::Ordering::Equal => {}
+        }
+        if changed {
+            invalidate(state);
+        }
+    }
+    if changed {
+        emit_changed(object);
     }
     Ok(Variant::Nil)
 }
 
+fn m_get_point_count(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    Ok(g_point_count(object))
+}
+
 fn m_remove_point(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let index = arg_index(args, 0);
+    let mut changed = false;
     if let Some(state) = curve_mut(object) {
         if index >= 0 && (index as usize) < state.points.len() {
             state.points.remove(index as usize);
-            *state.baked.lock().unwrap() = None;
+            if state.closed && state.points.len() < 2 {
+                state.closed = false;
+            }
+            invalidate(state);
+            changed = true;
         }
+    }
+    if changed {
+        emit_changed(object);
     }
     Ok(Variant::Nil)
 }
 
 fn m_clear_points(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
+    let mut changed = false;
     if let Some(state) = curve_mut(object) {
-        state.points.clear();
-        *state.baked.lock().unwrap() = None;
+        if !state.points.is_empty() {
+            state.points.clear();
+            invalidate(state);
+            changed = true;
+        }
+    }
+    if changed {
+        emit_changed(object);
     }
     Ok(Variant::Nil)
 }
 
-fn point_setter(
-    object: &mut Object,
-    index: i64,
-    apply: impl FnOnce(&mut CurvePoint),
-) {
+fn point_setter(object: &mut Object, index: i64, apply: impl FnOnce(&mut CurvePoint)) {
+    let mut changed = false;
     if let Some(state) = curve_mut(object) {
         if index >= 0 && (index as usize) < state.points.len() {
             apply(&mut state.points[index as usize]);
-            *state.baked.lock().unwrap() = None;
+            invalidate(state);
+            changed = true;
         }
+    }
+    if changed {
+        emit_changed(object);
     }
 }
 
@@ -389,18 +577,22 @@ fn m_get_point_tilt(object: &mut Object, args: &[Variant]) -> Result<Variant, St
 }
 
 fn m_sample(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let index = arg_index(args, 0);
-    let t = arg_float(args, 1).clamp(0.0, 1.0);
+    let mut index = arg_index(args, 0);
+    let mut t = arg_float(args, 1);
     let Some(state) = curve(object) else {
         return Ok(Variant::Vector3(Vector3::ZERO));
     };
-    if index < 0 || index as usize >= state.points.len() {
+    let count = state.points.len();
+    if count == 0 {
         return Ok(Variant::Vector3(Vector3::ZERO));
     }
-    let index = index as usize;
-    if index + 1 >= state.points.len() {
-        return Ok(Variant::Vector3(state.points[index].position));
+    if index < 0 {
+        index = 0;
+        t = 0.0;
+    } else if index >= count as i64 - 1 {
+        return Ok(Variant::Vector3(state.points[count - 1].position));
     }
+    let index = index as usize;
     let a = state.points[index];
     let b = state.points[index + 1];
     let position = bezier(
@@ -415,23 +607,30 @@ fn m_sample(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
 
 fn m_sample_baked(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let offset = arg_float(args, 0);
+    let cubic = arg_bool(args, 1);
     let Some(state) = curve(object) else {
         return Ok(Variant::Vector3(Vector3::ZERO));
     };
-    Ok(Variant::Vector3(with_baked(state, |baked| sample_baked_at(baked, offset))))
+    Ok(Variant::Vector3(with_baked(state, |baked| {
+        sample_baked_at(baked, offset, cubic)
+    })))
 }
 
 fn m_samplef(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
-    let fofs = arg_float(args, 0);
+    let mut findex = arg_float(args, 0);
     let Some(state) = curve(object) else {
         return Ok(Variant::Vector3(Vector3::ZERO));
     };
-    if !(0.0..=1.0).contains(&fofs) {
-        return Ok(Variant::Vector3(Vector3::ZERO));
+    if findex < 0.0 {
+        findex = 0.0;
+    } else if findex >= state.points.len() as f32 {
+        findex = state.points.len() as f32;
     }
-    Ok(Variant::Vector3(with_baked(state, |baked| {
-        sample_baked_at(baked, baked.total_length * fofs)
-    })))
+    let call_args = [
+        Variant::Int(findex.floor() as i64),
+        Variant::Float(findex.fract() as f64),
+    ];
+    m_sample(object, &call_args)
 }
 
 fn m_get_baked_length(object: &mut Object, _args: &[Variant]) -> Result<Variant, String> {
@@ -481,33 +680,29 @@ fn m_sample_baked_up_vector(object: &mut Object, args: &[Variant]) -> Result<Var
 
 fn m_sample_baked_with_rotation(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
     let offset = arg_float(args, 0);
+    let cubic = arg_bool(args, 1);
     let apply_tilt = arg_bool(args, 2);
     let Some(state) = curve(object) else {
         return Ok(Variant::Transform3D(Transform3D::IDENTITY));
     };
-    let (position, up, ahead, behind) = with_baked(state, |baked| {
-        (
-            sample_baked_at(baked, offset),
-            up_vector_at(baked, offset, apply_tilt),
-            sample_baked_at(baked, offset + 0.01),
-            sample_baked_at(baked, offset - 0.01),
-        )
+    let transform = with_baked(state, |baked| {
+        if baked.points.is_empty() {
+            return Transform3D::IDENTITY;
+        }
+        if baked.points.len() == 1 {
+            return Transform3D::new(Basis::IDENTITY, baked.points[0]);
+        }
+        let position = sample_baked_at(baked, offset, cubic);
+        let up = up_vector_at(baked, offset, apply_tilt);
+        let Some((index, weight)) = interval_at(baked, offset) else {
+            return Transform3D::new(Basis::IDENTITY, position);
+        };
+        let forward = baked.forwards[index]
+            .lerp(baked.forwards[index + 1], weight)
+            .normalized();
+        Transform3D::new(Basis::looking_at(forward, up, false), position)
     });
-    let forward = ahead - behind;
-    let forward = if forward.length_squared() > 1e-12 {
-        forward.normalized()
-    } else {
-        Vector3::FORWARD
-    };
-    let right = forward.cross(up);
-    let right = if right.length_squared() > 1e-12 {
-        right.normalized()
-    } else {
-        Vector3::RIGHT
-    };
-    let up = right.cross(forward).normalized();
-    let basis = Basis::from_columns(right, up, -forward);
-    Ok(Variant::Transform3D(Transform3D::new(basis, position)))
+    Ok(Variant::Transform3D(transform))
 }
 
 fn m_get_closest_point(object: &mut Object, args: &[Variant]) -> Result<Variant, String> {
@@ -516,13 +711,24 @@ fn m_get_closest_point(object: &mut Object, args: &[Variant]) -> Result<Variant,
         return Ok(Variant::Vector3(Vector3::ZERO));
     };
     let best = with_baked(state, |baked| {
+        if baked.points.len() == 1 {
+            return baked.points[0];
+        }
         let mut best = Vector3::ZERO;
         let mut best_distance = f32::INFINITY;
-        for point in &baked.points {
-            let distance = point.distance_squared_to(to_point);
-            if distance < best_distance {
-                best_distance = distance;
-                best = *point;
+        for index in 0..baked.points.len().saturating_sub(1) {
+            let origin = baked.points[index];
+            let interval = baked.lengths[index + 1] - baked.lengths[index];
+            if interval <= f32::EPSILON {
+                continue;
+            }
+            let direction = (baked.points[index + 1] - origin) / interval;
+            let distance = (to_point - origin).dot(direction).clamp(0.0, interval);
+            let projected = origin + direction * distance;
+            let squared = projected.distance_squared_to(to_point);
+            if squared < best_distance {
+                best_distance = squared;
+                best = projected;
             }
         }
         best
@@ -536,13 +742,24 @@ fn m_get_closest_offset(object: &mut Object, args: &[Variant]) -> Result<Variant
         return Ok(Variant::Float(0.0));
     };
     let best_offset = with_baked(state, |baked| {
+        if baked.points.len() < 2 {
+            return 0.0;
+        }
         let mut best_offset = 0.0f32;
         let mut best_distance = f32::INFINITY;
-        for (index, point) in baked.points.iter().enumerate() {
-            let distance = point.distance_squared_to(to_point);
-            if distance < best_distance {
-                best_distance = distance;
-                best_offset = baked.lengths.get(index).copied().unwrap_or(0.0);
+        for index in 0..baked.points.len() - 1 {
+            let origin = baked.points[index];
+            let interval = baked.lengths[index + 1] - baked.lengths[index];
+            if interval <= f32::EPSILON {
+                continue;
+            }
+            let direction = (baked.points[index + 1] - origin) / interval;
+            let distance = (to_point - origin).dot(direction).clamp(0.0, interval);
+            let projected = origin + direction * distance;
+            let squared = projected.distance_squared_to(to_point);
+            if squared < best_distance {
+                best_distance = squared;
+                best_offset = baked.lengths[index] + distance;
             }
         }
         best_offset
@@ -647,15 +864,20 @@ fn g_point_count(object: &Object) -> Variant {
 }
 
 fn g_bake_interval(object: &Object) -> Variant {
-    Variant::Float(curve(object).map(|state| state.bake_interval).unwrap_or(0.2) as f64)
+    Variant::Float(
+        curve(object)
+            .map(|state| state.bake_interval)
+            .unwrap_or(0.2) as f64,
+    )
 }
 
 fn s_bake_interval(object: &mut Object, value: Variant) {
     let interval = (value.as_float() as f32).max(0.01);
     if let Some(state) = curve_mut(object) {
         state.bake_interval = interval;
-        *state.baked.lock().unwrap() = None;
+        invalidate(state);
     }
+    emit_changed(object);
 }
 
 fn g_closed(object: &Object) -> Variant {
@@ -666,8 +888,9 @@ fn s_closed(object: &mut Object, value: Variant) {
     let closed = value.as_bool();
     if let Some(state) = curve_mut(object) {
         state.closed = closed;
-        *state.baked.lock().unwrap() = None;
+        invalidate(state);
     }
+    emit_changed(object);
 }
 
 fn g_up_vector_enabled(object: &Object) -> Variant {
@@ -682,8 +905,9 @@ fn s_up_vector_enabled(object: &mut Object, value: Variant) {
     let enabled = value.as_bool();
     if let Some(state) = curve_mut(object) {
         state.up_vector_enabled = enabled;
-        *state.baked.lock().unwrap() = None;
+        invalidate(state);
     }
+    emit_changed(object);
 }
 
 /// Resolves the concrete indexed name (`point_2/position`) for the current
@@ -739,7 +963,8 @@ fn set_point_component(object: &mut Object, template: &str, value: Variant) {
         ("tilt", value) => point.tilt = value.as_float() as f32,
         _ => return,
     }
-    *state.baked.lock().unwrap() = None;
+    invalidate(state);
+    emit_changed(object);
 }
 
 fn g_point_position(object: &Object) -> Variant {
@@ -805,7 +1030,7 @@ fn s_debug_color(object: &mut Object, value: Variant) {
 }
 
 /// Registers `Curve3D` and `Path3D`.
-pub fn init_curve_classes() {
+pub fn init_curve_3d_classes() {
     init_node3d_class();
     if class_db().class_exists("Curve3D") {
         return;
@@ -813,6 +1038,19 @@ pub fn init_curve_classes() {
     register_class(
         ClassInfo::new("Curve3D", Some("Resource"))
             .constructor(|| Box::new(Curve3DState::default()))
+            .signal(signal("changed", &[]))
+            .method(method(
+                "get_point_count",
+                &[],
+                VariantType::Int,
+                m_get_point_count,
+            ))
+            .method(method(
+                "set_point_count",
+                &[("count", VariantType::Int)],
+                VariantType::Nil,
+                m_set_point_count,
+            ))
             .method(method_with_defaults(
                 "add_point",
                 &[
@@ -845,7 +1083,10 @@ pub fn init_curve_classes() {
             ))
             .method(method_with_defaults(
                 "set_point_position",
-                &[("index", VariantType::Int), ("position", VariantType::Vector3)],
+                &[
+                    ("index", VariantType::Int),
+                    ("position", VariantType::Vector3),
+                ],
                 &[],
                 VariantType::Nil,
                 m_set_point_position,
@@ -859,7 +1100,10 @@ pub fn init_curve_classes() {
             ))
             .method(method_with_defaults(
                 "set_point_in",
-                &[("index", VariantType::Int), ("position", VariantType::Vector3)],
+                &[
+                    ("index", VariantType::Int),
+                    ("position", VariantType::Vector3),
+                ],
                 &[],
                 VariantType::Nil,
                 m_set_point_in,
@@ -873,7 +1117,10 @@ pub fn init_curve_classes() {
             ))
             .method(method_with_defaults(
                 "set_point_out",
-                &[("index", VariantType::Int), ("position", VariantType::Vector3)],
+                &[
+                    ("index", VariantType::Int),
+                    ("position", VariantType::Vector3),
+                ],
                 &[],
                 VariantType::Nil,
                 m_set_point_out,
@@ -950,7 +1197,10 @@ pub fn init_curve_classes() {
             ))
             .method(method_with_defaults(
                 "sample_baked_up_vector",
-                &[("offset", VariantType::Float), ("apply_tilt", VariantType::Bool)],
+                &[
+                    ("offset", VariantType::Float),
+                    ("apply_tilt", VariantType::Bool),
+                ],
                 &[Variant::Bool(false)],
                 VariantType::Vector3,
                 m_sample_baked_up_vector,
@@ -1000,9 +1250,21 @@ pub fn init_curve_classes() {
                 VariantType::PackedVector3Array,
                 m_tessellate_even_length,
             ))
-            .property(property("bake_interval", VariantType::Float, g_bake_interval, s_bake_interval))
+            .property(property(
+                "bake_interval",
+                VariantType::Float,
+                g_bake_interval,
+                s_bake_interval,
+            ))
             .property(property("closed", VariantType::Bool, g_closed, s_closed))
-            .property(property("point_count", VariantType::Int, g_point_count, |_object, _value| {}))
+            .property(property(
+                "point_count",
+                VariantType::Int,
+                g_point_count,
+                |object, value| {
+                    let _ = m_set_point_count(object, &[Variant::Int(value.as_int())]);
+                },
+            ))
             .property(property(
                 "up_vector_enabled",
                 VariantType::Bool,
@@ -1039,7 +1301,12 @@ pub fn init_curve_classes() {
     register_class(
         ClassInfo::new("Path3D", Some("Node3D"))
             .constructor(|| Box::new(Path3DState::default()))
-            .property(property("curve", VariantType::Object, g_path_curve, s_path_curve))
+            .property(property(
+                "curve",
+                VariantType::Object,
+                g_path_curve,
+                s_path_curve,
+            ))
             .property(property(
                 "debug_custom_color",
                 VariantType::Color,
@@ -1057,7 +1324,7 @@ mod tests {
 
     fn setup() -> std::sync::MutexGuard<'static, ()> {
         let guard = crate::test_serial();
-        init_curve_classes();
+        init_curve_3d_classes();
         guard
     }
 
@@ -1096,7 +1363,10 @@ mod tests {
             Variant::Float(length) => length,
             other => panic!("expected a float, got {other:?}"),
         };
-        assert!((length - 20.0).abs() < 0.6, "polyline length ~20, got {length}");
+        assert!(
+            (length - 20.0).abs() < 0.6,
+            "polyline length ~20, got {length}"
+        );
         let Variant::PackedVector3Array(points) = object.call("get_baked_points", &[]).unwrap()
         else {
             panic!("expected baked points");
@@ -1121,8 +1391,14 @@ mod tests {
             Variant::Vector3(point) => point,
             other => panic!("expected a point, got {other:?}"),
         };
-        assert!((mid.x - 5.0).abs() < 0.3 && mid.z.abs() < 0.3, "mid point {mid:?}");
-        let end = match object.call("sample_baked", &[Variant::Float(1000.0)]).unwrap() {
+        assert!(
+            (mid.x - 5.0).abs() < 0.3 && mid.z.abs() < 0.3,
+            "mid point {mid:?}"
+        );
+        let end = match object
+            .call("sample_baked", &[Variant::Float(1000.0)])
+            .unwrap()
+        {
             Variant::Vector3(point) => point,
             other => panic!("expected a point, got {other:?}"),
         };
@@ -1151,7 +1427,10 @@ mod tests {
             Variant::Float(offset) => offset,
             other => panic!("expected a float, got {other:?}"),
         };
-        assert!((offset - 20.0).abs() < 0.6, "offset at the end, got {offset}");
+        assert!(
+            (offset - 20.0).abs() < 0.6,
+            "offset at the end, got {offset}"
+        );
     }
 
     #[test]
@@ -1184,7 +1463,11 @@ mod tests {
         let transform = match object
             .call(
                 "sample_baked_with_rotation",
-                &[Variant::Float(0.0), Variant::Bool(false), Variant::Bool(false)],
+                &[
+                    Variant::Float(0.0),
+                    Variant::Bool(false),
+                    Variant::Bool(false),
+                ],
             )
             .unwrap()
         {
@@ -1201,15 +1484,30 @@ mod tests {
         let _guard = setup();
         let node = Object::new("Curve3D").unwrap();
         let mut object = node.lock().unwrap();
-        object.call("add_point", &[Variant::Vector3(Vector3::new(1.0, 2.0, 3.0))]).unwrap();
-        object.call("add_point", &[Variant::Vector3(Vector3::new(4.0, 5.0, 6.0))]).unwrap();
+        object
+            .call(
+                "add_point",
+                &[Variant::Vector3(Vector3::new(1.0, 2.0, 3.0))],
+            )
+            .unwrap();
+        object
+            .call(
+                "add_point",
+                &[Variant::Vector3(Vector3::new(4.0, 5.0, 6.0))],
+            )
+            .unwrap();
         assert_eq!(
             object.get("point_1/position"),
             Variant::Vector3(Vector3::new(4.0, 5.0, 6.0))
         );
-        object.set("point_1/position", Variant::Vector3(Vector3::new(7.0, 8.0, 9.0)));
+        object.set(
+            "point_1/position",
+            Variant::Vector3(Vector3::new(7.0, 8.0, 9.0)),
+        );
         assert_eq!(
-            object.call("get_point_position", &[Variant::Int(1)]).unwrap(),
+            object
+                .call("get_point_position", &[Variant::Int(1)])
+                .unwrap(),
             Variant::Vector3(Vector3::new(7.0, 8.0, 9.0))
         );
         assert!(object.has_property("point_0/tilt"));

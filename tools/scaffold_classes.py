@@ -72,6 +72,12 @@ def generate(manifest):
         "LinkButton",
         "TextEdit",
         "RichTextLabel",
+        "Curve",
+        "Curve2D",
+        "Curve3D",
+        "Gradient",
+        "GradientTexture1D",
+        "GradientTexture2D",
     }
     done = sorted(
         name for name, entry in manifest["classes"].items()

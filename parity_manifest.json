@@ -9796,23 +9796,8 @@
     "TANGENT_MODE_COUNT"
    ],
    "implemented": {
-    "faithful_methods": 18,
     "implemented_methods": 20,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "bake_resolution",
-     "max_domain",
-     "max_value",
-     "min_domain",
-     "min_value",
-     "point_count",
-     "point_{index}/left_mode",
-     "point_{index}/left_tangent",
-     "point_{index}/position",
-     "point_{index}/right_mode",
-     "point_{index}/right_tangent"
-    ],
-    "stub_methods": 2
+    "implemented_properties": 11
    },
    "inherits": "Resource",
    "methods": [
@@ -9855,28 +9840,15 @@
     "domain_changed",
     "range_changed"
    ],
-   "status": "in_progress",
-   "stub_methods": [
-    "set_point_left_mode",
-    "set_point_right_mode"
-   ],
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Curve2D": {
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
     "implemented_methods": 19,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "bake_interval",
-     "point_count",
-     "point_{index}/in",
-     "point_{index}/out",
-     "point_{index}/position"
-    ],
-    "stub_methods": 19
+    "implemented_properties": 5
    },
    "inherits": "Resource",
    "methods": [
@@ -9910,28 +9882,7 @@
    ],
    "scaffolded": true,
    "signals": [],
-   "status": "in_progress",
-   "stub_methods": [
-    "add_point",
-    "clear_points",
-    "get_baked_length",
-    "get_baked_points",
-    "get_closest_offset",
-    "get_closest_point",
-    "get_point_in",
-    "get_point_out",
-    "get_point_position",
-    "remove_point",
-    "sample",
-    "sample_baked",
-    "sample_baked_with_rotation",
-    "samplef",
-    "set_point_in",
-    "set_point_out",
-    "set_point_position",
-    "tessellate",
-    "tessellate_even_length"
-   ],
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "Curve3D": {
@@ -9941,10 +9892,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "faithful_methods": 23,
     "implemented_methods": 24,
-    "implemented_properties": 8,
-    "stub_methods": 1
+    "implemented_properties": 8
    },
    "inherits": "Resource",
    "methods": [
@@ -9985,10 +9934,7 @@
     "up_vector_enabled"
    ],
    "signals": [],
-   "status": "in_progress",
-   "stub_methods": [
-    "sample_baked_with_rotation"
-   ],
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "CurveTexture": {
@@ -19696,13 +19642,7 @@
    ],
    "implemented": {
     "implemented_methods": 9,
-    "implemented_properties": 0,
-    "missing_properties": [
-     "colors",
-     "interpolation_color_space",
-     "interpolation_mode",
-     "offsets"
-    ]
+    "implemented_properties": 4
    },
    "inherits": "Resource",
    "methods": [
@@ -19724,7 +19664,7 @@
     "offsets"
    ],
    "signals": [],
-   "status": "in_progress",
+   "status": "parity_verified",
    "subsystem": "scene"
   },
   "GradientTexture1D": {
@@ -19732,7 +19672,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 4
    },
    "inherits": "Texture2D",
    "methods": [],
@@ -19745,7 +19685,7 @@
    ],
    "scaffolded": true,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "stub_methods": [],
    "subsystem": "scene"
   },
@@ -19762,7 +19702,7 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 9
    },
    "inherits": "Texture2D",
    "methods": [],
@@ -19780,7 +19720,7 @@
    ],
    "scaffolded": true,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "stub_methods": [],
    "subsystem": "scene"
   },

@@ -3179,48 +3179,6 @@ const SCAFFOLD_148_ROWS: &[Row] = &[
 const SCAFFOLD_149_ROWS: &[Row] = &[
     ("create_placeholder", &[], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_150_ROWS: &[Row] = &[
-    ("add_point", &[("position", VariantType::Vector2), ("in", VariantType::Vector2), ("out", VariantType::Vector2), ("index", VariantType::Int)], VariantType::Nil, nil_stub),
-    ("clear_points", &[], VariantType::Nil, nil_stub),
-    ("get_baked_length", &[], VariantType::Float, nil_stub),
-    ("get_baked_points", &[], VariantType::PackedVector2Array, nil_stub),
-    ("get_closest_offset", &[("to_point", VariantType::Vector2)], VariantType::Float, nil_stub),
-    ("get_closest_point", &[("to_point", VariantType::Vector2)], VariantType::Vector2, nil_stub),
-    ("get_point_in", &[("idx", VariantType::Int)], VariantType::Vector2, nil_stub),
-    ("get_point_out", &[("idx", VariantType::Int)], VariantType::Vector2, nil_stub),
-    ("get_point_position", &[("idx", VariantType::Int)], VariantType::Vector2, nil_stub),
-    ("remove_point", &[("idx", VariantType::Int)], VariantType::Nil, nil_stub),
-    ("sample", &[("idx", VariantType::Int), ("t", VariantType::Float)], VariantType::Vector2, nil_stub),
-    ("sample_baked", &[("offset", VariantType::Float), ("cubic", VariantType::Bool)], VariantType::Vector2, nil_stub),
-    ("sample_baked_with_rotation", &[("offset", VariantType::Float), ("cubic", VariantType::Bool)], VariantType::Transform2D, nil_stub),
-    ("samplef", &[("fofs", VariantType::Float)], VariantType::Vector2, nil_stub),
-    ("set_point_in", &[("idx", VariantType::Int), ("position", VariantType::Vector2)], VariantType::Nil, nil_stub),
-    ("set_point_out", &[("idx", VariantType::Int), ("position", VariantType::Vector2)], VariantType::Nil, nil_stub),
-    ("set_point_position", &[("idx", VariantType::Int), ("position", VariantType::Vector2)], VariantType::Nil, nil_stub),
-    ("tessellate", &[("max_stages", VariantType::Int), ("tolerance_degrees", VariantType::Float)], VariantType::PackedVector2Array, nil_stub),
-    ("tessellate_even_length", &[("max_stages", VariantType::Int), ("tolerance_length", VariantType::Float)], VariantType::PackedVector2Array, nil_stub),
-];
-prop_accessors!(gp_150_bake_interval, sp_150_bake_interval, "bake_interval");
-prop_accessors!(gp_150_point_count, sp_150_point_count, "point_count");
-prop_accessors!(gp_150_point_index_in, sp_150_point_index_in, "point_{index}/in");
-prop_accessors!(gp_150_point_index_out, sp_150_point_index_out, "point_{index}/out");
-prop_accessors!(gp_150_point_index_position, sp_150_point_index_position, "point_{index}/position");
-const SCAFFOLD_150_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("bake_interval", VariantType::Float, gp_150_bake_interval, sp_150_bake_interval),
-    ("point_count", VariantType::Int, gp_150_point_count, sp_150_point_count),
-    ("point_{index}/in", VariantType::Vector2, gp_150_point_index_in, sp_150_point_index_in),
-    ("point_{index}/out", VariantType::Vector2, gp_150_point_index_out, sp_150_point_index_out),
-    ("point_{index}/position", VariantType::Vector2, gp_150_point_index_position, sp_150_point_index_position),
-];
-fn ctor_150() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("bake_interval".to_string(), default_for(VariantType::Float));
-    state.values.insert("point_count".to_string(), default_for(VariantType::Int));
-    state.values.insert("point_{index}/in".to_string(), default_for(VariantType::Vector2));
-    state.values.insert("point_{index}/out".to_string(), default_for(VariantType::Vector2));
-    state.values.insert("point_{index}/position".to_string(), default_for(VariantType::Vector2));
-    Box::new(state)
-}
 const SCAFFOLD_151_ROWS: &[Row] = &[
 ];
 prop_accessors!(gp_151_resource_local_to_scene, sp_151_resource_local_to_scene, "resource_local_to_scene");
@@ -6724,55 +6682,6 @@ const SCAFFOLD_270_ROWS: &[Row] = &[
     ("resume", &[], VariantType::Nil, nil_stub),
     ("start", &[], VariantType::Bool, nil_stub),
 ];
-const SCAFFOLD_271_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_271_resource_local_to_scene, sp_271_resource_local_to_scene, "resource_local_to_scene");
-prop_accessors!(gp_271_use_hdr, sp_271_use_hdr, "use_hdr");
-prop_accessors!(gp_271_width, sp_271_width, "width");
-const SCAFFOLD_271_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("resource_local_to_scene", VariantType::Bool, gp_271_resource_local_to_scene, sp_271_resource_local_to_scene),
-    ("use_hdr", VariantType::Bool, gp_271_use_hdr, sp_271_use_hdr),
-    ("width", VariantType::Int, gp_271_width, sp_271_width),
-];
-fn ctor_271() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("resource_local_to_scene".to_string(), default_for(VariantType::Bool));
-    state.values.insert("use_hdr".to_string(), default_for(VariantType::Bool));
-    state.values.insert("width".to_string(), default_for(VariantType::Int));
-    Box::new(state)
-}
-const SCAFFOLD_272_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_272_fill, sp_272_fill, "fill");
-prop_accessors!(gp_272_fill_from, sp_272_fill_from, "fill_from");
-prop_accessors!(gp_272_fill_to, sp_272_fill_to, "fill_to");
-prop_accessors!(gp_272_height, sp_272_height, "height");
-prop_accessors!(gp_272_repeat, sp_272_repeat, "repeat");
-prop_accessors!(gp_272_resource_local_to_scene, sp_272_resource_local_to_scene, "resource_local_to_scene");
-prop_accessors!(gp_272_use_hdr, sp_272_use_hdr, "use_hdr");
-prop_accessors!(gp_272_width, sp_272_width, "width");
-const SCAFFOLD_272_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("fill", VariantType::Int, gp_272_fill, sp_272_fill),
-    ("fill_from", VariantType::Vector2, gp_272_fill_from, sp_272_fill_from),
-    ("fill_to", VariantType::Vector2, gp_272_fill_to, sp_272_fill_to),
-    ("height", VariantType::Int, gp_272_height, sp_272_height),
-    ("repeat", VariantType::Int, gp_272_repeat, sp_272_repeat),
-    ("resource_local_to_scene", VariantType::Bool, gp_272_resource_local_to_scene, sp_272_resource_local_to_scene),
-    ("use_hdr", VariantType::Bool, gp_272_use_hdr, sp_272_use_hdr),
-    ("width", VariantType::Int, gp_272_width, sp_272_width),
-];
-fn ctor_272() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("fill".to_string(), default_for(VariantType::Int));
-    state.values.insert("fill_from".to_string(), default_for(VariantType::Vector2));
-    state.values.insert("fill_to".to_string(), default_for(VariantType::Vector2));
-    state.values.insert("height".to_string(), default_for(VariantType::Int));
-    state.values.insert("repeat".to_string(), default_for(VariantType::Int));
-    state.values.insert("resource_local_to_scene".to_string(), default_for(VariantType::Bool));
-    state.values.insert("use_hdr".to_string(), default_for(VariantType::Bool));
-    state.values.insert("width".to_string(), default_for(VariantType::Int));
-    Box::new(state)
-}
 const SCAFFOLD_273_ROWS: &[Row] = &[
     ("_get_connection_line", &[("from_position", VariantType::Vector2), ("to_position", VariantType::Vector2)], VariantType::PackedVector2Array, nil_stub),
     ("_is_in_input_hotzone", &[("in_node", VariantType::Object), ("in_port", VariantType::Int), ("mouse_position", VariantType::Vector2)], VariantType::Bool, nil_stub),
@@ -18245,7 +18154,6 @@ pub(crate) fn register_all() {
     reg("CryptoKey", "Object", SCAFFOLD_147_ROWS);
     reg("Cubemap", "Object", SCAFFOLD_148_ROWS);
     reg("CubemapArray", "Object", SCAFFOLD_149_ROWS);
-    reg_props_full("Curve2D", "Resource", SCAFFOLD_150_ROWS, SCAFFOLD_150_PROPS, ctor_150);
     reg_props_full("CurveTexture", "Texture2D", SCAFFOLD_151_ROWS, SCAFFOLD_151_PROPS, ctor_151);
     reg_props_full("CurveXYZTexture", "Texture2D", SCAFFOLD_152_ROWS, SCAFFOLD_152_PROPS, ctor_152);
     reg_props_full("CylinderShape3D", "Shape3D", SCAFFOLD_153_ROWS, SCAFFOLD_153_PROPS, ctor_153);
@@ -18365,8 +18273,6 @@ pub(crate) fn register_all() {
     reg_props_full("GPUParticlesCollisionSDF3D", "GPUParticlesCollision3D", SCAFFOLD_268_ROWS, SCAFFOLD_268_PROPS, ctor_268);
     reg_props_full("GPUParticlesCollisionSphere3D", "GPUParticlesCollision3D", SCAFFOLD_269_ROWS, SCAFFOLD_269_PROPS, ctor_269);
     reg("GodotInstance", "Object", SCAFFOLD_270_ROWS);
-    reg_props_full("GradientTexture1D", "Texture2D", SCAFFOLD_271_ROWS, SCAFFOLD_271_PROPS, ctor_271);
-    reg_props_full("GradientTexture2D", "Texture2D", SCAFFOLD_272_ROWS, SCAFFOLD_272_PROPS, ctor_272);
     reg_props_full("GraphEdit", "Control", SCAFFOLD_273_ROWS, SCAFFOLD_273_PROPS, ctor_273);
     reg_props_full("GraphElement", "Container", SCAFFOLD_274_ROWS, SCAFFOLD_274_PROPS, ctor_274);
     reg_props_full("GraphFrame", "GraphElement", SCAFFOLD_275_ROWS, SCAFFOLD_275_PROPS, ctor_275);

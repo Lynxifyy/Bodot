@@ -2661,3 +2661,68 @@ Exit tests (all passing):
 - `rich_text_label::class::tests::paragraph_and_character_queries_cover_newlines`
 - `rich_text_label::class::tests::visible_characters_truncate_layout_and_sync_ratio`
 
+
+## B7: Curve and gradient resources (2026-12-26)
+
+Upstream reference read before implementing:
+
+- `scene/resources/curve.cpp` and `scene/resources/curve.h` — point storage,
+  lower-bound `get_index`, cubic sampling, baking and closest-point queries.
+- `scene/resources/gradient.cpp` and `scene/resources/gradient.h` — stop
+  storage, sorting, `get_color_at_offset`, interpolation and color-space enums.
+- `scene/resources/gradient_texture.cpp` and
+  `scene/resources/gradient_texture.h` — 1D/2D fills, HDR storage, image sizes
+  and gradient change notification.
+- `scene/3d/path_3d.cpp` — `Path3D` curve ownership.
+- `doc/classes/{Curve,Curve2D,Curve3D,Gradient,GradientTexture1D,GradientTexture2D}.xml`
+  — public surface, defaults and enum values.
+
+`Curve`, `Curve2D`, `Curve3D`, `Gradient`, `GradientTexture1D` and
+`GradientTexture2D` now have typed state instead of bag/scaffold storage.
+`Curve2D` and the gradient textures no longer appear in
+`scaffold_classes.rs`; their dead generic rows were removed. The duplicate
+manual Curve/Gradient helpers in `bag_classes.rs` were deleted, and the
+scaffold generator excludes all six classes.
+
+Implementation notes:
+
+- `Curve::get_index` now reproduces the upstream lower-bound binary search.
+  The previous `partition_point` returned the last point for offsets between
+  the final two points, so `sample(0.5)` on a straight two-point curve
+  returned the endpoint instead of the interpolated value.
+- `Curve3D` bakes with parallel-transport frames and parabolic up vectors,
+  including the `up_vector_enabled = false` path, and implements
+  `sample_baked_with_rotation`, closest point/offset and point property
+  accessors.
+- Gradient interpolation supports Linear, Constant and Cubic modes in sRGB,
+  linear sRGB and Oklab. Stops are sorted before sampling, matching upstream.
+- Gradient textures build their backing `Image` from gradient samples with
+  linear, radial, square and conic 2D fills, repeat modes and optional HDR
+  storage.
+
+Deviations:
+
+- Gradient textures are rebuilt synchronously when read. Upstream defers the
+  rebuild through `call_deferred`; the resulting images are the same.
+- No `RenderingServer` texture RID is allocated. `get_image` returns the
+  typed `Image` directly until the texture resource owns a real texture.
+- The gradient change signal is observed at read time rather than connected as
+  a `Callable`; the state is still rebuilt after the gradient changes.
+
+Exit tests (all passing):
+
+- `curve::tests::samples_between_points`
+- `curve::tests::point_count_and_ranges_follow_points`
+- `curve_2d::tests::baked_length_and_sampling`
+- `curve_2d::tests::point_count_setter_creates_points`
+- `curve_3d::tests::points_and_baked_length`
+- `curve_3d::tests::sampling_walks_the_curve`
+- `curve_3d::tests::tessellate_and_rotation_frames`
+- `curve_3d::tests::indexed_point_properties_resolve`
+- `curve_3d::tests::path3d_holds_a_curve`
+- `gradient::tests::default_gradient_is_black_to_white`
+- `gradient::tests::interpolation_modes_and_offsets`
+- `gradient::tests::oklab_round_trips_endpoints`
+- `gradient_texture::tests::one_dimensional_texture_follows_the_gradient`
+- `gradient_texture::tests::linear_fill_projects_onto_the_segment`
+- `gradient_texture::tests::missing_gradient_yields_no_image`

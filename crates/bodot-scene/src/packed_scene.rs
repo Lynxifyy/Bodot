@@ -63,7 +63,7 @@ pub fn init_scene_classes() {
     crate::surface_tool::init_surface_tool_classes();
     crate::camera_3d::init_camera_3d_classes();
     crate::light_3d::init_light_3d_classes();
-    crate::curve_3d::init_curve_classes();
+    crate::curve::init_curve_classes();
     crate::audio::init_audio_classes();
     crate::audio_server::init_audio_server_classes();
     crate::gi_probes::init_gi_classes();
