@@ -6,13 +6,24 @@
 //! in its native state. Methods dispatch through one name-aware handler per
 //! class, following the `String`/`StringName` builtin pattern.
 
-use bodot_core::math::{Aabb, Basis, Rect2, Transform2D, Transform3D, Vector2, Vector3, Vector4};
+use bodot_core::math::{
+    Aabb, Basis, Color, Plane, Projection, Quaternion, Rect2, Rect2i, Transform2D, Transform3D,
+    Vector2, Vector2i, Vector3, Vector3i, Vector4, Vector4i,
+};
 use bodot_core::object::{class_db, named_method, ClassInfo, MethodFlags, NamedMethodFn, Object};
 use bodot_core::variant::{Variant, VariantType as T};
 
 mod aabb;
 mod basis_class;
+mod color_class;
+mod integer_vector2;
+mod integer_vector3;
+mod integer_vector4;
+mod plane_class;
+mod projection_class;
+mod quaternion_class;
 mod rect2;
+mod rect2i;
 mod transform_2d;
 mod transform_3d;
 mod vector2;
@@ -27,6 +38,7 @@ pub(crate) enum D {
     Bool(bool),
     Vec2(Vector2),
     Vec3(Vector3),
+    Color(Color),
 }
 
 impl D {
@@ -37,6 +49,7 @@ impl D {
             D::Bool(value) => Variant::Bool(value),
             D::Vec2(value) => Variant::Vector2(value),
             D::Vec3(value) => Variant::Vector3(value),
+            D::Color(value) => Variant::Color(value),
         }
     }
 }
@@ -208,6 +221,82 @@ pub(crate) fn arg_transform3d(
     }
 }
 
+pub(crate) fn euler_order(
+    value: i64,
+    method: &str,
+) -> Result<bodot_core::math::EulerOrder, String> {
+    use bodot_core::math::EulerOrder;
+    match value {
+        0 => Ok(EulerOrder::XYZ),
+        1 => Ok(EulerOrder::XZY),
+        2 => Ok(EulerOrder::YXZ),
+        3 => Ok(EulerOrder::YZX),
+        4 => Ok(EulerOrder::ZXY),
+        5 => Ok(EulerOrder::ZYX),
+        other => Err(format!("{method} has invalid Euler order {other}")),
+    }
+}
+
+pub(crate) fn arg_vec2i(args: &[Variant], index: usize, method: &str) -> Result<Vector2i, String> {
+    match required(args, index, method)? {
+        Variant::Vector2i(value) => Ok(*value),
+        other => Err(wrong_type(method, index, "Vector2i", other)),
+    }
+}
+
+pub(crate) fn arg_vec3i(args: &[Variant], index: usize, method: &str) -> Result<Vector3i, String> {
+    match required(args, index, method)? {
+        Variant::Vector3i(value) => Ok(*value),
+        other => Err(wrong_type(method, index, "Vector3i", other)),
+    }
+}
+
+pub(crate) fn arg_vec4i(args: &[Variant], index: usize, method: &str) -> Result<Vector4i, String> {
+    match required(args, index, method)? {
+        Variant::Vector4i(value) => Ok(*value),
+        other => Err(wrong_type(method, index, "Vector4i", other)),
+    }
+}
+
+pub(crate) fn arg_rect2i(args: &[Variant], index: usize, method: &str) -> Result<Rect2i, String> {
+    match required(args, index, method)? {
+        Variant::Rect2i(value) => Ok(*value),
+        other => Err(wrong_type(method, index, "Rect2i", other)),
+    }
+}
+
+pub(crate) fn arg_quaternion(
+    args: &[Variant],
+    index: usize,
+    method: &str,
+) -> Result<Quaternion, String> {
+    match required(args, index, method)? {
+        Variant::Quaternion(value) => Ok(*value),
+        other => Err(wrong_type(method, index, "Quaternion", other)),
+    }
+}
+
+pub(crate) fn arg_plane(args: &[Variant], index: usize, method: &str) -> Result<Plane, String> {
+    match required(args, index, method)? {
+        Variant::Plane(value) => Ok(*value),
+        other => Err(wrong_type(method, index, "Plane", other)),
+    }
+}
+
+pub(crate) fn arg_color(args: &[Variant], index: usize, method: &str) -> Result<Color, String> {
+    match required(args, index, method)? {
+        Variant::Color(value) => Ok(*value),
+        other => Err(wrong_type(method, index, "Color", other)),
+    }
+}
+
+pub(crate) fn arg_string(args: &[Variant], index: usize, method: &str) -> Result<String, String> {
+    match required(args, index, method)? {
+        Variant::String(value) => Ok(value.to_string()),
+        other => Err(wrong_type(method, index, "String", other)),
+    }
+}
+
 pub(crate) fn init_math_classes() {
     vector2::register();
     vector3::register();
@@ -217,4 +306,12 @@ pub(crate) fn init_math_classes() {
     basis_class::register();
     transform_2d::register();
     transform_3d::register();
+    integer_vector2::register();
+    integer_vector3::register();
+    integer_vector4::register();
+    rect2i::register();
+    quaternion_class::register();
+    projection_class::register();
+    plane_class::register();
+    color_class::register();
 }

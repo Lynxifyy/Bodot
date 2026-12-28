@@ -8458,8 +8458,8 @@
     "YELLOW_GREEN"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 26,
+    "implemented_properties": 14
    },
    "inherits": "",
    "methods": [
@@ -8509,7 +8509,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "ColorPalette": {
@@ -34693,8 +34693,8 @@
     "PLANE_YZ"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 11,
+    "implemented_properties": 5
    },
    "inherits": "",
    "methods": [
@@ -34720,7 +34720,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "PlaneMesh": {
@@ -36333,8 +36333,8 @@
     "ZERO"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 26,
+    "implemented_properties": 4
    },
    "inherits": "",
    "methods": [
@@ -36374,7 +36374,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "PropertyTweener": {
@@ -36456,8 +36456,8 @@
     "IDENTITY"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 19,
+    "implemented_properties": 4
    },
    "inherits": "",
    "methods": [
@@ -36490,7 +36490,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "RDAccelerationStructureGeometry": {
@@ -37281,8 +37281,8 @@
    "builtin": true,
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 13,
+    "implemented_properties": 3
    },
    "inherits": "",
    "methods": [
@@ -37308,7 +37308,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "RectangleShape2D": {
@@ -50972,8 +50972,8 @@
     "ZERO"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 17,
+    "implemented_properties": 2
    },
    "inherits": "",
    "methods": [
@@ -51002,7 +51002,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Vector3": {
@@ -51119,8 +51119,8 @@
     "ZERO"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 16,
+    "implemented_properties": 3
    },
    "inherits": "",
    "methods": [
@@ -51149,7 +51149,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Vector4": {
@@ -51235,8 +51235,8 @@
     "ZERO"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 16,
+    "implemented_properties": 4
    },
    "inherits": "",
    "methods": [
@@ -51266,7 +51266,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "VehicleBody3D": {

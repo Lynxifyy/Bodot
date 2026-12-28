@@ -180,8 +180,16 @@ impl Aabb {
             if src_min[i] > dst_max[i] || src_max[i] < dst_min[i] {
                 return Aabb::default();
             }
-            min[i] = if src_min[i] > dst_min[i] { src_min[i] } else { dst_min[i] };
-            max[i] = if src_max[i] < dst_max[i] { src_max[i] } else { dst_max[i] };
+            min[i] = if src_min[i] > dst_min[i] {
+                src_min[i]
+            } else {
+                dst_min[i]
+            };
+            max[i] = if src_max[i] < dst_max[i] {
+                src_max[i]
+            } else {
+                dst_max[i]
+            };
         }
         Aabb::new(min, max - min)
     }
@@ -252,7 +260,11 @@ impl Aabb {
 
         let inside = tmin < 0.0;
         let mut point = from + dir * tmin;
-        point[axis] = if dir[axis] >= 0.0 { self.position[axis] } else { end[axis] };
+        point[axis] = if dir[axis] >= 0.0 {
+            self.position[axis]
+        } else {
+            end[axis]
+        };
         let mut normal = Vector3::ZERO;
         normal[axis] = if dir[axis] >= 0.0 { -1.0 } else { 1.0 };
         Some((inside, point, normal))
@@ -262,11 +274,7 @@ impl Aabb {
         self.find_intersects_ray(from, dir).map(|(_, p, n)| (p, n))
     }
 
-    pub fn intersects_segment(
-        self,
-        from: Vector3,
-        to: Vector3,
-    ) -> Option<(Vector3, Vector3)> {
+    pub fn intersects_segment(self, from: Vector3, to: Vector3) -> Option<(Vector3, Vector3)> {
         let mut tmin: real = 0.0;
         let mut tmax: real = 1.0;
         let mut axis = 0usize;
@@ -283,16 +291,32 @@ impl Aabb {
                     return None;
                 }
                 let length = seg_to - seg_from;
-                cmin = if seg_from < box_begin { (box_begin - seg_from) / length } else { 0.0 };
-                cmax = if seg_to > box_end { (box_end - seg_from) / length } else { 1.0 };
+                cmin = if seg_from < box_begin {
+                    (box_begin - seg_from) / length
+                } else {
+                    0.0
+                };
+                cmax = if seg_to > box_end {
+                    (box_end - seg_from) / length
+                } else {
+                    1.0
+                };
                 csign = -1.0;
             } else {
                 if seg_to > box_end || seg_from < box_begin {
                     return None;
                 }
                 let length = seg_to - seg_from;
-                cmin = if seg_from > box_end { (box_end - seg_from) / length } else { 0.0 };
-                cmax = if seg_to < box_begin { (box_begin - seg_from) / length } else { 1.0 };
+                cmin = if seg_from > box_end {
+                    (box_end - seg_from) / length
+                } else {
+                    0.0
+                };
+                cmax = if seg_to < box_begin {
+                    (box_begin - seg_from) / length
+                } else {
+                    1.0
+                };
                 csign = 1.0;
             }
             if cmin > tmin {
@@ -483,12 +507,7 @@ impl Plane {
 
 impl fmt::Display for Plane {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "[N: {}, D: {}]",
-            self.normal,
-            fmt_real(self.d)
-        )
+        write!(f, "[N: {}, D: {}]", self.normal, fmt_real(self.d))
     }
 }
 
@@ -518,25 +537,119 @@ impl Default for Projection {
 impl Projection {
     pub const IDENTITY: Projection = Projection {
         columns: [
-            Vector4 { x: 1.0, y: 0.0, z: 0.0, w: 0.0 },
-            Vector4 { x: 0.0, y: 1.0, z: 0.0, w: 0.0 },
-            Vector4 { x: 0.0, y: 0.0, z: 1.0, w: 0.0 },
-            Vector4 { x: 0.0, y: 0.0, z: 0.0, w: 1.0 },
+            Vector4 {
+                x: 1.0,
+                y: 0.0,
+                z: 0.0,
+                w: 0.0,
+            },
+            Vector4 {
+                x: 0.0,
+                y: 1.0,
+                z: 0.0,
+                w: 0.0,
+            },
+            Vector4 {
+                x: 0.0,
+                y: 0.0,
+                z: 1.0,
+                w: 0.0,
+            },
+            Vector4 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+                w: 1.0,
+            },
         ],
     };
 
     pub const ZERO: Projection = Projection {
         columns: [
-            Vector4 { x: 0.0, y: 0.0, z: 0.0, w: 0.0 },
-            Vector4 { x: 0.0, y: 0.0, z: 0.0, w: 0.0 },
-            Vector4 { x: 0.0, y: 0.0, z: 0.0, w: 0.0 },
-            Vector4 { x: 0.0, y: 0.0, z: 0.0, w: 0.0 },
+            Vector4 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+                w: 0.0,
+            },
+            Vector4 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+                w: 0.0,
+            },
+            Vector4 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+                w: 0.0,
+            },
+            Vector4 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+                w: 0.0,
+            },
         ],
     };
 
-    pub fn create_perspective(fovy_degrees: real, aspect: real, z_near: real, z_far: real, flip_fov: bool) -> Self {
+    pub fn create_perspective(
+        fovy_degrees: real,
+        aspect: real,
+        z_near: real,
+        z_far: real,
+        flip_fov: bool,
+    ) -> Self {
         let mut proj = Self::IDENTITY;
         proj.set_perspective(fovy_degrees, aspect, z_near, z_far, flip_fov);
+        proj
+    }
+
+    pub fn create_perspective_hmd(
+        fovy_degrees: real,
+        aspect: real,
+        z_near: real,
+        z_far: real,
+        flip_fov: bool,
+        eye: i32,
+        intraocular_dist: real,
+        convergence_dist: real,
+    ) -> Self {
+        let mut proj = Self::IDENTITY;
+        proj.set_perspective_hmd(
+            fovy_degrees,
+            aspect,
+            z_near,
+            z_far,
+            flip_fov,
+            eye,
+            intraocular_dist,
+            convergence_dist,
+        );
+        proj
+    }
+
+    pub fn create_for_hmd(
+        eye: i32,
+        aspect: real,
+        intraocular_dist: real,
+        display_width: real,
+        display_to_lens: real,
+        oversample: real,
+        z_near: real,
+        z_far: real,
+    ) -> Self {
+        let mut proj = Self::IDENTITY;
+        proj.set_for_hmd(
+            eye,
+            aspect,
+            intraocular_dist,
+            display_width,
+            display_to_lens,
+            oversample,
+            z_near,
+            z_far,
+        );
         proj
     }
 
@@ -553,7 +666,13 @@ impl Projection {
         proj
     }
 
-    pub fn create_orthogonal_aspect(size: real, aspect: real, znear: real, zfar: real, flip_fov: bool) -> Self {
+    pub fn create_orthogonal_aspect(
+        size: real,
+        aspect: real,
+        znear: real,
+        zfar: real,
+        flip_fov: bool,
+    ) -> Self {
         let mut proj = Self::IDENTITY;
         proj.set_orthogonal_aspect(size, aspect, znear, zfar, flip_fov);
         proj
@@ -613,7 +732,14 @@ impl Projection {
         proj
     }
 
-    pub fn set_perspective(&mut self, fovy_degrees: real, aspect: real, z_near: real, z_far: real, flip_fov: bool) {
+    pub fn set_perspective(
+        &mut self,
+        fovy_degrees: real,
+        aspect: real,
+        z_near: real,
+        z_far: real,
+        flip_fov: bool,
+    ) {
         let mut fovy = fovy_degrees;
         if flip_fov {
             fovy = Self::get_fovy(fovy, 1.0 / aspect);
@@ -634,7 +760,91 @@ impl Projection {
         self.columns[3][3] = 0.0;
     }
 
-    pub fn set_orthogonal(&mut self, left: real, right: real, bottom: real, top: real, znear: real, zfar: real) {
+    pub fn set_perspective_hmd(
+        &mut self,
+        mut fovy_degrees: real,
+        aspect: real,
+        z_near: real,
+        z_far: real,
+        flip_fov: bool,
+        eye: i32,
+        intraocular_dist: real,
+        convergence_dist: real,
+    ) {
+        if flip_fov {
+            fovy_degrees = Self::get_fovy(fovy_degrees, 1.0 / aspect);
+        }
+        let ymax = z_near * super::deg_to_rad(fovy_degrees / 2.0).tan();
+        let xmax = ymax * aspect;
+        let frustum_shift = (intraocular_dist / 2.0) * z_near / convergence_dist;
+        let (left, right, model_translation) = match eye {
+            1 => (
+                -xmax + frustum_shift,
+                xmax + frustum_shift,
+                intraocular_dist / 2.0,
+            ),
+            2 => (
+                -xmax - frustum_shift,
+                xmax - frustum_shift,
+                -intraocular_dist / 2.0,
+            ),
+            _ => (-xmax, xmax, 0.0),
+        };
+        self.set_frustum(left, right, -ymax, ymax, z_near, z_far);
+        let mut translation = Self::IDENTITY;
+        translation.columns[3][0] = model_translation;
+        *self = *self * translation;
+    }
+
+    pub fn set_for_hmd(
+        &mut self,
+        eye: i32,
+        aspect: real,
+        intraocular_dist: real,
+        display_width: real,
+        display_to_lens: real,
+        oversample: real,
+        z_near: real,
+        z_far: real,
+    ) {
+        let mut f1 = (intraocular_dist * 0.5) / display_to_lens;
+        let mut f2 = ((display_width - intraocular_dist) * 0.5) / display_to_lens;
+        let mut f3 = (display_width / 4.0) / display_to_lens;
+        let add = ((f1 + f2) * (oversample - 1.0)) / 2.0;
+        f1 += add;
+        f2 += add;
+        f3 *= oversample;
+        f3 /= aspect;
+        match eye {
+            1 => self.set_frustum(
+                -f2 * z_near,
+                f1 * z_near,
+                -f3 * z_near,
+                f3 * z_near,
+                z_near,
+                z_far,
+            ),
+            2 => self.set_frustum(
+                -f1 * z_near,
+                f2 * z_near,
+                -f3 * z_near,
+                f3 * z_near,
+                z_near,
+                z_far,
+            ),
+            _ => {}
+        }
+    }
+
+    pub fn set_orthogonal(
+        &mut self,
+        left: real,
+        right: real,
+        bottom: real,
+        top: real,
+        znear: real,
+        zfar: real,
+    ) {
         *self = Self::IDENTITY;
         self.columns[0][0] = 2.0 / (right - left);
         self.columns[3][0] = -((right + left) / (right - left));
@@ -645,14 +855,36 @@ impl Projection {
         self.columns[3][3] = 1.0;
     }
 
-    pub fn set_orthogonal_aspect(&mut self, mut size: real, aspect: real, znear: real, zfar: real, flip_fov: bool) {
+    pub fn set_orthogonal_aspect(
+        &mut self,
+        mut size: real,
+        aspect: real,
+        znear: real,
+        zfar: real,
+        flip_fov: bool,
+    ) {
         if !flip_fov {
             size *= aspect;
         }
-        self.set_orthogonal(-size / 2.0, size / 2.0, -size / aspect / 2.0, size / aspect / 2.0, znear, zfar);
+        self.set_orthogonal(
+            -size / 2.0,
+            size / 2.0,
+            -size / aspect / 2.0,
+            size / aspect / 2.0,
+            znear,
+            zfar,
+        );
     }
 
-    pub fn set_frustum(&mut self, left: real, right: real, bottom: real, top: real, near: real, far: real) {
+    pub fn set_frustum(
+        &mut self,
+        left: real,
+        right: real,
+        bottom: real,
+        top: real,
+        near: real,
+        far: real,
+    ) {
         assert!(right > left, "right must be greater than left");
         assert!(top > bottom, "top must be greater than bottom");
         assert!(far > near, "far must be greater than near");
@@ -714,19 +946,43 @@ impl Projection {
 
     pub fn xform(&self, v: Vector4) -> Vector4 {
         Vector4::new(
-            self.columns[0][0] * v.x + self.columns[1][0] * v.y + self.columns[2][0] * v.z + self.columns[3][0] * v.w,
-            self.columns[0][1] * v.x + self.columns[1][1] * v.y + self.columns[2][1] * v.z + self.columns[3][1] * v.w,
-            self.columns[0][2] * v.x + self.columns[1][2] * v.y + self.columns[2][2] * v.z + self.columns[3][2] * v.w,
-            self.columns[0][3] * v.x + self.columns[1][3] * v.y + self.columns[2][3] * v.z + self.columns[3][3] * v.w,
+            self.columns[0][0] * v.x
+                + self.columns[1][0] * v.y
+                + self.columns[2][0] * v.z
+                + self.columns[3][0] * v.w,
+            self.columns[0][1] * v.x
+                + self.columns[1][1] * v.y
+                + self.columns[2][1] * v.z
+                + self.columns[3][1] * v.w,
+            self.columns[0][2] * v.x
+                + self.columns[1][2] * v.y
+                + self.columns[2][2] * v.z
+                + self.columns[3][2] * v.w,
+            self.columns[0][3] * v.x
+                + self.columns[1][3] * v.y
+                + self.columns[2][3] * v.z
+                + self.columns[3][3] * v.w,
         )
     }
 
     pub fn xform_inv(&self, v: Vector4) -> Vector4 {
         Vector4::new(
-            self.columns[0][0] * v.x + self.columns[0][1] * v.y + self.columns[0][2] * v.z + self.columns[0][3] * v.w,
-            self.columns[1][0] * v.x + self.columns[1][1] * v.y + self.columns[1][2] * v.z + self.columns[1][3] * v.w,
-            self.columns[2][0] * v.x + self.columns[2][1] * v.y + self.columns[2][2] * v.z + self.columns[2][3] * v.w,
-            self.columns[3][0] * v.x + self.columns[3][1] * v.y + self.columns[3][2] * v.z + self.columns[3][3] * v.w,
+            self.columns[0][0] * v.x
+                + self.columns[0][1] * v.y
+                + self.columns[0][2] * v.z
+                + self.columns[0][3] * v.w,
+            self.columns[1][0] * v.x
+                + self.columns[1][1] * v.y
+                + self.columns[1][2] * v.z
+                + self.columns[1][3] * v.w,
+            self.columns[2][0] * v.x
+                + self.columns[2][1] * v.y
+                + self.columns[2][2] * v.z
+                + self.columns[2][3] * v.w,
+            self.columns[3][0] * v.x
+                + self.columns[3][1] * v.y
+                + self.columns[3][2] * v.z
+                + self.columns[3][3] * v.w,
         )
     }
 
@@ -839,7 +1095,8 @@ impl Projection {
     }
 
     pub fn get_pixels_per_meter(&self, for_pixel_width: i32) -> i32 {
-        let width = 2.0 * (-self.get_z_near() * self.columns[2][3] + self.columns[3][3]) / self.columns[0][0];
+        let width = 2.0 * (-self.get_z_near() * self.columns[2][3] + self.columns[3][3])
+            / self.columns[0][0];
         (for_pixel_width as real / width) as i32
     }
 
@@ -904,9 +1161,15 @@ impl Projection {
         let c = |col: usize, row: usize| self.columns[col][row];
         Transform3D::new(
             Basis::new(
-                c(0, 0), c(0, 1), c(0, 2),
-                c(1, 0), c(1, 1), c(1, 2),
-                c(2, 0), c(2, 1), c(2, 2),
+                c(0, 0),
+                c(0, 1),
+                c(0, 2),
+                c(1, 0),
+                c(1, 1),
+                c(1, 2),
+                c(2, 0),
+                c(2, 1),
+                c(2, 2),
             ),
             Vector3::new(c(3, 0), c(3, 1), c(3, 2)),
         )
@@ -946,6 +1209,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn hmd_projection_offsets_the_eye() {
+        let mono = Projection::create_perspective(90.0, 1.5, 0.1, 100.0, false);
+        let left =
+            Projection::create_perspective_hmd(90.0, 1.5, 0.1, 100.0, false, 1, 0.064, 100.0);
+        let right =
+            Projection::create_perspective_hmd(90.0, 1.5, 0.1, 100.0, false, 2, 0.064, 100.0);
+        assert!(left.columns[2][0] > mono.columns[2][0]);
+        assert!(right.columns[2][0] < mono.columns[2][0]);
+        let hmd = Projection::create_for_hmd(1, 1.5, 0.064, 0.14, 0.05, 1.0, 0.1, 100.0);
+        assert!((hmd.get_z_far() - 100.0).abs() < 1e-3);
+    }
+
+    #[test]
     fn projection_planes_mark_outside_points() {
         let projection = Projection::create_perspective(75.0, 1.5, 0.1, 100.0, false);
         let near = projection.get_projection_plane(ProjectionPlane::Near);
@@ -957,14 +1233,32 @@ mod tests {
         // Inside the frustum, no plane reports the point as over.
         let inside = Vector3::new(0.0, 0.0, -10.0);
         for plane in [near, far, left, right, top, bottom] {
-            assert!(!plane.is_point_over(inside), "inside point flagged: {plane:?}");
+            assert!(
+                !plane.is_point_over(inside),
+                "inside point flagged: {plane:?}"
+            );
         }
-        assert!(near.is_point_over(Vector3::new(0.0, 0.0, 1.0)), "behind the camera");
-        assert!(far.is_point_over(Vector3::new(0.0, 0.0, -1000.0)), "beyond far");
-        assert!(right.is_point_over(Vector3::new(100.0, 0.0, -10.0)), "far right");
-        assert!(left.is_point_over(Vector3::new(-100.0, 0.0, -10.0)), "far left");
+        assert!(
+            near.is_point_over(Vector3::new(0.0, 0.0, 1.0)),
+            "behind the camera"
+        );
+        assert!(
+            far.is_point_over(Vector3::new(0.0, 0.0, -1000.0)),
+            "beyond far"
+        );
+        assert!(
+            right.is_point_over(Vector3::new(100.0, 0.0, -10.0)),
+            "far right"
+        );
+        assert!(
+            left.is_point_over(Vector3::new(-100.0, 0.0, -10.0)),
+            "far left"
+        );
         assert!(top.is_point_over(Vector3::new(0.0, 100.0, -10.0)), "far up");
-        assert!(bottom.is_point_over(Vector3::new(0.0, -100.0, -10.0)), "far down");
+        assert!(
+            bottom.is_point_over(Vector3::new(0.0, -100.0, -10.0)),
+            "far down"
+        );
         assert!((near.distance_to(Vector3::new(0.0, 0.0, -0.1))).abs() < 1e-3);
     }
 
@@ -984,9 +1278,17 @@ mod tests {
         let a = Aabb::new(Vector3::new(-1.0, -1.0, -1.0), Vector3::new(2.0, 2.0, 2.0));
         let hit = a.intersects_ray(Vector3::new(0.0, 0.0, -5.0), Vector3::new(0.0, 0.0, 1.0));
         let (point, normal) = hit.expect("ray should hit");
-        assert!(point.is_equal_approx(Vector3::new(0.0, 0.0, -1.0)), "{point}");
-        assert!(normal.is_equal_approx(Vector3::new(0.0, 0.0, -1.0)), "{normal}");
-        assert!(a.intersects_ray(Vector3::new(5.0, 5.0, 5.0), Vector3::new(1.0, 0.0, 0.0)).is_none());
+        assert!(
+            point.is_equal_approx(Vector3::new(0.0, 0.0, -1.0)),
+            "{point}"
+        );
+        assert!(
+            normal.is_equal_approx(Vector3::new(0.0, 0.0, -1.0)),
+            "{normal}"
+        );
+        assert!(a
+            .intersects_ray(Vector3::new(5.0, 5.0, 5.0), Vector3::new(1.0, 0.0, 0.0))
+            .is_none());
         assert!(a
             .intersects_segment(Vector3::new(0.0, 0.0, -5.0), Vector3::new(0.0, 0.0, 5.0))
             .is_some());
@@ -1007,7 +1309,10 @@ mod tests {
         let p = Plane::new(Vector3::new(0.0, 1.0, 0.0), 2.0);
         assert_eq!(p.distance_to(Vector3::new(0.0, 5.0, 0.0)), 3.0);
         assert_eq!(p.get_center(), Vector3::new(0.0, 2.0, 0.0));
-        assert_eq!(p.project(Vector3::new(0.0, 5.0, 0.0)), Vector3::new(0.0, 2.0, 0.0));
+        assert_eq!(
+            p.project(Vector3::new(0.0, 5.0, 0.0)),
+            Vector3::new(0.0, 2.0, 0.0)
+        );
         let x = Plane::new(Vector3::new(1.0, 0.0, 0.0), 0.0);
         let y = Plane::new(Vector3::new(0.0, 1.0, 0.0), 0.0);
         let z = Plane::new(Vector3::new(0.0, 0.0, 1.0), 0.0);

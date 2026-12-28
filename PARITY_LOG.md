@@ -2726,3 +2726,41 @@ Exit tests (all passing):
 - `gradient_texture::tests::one_dimensional_texture_follows_the_gradient`
 - `gradient_texture::tests::linear_fill_projects_onto_the_segment`
 - `gradient_texture::tests::missing_gradient_yields_no_image`
+
+## Core math/geometry builtins completed (2026-12-26)
+
+Read upstream implementations and XML before writing each surface:
+
+- `core/math/vector2i.h`, `vector2i.cpp`
+- `core/math/vector3i.h`, `vector3i.cpp`
+- `core/math/vector4i.h`, `vector4i.cpp`
+- `core/math/rect2i.h`, `rect2i.cpp`
+- `core/math/quaternion.h`, `quaternion.cpp`
+- `core/math/projection.h`, `projection.cpp`
+- `core/math/plane.h`, `plane.cpp`
+- `core/math/color.h`, `color.cpp` (including `thirdparty/misc/ok_color.h`)
+- `doc/classes/{Vector2i,Vector3i,Vector4i,Rect2i,Quaternion,Projection,Plane,Color}.xml`
+
+`Vector2i`, `Vector3i`, `Vector4i`, `Rect2i`, `Quaternion`,
+`Projection`, `Plane` and `Color` now use typed native state in
+`crates/bodot-scene/src/math_classes/`. Their XML methods, properties and
+defaults are exposed through the shared `MethodSpec` dispatcher, and the
+eight classes are excluded from `tools/scaffold_classes.py`. None of them had
+live scaffold rows, so `scaffold_classes.rs` is unchanged.
+
+Missing pieces supplied in `bodot-core` rather than duplicated in the scene
+layer:
+
+- `Color::hex64`, `from_ok_hsl`, `set_ok_hsl` and the OKHSL getters. The
+  OKHSL implementation ports Godot's `ok_color` conversion, including cusp
+  search and row interpolation, rather than substituting a plain HSL variant.
+- `Projection::create_perspective_hmd`, `create_for_hmd`,
+  `set_perspective_hmd` and `set_for_hmd`.
+
+Deviations:
+
+- `Projection::inverse` uses Gauss-Jordan elimination instead of upstream's
+  explicit cofactor inverse. Both return `Projection::ZERO` for singular
+  matrices and agree within float tolerance for supported projections.
+- Invalid `Rect2i.grow_side` sides return a `String` error instead of hitting
+  upstream's assertion. The four valid sides use the same integer math.

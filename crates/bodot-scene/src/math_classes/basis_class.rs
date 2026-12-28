@@ -3,7 +3,6 @@
 //! `EulerOrder` ordinal; the XML default `2` is `YXZ`.
 
 use super::*;
-use bodot_core::math::EulerOrder;
 use bodot_core::object::{property, ClassInfo, Object};
 use bodot_core::variant::Variant;
 
@@ -54,18 +53,6 @@ const METHODS: &[MethodSpec] = &[
     spec("tdotz", &[("with", T::Vector3)], &[], T::Float),
     spec("transposed", &[], &[], T::Basis),
 ];
-
-fn euler_order(value: i64, method: &str) -> Result<EulerOrder, String> {
-    match value {
-        0 => Ok(EulerOrder::XYZ),
-        1 => Ok(EulerOrder::XZY),
-        2 => Ok(EulerOrder::YXZ),
-        3 => Ok(EulerOrder::YZX),
-        4 => Ok(EulerOrder::ZXY),
-        5 => Ok(EulerOrder::ZYX),
-        other => Err(format!("{method} has invalid Euler order {other}")),
-    }
-}
 
 fn dispatch(object: &mut Object, method: &str, args: &[Variant]) -> Result<Variant, String> {
     let self_value = object_value::<Basis>(object, "Basis")?;
