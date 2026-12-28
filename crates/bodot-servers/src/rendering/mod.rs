@@ -53,6 +53,18 @@ pub(crate) fn test_lock() -> std::sync::MutexGuard<'static, ()> {
     LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+/// Drops every scene RID and recorded command. Tests that touch the shared
+/// render tables call this under [`test_lock`] so one test cannot observe
+/// another's leftovers.
+#[cfg(test)]
+pub(crate) fn reset_for_tests() {
+    canvas::reset_for_tests();
+    scene::reset_for_tests();
+    camera::reset_for_tests();
+    collect::reset_for_tests();
+    set_viewport_size(1152, 648);
+}
+
 pub fn viewport_size() -> Vector2 {
     let (width, height) = *VIEWPORT_SIZE.read().unwrap_or_else(|e| e.into_inner());
     Vector2::new(width as f32, height as f32)

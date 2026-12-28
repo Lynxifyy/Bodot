@@ -12,48 +12,6 @@ fn nil_stub(_object: &mut Object, _args: &[Variant]) -> Result<Variant, String> 
     Ok(Variant::Nil)
 }
 
-const SCAFFOLD_2_ROWS: &[Row] = &[
-    ("abs", &[], VariantType::Aabb, nil_stub),
-    ("encloses", &[("with", VariantType::Aabb)], VariantType::Bool, nil_stub),
-    ("expand", &[("to_point", VariantType::Vector3)], VariantType::Aabb, nil_stub),
-    ("get_center", &[], VariantType::Vector3, nil_stub),
-    ("get_endpoint", &[("idx", VariantType::Int)], VariantType::Vector3, nil_stub),
-    ("get_longest_axis", &[], VariantType::Vector3, nil_stub),
-    ("get_longest_axis_index", &[], VariantType::Int, nil_stub),
-    ("get_longest_axis_size", &[], VariantType::Float, nil_stub),
-    ("get_shortest_axis", &[], VariantType::Vector3, nil_stub),
-    ("get_shortest_axis_index", &[], VariantType::Int, nil_stub),
-    ("get_shortest_axis_size", &[], VariantType::Float, nil_stub),
-    ("get_support", &[("direction", VariantType::Vector3)], VariantType::Vector3, nil_stub),
-    ("get_volume", &[], VariantType::Float, nil_stub),
-    ("grow", &[("by", VariantType::Float)], VariantType::Aabb, nil_stub),
-    ("has_point", &[("point", VariantType::Vector3)], VariantType::Bool, nil_stub),
-    ("has_surface", &[], VariantType::Bool, nil_stub),
-    ("has_volume", &[], VariantType::Bool, nil_stub),
-    ("intersection", &[("with", VariantType::Aabb)], VariantType::Aabb, nil_stub),
-    ("intersects", &[("with", VariantType::Aabb)], VariantType::Bool, nil_stub),
-    ("intersects_plane", &[("plane", VariantType::Plane)], VariantType::Bool, nil_stub),
-    ("intersects_ray", &[("from", VariantType::Vector3), ("dir", VariantType::Vector3)], VariantType::Nil, nil_stub),
-    ("intersects_segment", &[("from", VariantType::Vector3), ("to", VariantType::Vector3)], VariantType::Nil, nil_stub),
-    ("is_equal_approx", &[("aabb", VariantType::Aabb)], VariantType::Bool, nil_stub),
-    ("is_finite", &[], VariantType::Bool, nil_stub),
-    ("merge", &[("with", VariantType::Aabb)], VariantType::Aabb, nil_stub),
-];
-prop_accessors!(gp_2_end, sp_2_end, "end");
-prop_accessors!(gp_2_position, sp_2_position, "position");
-prop_accessors!(gp_2_size, sp_2_size, "size");
-const SCAFFOLD_2_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("end", VariantType::Vector3, gp_2_end, sp_2_end),
-    ("position", VariantType::Vector3, gp_2_position, sp_2_position),
-    ("size", VariantType::Vector3, gp_2_size, sp_2_size),
-];
-fn ctor_2() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("end".to_string(), default_for(VariantType::Vector3));
-    state.values.insert("position".to_string(), default_for(VariantType::Vector3));
-    state.values.insert("size".to_string(), default_for(VariantType::Vector3));
-    Box::new(state)
-}
 const SCAFFOLD_3_ROWS: &[Row] = &[
     ("finish", &[], VariantType::Nil, nil_stub),
     ("get_iv_state", &[], VariantType::PackedByteArray, nil_stub),
@@ -18006,7 +17964,6 @@ const SCAFFOLD_896_ROWS: &[Row] = &[
 ];
 
 pub(crate) fn register_all() {
-    reg_props_full("AABB", "Object", SCAFFOLD_2_ROWS, SCAFFOLD_2_PROPS, ctor_2);
     reg("AESContext", "Object", SCAFFOLD_3_ROWS);
     reg_props_full("AStar2D", "RefCounted", SCAFFOLD_4_ROWS, SCAFFOLD_4_PROPS, ctor_4);
     reg_props_full("AStar3D", "RefCounted", SCAFFOLD_5_ROWS, SCAFFOLD_5_PROPS, ctor_5);

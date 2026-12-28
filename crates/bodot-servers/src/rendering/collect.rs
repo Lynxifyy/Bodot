@@ -28,6 +28,12 @@ pub fn frame_number() -> u64 {
     FRAME.load(Ordering::Relaxed)
 }
 
+#[cfg(test)]
+pub(crate) fn reset_for_tests() {
+    buffer().write().unwrap_or_else(|e| e.into_inner()).clear();
+    FRAME.store(0, Ordering::Relaxed);
+}
+
 /// Rebuilds the recorded command buffer for every active viewport.
 pub fn draw() {
     let mut commands = Vec::new();

@@ -59,6 +59,11 @@ fn cameras() -> &'static RidAllocator<CameraInfo> {
     CAMERAS.get_or_init(RidAllocator::new)
 }
 
+#[cfg(test)]
+pub(crate) fn reset_for_tests() {
+    cameras().clear();
+}
+
 pub fn camera_create() -> Rid {
     cameras().allocate(CameraInfo::default())
 }
@@ -132,6 +137,8 @@ mod tests {
 
     #[test]
     fn cameras_round_trip_projection_and_transform() {
+        let _guard = crate::rendering::test_lock();
+        crate::rendering::reset_for_tests();
         let rid = camera_create();
         assert!(rid.is_valid());
         camera_set_perspective(rid, 60.0, 1.5, 0.1, 100.0);

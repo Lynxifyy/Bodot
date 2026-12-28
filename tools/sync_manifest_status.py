@@ -62,7 +62,7 @@ TABLE_METHOD_RE = re.compile(
     r'(?:"([a-z0-9_]+)", vec!\[|method(?:_with_defaults)?\(\s*"([a-z0-9_]+)")'
 )
 # Builtin classes dispatch through a `METHODS: &[MethodSpec]` table.
-SPEC_RE = re.compile(r'\bspec(?:_static)?\(\s*"([^"]+)"')
+SPEC_RE = re.compile(r'\bspec(?:_factory|_static)?\(\s*"([^"]+)"')
 # The physics servers register their surface in a method table instead of a
 # `ClassInfo` builder chain.
 SERVER_TABLES = {

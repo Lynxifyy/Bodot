@@ -320,6 +320,7 @@ fn reg_props(name: &str, parent: &str, rows: &[Row], props: &[&str]) {
 /// Registers the small engine singletons.
 pub fn init_bag_classes() {
     crate::global_scope_class::register();
+    crate::math_classes::init_math_classes();
     crate::string_class::register_string_class();
     crate::string_name_class::register_string_name_class();
     crate::node_path_class::register_node_path_class();

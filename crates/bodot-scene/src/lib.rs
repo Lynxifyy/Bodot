@@ -62,6 +62,7 @@ pub(crate) fn arg_i(args: &[bodot_core::variant::Variant], index: usize, default
 
 pub mod bag_classes;
 pub mod global_scope_class;
+pub mod math_classes;
 pub mod string_class;
 pub mod string_name_class;
 pub mod node_path_class;

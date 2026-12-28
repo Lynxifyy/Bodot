@@ -171,6 +171,14 @@ fn meshes() -> &'static RidAllocator<MeshInfo> {
     MESHES.get_or_init(RidAllocator::new)
 }
 
+#[cfg(test)]
+pub(crate) fn reset_for_tests() {
+    viewports().clear();
+    scenarios().clear();
+    instances().clear();
+    meshes().clear();
+}
+
 pub fn viewport_create() -> Rid {
     viewports().allocate(ViewportInfo::default())
 }

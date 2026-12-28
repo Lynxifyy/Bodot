@@ -787,8 +787,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 25,
+    "implemented_properties": 3
    },
    "inherits": "",
    "methods": [
@@ -824,36 +824,10 @@
     "position",
     "size"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
-   "stub_methods": [
-    "abs",
-    "encloses",
-    "expand",
-    "get_center",
-    "get_endpoint",
-    "get_longest_axis",
-    "get_longest_axis_index",
-    "get_longest_axis_size",
-    "get_shortest_axis",
-    "get_shortest_axis_index",
-    "get_shortest_axis_size",
-    "get_support",
-    "get_volume",
-    "grow",
-    "has_point",
-    "has_surface",
-    "has_volume",
-    "intersection",
-    "intersects",
-    "intersects_plane",
-    "intersects_ray",
-    "intersects_segment",
-    "is_equal_approx",
-    "is_finite",
-    "merge"
-   ],
+   "status": "parity_verified",
+   "stub_methods": [],
    "subsystem": "core"
   },
   "AESContext": {
@@ -5367,8 +5341,8 @@
     "IDENTITY"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 21,
+    "implemented_properties": 3
    },
    "inherits": "",
    "methods": [
@@ -5402,7 +5376,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "BitMap": {
@@ -37266,8 +37240,8 @@
    "builtin": true,
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 16,
+    "implemented_properties": 3
    },
    "inherits": "",
    "methods": [
@@ -37296,7 +37270,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Rect2i": {
@@ -49611,8 +49585,8 @@
     "IDENTITY"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 21,
+    "implemented_properties": 3
    },
    "inherits": "",
    "methods": [
@@ -49646,7 +49620,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Transform3D": {
@@ -49662,8 +49636,8 @@
     "IDENTITY"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 13,
+    "implemented_properties": 2
    },
    "inherits": "",
    "methods": [
@@ -49688,7 +49662,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Translation": {
@@ -50914,8 +50888,8 @@
     "ZERO"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 49,
+    "implemented_properties": 2
    },
    "inherits": "",
    "methods": [
@@ -50976,7 +50950,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Vector2i": {
@@ -51058,8 +51032,8 @@
     "ZERO"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 48,
+    "implemented_properties": 3
    },
    "inherits": "",
    "methods": [
@@ -51120,7 +51094,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Vector3i": {
@@ -51194,8 +51168,8 @@
     "ZERO"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 32,
+    "implemented_properties": 4
    },
    "inherits": "",
    "methods": [
@@ -51241,7 +51215,7 @@
    ],
    "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "subsystem": "core"
   },
   "Vector4i": {

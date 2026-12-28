@@ -79,6 +79,12 @@ fn items() -> &'static RidAllocator<CanvasItemInfo> {
     ITEMS.get_or_init(RidAllocator::new)
 }
 
+#[cfg(test)]
+pub(crate) fn reset_for_tests() {
+    canvases().clear();
+    items().clear();
+}
+
 pub fn canvas_create() -> Rid {
     canvases().allocate(CanvasInfo::default())
 }

@@ -1446,6 +1446,7 @@ mod tests {
     use super::*;
 
     fn device() -> bodot_core::object::ObjectHandle {
+        crate::rendering::reset_for_tests();
         crate::rendering::init_rendering();
         Object::new("RenderingDevice").expect("RenderingDevice is registered")
     }

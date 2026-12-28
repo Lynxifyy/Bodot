@@ -914,6 +914,7 @@ mod gpu_tests {
     #[test]
     fn canvas_commands_render_to_an_offscreen_texture() {
         let _guard = crate::rendering::test_lock();
+        crate::rendering::reset_for_tests();
         crate::rendering::init_rendering();
         let viewport = scene::viewport_create();
         let canvas = super::super::canvas::canvas_create();

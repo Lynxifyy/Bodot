@@ -16,6 +16,7 @@ fn lock() -> MutexGuard<'static, ()> {
 }
 
 fn setup() {
+    super::reset_for_tests();
     super::init_rendering();
 }
 
@@ -339,6 +340,7 @@ fn free_rid_tears_down_every_cross_reference() {
 
 #[test]
 fn rendering_server_is_a_registered_object_with_real_methods() {
+    let _guard = lock();
     setup();
     let server = Object::new("RenderingServer").expect("RenderingServer is registered");
     let mut object = server.lock().unwrap();

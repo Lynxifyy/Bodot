@@ -64,7 +64,9 @@ impl<T> Default for RidAllocator<T> {
 impl<T> RidAllocator<T> {
     pub fn new() -> Self {
         static OWNERS: AtomicU32 = AtomicU32::new(0);
-        let base = OWNERS.fetch_add(1, Ordering::Relaxed).wrapping_mul(SLOTS_PER_OWNER);
+        let base = OWNERS
+            .fetch_add(1, Ordering::Relaxed)
+            .wrapping_mul(SLOTS_PER_OWNER);
         Self {
             slots: RwLock::new(Vec::new()),
             free: RwLock::new(Vec::new()),
@@ -160,6 +162,20 @@ impl<T> RidAllocator<T> {
 
     pub fn contains(&self, rid: Rid) -> bool {
         self.with(rid, |_| ()).is_some()
+    }
+
+    /// Frees every live value and makes all slots reusable. Validators advance
+    /// so handles held across the clear stay invalid.
+    pub fn clear(&self) {
+        let mut slots = self.slots.write().unwrap_or_else(|e| e.into_inner());
+        let mut free = self.free.write().unwrap_or_else(|e| e.into_inner());
+        free.clear();
+        for (index, slot) in slots.iter_mut().enumerate() {
+            if slot.value.take().is_some() {
+                slot.validator = slot.validator.wrapping_add(1).max(1);
+            }
+            free.push(index as u32);
+        }
     }
 
     pub fn len(&self) -> usize {
