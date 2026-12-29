@@ -2914,3 +2914,65 @@ Exit tests:
 - `viewport_render::tests::clips_segments_to_the_viewport_rect`
 - `editor_frame::desktop_2d_editor_frame_matches_golden`
 - `editor_frame::desktop_3d_editor_frame_matches_golden`
+
+
+## B12 interactive viewport transforms (2026-12-26)
+
+Read upstream before writing the drag path:
+
+- `editor/scene/3d/node_3d_editor_viewport.cpp` (`begin_transform`,
+  `update_transform`, `_compute_transform`, `commit_transform`, `snapf`)
+- `editor/scene/3d/node_3d_editor_plugin.cpp` (`tool_mode`, `local_coords`,
+  snap and fine-step editor settings)
+- `editor/scene/canvas_item_editor_plugin.cpp` (`_compute_edit`, drag start,
+  drag commit and cancel)
+- `scene/2d/node_2d.cpp` (`set_global_transform`, `get_global_transform`)
+- `scene/3d/node_3d.cpp` (`set_global_transform`, `get_global_transform`)
+
+Implemented:
+
+- `gizmo.rs` now has one typed `TransformMode`/`TransformSpace` model, typed
+  snap steps, 2D and 3D hit testing, and rotate-ring and scale-handle targets.
+  Touch uses a larger hit tolerance than mouse.
+- `transform_drag.rs` owns the pre-drag local and global transforms of every
+  selected node. `preview` writes only live node state; `cancel` restores the
+  captured local transform exactly; `commit` records one grouped
+  `PropertyEdit` per changed node in a single undo action.
+- 3D translation follows the projected gizmo axis; local rotation uses
+  `rotated_local`, global rotation rotates about the gizmo origin, and local
+  scale uses `Basis::scaled_local`. 2D uses the same split through
+  `Transform2D`.
+- `InputRouter::route_pointer_with_scene` locks the pointer ID for the whole
+  drag, previews on move, commits on release and restores on cancel. The
+  inspector refreshes after preview, commit, undo and redo; `EditorViewports`
+  re-centres the gizmo after the same events.
+- `EditorRenderer` draws translate/scale handles and rotate rings in both
+  viewports, using global or local axes. The 2D golden frame was regenerated
+  for the thicker, mode-aware handles.
+
+Deviations:
+
+- 3D axis translation and scale use the projected screen axis with the
+  constant gizmo length, not upstream's ray/plane intersection. This keeps the
+  handle motion stable on low-end touch screens and is covered by exact
+  global/local transform tests.
+- The editor gizmo is still an A3 canvas overlay rather than a SubViewport
+  mesh; scene content keeps using the A5d 3D path.
+- Global 2D/3D rotation uses the pointer angle around the projected gizmo
+  origin. Upstream also supports view-plane picking; that is equivalent for
+  the axis drags covered here.
+
+Exit tests:
+
+- `transform_drag::tests::translate_3d_global_and_local_are_exact`
+- `transform_drag::tests::rotate_and_scale_3d_are_exact_in_both_spaces`
+- `transform_drag::tests::snap_matches_exact_multiples_and_cancel_leaves_no_history`
+- `transform_drag::tests::translate_2d_global_and_local_are_exact`
+- `transform_drag::tests::rotate_and_scale_2d_are_exact`
+- `transform_drag::tests::router_commit_undo_redo_keeps_inspector_and_gizmo_in_sync`
+- `transform_drag::tests::router_2d_translate_commit_and_cancel_are_exact`
+- `gizmo::tests::picks_the_axis_nearest_to_the_pointer`
+- `gizmo::tests::rotate_rings_are_hit_on_each_axis`
+- `gizmo::tests::touch_uses_a_larger_tolerance`
+- `editor_frame::desktop_2d_editor_frame_matches_golden`
+- `editor_frame::desktop_3d_editor_frame_matches_golden`

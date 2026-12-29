@@ -22,6 +22,7 @@ pub mod project_manager;
 pub mod scene_session;
 pub mod scene_tree_dock;
 pub mod selection_history;
+pub mod transform_drag;
 pub mod undo_redo;
 pub mod viewport_2d;
 pub mod viewport_3d;
@@ -32,7 +33,10 @@ pub use editor_interface::{init_editor_classes, EditorInterface};
 pub use editor_renderer::{EditorFrame, EditorRenderer, TouchTarget};
 pub use editor_selection::EditorSelection;
 pub use editor_text::{TextGlyph, TextRun};
-pub use gizmo::{hit_translate_gizmo, GizmoAxis, GizmoHit, PointerKind};
+pub use gizmo::{
+    hit_gizmo_2d, hit_gizmo_3d, hit_translate_gizmo, Gizmo3D, GizmoAxis, GizmoHit, PointerKind,
+    TransformMode, TransformSnap, TransformSpace,
+};
 pub use input_router::{
     DragOwner, InputRouter, PointerEvent, PointerPhase, RoutedInput, MOUSE_POINTER_ID,
 };
@@ -48,6 +52,7 @@ pub use project_manager::{ProjectEntry, ProjectManager, ProjectMetadata};
 pub use scene_session::{OpenScene, SceneId, SceneSession};
 pub use scene_tree_dock::{SceneTreeDock, SceneTreeRow};
 pub use selection_history::EditorSelectionHistory;
+pub use transform_drag::TransformDrag;
 pub use undo_redo::{EditorCommand, EditorUndoRedoManager, HistoryId};
 pub use viewport_2d::Viewport2D;
 pub use viewport_3d::OrbitCamera;

@@ -7,19 +7,24 @@
 //! 1. active drag lock
 //! 2. compact Android touch-bar buttons
 //! 3. dock splitters
-//! 4. 3D translate-gizmo handles
+//! 4. 2D/3D transform-gizmo handles (translate, rotate, scale)
 //! 5. 2D/3D camera pan, orbit and zoom
 //!
 //! The lock is the important part: a splitter drag can never become a camera
 //! orbit because a later move event is routed by the recorded owner, not by a
 //! fresh hit test.
 
-use bodot_core::math::{Rect2, Vector2};
+use bodot_core::math::{Rect2, Vector2, Vector3};
 use bodot_servers::display::{GestureEvent, MobileInputEvent, TouchEvent, TouchPhase};
 
 use crate::editor_renderer::{EditorFrame, TouchTarget};
-use crate::gizmo::{hit_translate_gizmo, GizmoAxis, PointerKind};
+use crate::gizmo::{
+    hit_gizmo_2d, hit_gizmo_3d, hit_translate_gizmo, GizmoAxis, PointerKind, TransformSpace,
+};
+use crate::inspector::InspectorModel;
 use crate::layout::{DockId, DockResize, EditorLayout, MainScreen};
+use crate::scene_session::SceneSession;
+use crate::transform_drag::TransformDrag;
 use crate::viewports::EditorViewports;
 
 pub const MOUSE_POINTER_ID: u64 = u64::MAX;
@@ -39,6 +44,9 @@ pub struct PointerEvent {
     pub id: u64,
     pub position: Vector2,
     pub kind: PointerKind,
+    /// Fine adjustment (Shift in the desktop shell) uses one tenth of the
+    /// configured snap step.
+    pub fine: bool,
 }
 
 impl PointerEvent {
@@ -48,6 +56,7 @@ impl PointerEvent {
             id: MOUSE_POINTER_ID,
             position,
             kind: PointerKind::Mouse,
+            fine: false,
         }
     }
 
@@ -57,7 +66,13 @@ impl PointerEvent {
             id,
             position,
             kind: PointerKind::Touch,
+            fine: false,
         }
+    }
+
+    pub fn with_fine(mut self, fine: bool) -> Self {
+        self.fine = fine;
+        self
     }
 }
 
@@ -129,6 +144,7 @@ struct ActiveDrag {
 #[derive(Default)]
 pub struct InputRouter {
     active: Option<ActiveDrag>,
+    transform_drag: Option<TransformDrag>,
 }
 
 impl InputRouter {
@@ -161,6 +177,226 @@ impl InputRouter {
         }
     }
 
+    /// Routes a pointer through the scene-backed editor. Unlike
+    /// `route_pointer`, gizmo drags preview the selected nodes live, cancel
+    /// without history, and commit one grouped undo action on release.
+    pub fn route_pointer_with_scene(
+        &mut self,
+        layout: &mut EditorLayout,
+        frame: &EditorFrame,
+        viewports: &mut EditorViewports,
+        session: &mut SceneSession,
+        inspector: Option<&mut InspectorModel>,
+        event: PointerEvent,
+    ) -> RoutedInput {
+        match event.phase {
+            PointerPhase::Down => {
+                if self.active.is_some() {
+                    return RoutedInput::Ignored;
+                }
+                viewports.sync_from_session(session);
+                if touch_bar_target(frame, event.position).is_some()
+                    || layout.hit_splitter(to_point(event.position)).is_some()
+                {
+                    return self.route_pointer(layout, frame, viewports, event);
+                }
+                if let Some(routed) =
+                    self.begin_transform_drag(layout, frame, viewports, session, event)
+                {
+                    return routed;
+                }
+                self.route_pointer(layout, frame, viewports, event)
+            }
+            PointerPhase::Move => {
+                if self.transform_drag.is_some() {
+                    if !self.event_is_locked(event) {
+                        return RoutedInput::Ignored;
+                    }
+                    let local = event.position - frame.viewport_rect.position;
+                    let delta = self
+                        .active
+                        .as_ref()
+                        .map(|active| event.position - active.last)
+                        .unwrap_or(Vector2::ZERO);
+                    if let Some(active) = self.active.as_mut() {
+                        active.last = event.position;
+                    }
+                    let Some(drag) = self.transform_drag.as_mut() else {
+                        return RoutedInput::Ignored;
+                    };
+                    if drag.preview(local, event.fine).is_err() {
+                        return RoutedInput::Ignored;
+                    }
+                    let axis = drag.axis();
+                    if let Some(inspector) = inspector {
+                        let _ = inspector.refresh();
+                    }
+                    return RoutedInput::GizmoMoved {
+                        pointer: event.id,
+                        axis,
+                        delta,
+                    };
+                }
+                self.route_pointer(layout, frame, viewports, event)
+            }
+            PointerPhase::Up => {
+                if self.transform_drag.is_some() {
+                    if !self.event_is_locked(event) {
+                        return RoutedInput::Ignored;
+                    }
+                    let axis = self
+                        .transform_drag
+                        .as_ref()
+                        .map(TransformDrag::axis)
+                        .unwrap_or(GizmoAxis::X);
+                    let drag = self.transform_drag.take().expect("drag checked");
+                    self.active = None;
+                    let committed = drag.commit(session).unwrap_or(false);
+                    if committed {
+                        viewports.sync_from_session(session);
+                        if let Some(inspector) = inspector {
+                            let _ = inspector.refresh();
+                        }
+                    }
+                    return RoutedInput::Released {
+                        pointer: event.id,
+                        owner: DragOwner::Gizmo { axis },
+                    };
+                }
+                self.route_pointer(layout, frame, viewports, event)
+            }
+            PointerPhase::Cancel => {
+                if self.transform_drag.is_some() {
+                    if !self.event_is_locked(event) {
+                        return RoutedInput::Ignored;
+                    }
+                    let axis = self
+                        .transform_drag
+                        .as_ref()
+                        .map(TransformDrag::axis)
+                        .unwrap_or(GizmoAxis::X);
+                    let drag = self.transform_drag.take().expect("drag checked");
+                    drag.cancel();
+                    self.active = None;
+                    viewports.sync_from_session(session);
+                    if let Some(inspector) = inspector {
+                        let _ = inspector.refresh();
+                    }
+                    return RoutedInput::Cancelled {
+                        pointer: event.id,
+                        owner: DragOwner::Gizmo { axis },
+                    };
+                }
+                self.route_pointer(layout, frame, viewports, event)
+            }
+        }
+    }
+
+    fn event_is_locked(&self, event: PointerEvent) -> bool {
+        self.active
+            .as_ref()
+            .is_some_and(|active| active.pointer == event.id && active.kind == event.kind)
+    }
+
+    fn begin_transform_drag(
+        &mut self,
+        layout: &EditorLayout,
+        frame: &EditorFrame,
+        viewports: &EditorViewports,
+        session: &SceneSession,
+        event: PointerEvent,
+    ) -> Option<RoutedInput> {
+        if !frame.viewport_rect.has_point(event.position) {
+            return None;
+        }
+        let local = event.position - frame.viewport_rect.position;
+        let (axis, drag) = match layout.main_screen {
+            MainScreen::View3D => {
+                let axes = if viewports.transform_space == TransformSpace::Local {
+                    [
+                        viewports.gizmo_basis.get_column(0).normalized(),
+                        viewports.gizmo_basis.get_column(1).normalized(),
+                        viewports.gizmo_basis.get_column(2).normalized(),
+                    ]
+                } else {
+                    [Vector3::RIGHT, Vector3::UP, Vector3::new(0.0, 0.0, 1.0)]
+                };
+                let hit = hit_gizmo_3d(
+                    crate::gizmo::Gizmo3D {
+                        camera: viewports.camera_3d,
+                        viewport_size: frame.viewport_rect.size,
+                        origin: viewports.gizmo_origin,
+                        mode: viewports.transform_mode,
+                        axes,
+                        axis_length: GIZMO_AXIS_LENGTH,
+                        kind: event.kind,
+                    },
+                    local,
+                )?;
+                let drag = TransformDrag::begin(
+                    session,
+                    frame.viewport_rect.size,
+                    viewports.view_2d,
+                    viewports.camera_3d,
+                    hit.axis,
+                    viewports.transform_mode,
+                    viewports.transform_space,
+                    viewports.snap,
+                    event.fine,
+                    local,
+                )
+                .ok()?;
+                (hit.axis, drag)
+            }
+            MainScreen::View2D => {
+                let axes = if viewports.transform_space == TransformSpace::Local {
+                    let rotation = viewports.gizmo_rotation_2d;
+                    [
+                        Vector2::RIGHT.rotated(rotation),
+                        Vector2::new(0.0, 1.0).rotated(rotation),
+                    ]
+                } else {
+                    [Vector2::RIGHT, Vector2::new(0.0, 1.0)]
+                };
+                let hit = hit_gizmo_2d(
+                    viewports.view_2d,
+                    viewports.gizmo_origin_2d,
+                    viewports.transform_mode,
+                    axes,
+                    local,
+                    event.kind,
+                )?;
+                let drag = TransformDrag::begin(
+                    session,
+                    frame.viewport_rect.size,
+                    viewports.view_2d,
+                    viewports.camera_3d,
+                    hit.axis,
+                    viewports.transform_mode,
+                    viewports.transform_space,
+                    viewports.snap,
+                    event.fine,
+                    local,
+                )
+                .ok()?;
+                (hit.axis, drag)
+            }
+            MainScreen::Script | MainScreen::AssetLib => return None,
+        };
+        self.active = Some(ActiveDrag {
+            pointer: event.id,
+            kind: event.kind,
+            owner: DragOwner::Gizmo { axis },
+            last: event.position,
+            splitter: None,
+        });
+        self.transform_drag = Some(drag);
+        Some(RoutedInput::GizmoStarted {
+            pointer: event.id,
+            axis,
+        })
+    }
+
     pub fn route_mobile(
         &mut self,
         layout: &mut EditorLayout,
@@ -179,6 +415,9 @@ impl InputRouter {
     /// Cancels the active drag, e.g. when the activity pauses or the surface is
     /// lost. The caller gets the owner so it can restore a preview if needed.
     pub fn cancel_all(&mut self) -> Option<DragOwner> {
+        if let Some(drag) = self.transform_drag.take() {
+            drag.cancel();
+        }
         self.active.take().map(|active| active.owner)
     }
 

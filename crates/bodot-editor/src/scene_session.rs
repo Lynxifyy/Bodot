@@ -6,8 +6,10 @@
 //! state and undo history.
 
 use crate::editor_selection::EditorSelection;
+use crate::inspector::InspectorModel;
 use crate::undo_redo::{
-    AddNode, EditorUndoRedoManager, HistoryId, InsertNode, RemoveNode, RenameNode, ReparentNode,
+    AddNode, EditorCommand, EditorUndoRedoManager, HistoryId, InsertNode, RemoveNode, RenameNode,
+    ReparentNode,
 };
 use crate::EditorResult;
 use bodot_core::object::{ObjectDb, ObjectHandle, ObjectId};
@@ -558,6 +560,37 @@ impl SceneSession {
             [] => Err("no node is selected".to_string()),
             _ => Err("batch rename is not implemented".to_string()),
         }
+    }
+
+    /// Commits one grouped editor action, used by viewport drags. Keeping this
+    /// on the session ensures owner metadata is refreshed after the action.
+    pub fn commit_transform(
+        &mut self,
+        name: &str,
+        commands: Vec<Box<dyn EditorCommand>>,
+    ) -> EditorResult<()> {
+        let history = self.active.ok_or_else(|| "no active scene".to_string())?;
+        self.undo.commit(history, name, commands)?;
+        self.refresh_owners();
+        Ok(())
+    }
+
+    /// Undo with the inspector kept in lockstep. The shell calls this for the
+    /// Ctrl+Z path; the plain `undo` remains useful for headless sessions.
+    pub fn undo_and_refresh(&mut self, inspector: &mut InspectorModel) -> EditorResult<bool> {
+        let changed = self.undo()?;
+        if changed {
+            inspector.refresh()?;
+        }
+        Ok(changed)
+    }
+
+    pub fn redo_and_refresh(&mut self, inspector: &mut InspectorModel) -> EditorResult<bool> {
+        let changed = self.redo()?;
+        if changed {
+            inspector.refresh()?;
+        }
+        Ok(changed)
     }
 
     pub fn undo(&mut self) -> EditorResult<bool> {

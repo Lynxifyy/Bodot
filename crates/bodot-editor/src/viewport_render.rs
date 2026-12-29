@@ -13,6 +13,7 @@ use bodot_core::rid::Rid;
 use bodot_servers::rendering::canvas;
 
 use crate::editor_renderer::{draw_line, draw_rect};
+use crate::gizmo::{TransformMode, TransformSpace, GIZMO_2D_SCREEN_LENGTH};
 use crate::layout::{EditorLayout, MainScreen};
 use crate::viewport_3d::{OrbitCamera, MAX_DISTANCE};
 use crate::viewports::EditorViewports;
@@ -101,24 +102,29 @@ fn draw_2d(item: Rid, rect: Rect2, viewports: &EditorViewports) {
         );
     }
 
-    let origin = rect.position + view.world_to_screen(Vector2::ZERO);
-    let axis_length = 64.0;
-    draw_segment(
-        item,
-        rect,
-        origin,
-        origin + Vector2::new(axis_length, 0.0),
-        AXIS_X,
-        1.0,
-    );
-    draw_segment(
-        item,
-        rect,
-        origin,
-        origin + Vector2::new(0.0, axis_length),
-        AXIS_Y,
-        1.0,
-    );
+    let origin = rect.position + view.world_to_screen(viewports.gizmo_origin_2d);
+    let rotation = viewports.gizmo_rotation_2d;
+    let axes = if viewports.transform_space == TransformSpace::Local {
+        [
+            Vector2::RIGHT.rotated(rotation),
+            Vector2::new(0.0, 1.0).rotated(rotation),
+        ]
+    } else {
+        [Vector2::RIGHT, Vector2::new(0.0, 1.0)]
+    };
+    match viewports.transform_mode {
+        TransformMode::Translate | TransformMode::Scale => {
+            for (axis, color) in axes.into_iter().zip([AXIS_X, AXIS_Y]) {
+                let end = origin + axis * GIZMO_2D_SCREEN_LENGTH;
+                draw_segment(item, rect, origin, end, color, 3.0);
+                if viewports.transform_mode == TransformMode::Scale {
+                    let handle = Rect2::from_xywh(end.x - 4.0, end.y - 4.0, 8.0, 8.0);
+                    draw_rect(item, handle.intersection(rect), color);
+                }
+            }
+        }
+        TransformMode::Rotate => draw_screen_ring(item, rect, origin, AXIS_Z),
+    }
 }
 
 fn draw_3d(item: Rid, rect: Rect2, viewports: &EditorViewports, scale: f32) {
@@ -161,24 +167,87 @@ fn draw_3d(item: Rid, rect: Rect2, viewports: &EditorViewports, scale: f32) {
         return;
     };
     let start = rect.position + screen_origin;
-    for (axis, color) in [
-        (Vector3::new(1.0, 0.0, 0.0), AXIS_X),
-        (Vector3::new(0.0, 1.0, 0.0), AXIS_Y),
-        (Vector3::new(0.0, 0.0, 1.0), AXIS_Z),
-    ] {
-        let world_end = origin + axis * GIZMO_AXIS_LENGTH;
-        let Some((_, screen_end)) = project_segment(camera, origin, world_end, size) else {
-            continue;
-        };
-        let end = rect.position + screen_end;
-        draw_segment(item, rect, start, end, color, 3.0 * scale);
-        let handle = Rect2::from_xywh(
-            end.x - 4.0 * scale,
-            end.y - 4.0 * scale,
-            8.0 * scale,
-            8.0 * scale,
-        );
-        draw_rect(item, handle.intersection(rect), color);
+    let axes = if viewports.transform_space == TransformSpace::Local {
+        [
+            viewports.gizmo_basis.get_column(0).normalized(),
+            viewports.gizmo_basis.get_column(1).normalized(),
+            viewports.gizmo_basis.get_column(2).normalized(),
+        ]
+    } else {
+        [Vector3::RIGHT, Vector3::UP, Vector3::new(0.0, 0.0, 1.0)]
+    };
+    match viewports.transform_mode {
+        TransformMode::Translate | TransformMode::Scale => {
+            for (axis, color) in axes.into_iter().zip([AXIS_X, AXIS_Y, AXIS_Z]) {
+                let world_end = origin + axis * GIZMO_AXIS_LENGTH;
+                let Some((_, screen_end)) = project_segment(camera, origin, world_end, size) else {
+                    continue;
+                };
+                let end = rect.position + screen_end;
+                draw_segment(item, rect, start, end, color, 3.0 * scale);
+                let size = if viewports.transform_mode == TransformMode::Scale {
+                    7.0 * scale
+                } else {
+                    4.0 * scale
+                };
+                let handle = Rect2::from_xywh(end.x - size, end.y - size, size * 2.0, size * 2.0);
+                draw_rect(item, handle.intersection(rect), color);
+            }
+        }
+        TransformMode::Rotate => {
+            for (axis, color) in axes.into_iter().zip([AXIS_X, AXIS_Y, AXIS_Z]) {
+                draw_world_ring(item, rect, camera, origin, axis, color, scale);
+            }
+        }
+    }
+}
+
+fn draw_screen_ring(item: Rid, rect: Rect2, center: Vector2, color: Color) {
+    const SEGMENTS: usize = 48;
+    let mut previous = None;
+    for step in 0..=SEGMENTS {
+        let angle = step as f32 / SEGMENTS as f32 * std::f32::consts::TAU;
+        let point = center + Vector2::from_angle(angle) * GIZMO_2D_SCREEN_LENGTH;
+        if let Some(from) = previous {
+            draw_segment(item, rect, from, point, color, 2.0);
+        }
+        previous = Some(point);
+    }
+}
+
+fn draw_world_ring(
+    item: Rid,
+    rect: Rect2,
+    camera: OrbitCamera,
+    origin: Vector3,
+    axis: Vector3,
+    color: Color,
+    scale: f32,
+) {
+    const SEGMENTS: usize = 48;
+    let helper = if axis.y.abs() < 0.9 {
+        Vector3::UP
+    } else {
+        Vector3::RIGHT
+    };
+    let u = axis.cross(helper).normalized();
+    let v = axis.cross(u).normalized();
+    let mut previous = None;
+    for step in 0..=SEGMENTS {
+        let angle = step as f32 / SEGMENTS as f32 * std::f32::consts::TAU;
+        let world = origin + (u * angle.cos() + v * angle.sin()) * GIZMO_AXIS_LENGTH;
+        let point = project_segment(camera, origin, world, rect.size).map(|(_, point)| point);
+        if let (Some(from), Some(to)) = (previous, point) {
+            draw_segment(
+                item,
+                rect,
+                rect.position + from,
+                rect.position + to,
+                color,
+                2.0 * scale,
+            );
+        }
+        previous = point;
     }
 }
 

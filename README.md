@@ -20,7 +20,7 @@ This is an in-progress engine, not a usable editor yet. What exists today:
 | `bodot-scene` | Scene tree and the registered class surface (builtin types, nodes, resources) |
 | `bodot-drivers` | Vulkan `RenderingDevice` (buffers, textures, shaders, pipelines, offscreen readback) |
 | `bodot-platform` | Android lifecycle, display insets, multi-touch/stylus input, haptics and frame pacing |
-| `bodot-editor` | Editor model and shell: project discovery, scene sessions, `EditorSelection`, scene-tree dock, grouped undo/redo, typed inspector edits, resizable docks, shaped text and glyph atlas, 2D/3D viewport grids and gizmos, a priority-locked input router, `ConfigFile` layout persistence, canvas-command rendering and `EditorInterface` |
+| `bodot-editor` | Editor model and shell: project discovery, scene sessions, `EditorSelection`, scene-tree dock, grouped undo/redo, typed inspector edits, resizable docks, shaped text and glyph atlas, 2D/3D viewport grids, translate/rotate/scale gizmos with live preview, exact cancel and grouped undo, a priority-locked input router, `ConfigFile` layout persistence, canvas-command rendering and `EditorInterface` |
 
 `PARITY_MANIFEST.md` is the authoritative list of the 1,112 upstream classes and
 their status. `[x]` means every method and property is registered **and** the

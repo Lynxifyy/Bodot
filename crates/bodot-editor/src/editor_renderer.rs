@@ -111,6 +111,11 @@ impl EditorRenderer {
         &mut self.viewports
     }
 
+    /// Re-centres the gizmo on the session's selected node before a frame.
+    pub fn sync_viewports(&mut self, session: &crate::scene_session::SceneSession) {
+        self.viewports.sync_from_session(session);
+    }
+
     pub fn viewport(&self) -> Rid {
         self.viewport
     }
