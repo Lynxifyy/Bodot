@@ -9,3 +9,5 @@ authors.workspace = true
 
 [dependencies]
 bodot-core.workspace = true
+bodot-scene.workspace = true
+bodot-platform.workspace = true

@@ -1240,7 +1240,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `EditorImportPlugin` | `ResourceImporter` | 15 | 0 | 0 |
 | [ ] | `EditorInspector` | `ScrollContainer` | 10 | 4 | 9 |
 | [~] | `EditorInspectorPlugin` | `RefCounted` | 9 | 0 | 0 |
-| [ ] | `EditorInterface` | `Object` | 70 | 2 | 0 |
+| [~] | `EditorInterface` | `Object` | 70 | 2 | 0 |
 | [~] | `EditorNode3DGizmo` | `Node3DGizmo` | 26 | 0 | 0 |
 | [~] | `EditorNode3DGizmoPlugin` | `Resource` | 24 | 0 | 0 |
 | [~] | `EditorPaths` | `Object` | 6 | 0 | 0 |

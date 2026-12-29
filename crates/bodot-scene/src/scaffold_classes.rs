@@ -3676,90 +3676,6 @@ const SCAFFOLD_188_ROWS: &[Row] = &[
     ("add_property_editor", &[("property", VariantType::String), ("editor", VariantType::Nil), ("add_to_end", VariantType::Bool), ("label", VariantType::String)], VariantType::Nil, nil_stub),
     ("add_property_editor_for_multiple_properties", &[("label", VariantType::String), ("properties", VariantType::PackedStringArray), ("editor", VariantType::Nil)], VariantType::Nil, nil_stub),
 ];
-const SCAFFOLD_189_ROWS: &[Row] = &[
-    ("add_root_node", &[("node", VariantType::Nil)], VariantType::Nil, nil_stub),
-    ("close_scene", &[], VariantType::Int, nil_stub),
-    ("edit_node", &[("node", VariantType::Nil)], VariantType::Nil, nil_stub),
-    ("edit_resource", &[("resource", VariantType::Nil)], VariantType::Nil, nil_stub),
-    ("edit_script", &[("script", VariantType::Nil), ("line", VariantType::Int), ("column", VariantType::Int), ("grab_focus", VariantType::Bool)], VariantType::Nil, nil_stub),
-    ("get_base_control", &[], VariantType::Nil, nil_stub),
-    ("get_command_palette", &[], VariantType::Nil, nil_stub),
-    ("get_current_directory", &[], VariantType::String, nil_stub),
-    ("get_current_feature_profile", &[], VariantType::String, nil_stub),
-    ("get_current_path", &[], VariantType::String, nil_stub),
-    ("get_dock_by_name", &[("name", VariantType::String)], VariantType::Nil, nil_stub),
-    ("get_edited_scene_root", &[], VariantType::Nil, nil_stub),
-    ("get_editor_language", &[], VariantType::String, nil_stub),
-    ("get_editor_main_screen", &[], VariantType::Nil, nil_stub),
-    ("get_editor_paths", &[], VariantType::Nil, nil_stub),
-    ("get_editor_scale", &[], VariantType::Float, nil_stub),
-    ("get_editor_settings", &[], VariantType::Nil, nil_stub),
-    ("get_editor_theme", &[], VariantType::Nil, nil_stub),
-    ("get_editor_toaster", &[], VariantType::Nil, nil_stub),
-    ("get_editor_undo_redo", &[], VariantType::Nil, nil_stub),
-    ("get_editor_viewport_2d", &[], VariantType::Nil, nil_stub),
-    ("get_editor_viewport_3d", &[("idx", VariantType::Int)], VariantType::Nil, nil_stub),
-    ("get_file_system_dock", &[], VariantType::Nil, nil_stub),
-    ("get_inspector", &[], VariantType::Nil, nil_stub),
-    ("get_node_3d_rotate_snap", &[], VariantType::Float, nil_stub),
-    ("get_node_3d_scale_snap", &[], VariantType::Float, nil_stub),
-    ("get_node_3d_translate_snap", &[], VariantType::Float, nil_stub),
-    ("get_open_scene_roots", &[], VariantType::Nil, nil_stub),
-    ("get_open_scenes", &[], VariantType::PackedStringArray, nil_stub),
-    ("get_playing_scene", &[], VariantType::String, nil_stub),
-    ("get_resource_filesystem", &[], VariantType::Nil, nil_stub),
-    ("get_resource_previewer", &[], VariantType::Nil, nil_stub),
-    ("get_scene_paint_2d", &[], VariantType::Nil, nil_stub),
-    ("get_script_editor", &[], VariantType::Nil, nil_stub),
-    ("get_selected_paths", &[], VariantType::PackedStringArray, nil_stub),
-    ("get_selection", &[], VariantType::Nil, nil_stub),
-    ("get_unsaved_scenes", &[], VariantType::PackedStringArray, nil_stub),
-    ("inspect_object", &[("object", VariantType::Object), ("for_property", VariantType::String), ("inspector_only", VariantType::Bool)], VariantType::Nil, nil_stub),
-    ("is_exiting", &[], VariantType::Bool, nil_stub),
-    ("is_multi_window_enabled", &[], VariantType::Bool, nil_stub),
-    ("is_node_3d_snap_enabled", &[], VariantType::Bool, nil_stub),
-    ("is_object_edited", &[("object", VariantType::Object)], VariantType::Bool, nil_stub),
-    ("is_playing_scene", &[], VariantType::Bool, nil_stub),
-    ("is_plugin_enabled", &[("plugin", VariantType::String)], VariantType::Bool, nil_stub),
-    ("make_mesh_previews", &[("meshes", VariantType::Nil), ("preview_size", VariantType::Int)], VariantType::Nil, nil_stub),
-    ("mark_scene_as_unsaved", &[], VariantType::Nil, nil_stub),
-    ("open_scene_from_path", &[("scene_filepath", VariantType::String), ("set_inherited", VariantType::Bool)], VariantType::Nil, nil_stub),
-    ("play_current_scene", &[], VariantType::Nil, nil_stub),
-    ("play_custom_scene", &[("scene_filepath", VariantType::String)], VariantType::Nil, nil_stub),
-    ("play_main_scene", &[], VariantType::Nil, nil_stub),
-    ("popup_create_dialog", &[("callback", VariantType::Callable), ("base_type", VariantType::StringName), ("current_type", VariantType::String), ("dialog_title", VariantType::String), ("type_blocklist", VariantType::Nil)], VariantType::Nil, nil_stub),
-    ("popup_dialog", &[("dialog", VariantType::Nil), ("rect", VariantType::Rect2i)], VariantType::Nil, nil_stub),
-    ("popup_dialog_centered", &[("dialog", VariantType::Nil), ("minsize", VariantType::Vector2i)], VariantType::Nil, nil_stub),
-    ("popup_dialog_centered_clamped", &[("dialog", VariantType::Nil), ("minsize", VariantType::Vector2i), ("fallback_ratio", VariantType::Float)], VariantType::Nil, nil_stub),
-    ("popup_dialog_centered_ratio", &[("dialog", VariantType::Nil), ("ratio", VariantType::Float)], VariantType::Nil, nil_stub),
-    ("popup_method_selector", &[("object", VariantType::Object), ("callback", VariantType::Callable), ("current_value", VariantType::String)], VariantType::Nil, nil_stub),
-    ("popup_node_selector", &[("callback", VariantType::Callable), ("valid_types", VariantType::Nil), ("current_value", VariantType::Nil)], VariantType::Nil, nil_stub),
-    ("popup_property_selector", &[("object", VariantType::Object), ("callback", VariantType::Callable), ("type_filter", VariantType::PackedInt32Array), ("current_value", VariantType::String)], VariantType::Nil, nil_stub),
-    ("popup_quick_open", &[("callback", VariantType::Callable), ("base_types", VariantType::Nil)], VariantType::Nil, nil_stub),
-    ("reload_scene_from_path", &[("scene_filepath", VariantType::String)], VariantType::Nil, nil_stub),
-    ("restart_editor", &[("save", VariantType::Bool)], VariantType::Nil, nil_stub),
-    ("save_all_scenes", &[], VariantType::Nil, nil_stub),
-    ("save_scene", &[], VariantType::Int, nil_stub),
-    ("save_scene_as", &[("path", VariantType::String), ("with_preview", VariantType::Bool)], VariantType::Nil, nil_stub),
-    ("select_file", &[("file", VariantType::String)], VariantType::Nil, nil_stub),
-    ("set_current_feature_profile", &[("profile_name", VariantType::String)], VariantType::Nil, nil_stub),
-    ("set_main_screen_editor", &[("name", VariantType::String)], VariantType::Nil, nil_stub),
-    ("set_object_edited", &[("object", VariantType::Object), ("edited", VariantType::Bool)], VariantType::Nil, nil_stub),
-    ("set_plugin_enabled", &[("plugin", VariantType::String), ("enabled", VariantType::Bool)], VariantType::Nil, nil_stub),
-    ("stop_playing_scene", &[], VariantType::Nil, nil_stub),
-];
-prop_accessors!(gp_189_distraction_free_mode, sp_189_distraction_free_mode, "distraction_free_mode");
-prop_accessors!(gp_189_movie_maker_enabled, sp_189_movie_maker_enabled, "movie_maker_enabled");
-const SCAFFOLD_189_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("distraction_free_mode", VariantType::Bool, gp_189_distraction_free_mode, sp_189_distraction_free_mode),
-    ("movie_maker_enabled", VariantType::Bool, gp_189_movie_maker_enabled, sp_189_movie_maker_enabled),
-];
-fn ctor_189() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("distraction_free_mode".to_string(), default_for(VariantType::Bool));
-    state.values.insert("movie_maker_enabled".to_string(), default_for(VariantType::Bool));
-    Box::new(state)
-}
 const SCAFFOLD_190_ROWS: &[Row] = &[
     ("_begin_handle_action", &[("id", VariantType::Int), ("secondary", VariantType::Bool)], VariantType::Nil, nil_stub),
     ("_commit_handle", &[("id", VariantType::Int), ("secondary", VariantType::Bool), ("restore", VariantType::Nil), ("cancel", VariantType::Bool)], VariantType::Nil, nil_stub),
@@ -18148,7 +18064,6 @@ pub(crate) fn register_all() {
     reg("EditorImportPlugin", "Object", SCAFFOLD_186_ROWS);
     reg_props_full("EditorInspector", "ScrollContainer", SCAFFOLD_187_ROWS, SCAFFOLD_187_PROPS, ctor_187);
     reg("EditorInspectorPlugin", "Object", SCAFFOLD_188_ROWS);
-    reg_props_full("EditorInterface", "Object", SCAFFOLD_189_ROWS, SCAFFOLD_189_PROPS, ctor_189);
     reg("EditorNode3DGizmo", "Object", SCAFFOLD_190_ROWS);
     reg("EditorNode3DGizmoPlugin", "Object", SCAFFOLD_191_ROWS);
     reg("EditorPaths", "Object", SCAFFOLD_192_ROWS);

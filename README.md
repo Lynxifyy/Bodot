@@ -19,7 +19,8 @@ This is an in-progress engine, not a usable editor yet. What exists today:
 | `bodot-servers` | 2D/3D physics, navigation, camera/viewport, recorded canvas drawing and A3→Vulkan frame submission |
 | `bodot-scene` | Scene tree and the registered class surface (builtin types, nodes, resources) |
 | `bodot-drivers` | Vulkan `RenderingDevice` (buffers, textures, shaders, pipelines, offscreen readback) |
-| `bodot-platform` / `bodot-editor` | Placeholders; work in progress |
+| `bodot-platform` | Android lifecycle, display insets, multi-touch/stylus input, haptics and frame pacing |
+| `bodot-editor` | Headless editor model: project discovery, scene sessions, grouped undo/redo, inspector, dock layout and `EditorInterface` |
 
 `PARITY_MANIFEST.md` is the authoritative list of the 1,112 upstream classes and
 their status. `[x]` means every method and property is registered **and** the

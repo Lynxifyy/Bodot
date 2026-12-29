@@ -12,3 +12,4 @@ bodot-core.workspace = true
 bodot-scene.workspace = true
 bodot-modules.workspace = true
 bodot-servers.workspace = true
+bodot-editor.workspace = true

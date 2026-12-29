@@ -4,6 +4,31 @@ Every intentional behavioral difference from `godotengine/godot@4.8-stable` is r
 with the upstream file it concerns, the reason, and what would be required to remove it.
 Anything not listed is intended to match upstream exactly.
 
+### `EditorInterface` and the editor data model
+- Upstream: `editor/editor_interface.{h,cpp}`, `editor/project_manager/project_manager.h`,
+  `editor/editor_undo_redo_manager.{h,cpp}`, `editor/scene/scene_tree_editor.h` and
+  `editor/docks/scene_tree_dock.h`. Upstream delegates to `EditorNode`, `EditorData`,
+  `EditorSelection`, `FileSystemDock` and the real inspector/script-editor widgets.
+- Bodot: `crates/bodot-editor` is a typed, headless editor model. `ProjectManager` scans
+  `project.godot` directories; `SceneSession` opens and saves real `.tscn` documents through
+  `PackedScene`; `EditorUndoRedoManager` keeps per-history action stacks; `InspectorModel`
+  groups ClassDB properties; `EditorLayout` describes docks and an Android compact preset.
+  `EditorInterface` registers 28 methods and the two properties that have real state.
+- Intentional differences:
+  - There is no widget tree, `EditorNode`, `EditorSelection` singleton, script editor,
+    gizmo or plugin loader yet. Methods that need those objects are absent from the class
+    and listed in `missing_methods`; they never return `Nil`.
+  - `get_current_path`/`get_current_directory` follow the active scene path rather than a
+    filesystem dock selection.
+  - `set_main_screen_editor` rejects unknown screen names instead of silently ignoring them.
+  - `save_scene` maps a missing scene or path to `ERR_CANT_CREATE`; `close_scene` returns
+    `ERR_DOES_NOT_EXIST` when no scene is active.
+  - `is_multi_window_enabled` is always `false`; multi-window editor support is not built.
+- Removable: build the editor shell and dock widgets on top of this model, then replace the
+  path-based current directory with a real filesystem dock selection and wire the missing
+  methods to their owning singletons. Tests in `bodot_editor::*` cover project discovery,
+  scene save/reload, grouped undo/redo, inspector grouping, layout scaling and dispatch.
+
 ### `TextServer` shaping and line breaking (remaining gaps)
 - Upstream: `servers/text/text_server.cpp` reads advances, ascent and descent from
   `TextServerAdvanced`, which uses FreeType metrics and HarfBuzz shaping; UAX #14 line-break

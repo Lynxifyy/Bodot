@@ -33,7 +33,7 @@ a phase. Keep the current phase small enough to finish and verify in one sitting
 | A5d | ~~Depth buffer, indexed mesh draws, 3D scene command translation~~ **closed 2026-12-27** — see `PARITY_LOG.md` | — | depth test wins regardless of submission order; coloured indexed cube matches `tests/golden/scene_3d.png`; mesh GPU allocations return to baseline |
 | A6 | Android runtime, lifecycle and input core — **core closed 2026-12-27; device/JNI/swapchain validation open** | NDK, Android device and Vulkan present path | rapid pause/resume and surface recreation keep tokens valid; touch/gesture/inset/pacing tests pass; a real APK presents the 3D frame and survives background/foreground on hardware |
 
-## Tier B — medium, the 919 scaffolded classes
+## Tier B — medium, the scaffolded classes
 
 Ordered by method count descending. Each phase takes 10 classes with real
 implementations for their methods, and removes them from `stub_methods`.
@@ -47,6 +47,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | B5 | `NavigationServer2D` (137) | self-contained; A* on a navmesh |
 | B6 | ~~`TextEdit`/`LineEdit`/`Label`/`LinkButton`/`RichTextLabel` core~~ **closed 2026-12-27** — see `PARITY_LOG.md` | A2 shaping and metrics drive every control. Gutters, minimap, tables, custom effects, image textures and scrollbar widgets remain explicitly absent |
 | B7 | Resource/curve/gradient families | self-contained |
+| B8 | Editor foundation: projects, scenes, undo/redo, inspector, docks, `EditorInterface` | Typed headless model in `bodot-editor`; 28 of 70 `EditorInterface` methods and both properties are real. Widget rendering, gizmos, script editor, plugin lifecycle and editor popups remain absent |
 
 ## Tier C — easy, mechanical
 
@@ -80,6 +81,7 @@ implementations for their methods, and removes them from `stub_methods`.
 | `TextEdit` editing core (Tier B) | 2026-12-27 | typed line buffer and carets; 50 properties, 102 methods; selection, multi-caret, undo/redo, clipboard, search, IME and shaped caret layout; 13 tests. Gutters, minimap and scrollbars remain absent |
 | B6 core text controls | 2026-12-27 | `Label`, `LinkButton`, `LineEdit`, `TextEdit` and `RichTextLabel` register typed state; `RichTextLabel` adds a typed BBCode item tree, 53 methods, 36 properties, 4 signals and 8 tests. Advanced table/effect/image/scrollbar methods remain absent |
 | `RichTextLabel` (Tier B) | 2026-12-27 | typed item tree and BBCode parser; 53 of 79 methods, all 36 properties and 4 signals; parsed text, push/pop, shaped wrapping, selection and meta click/hover tests |
+| Editor foundation (Tier B) | 2026-12-26 | `bodot-editor` adds filesystem project discovery, real `.tscn` scene sessions, grouped undo/redo, a ClassDB-driven inspector model, dock layout with an Android compact preset, and a 28-method `EditorInterface`; 12 crate tests |
 | S3 Physics 3D solver | 2026-12-26 | 100 boxes settle on a world boundary; sphere/box and box/box narrow phase; sequential impulses with upstream bias and friction; pin/hinge/slider/cone/generic joints; CCD sweep; a hanging pin-joint bob stays within 0.2 m of its anchor |
 | S4 Physics 2D solver | 2026-12-26 | 100 circles settle on a floor deterministically across two runs; contact bias and friction use upstream defaults and impulse units; CCD, pin/groove/spring joints and area monitoring covered by tests |
 

@@ -212,6 +212,7 @@ pub fn run(config: &RunConfig) -> Result<i32> {
         }
         init_scene_classes();
         init_server_classes();
+        bodot_editor::init_editor_classes();
         let analysis = bodot_modules::gdscript::analyze(&script);
         for warning in &analysis.warnings {
             eprintln!("warning: {warning}");
@@ -298,6 +299,7 @@ pub fn run(config: &RunConfig) -> Result<i32> {
         }
         init_scene_classes();
         init_server_classes();
+        bodot_editor::init_editor_classes();
         let cache = config
             .path
             .as_ref()
@@ -365,6 +367,7 @@ pub fn run(config: &RunConfig) -> Result<i32> {
     let settings = ProjectSettings::load(fs::project_dir())?;
     init_scene_classes();
     init_server_classes();
+    bodot_editor::init_editor_classes();
     bodot_modules::gdscript::init_gdscript_classes();
     let scene_path = match main_scene(&settings, config) {
         Some(path) => path,
