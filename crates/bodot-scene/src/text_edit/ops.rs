@@ -1891,10 +1891,11 @@ pub(super) fn m_gui_input(object: &mut Object, args: &[Variant]) -> Result<Varia
             m_insert_text_at_caret(object, &[Variant::String(GString::from_utf8("\n"))])?;
         }
         Some("ui_text_tab") => {
-            let insert = state_of(object)?
-                .tab_input_mode
-                .then(|| "\t".to_owned())
-                .unwrap_or_default();
+            let insert = if state_of(object)?.tab_input_mode {
+                "\t".to_owned()
+            } else {
+                String::new()
+            };
             if !insert.is_empty() {
                 m_insert_text_at_caret(object, &[Variant::String(GString::from_utf8(&insert))])?;
             }

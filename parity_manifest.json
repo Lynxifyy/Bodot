@@ -14377,7 +14377,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 28,
+    "implemented_methods": 29,
     "implemented_properties": 2,
     "missing_methods": [
      "add_root_node",
@@ -14403,7 +14403,6 @@
      "get_resource_previewer",
      "get_scene_paint_2d",
      "get_script_editor",
-     "get_selection",
      "is_node_3d_snap_enabled",
      "is_playing_scene",
      "make_mesh_previews",
@@ -15356,13 +15355,11 @@
    "subsystem": "editor"
   },
   "EditorSelection": {
-   "brief": "",
+   "brief": "Editor-wide multi-node selection with stable insertion order and top-level filtering.",
    "constants": [],
    "implemented": {
-    "faithful_methods": 0,
     "implemented_methods": 6,
-    "implemented_properties": 0,
-    "stub_methods": 6
+    "implemented_properties": 0
    },
    "inherits": "Object",
    "methods": [
@@ -15375,19 +15372,12 @@
    ],
    "name": "EditorSelection",
    "properties": [],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [
     "selection_changed"
    ],
-   "status": "in_progress",
-   "stub_methods": [
-    "add_node",
-    "clear",
-    "get_selected_nodes",
-    "get_top_selected_nodes",
-    "get_transformable_selected_nodes",
-    "remove_node"
-   ],
+   "status": "parity_verified",
+   "stub_methods": [],
    "subsystem": "editor"
   },
   "EditorSettings": {

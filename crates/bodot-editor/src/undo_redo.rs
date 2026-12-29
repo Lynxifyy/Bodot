@@ -113,10 +113,6 @@ impl AddNode {
             child,
         }
     }
-
-    pub fn child(&self) -> &ObjectHandle {
-        &self.child
-    }
 }
 
 impl EditorCommand for AddNode {
@@ -124,6 +120,41 @@ impl EditorCommand for AddNode {
         let parent = object(self.parent)?;
         let mut parent = parent.lock().unwrap_or_else(|e| e.into_inner());
         attach_child(&mut parent, &self.child).map_err(|e| format!("{e:?}"))
+    }
+
+    fn undo(&mut self) -> EditorResult<()> {
+        let parent = object(self.parent)?;
+        let mut parent = parent.lock().unwrap_or_else(|e| e.into_inner());
+        remove_child_handle(&mut parent, &self.child);
+        Ok(())
+    }
+}
+
+/// Adds a node at a specific sibling index. Used by duplicate and paste-like
+/// actions where appending would lose the source order.
+pub struct InsertNode {
+    parent: u64,
+    child: ObjectHandle,
+    index: usize,
+}
+
+impl InsertNode {
+    pub fn new(parent: &ObjectHandle, child: ObjectHandle, index: usize) -> Self {
+        Self {
+            parent: object_id(parent),
+            child,
+            index,
+        }
+    }
+}
+
+impl EditorCommand for InsertNode {
+    fn redo(&mut self) -> EditorResult<()> {
+        let parent = object(self.parent)?;
+        let mut parent = parent.lock().unwrap_or_else(|e| e.into_inner());
+        attach_child(&mut parent, &self.child).map_err(|e| format!("{e:?}"))?;
+        move_child_to_index(&mut parent, object_id(&self.child), self.index);
+        Ok(())
     }
 
     fn undo(&mut self) -> EditorResult<()> {
@@ -257,8 +288,26 @@ impl ReparentNode {
     }
 }
 
+impl ReparentNode {
+    fn detach(&self) -> EditorResult<()> {
+        let old_parent = self
+            .node
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .node()
+            .and_then(|node| node.parent);
+        if let Some(old_parent) = old_parent {
+            let handle = object(old_parent)?;
+            let mut parent = handle.lock().unwrap_or_else(|e| e.into_inner());
+            remove_child_handle(&mut parent, &self.node);
+        }
+        Ok(())
+    }
+}
+
 impl EditorCommand for ReparentNode {
     fn redo(&mut self) -> EditorResult<()> {
+        self.detach()?;
         let parent = object(self.new_parent)?;
         let mut parent = parent.lock().unwrap_or_else(|e| e.into_inner());
         attach_child(&mut parent, &self.node).map_err(|e| format!("{e:?}"))?;
@@ -267,6 +316,7 @@ impl EditorCommand for ReparentNode {
     }
 
     fn undo(&mut self) -> EditorResult<()> {
+        self.detach()?;
         let parent = object(self.old_parent)?;
         let mut parent = parent.lock().unwrap_or_else(|e| e.into_inner());
         attach_child(&mut parent, &self.node).map_err(|e| format!("{e:?}"))?;

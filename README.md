@@ -20,7 +20,7 @@ This is an in-progress engine, not a usable editor yet. What exists today:
 | `bodot-scene` | Scene tree and the registered class surface (builtin types, nodes, resources) |
 | `bodot-drivers` | Vulkan `RenderingDevice` (buffers, textures, shaders, pipelines, offscreen readback) |
 | `bodot-platform` | Android lifecycle, display insets, multi-touch/stylus input, haptics and frame pacing |
-| `bodot-editor` | Headless editor model: project discovery, scene sessions, grouped undo/redo, inspector, dock layout and `EditorInterface` |
+| `bodot-editor` | Editor model and shell: project discovery, scene sessions, `EditorSelection`, scene-tree dock, grouped undo/redo, typed inspector edits, dock layout, canvas-command rendering and `EditorInterface` |
 
 `PARITY_MANIFEST.md` is the authoritative list of the 1,112 upstream classes and
 their status. `[x]` means every method and property is registered **and** the
@@ -29,10 +29,12 @@ not started. Run `python3 tools/sync_manifest_status.py --check` in CI.
 
 ## Build
 
-Rust 1.85 or newer. The workspace has no system dependencies beyond a C
-toolchain for the `ring`-backed crypto code paths.
+Rust 1.85 or newer. The workspace needs a C toolchain for the `ring`-backed
+crypto paths. The GPU tests open a real Vulkan device; on a headless Debian
+host install a software ICD first:
 
 ```sh
+sudo apt-get install mesa-vulkan-drivers   # lavapipe
 cargo build --workspace
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings

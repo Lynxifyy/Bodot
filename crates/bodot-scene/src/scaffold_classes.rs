@@ -3963,14 +3963,6 @@ const SCAFFOLD_207_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_208_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_209_ROWS: &[Row] = &[
-    ("add_node", &[("node", VariantType::Nil)], VariantType::Nil, nil_stub),
-    ("clear", &[], VariantType::Nil, nil_stub),
-    ("get_selected_nodes", &[], VariantType::Nil, nil_stub),
-    ("get_top_selected_nodes", &[], VariantType::Nil, nil_stub),
-    ("get_transformable_selected_nodes", &[], VariantType::Nil, nil_stub),
-    ("remove_node", &[("node", VariantType::Nil)], VariantType::Nil, nil_stub),
-];
 const SCAFFOLD_210_ROWS: &[Row] = &[
     ("add_property_info", &[("info", VariantType::Dictionary)], VariantType::Nil, nil_stub),
     ("add_shortcut", &[("path", VariantType::String), ("shortcut", VariantType::Nil)], VariantType::Nil, nil_stub),
@@ -18083,7 +18075,6 @@ pub(crate) fn register_all() {
     reg("EditorScenePostImportPlugin", "Object", SCAFFOLD_206_ROWS);
     reg("EditorScript", "Object", SCAFFOLD_207_ROWS);
     reg("EditorScriptPicker", "Object", SCAFFOLD_208_ROWS);
-    reg("EditorSelection", "Object", SCAFFOLD_209_ROWS);
     reg_props_full("EditorSettings", "Resource", SCAFFOLD_210_ROWS, SCAFFOLD_210_PROPS, ctor_210);
     reg_props_full("EditorSpinSlider", "Range", SCAFFOLD_211_ROWS, SCAFFOLD_211_PROPS, ctor_211);
     reg("EditorSyntaxHighlighter", "Object", SCAFFOLD_212_ROWS);

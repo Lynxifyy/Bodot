@@ -95,6 +95,7 @@ def generate(manifest):
         "GradientTexture1D",
         "GradientTexture2D",
         "EditorInterface",
+        "EditorSelection",
     }
     done = sorted(
         name for name, entry in manifest["classes"].items()

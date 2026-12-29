@@ -46,7 +46,6 @@ pub const MISSING_METHODS: &[&str] = &[
     "get_resource_previewer",
     "get_scene_paint_2d",
     "get_script_editor",
-    "get_selection",
     "is_node_3d_snap_enabled",
     "is_playing_scene",
     "make_mesh_previews",
@@ -101,6 +100,7 @@ const METHODS: &[MethodSpec] = &[
     spec("get_editor_scale", &[], VariantType::Float),
     spec("get_open_scene_roots", &[], VariantType::Array),
     spec("get_open_scenes", &[], VariantType::PackedStringArray),
+    spec("get_selection", &[], VariantType::Object),
     spec("get_selected_paths", &[], VariantType::PackedStringArray),
     spec("get_unsaved_scenes", &[], VariantType::PackedStringArray),
     spec(
@@ -390,16 +390,9 @@ impl EditorInterface {
     }
 }
 
+#[derive(Default)]
 struct EditorInterfaceState {
     editor: EditorInterface,
-}
-
-impl Default for EditorInterfaceState {
-    fn default() -> Self {
-        Self {
-            editor: EditorInterface::new(),
-        }
-    }
 }
 
 fn state(object: &Object) -> Option<&EditorInterfaceState> {
@@ -494,6 +487,7 @@ fn dispatch(object: &mut Object, name: &str, args: &[Variant]) -> Result<Variant
                 .collect(),
         )),
         "get_open_scenes" => string_array(editor.open_paths()),
+        "get_selection" => Variant::Object(editor.session.selection().object_id()),
         "get_selected_paths" => string_array(editor.selected_paths()),
         "get_unsaved_scenes" => string_array(editor.unsaved_paths()),
         "inspect_object" => {
@@ -617,6 +611,7 @@ fn class_info() -> ClassInfo {
 /// Registers the editor classes after the scene layer. Idempotent.
 pub fn init_editor_classes() {
     bodot_scene::init_scene_classes();
+    crate::editor_selection::init_editor_selection_class();
     static ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
     ONCE.get_or_init(|| {
         register_class(class_info()).ok();
@@ -654,7 +649,7 @@ mod tests {
         assert_eq!(editor.main_screen(), MainScreen::View2D);
         editor.set_main_screen("Script").unwrap();
         assert_eq!(editor.main_screen(), MainScreen::Script);
-        assert!(EditorInterface::missing_methods().contains(&"get_selection"));
+        assert!(!EditorInterface::missing_methods().contains(&"get_selection"));
         assert!(!EditorInterface::missing_methods().contains(&"get_edited_scene_root"));
         assert!(editor.set_main_screen("Nope").is_err());
     }
@@ -688,7 +683,10 @@ mod tests {
         assert_eq!(object.get("distraction_free_mode"), Variant::Bool(false));
         object.set("distraction_free_mode", Variant::Bool(true));
         assert_eq!(object.get("distraction_free_mode"), Variant::Bool(true));
-        assert!(object.call("get_selection", &[]).is_err());
+        let Variant::Object(selection) = object.call("get_selection", &[]).unwrap() else {
+            panic!("expected an EditorSelection object");
+        };
+        assert!(ObjectDb::get(ObjectId::from_raw(selection)).is_some());
         assert!(object.call("play_main_scene", &[]).is_err());
     }
 

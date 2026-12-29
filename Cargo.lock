@@ -49,8 +49,10 @@ name = "bodot-editor"
 version = "0.1.0"
 dependencies = [
  "bodot-core",
+ "bodot-drivers",
  "bodot-platform",
  "bodot-scene",
+ "bodot-servers",
 ]
 
 [[package]]

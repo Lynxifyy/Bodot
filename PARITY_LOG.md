@@ -13,17 +13,40 @@ Anything not listed is intended to match upstream exactly.
   `project.godot` directories; `SceneSession` opens and saves real `.tscn` documents through
   `PackedScene`; `EditorUndoRedoManager` keeps per-history action stacks; `InspectorModel`
   groups ClassDB properties; `EditorLayout` describes docks and an Android compact preset.
-  `EditorInterface` registers 28 methods and the two properties that have real state.
+  `EditorInterface` registers 29 methods and the two properties that have real state.
+- B9 added the real `EditorSelection` object, the scene-tree dock and typed inspector edits.
+  Upstream sources read for that work: `editor/editor_data.{h,cpp}`,
+  `editor/docks/scene_tree_dock.cpp`, `editor/scene/scene_tree_editor.cpp`,
+  `editor/inspector/editor_inspector.cpp`, `editor/editor_properties.cpp` and
+  `doc/classes/EditorSelection.xml`.
+  - `EditorSelection` keeps selection order by `ObjectID`, rejects duplicate adds, prunes
+    removed nodes and derives top-level nodes by walking parents. `selection_changed` is
+    coalesced and emitted from `EditorSelection::flush()`; the dock calls it after each
+    user action, whereas upstream defers the same work to `EditorNode`'s next frame.
+  - `add_node` accepts any live `Node`. The scene model has no live `SceneTree`, so the
+    upstream `is_inside_tree()` precondition is not enforced yet.
+  - `duplicate_selected`, `delete_selected` and `reparent_selected` are single grouped
+    undo actions. Duplicates are inserted after their source, become the new selection,
+    and use `DUPLICATE_SIGNALS | DUPLICATE_GROUPS | DUPLICATE_SCRIPTS`.
+  - Typed inspector actions are `InspectorEdit` variants. Bool toggles, Int/Float spin
+    bounds, String/NodePath fields and Color/Vector widgets validate the ClassDB property
+    type before committing; out-of-range Int/Float values clamp when the range forbids
+    them. A dirty notification is queued only when the history's unsaved bit changes.
+  - `EditorRenderer` records the shell through the shared A3 canvas command buffer. Text
+    is represented by label bars, and gizmos, real font glyphs and the script editor remain
+    absent; those are rendering gaps, not fake method results.
 - Intentional differences:
-  - There is no widget tree, `EditorNode`, `EditorSelection` singleton, script editor,
-    gizmo or plugin loader yet. Methods that need those objects are absent from the class
-    and listed in `missing_methods`; they never return `Nil`.
+  - There is no widget tree, `EditorNode`, script editor, gizmo or plugin loader yet.
+    Methods that need those objects are absent from the class and listed in
+    `missing_methods`; they never return `Nil`.
   - `get_current_path`/`get_current_directory` follow the active scene path rather than a
     filesystem dock selection.
   - `set_main_screen_editor` rejects unknown screen names instead of silently ignoring them.
   - `save_scene` maps a missing scene or path to `ERR_CANT_CREATE`; `close_scene` returns
     `ERR_DOES_NOT_EXIST` when no scene is active.
   - `is_multi_window_enabled` is always `false`; multi-window editor support is not built.
+  - `get_selection` returns the session's real `EditorSelection` object. The selection is
+    shared by every open scene, as upstream's singleton is.
 - Removable: build the editor shell and dock widgets on top of this model, then replace the
   path-based current directory with a real filesystem dock selection and wire the missing
   methods to their owning singletons. Tests in `bodot_editor::*` cover project discovery,

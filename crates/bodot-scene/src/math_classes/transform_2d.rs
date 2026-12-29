@@ -174,7 +174,7 @@ mod tests {
             .set("origin", Variant::Vector2(Vector2::new(3.0, 4.0)));
         let point = Variant::Vector2(Vector2::new(1.0, 1.0));
         assert_eq!(
-            call(&object, "basis_xform", &[point.clone()]),
+            call(&object, "basis_xform", std::slice::from_ref(&point)),
             Variant::Vector2(Vector2::new(1.0, 1.0))
         );
         assert_eq!(call(&object, "determinant", &[]), Variant::Float(1.0));

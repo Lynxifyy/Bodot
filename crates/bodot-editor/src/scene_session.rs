@@ -5,13 +5,16 @@
 //! real `.tscn` resource path from `bodot-scene`; the session only owns editor
 //! state and undo history.
 
+use crate::editor_selection::EditorSelection;
 use crate::undo_redo::{
-    AddNode, EditorUndoRedoManager, HistoryId, RemoveNode, RenameNode, ReparentNode,
+    AddNode, EditorUndoRedoManager, HistoryId, InsertNode, RemoveNode, RenameNode, ReparentNode,
 };
 use crate::EditorResult;
 use bodot_core::object::{ObjectDb, ObjectHandle, ObjectId};
-use bodot_scene::node::make_node;
+use bodot_core::variant::Variant;
+use bodot_scene::node::{make_node, DUPLICATE_GROUPS, DUPLICATE_SCRIPTS, DUPLICATE_SIGNALS};
 use bodot_scene::{init_scene_classes, load_scene, save_scene, set_scene_owner};
+use std::collections::BTreeMap;
 
 pub type SceneId = i32;
 
@@ -43,7 +46,7 @@ pub struct SceneSession {
     active: Option<SceneId>,
     next_id: SceneId,
     undo: EditorUndoRedoManager,
-    selected: Option<u64>,
+    selection: EditorSelection,
 }
 
 impl Default for SceneSession {
@@ -59,7 +62,7 @@ impl SceneSession {
             active: None,
             next_id: 1,
             undo: EditorUndoRedoManager::new(),
-            selected: None,
+            selection: EditorSelection::new(),
         }
     }
 
@@ -99,7 +102,7 @@ impl SceneSession {
     pub fn set_active(&mut self, id: SceneId) -> bool {
         if self.scenes.iter().any(|scene| scene.id == id) {
             self.active = Some(id);
-            self.selected = None;
+            self.selection.clear();
             true
         } else {
             false
@@ -149,7 +152,7 @@ impl SceneSession {
             root,
         });
         self.active = Some(id);
-        self.selected = None;
+        self.selection.clear();
         Ok(id)
     }
 
@@ -171,7 +174,7 @@ impl SceneSession {
             root,
         });
         self.active = Some(id);
-        self.selected = None;
+        self.selection.clear();
         Ok(id)
     }
 
@@ -224,7 +227,7 @@ impl SceneSession {
         scene.root = root;
         let id = scene.id;
         self.undo.mark_saved(id);
-        self.selected = None;
+        self.selection.clear();
         Ok(id)
     }
 
@@ -245,7 +248,7 @@ impl SceneSession {
         let index = self.scenes.iter().position(|scene| scene.id == id)?;
         let scene = self.scenes.remove(index);
         self.undo.discard(id);
-        self.selected = None;
+        self.selection.clear();
         self.active = self.scenes.last().map(|scene| scene.id);
         Some(scene)
     }
@@ -256,29 +259,82 @@ impl SceneSession {
             .unwrap_or(false)
     }
 
+    pub fn selection(&self) -> &EditorSelection {
+        &self.selection
+    }
+
+    /// Replaces the selection with one node. Kept for callers that predate
+    /// multi-selection; the dock uses `select_add`/`select_remove`.
     pub fn select(&mut self, id: u64) -> bool {
-        let Some(handle) = ObjectDb::get(ObjectId::from_raw(id)) else {
-            return false;
-        };
-        if handle
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .node()
-            .is_none()
-        {
+        if !is_node(id) {
             return false;
         }
-        self.selected = Some(id);
+        self.selection.clear();
+        self.selection.add_node(id);
+        self.selection.flush();
         true
     }
 
-    pub fn selected(&self) -> Option<u64> {
-        self.selected
+    pub fn select_only(&mut self, id: u64) -> bool {
+        self.select(id)
+    }
+
+    pub fn select_add(&mut self, id: u64) -> bool {
+        if !is_node(id) {
+            return false;
+        }
+        let changed = self.selection.add_node(id);
+        if changed {
+            self.selection.flush();
+        }
+        changed
+    }
+
+    pub fn select_remove(&mut self, id: u64) -> bool {
+        let changed = self.selection.remove_node(id);
+        if changed {
+            self.selection.flush();
+        }
+        changed
+    }
+
+    pub fn clear_selection(&mut self) -> bool {
+        let changed = self.selection.clear();
+        if changed {
+            self.selection.flush();
+        }
+        changed
+    }
+
+    pub fn selected_ids(&self) -> Vec<u64> {
+        self.selection
+            .selected_ids()
+            .into_iter()
             .filter(|id| ObjectDb::get(ObjectId::from_raw(*id)).is_some())
+            .collect()
+    }
+
+    pub fn top_selected_ids(&self) -> Vec<u64> {
+        self.selection
+            .top_selected_ids()
+            .into_iter()
+            .filter(|id| ObjectDb::get(ObjectId::from_raw(*id)).is_some())
+            .collect()
+    }
+
+    pub fn is_selected(&self, id: u64) -> bool {
+        self.selection.is_selected(id)
+    }
+
+    pub fn selected(&self) -> Option<u64> {
+        self.top_selected_ids().into_iter().next()
     }
 
     pub fn selected_paths(&self) -> Vec<String> {
-        self.selected.into_iter().filter_map(node_path).collect()
+        self.top_selected_ids()
+            .into_iter()
+            .filter_map(node_path)
+            .collect()
     }
 
     pub fn add_child(
@@ -316,8 +372,8 @@ impl SceneSession {
         self.undo
             .commit(history, "Delete Node", vec![Box::new(command)])?;
         self.refresh_owners();
-        if self.selected == Some(id) {
-            self.selected = None;
+        if self.selection.remove_node(id) {
+            self.selection.flush();
         }
         Ok(())
     }
@@ -357,6 +413,153 @@ impl SceneSession {
         Ok(())
     }
 
+    pub fn add_child_selected(
+        &mut self,
+        parent: u64,
+        class: &str,
+        name: &str,
+    ) -> EditorResult<ObjectHandle> {
+        let child = self.add_child(parent, class, name)?;
+        self.select_only(object_id(&child));
+        Ok(child)
+    }
+
+    /// Duplicates every top-level selected node, inserting each copy after its
+    /// source. The whole batch is one undo action, and the duplicates become
+    /// the new selection, matching `SceneTreeDock::TOOL_DUPLICATE`.
+    pub fn duplicate_selected(&mut self) -> EditorResult<Vec<u64>> {
+        let history = self.active.ok_or_else(|| "no active scene".to_string())?;
+        let root = self
+            .active_root()
+            .ok_or_else(|| "no active scene root".to_string())?;
+        let root_id = object_id(&root);
+        let ids = self.top_selected_ids();
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        if ids.contains(&root_id) {
+            return Err("the scene root cannot be duplicated".to_string());
+        }
+
+        let flags = DUPLICATE_SIGNALS | DUPLICATE_GROUPS | DUPLICATE_SCRIPTS;
+        let mut commands: Vec<Box<dyn crate::undo_redo::EditorCommand>> = Vec::new();
+        let mut duplicates = Vec::new();
+        let mut inserted: BTreeMap<u64, usize> = BTreeMap::new();
+        for id in ids {
+            let handle = ObjectDb::get(ObjectId::from_raw(id))
+                .ok_or_else(|| format!("node {id} is no longer alive"))?;
+            let (parent_id, source_index) = parent_and_index(&handle)?;
+            let parent = ObjectDb::get(ObjectId::from_raw(parent_id))
+                .ok_or_else(|| format!("parent {parent_id} is no longer alive"))?;
+            let duplicated = handle
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .call("duplicate", &[Variant::Int(flags)])
+                .map_err(|e| format!("cannot duplicate node {id}: {e}"))?;
+            let Variant::Object(duplicate_id) = duplicated else {
+                return Err("Node.duplicate did not return a node".to_string());
+            };
+            let duplicate = ObjectDb::get(ObjectId::from_raw(duplicate_id))
+                .ok_or_else(|| "duplicated node disappeared".to_string())?;
+            let count = inserted.entry(parent_id).or_insert(0);
+            let index = source_index + 1 + *count;
+            *count += 1;
+            commands.push(Box::new(InsertNode::new(&parent, duplicate, index)));
+            duplicates.push(duplicate_id);
+        }
+        self.undo.commit(history, "Duplicate Node(s)", commands)?;
+        self.refresh_owners();
+        self.selection.clear();
+        for id in &duplicates {
+            self.selection.add_node(*id);
+        }
+        self.selection.flush();
+        Ok(duplicates)
+    }
+
+    /// Deletes every top-level selected node as one undo action. Undo restores
+    /// each node at its original sibling index; the selection stays empty.
+    pub fn delete_selected(&mut self) -> EditorResult<usize> {
+        let history = self.active.ok_or_else(|| "no active scene".to_string())?;
+        let root_id = self
+            .active_root()
+            .as_ref()
+            .map(object_id)
+            .ok_or_else(|| "no active scene root".to_string())?;
+        let ids = self.top_selected_ids();
+        if ids.is_empty() {
+            return Ok(0);
+        }
+        if ids.contains(&root_id) {
+            return Err("the scene root cannot be deleted".to_string());
+        }
+
+        let mut commands: Vec<Box<dyn crate::undo_redo::EditorCommand>> = Vec::new();
+        for id in &ids {
+            let handle = ObjectDb::get(ObjectId::from_raw(*id))
+                .ok_or_else(|| format!("node {id} is no longer alive"))?;
+            let (parent_id, _) = parent_and_index(&handle)?;
+            let parent = ObjectDb::get(ObjectId::from_raw(parent_id))
+                .ok_or_else(|| format!("parent {parent_id} is no longer alive"))?;
+            commands.push(Box::new(RemoveNode::new(&parent, handle)?));
+        }
+        self.undo.commit(history, "Delete Node(s)", commands)?;
+        self.refresh_owners();
+        let mut removed = 0;
+        for id in &ids {
+            if self.selection.remove_node(*id) {
+                removed += 1;
+            }
+        }
+        self.selection.flush();
+        Ok(removed)
+    }
+
+    /// Reparents the top-level selection as one undo action. `index` is the
+    /// insertion position in `new_parent`; each following node is inserted one
+    /// slot later so the batch keeps its relative order.
+    pub fn reparent_selected(&mut self, new_parent: u64, index: usize) -> EditorResult<usize> {
+        let history = self.active.ok_or_else(|| "no active scene".to_string())?;
+        let parent = ObjectDb::get(ObjectId::from_raw(new_parent))
+            .ok_or_else(|| format!("parent {new_parent} is no longer alive"))?;
+        let ids = self.top_selected_ids();
+        if ids.is_empty() {
+            return Ok(0);
+        }
+        if ids.contains(&new_parent) {
+            return Err("a node cannot be reparented to itself".to_string());
+        }
+        for id in &ids {
+            if is_ancestor(*id, new_parent) {
+                return Err("a node cannot be reparented into its own subtree".to_string());
+            }
+        }
+
+        let mut commands: Vec<Box<dyn crate::undo_redo::EditorCommand>> = Vec::new();
+        for (offset, id) in ids.iter().enumerate() {
+            let handle = ObjectDb::get(ObjectId::from_raw(*id))
+                .ok_or_else(|| format!("node {id} is no longer alive"))?;
+            commands.push(Box::new(ReparentNode::new(
+                &handle,
+                &parent,
+                index + offset,
+            )?));
+        }
+        let count = commands.len();
+        self.undo.commit(history, "Reparent Node(s)", commands)?;
+        self.refresh_owners();
+        Ok(count)
+    }
+
+    pub fn rename_selected(&mut self, name: &str) -> EditorResult<()> {
+        let ids = self.top_selected_ids();
+        match ids.as_slice() {
+            [id] => self.rename_node(*id, name),
+            [] => Err("no node is selected".to_string()),
+            _ => Err("batch rename is not implemented".to_string()),
+        }
+    }
+
     pub fn undo(&mut self) -> EditorResult<bool> {
         let Some(history) = self.active else {
             return Ok(false);
@@ -382,10 +585,14 @@ impl SceneSession {
     }
 
     fn drop_dead_selection(&mut self) {
-        if let Some(id) = self.selected {
+        let mut changed = false;
+        for id in self.selection.selected_ids() {
             if ObjectDb::get(ObjectId::from_raw(id)).is_none() {
-                self.selected = None;
+                changed |= self.selection.remove_node(id);
             }
+        }
+        if changed {
+            self.selection.flush();
         }
     }
 
@@ -394,6 +601,62 @@ impl SceneSession {
             set_scene_owner(&root);
         }
     }
+}
+
+fn object_id(handle: &ObjectHandle) -> u64 {
+    handle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_instance_id()
+        .get_id()
+}
+
+fn is_node(id: u64) -> bool {
+    ObjectDb::get(ObjectId::from_raw(id))
+        .map(|handle| {
+            handle
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .node()
+                .is_some()
+        })
+        .unwrap_or(false)
+}
+
+fn parent_and_index(handle: &ObjectHandle) -> EditorResult<(u64, usize)> {
+    let (parent, id) = {
+        let object = handle.lock().unwrap_or_else(|e| e.into_inner());
+        let node = object.node().ok_or_else(|| "not a node".to_string())?;
+        let parent = node
+            .parent
+            .ok_or_else(|| "node has no parent".to_string())?;
+        (parent, object.get_instance_id().get_id())
+    };
+    let parent_handle =
+        ObjectDb::get(ObjectId::from_raw(parent)).ok_or_else(|| "parent is gone".to_string())?;
+    let index = parent_handle
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .node()
+        .and_then(|node| node.children.iter().position(|child| *child == id))
+        .ok_or_else(|| "node is not a child of its recorded parent".to_string())?;
+    Ok((parent, index))
+}
+
+fn is_ancestor(ancestor: u64, node: u64) -> bool {
+    let mut cursor = Some(node);
+    while let Some(current) = cursor {
+        if current == ancestor {
+            return true;
+        }
+        cursor = ObjectDb::get(ObjectId::from_raw(current)).and_then(|handle| {
+            handle
+                .lock()
+                .ok()
+                .and_then(|object| object.node().and_then(|n| n.parent))
+        });
+    }
+    false
 }
 
 pub fn node_path(id: u64) -> Option<String> {
