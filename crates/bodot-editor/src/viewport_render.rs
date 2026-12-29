@@ -8,13 +8,16 @@
 //! into viewport-local canvas lines. The colors, primary-line cadence and gizmo
 //! axis proportions come from the upstream theme and editor settings.
 
-use bodot_core::math::{Color, Projection, Rect2, Vector2, Vector3, Vector4};
+use bodot_core::math::{Aabb, Color, Projection, Rect2, Vector2, Vector3, Vector4};
 use bodot_core::rid::Rid;
 use bodot_servers::rendering::canvas;
 
 use crate::editor_renderer::{draw_line, draw_rect};
-use crate::gizmo::{TransformMode, TransformSpace, GIZMO_2D_SCREEN_LENGTH};
+use crate::gizmo::{
+    camera_facing_axes, PlaneAxis, TransformMode, TransformSpace, GIZMO_2D_SCREEN_LENGTH,
+};
 use crate::layout::{EditorLayout, MainScreen};
+use crate::viewport_2d::Viewport2D;
 use crate::viewport_3d::{OrbitCamera, MAX_DISTANCE};
 use crate::viewports::EditorViewports;
 
@@ -27,6 +30,8 @@ const AXIS_X: Color = Color::new(0.96, 0.20, 0.32, 1.0);
 const AXIS_Y: Color = Color::new(0.53, 0.84, 0.01, 1.0);
 const AXIS_Z: Color = Color::new(0.16, 0.55, 0.96, 1.0);
 const BORDER: Color = Color::new(0.24, 0.26, 0.31, 1.0);
+const SELECTION_BOUNDS: Color = Color::new(0.36, 0.62, 0.88, 0.8);
+const PLANE_HANDLE_ALPHA: f32 = 0.55;
 
 const GRID_2D_STEP: f32 = 8.0;
 const PRIMARY_GRID_STEPS: i32 = 8;
@@ -125,6 +130,11 @@ fn draw_2d(item: Rid, rect: Rect2, viewports: &EditorViewports) {
         }
         TransformMode::Rotate => draw_screen_ring(item, rect, origin, AXIS_Z),
     }
+    if viewports.selection_count > 1 {
+        if let Some(bounds) = viewports.selection_bounds_2d {
+            draw_2d_bounds(item, rect, view, bounds);
+        }
+    }
 }
 
 fn draw_3d(item: Rid, rect: Rect2, viewports: &EditorViewports, scale: f32) {
@@ -193,11 +203,119 @@ fn draw_3d(item: Rid, rect: Rect2, viewports: &EditorViewports, scale: f32) {
                 let handle = Rect2::from_xywh(end.x - size, end.y - size, size * 2.0, size * 2.0);
                 draw_rect(item, handle.intersection(rect), color);
             }
+            let plane_axes = camera_facing_axes(camera, origin, axes);
+            for plane in PlaneAxis::ALL {
+                let [u_axis, v_axis] = plane.axes();
+                let u = plane_axes[u_axis.index()];
+                let v = plane_axes[v_axis.index()];
+                draw_plane_handle(item, rect, camera, origin, u, v, plane);
+            }
         }
         TransformMode::Rotate => {
             for (axis, color) in axes.into_iter().zip([AXIS_X, AXIS_Y, AXIS_Z]) {
                 draw_world_ring(item, rect, camera, origin, axis, color, scale);
             }
+        }
+    }
+    if viewports.selection_count > 1 {
+        if let Some(bounds) = viewports.selection_bounds_3d {
+            draw_3d_bounds(item, rect, camera, bounds, scale);
+        }
+    }
+}
+
+fn plane_color(plane: PlaneAxis) -> Color {
+    match plane {
+        PlaneAxis::PlaneYZ => AXIS_X,
+        PlaneAxis::PlaneXZ => AXIS_Y,
+        PlaneAxis::PlaneXY => AXIS_Z,
+    }
+}
+
+fn draw_plane_handle(
+    item: Rid,
+    rect: Rect2,
+    camera: OrbitCamera,
+    origin: Vector3,
+    u: Vector3,
+    v: Vector3,
+    plane: PlaneAxis,
+) {
+    let center = origin + (u + v) * (GIZMO_AXIS_LENGTH * 0.35);
+    let half = GIZMO_AXIS_LENGTH * 0.13;
+    let corners = [
+        center - u * half - v * half,
+        center + u * half - v * half,
+        center + u * half + v * half,
+        center - u * half + v * half,
+    ];
+    let mut projected = [Vector2::ZERO; 4];
+    for (screen, world) in projected.iter_mut().zip(corners) {
+        let Some(point) = camera.project(world, rect.size) else {
+            return;
+        };
+        *screen = rect.position + point;
+    }
+    let color = plane_color(plane);
+    let color = Color::new(color.r, color.g, color.b, PLANE_HANDLE_ALPHA);
+    for index in 0..4 {
+        let next = (index + 1) % 4;
+        draw_line(item, projected[index], projected[next], color);
+    }
+}
+
+fn draw_2d_bounds(item: Rid, rect: Rect2, view: Viewport2D, bounds: Rect2) {
+    let corners = [
+        bounds.position,
+        bounds.position + Vector2::new(bounds.size.x, 0.0),
+        bounds.position + bounds.size,
+        bounds.position + Vector2::new(0.0, bounds.size.y),
+    ];
+    let screen = corners.map(|point| rect.position + view.world_to_screen(point));
+    for index in 0..4 {
+        let next = (index + 1) % 4;
+        draw_line(item, screen[index], screen[next], SELECTION_BOUNDS);
+    }
+}
+
+fn draw_3d_bounds(item: Rid, rect: Rect2, camera: OrbitCamera, bounds: Aabb, scale: f32) {
+    let bounds = if bounds.size.length_squared() < 1e-8 {
+        Aabb::new(
+            bounds.position - Vector3::ONE * (0.05 * scale),
+            Vector3::ONE * (0.1 * scale),
+        )
+    } else {
+        bounds
+    };
+    let edges = [
+        (0, 1),
+        (1, 3),
+        (3, 2),
+        (2, 0),
+        (4, 5),
+        (5, 7),
+        (7, 6),
+        (6, 4),
+        (0, 4),
+        (1, 5),
+        (2, 6),
+        (3, 7),
+    ];
+    for (a, b) in edges {
+        if let Some((from, to)) = project_segment(
+            camera,
+            bounds.get_endpoint(a),
+            bounds.get_endpoint(b),
+            rect.size,
+        ) {
+            draw_segment(
+                item,
+                rect,
+                rect.position + from,
+                rect.position + to,
+                SELECTION_BOUNDS,
+                1.0 * scale,
+            );
         }
     }
 }

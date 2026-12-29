@@ -35,6 +35,31 @@ pub enum TransformSpace {
     Local,
 }
 
+/// Where a multi-node rotate or scale pivots.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PivotMode {
+    /// One shared pivot at the centroid of the selected nodes.
+    Center,
+    /// Every node transforms around its own origin.
+    Individual,
+}
+
+impl PivotMode {
+    pub fn toggled(self) -> Self {
+        match self {
+            Self::Center => Self::Individual,
+            Self::Individual => Self::Center,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Center => "Pivot C",
+            Self::Individual => "Pivot I",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TransformSnap {
     pub enabled: bool,
@@ -83,6 +108,36 @@ pub enum GizmoAxis {
     Z,
 }
 
+/// A planar translate/scale handle. The name lists the two axes the handle
+/// moves along; the normal is the third axis.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PlaneAxis {
+    PlaneXY,
+    PlaneXZ,
+    PlaneYZ,
+}
+
+impl PlaneAxis {
+    pub const ALL: [Self; 3] = [Self::PlaneXY, Self::PlaneXZ, Self::PlaneYZ];
+
+    pub fn normal_axis(self) -> GizmoAxis {
+        match self {
+            Self::PlaneYZ => GizmoAxis::X,
+            Self::PlaneXZ => GizmoAxis::Y,
+            Self::PlaneXY => GizmoAxis::Z,
+        }
+    }
+
+    /// The two axes the handle is free to move along.
+    pub fn axes(self) -> [GizmoAxis; 2] {
+        match self {
+            Self::PlaneYZ => [GizmoAxis::Y, GizmoAxis::Z],
+            Self::PlaneXZ => [GizmoAxis::X, GizmoAxis::Z],
+            Self::PlaneXY => [GizmoAxis::X, GizmoAxis::Y],
+        }
+    }
+}
+
 impl GizmoAxis {
     pub fn vector(self) -> Vector3 {
         match self {
@@ -111,7 +166,10 @@ impl GizmoAxis {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GizmoHit {
+    /// Axis handle under the pointer, or the normal of a plane handle.
     pub axis: GizmoAxis,
+    /// Set for a planar translate/scale handle.
+    pub plane: Option<PlaneAxis>,
     /// Distance from the pointer to the projected handle.
     pub distance: f32,
     pub start: Vector2,
@@ -169,6 +227,27 @@ pub struct Gizmo3D {
     pub kind: PointerKind,
 }
 
+/// Mirrors plane-handle axes that point away from the camera, matching
+/// `Node3DEditorViewport::_transform_gizmo_select`. The axis handles keep their
+/// original directions; only the plane grabbers flip to the visible side.
+pub fn camera_facing_axes(
+    camera: OrbitCamera,
+    origin: Vector3,
+    axes: [Vector3; 3],
+) -> [Vector3; 3] {
+    let direction = (origin - camera.transform().origin).normalized();
+    let mut result = axes;
+    for axis in &mut result {
+        let normalized = axis.normalized();
+        *axis = if normalized.dot(direction) > f32::EPSILON {
+            -normalized
+        } else {
+            normalized
+        };
+    }
+    result
+}
+
 pub fn hit_gizmo_3d(gizmo: Gizmo3D, pointer: Vector2) -> Option<GizmoHit> {
     let Gizmo3D {
         camera,
@@ -204,6 +283,7 @@ pub fn hit_gizmo_3d(gizmo: Gizmo3D, pointer: Vector2) -> Option<GizmoHit> {
                 {
                     best = Some(GizmoHit {
                         axis,
+                        plane: None,
                         distance,
                         start,
                         end,
@@ -224,12 +304,40 @@ pub fn hit_gizmo_3d(gizmo: Gizmo3D, pointer: Vector2) -> Option<GizmoHit> {
                     {
                         best = Some(GizmoHit {
                             axis,
+                            plane: None,
                             distance,
                             start,
                             end,
                         });
                     }
                 }
+            }
+        }
+    }
+    if matches!(mode, TransformMode::Translate | TransformMode::Scale) {
+        let plane_axes = camera_facing_axes(camera, origin, axes);
+        for plane in PlaneAxis::ALL {
+            let [u_axis, v_axis] = plane.axes();
+            let u = plane_axes[u_axis.index()];
+            let v = plane_axes[v_axis.index()];
+            if u == Vector3::ZERO || v == Vector3::ZERO {
+                continue;
+            }
+            let Some((distance, end)) =
+                distance_to_plane_handle(camera, viewport_size, origin, u, v, axis_length, pointer)
+            else {
+                continue;
+            };
+            if distance <= kind.tolerance()
+                && best.map(|hit| distance < hit.distance).unwrap_or(true)
+            {
+                best = Some(GizmoHit {
+                    axis: plane.normal_axis(),
+                    plane: Some(plane),
+                    distance,
+                    start,
+                    end,
+                });
             }
         }
     }
@@ -262,6 +370,7 @@ pub fn hit_gizmo_2d(
                 {
                     best = Some(GizmoHit {
                         axis,
+                        plane: None,
                         distance,
                         start,
                         end,
@@ -279,6 +388,7 @@ pub fn hit_gizmo_2d(
                 {
                     best = Some(GizmoHit {
                         axis,
+                        plane: None,
                         distance,
                         start,
                         end,
@@ -291,6 +401,65 @@ pub fn hit_gizmo_2d(
 }
 
 pub const GIZMO_2D_SCREEN_LENGTH: f32 = 64.0;
+
+fn distance_to_plane_handle(
+    camera: OrbitCamera,
+    viewport_size: Vector2,
+    origin: Vector3,
+    u: Vector3,
+    v: Vector3,
+    axis_length: f32,
+    pointer: Vector2,
+) -> Option<(f32, Vector2)> {
+    let center = plane_center(origin, u, v, axis_length);
+    let half = axis_length * PLANE_HANDLE_HALF;
+    let corners = [
+        center - u * half - v * half,
+        center + u * half - v * half,
+        center + u * half + v * half,
+        center - u * half + v * half,
+    ];
+    let mut polygon = [Vector2::ZERO; 4];
+    for (point, world) in polygon.iter_mut().zip(corners) {
+        *point = camera.project(world, viewport_size)?;
+    }
+    Some((
+        polygon_distance(pointer, &polygon),
+        camera.project(center, viewport_size)?,
+    ))
+}
+
+fn plane_center(origin: Vector3, u: Vector3, v: Vector3, axis_length: f32) -> Vector3 {
+    origin + (u + v) * (axis_length * PLANE_HANDLE_OFFSET)
+}
+
+fn polygon_distance(point: Vector2, polygon: &[Vector2; 4]) -> f32 {
+    if point_in_polygon(point, polygon) {
+        return 0.0;
+    }
+    let mut distance = f32::INFINITY;
+    for index in 0..4 {
+        let next = (index + 1) % 4;
+        distance = distance.min(distance_to_segment(point, polygon[index], polygon[next]));
+    }
+    distance
+}
+
+fn point_in_polygon(point: Vector2, polygon: &[Vector2; 4]) -> bool {
+    let mut inside = false;
+    let mut previous = 3;
+    for current in 0..4 {
+        let a = polygon[current];
+        let b = polygon[previous];
+        if (a.y > point.y) != (b.y > point.y)
+            && point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x
+        {
+            inside = !inside;
+        }
+        previous = current;
+    }
+    inside
+}
 
 fn distance_to_ring(
     camera: OrbitCamera,
@@ -357,6 +526,8 @@ fn distance_to_segment(point: Vector2, start: Vector2, end: Vector2) -> f32 {
 }
 
 const ROTATE_RING_SEGMENTS: usize = 48;
+const PLANE_HANDLE_OFFSET: f32 = 0.35;
+const PLANE_HANDLE_HALF: f32 = 0.13;
 
 #[cfg(test)]
 mod tests {
@@ -448,6 +619,38 @@ mod tests {
         )
         .expect("ring hit");
         assert!(matches!(hit.axis, GizmoAxis::X | GizmoAxis::Z));
+    }
+
+    #[test]
+    fn plane_handles_are_hit_on_each_plane() {
+        let mut camera = OrbitCamera::new(Vector3::ZERO, 8.0);
+        camera.yaw = 0.4;
+        camera.pitch = 0.5;
+        let viewport = Vector2::new(1280.0, 720.0);
+        let axes = [Vector3::RIGHT, Vector3::UP, Vector3::new(0.0, 0.0, 1.0)];
+        let plane_axes = camera_facing_axes(camera, Vector3::ZERO, axes);
+        for plane in PlaneAxis::ALL {
+            let [u_axis, v_axis] = plane.axes();
+            let u = plane_axes[u_axis.index()];
+            let v = plane_axes[v_axis.index()];
+            let center = (u + v) * (1.2 * 0.35);
+            let pointer = camera.project(center, viewport).unwrap();
+            let hit = hit_gizmo_3d(
+                Gizmo3D {
+                    camera,
+                    viewport_size: viewport,
+                    origin: Vector3::ZERO,
+                    mode: TransformMode::Translate,
+                    axes,
+                    axis_length: 1.2,
+                    kind: PointerKind::Mouse,
+                },
+                pointer,
+            )
+            .expect("plane handle hit");
+            assert_eq!(hit.plane, Some(plane));
+            assert_eq!(hit.axis, plane.normal_axis());
+        }
     }
 
     #[test]

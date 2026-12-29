@@ -7,12 +7,13 @@
 //! lets the renderer, router and session agree on selection framing without
 //! each owning a stale copy.
 
-use bodot_core::math::{Basis, Vector2, Vector3};
+use bodot_core::math::{Aabb, Basis, Rect2, Vector2, Vector3};
 use bodot_core::object::{ObjectDb, ObjectId};
 use bodot_core::variant::Variant;
 
-use crate::gizmo::{TransformMode, TransformSnap, TransformSpace};
+use crate::gizmo::{PivotMode, TransformMode, TransformSnap, TransformSpace};
 use crate::scene_session::SceneSession;
+use crate::selection_bounds;
 use crate::viewport_2d::Viewport2D;
 use crate::viewport_3d::OrbitCamera;
 
@@ -27,6 +28,12 @@ pub struct EditorViewports {
     pub transform_mode: TransformMode,
     pub transform_space: TransformSpace,
     pub snap: TransformSnap,
+    pub pivot_mode: PivotMode,
+    /// Toolbar fine-adjust toggle. Shift still overrides this per event.
+    pub fine: bool,
+    pub selection_count: usize,
+    pub selection_bounds_2d: Option<Rect2>,
+    pub selection_bounds_3d: Option<Aabb>,
 }
 
 impl Default for EditorViewports {
@@ -41,6 +48,11 @@ impl Default for EditorViewports {
             transform_mode: TransformMode::Translate,
             transform_space: TransformSpace::Global,
             snap: TransformSnap::default(),
+            pivot_mode: PivotMode::Center,
+            fine: false,
+            selection_count: 0,
+            selection_bounds_2d: None,
+            selection_bounds_3d: None,
         }
     }
 }
@@ -70,11 +82,14 @@ impl EditorViewports {
     /// Re-centres both gizmos on the selected node. Call after selection,
     /// commit, undo and redo so the handles never lag the scene.
     pub fn sync_from_session(&mut self, session: &SceneSession) {
-        self.gizmo_origin = Vector3::ZERO;
-        self.gizmo_origin_2d = Vector2::ZERO;
+        self.selection_count = session.top_selected_ids().len();
+        self.selection_bounds_2d = selection_bounds::bounds_2d(session);
+        self.selection_bounds_3d = selection_bounds::bounds_3d(session);
+        self.gizmo_origin = selection_bounds::center_3d(session).unwrap_or(Vector3::ZERO);
+        self.gizmo_origin_2d = selection_bounds::center_2d(session).unwrap_or(Vector2::ZERO);
         self.gizmo_basis = Basis::IDENTITY;
         self.gizmo_rotation_2d = 0.0;
-        let Some(id) = session.selected() else {
+        let Some(id) = session.top_selected_ids().last().copied() else {
             return;
         };
         let Some(handle) = ObjectDb::get(ObjectId::from_raw(id)) else {
@@ -82,15 +97,48 @@ impl EditorViewports {
         };
         let object = handle.lock().unwrap_or_else(|e| e.into_inner());
         match object.get("global_transform") {
-            Variant::Transform3D(transform) => {
-                self.gizmo_origin = transform.origin;
-                self.gizmo_basis = transform.basis;
-            }
+            Variant::Transform3D(transform) => self.gizmo_basis = transform.basis,
             Variant::Transform2D(transform) => {
-                self.gizmo_origin_2d = transform.columns[2];
                 self.gizmo_rotation_2d = transform.get_rotation();
             }
             _ => {}
+        }
+    }
+
+    /// Applies a `toolbar:*` target from the editor frame. Returns whether the
+    /// id named a known toolbar control.
+    pub fn apply_toolbar_action(&mut self, target: &str) -> bool {
+        match target.strip_prefix("toolbar:") {
+            Some("translate") => self.transform_mode = TransformMode::Translate,
+            Some("rotate") => self.transform_mode = TransformMode::Rotate,
+            Some("scale") => self.transform_mode = TransformMode::Scale,
+            Some("space") => {
+                self.transform_space = match self.transform_space {
+                    TransformSpace::Global => TransformSpace::Local,
+                    TransformSpace::Local => TransformSpace::Global,
+                }
+            }
+            Some("snap") => self.snap.enabled = !self.snap.enabled,
+            Some("fine") => self.fine = !self.fine,
+            Some("pivot") => self.pivot_mode = self.pivot_mode.toggled(),
+            _ => return false,
+        }
+        true
+    }
+
+    pub fn toolbar_label(&self, action: &str) -> &'static str {
+        match action {
+            "translate" => "Move",
+            "rotate" => "Rotate",
+            "scale" => "Scale",
+            "space" => match self.transform_space {
+                TransformSpace::Global => "Global",
+                TransformSpace::Local => "Local",
+            },
+            "snap" => "Snap",
+            "fine" => "Fine",
+            "pivot" => self.pivot_mode.label(),
+            _ => "",
         }
     }
 }

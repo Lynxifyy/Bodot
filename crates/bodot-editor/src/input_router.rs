@@ -5,9 +5,9 @@
 //! priority order. A drag locks its pointer ID until release or cancel:
 //!
 //! 1. active drag lock
-//! 2. compact Android touch-bar buttons
+//! 2. transform toolbar and compact Android touch-bar buttons
 //! 3. dock splitters
-//! 4. 2D/3D transform-gizmo handles (translate, rotate, scale)
+//! 4. 2D/3D transform-gizmo handles (axis and plane translate/scale, rotate)
 //! 5. 2D/3D camera pan, orbit and zoom
 //!
 //! The lock is the important part: a splitter drag can never become a camera
@@ -19,7 +19,8 @@ use bodot_servers::display::{GestureEvent, MobileInputEvent, TouchEvent, TouchPh
 
 use crate::editor_renderer::{EditorFrame, TouchTarget};
 use crate::gizmo::{
-    hit_gizmo_2d, hit_gizmo_3d, hit_translate_gizmo, GizmoAxis, PointerKind, TransformSpace,
+    hit_gizmo_2d, hit_gizmo_3d, hit_translate_gizmo, GizmoAxis, PlaneAxis, PointerKind,
+    TransformSpace,
 };
 use crate::inspector::InspectorModel;
 use crate::layout::{DockId, DockResize, EditorLayout, MainScreen};
@@ -78,15 +79,31 @@ impl PointerEvent {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DragOwner {
-    TouchBar { target: String },
-    DockSplitter { dock: DockId },
-    Gizmo { axis: GizmoAxis },
-    Camera { screen: MainScreen },
+    Toolbar {
+        target: String,
+    },
+    TouchBar {
+        target: String,
+    },
+    DockSplitter {
+        dock: DockId,
+    },
+    Gizmo {
+        axis: GizmoAxis,
+        plane: Option<PlaneAxis>,
+    },
+    Camera {
+        screen: MainScreen,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum RoutedInput {
     Ignored,
+    PressedToolbar {
+        pointer: u64,
+        target: String,
+    },
     PressedTouchBar {
         pointer: u64,
         target: String,
@@ -103,10 +120,12 @@ pub enum RoutedInput {
     GizmoStarted {
         pointer: u64,
         axis: GizmoAxis,
+        plane: Option<PlaneAxis>,
     },
     GizmoMoved {
         pointer: u64,
         axis: GizmoAxis,
+        plane: Option<PlaneAxis>,
         delta: Vector2,
     },
     CameraStarted {
@@ -195,7 +214,8 @@ impl InputRouter {
                     return RoutedInput::Ignored;
                 }
                 viewports.sync_from_session(session);
-                if touch_bar_target(frame, event.position).is_some()
+                if toolbar_target(frame, event.position).is_some()
+                    || touch_bar_target(frame, event.position).is_some()
                     || layout.hit_splitter(to_point(event.position)).is_some()
                 {
                     return self.route_pointer(layout, frame, viewports, event);
@@ -224,16 +244,18 @@ impl InputRouter {
                     let Some(drag) = self.transform_drag.as_mut() else {
                         return RoutedInput::Ignored;
                     };
-                    if drag.preview(local, event.fine).is_err() {
+                    if drag.preview(local, event.fine || viewports.fine).is_err() {
                         return RoutedInput::Ignored;
                     }
                     let axis = drag.axis();
+                    let plane = drag.plane();
                     if let Some(inspector) = inspector {
                         let _ = inspector.refresh();
                     }
                     return RoutedInput::GizmoMoved {
                         pointer: event.id,
                         axis,
+                        plane,
                         delta,
                     };
                 }
@@ -249,6 +271,7 @@ impl InputRouter {
                         .as_ref()
                         .map(TransformDrag::axis)
                         .unwrap_or(GizmoAxis::X);
+                    let plane = self.transform_drag.as_ref().and_then(TransformDrag::plane);
                     let drag = self.transform_drag.take().expect("drag checked");
                     self.active = None;
                     let committed = drag.commit(session).unwrap_or(false);
@@ -260,7 +283,7 @@ impl InputRouter {
                     }
                     return RoutedInput::Released {
                         pointer: event.id,
-                        owner: DragOwner::Gizmo { axis },
+                        owner: DragOwner::Gizmo { axis, plane },
                     };
                 }
                 self.route_pointer(layout, frame, viewports, event)
@@ -275,6 +298,7 @@ impl InputRouter {
                         .as_ref()
                         .map(TransformDrag::axis)
                         .unwrap_or(GizmoAxis::X);
+                    let plane = self.transform_drag.as_ref().and_then(TransformDrag::plane);
                     let drag = self.transform_drag.take().expect("drag checked");
                     drag.cancel();
                     self.active = None;
@@ -284,7 +308,7 @@ impl InputRouter {
                     }
                     return RoutedInput::Cancelled {
                         pointer: event.id,
-                        owner: DragOwner::Gizmo { axis },
+                        owner: DragOwner::Gizmo { axis, plane },
                     };
                 }
                 self.route_pointer(layout, frame, viewports, event)
@@ -310,7 +334,7 @@ impl InputRouter {
             return None;
         }
         let local = event.position - frame.viewport_rect.position;
-        let (axis, drag) = match layout.main_screen {
+        let (axis, plane, drag) = match layout.main_screen {
             MainScreen::View3D => {
                 let axes = if viewports.transform_space == TransformSpace::Local {
                     [
@@ -333,20 +357,22 @@ impl InputRouter {
                     },
                     local,
                 )?;
-                let drag = TransformDrag::begin(
+                let drag = TransformDrag::begin_with(
                     session,
                     frame.viewport_rect.size,
                     viewports.view_2d,
                     viewports.camera_3d,
                     hit.axis,
+                    hit.plane,
                     viewports.transform_mode,
                     viewports.transform_space,
                     viewports.snap,
-                    event.fine,
+                    viewports.pivot_mode,
+                    event.fine || viewports.fine,
                     local,
                 )
                 .ok()?;
-                (hit.axis, drag)
+                (hit.axis, hit.plane, drag)
             }
             MainScreen::View2D => {
                 let axes = if viewports.transform_space == TransformSpace::Local {
@@ -366,27 +392,29 @@ impl InputRouter {
                     local,
                     event.kind,
                 )?;
-                let drag = TransformDrag::begin(
+                let drag = TransformDrag::begin_with(
                     session,
                     frame.viewport_rect.size,
                     viewports.view_2d,
                     viewports.camera_3d,
                     hit.axis,
+                    hit.plane,
                     viewports.transform_mode,
                     viewports.transform_space,
                     viewports.snap,
-                    event.fine,
+                    viewports.pivot_mode,
+                    event.fine || viewports.fine,
                     local,
                 )
                 .ok()?;
-                (hit.axis, drag)
+                (hit.axis, hit.plane, drag)
             }
             MainScreen::Script | MainScreen::AssetLib => return None,
         };
         self.active = Some(ActiveDrag {
             pointer: event.id,
             kind: event.kind,
-            owner: DragOwner::Gizmo { axis },
+            owner: DragOwner::Gizmo { axis, plane },
             last: event.position,
             splitter: None,
         });
@@ -394,6 +422,7 @@ impl InputRouter {
         Some(RoutedInput::GizmoStarted {
             pointer: event.id,
             axis,
+            plane,
         })
     }
 
@@ -425,11 +454,28 @@ impl InputRouter {
         &mut self,
         layout: &mut EditorLayout,
         frame: &EditorFrame,
-        viewports: &EditorViewports,
+        viewports: &mut EditorViewports,
         event: PointerEvent,
     ) -> RoutedInput {
         if self.active.is_some() {
             return RoutedInput::Ignored;
+        }
+
+        if let Some(target) = toolbar_target(frame, event.position) {
+            viewports.apply_toolbar_action(&target.id);
+            self.active = Some(ActiveDrag {
+                pointer: event.id,
+                kind: event.kind,
+                owner: DragOwner::Toolbar {
+                    target: target.id.clone(),
+                },
+                last: event.position,
+                splitter: None,
+            });
+            return RoutedInput::PressedToolbar {
+                pointer: event.id,
+                target: target.id.clone(),
+            };
         }
 
         if let Some(target) = touch_bar_target(frame, event.position) {
@@ -482,13 +528,17 @@ impl InputRouter {
                 self.active = Some(ActiveDrag {
                     pointer: event.id,
                     kind: event.kind,
-                    owner: DragOwner::Gizmo { axis: hit.axis },
+                    owner: DragOwner::Gizmo {
+                        axis: hit.axis,
+                        plane: hit.plane,
+                    },
                     last: event.position,
                     splitter: None,
                 });
                 return RoutedInput::GizmoStarted {
                     pointer: event.id,
                     axis: hit.axis,
+                    plane: hit.plane,
                 };
             }
         }
@@ -529,7 +579,7 @@ impl InputRouter {
         let owner = active.owner.clone();
         let splitter = active.splitter;
         match owner {
-            DragOwner::TouchBar { .. } => RoutedInput::Ignored,
+            DragOwner::Toolbar { .. } | DragOwner::TouchBar { .. } => RoutedInput::Ignored,
             DragOwner::DockSplitter { dock } => {
                 let Some(splitter) = splitter else {
                     return RoutedInput::Ignored;
@@ -541,9 +591,10 @@ impl InputRouter {
                     changed,
                 }
             }
-            DragOwner::Gizmo { axis } => RoutedInput::GizmoMoved {
+            DragOwner::Gizmo { axis, plane } => RoutedInput::GizmoMoved {
                 pointer: event.id,
                 axis,
+                plane,
                 delta,
             },
             DragOwner::Camera { screen } => {
@@ -636,6 +687,13 @@ impl InputRouter {
             }
         }
     }
+}
+
+fn toolbar_target(frame: &EditorFrame, position: Vector2) -> Option<&TouchTarget> {
+    frame
+        .hit_targets
+        .iter()
+        .find(|target| target.id.starts_with("toolbar:") && target.rect.has_point(position))
 }
 
 fn touch_bar_target(frame: &EditorFrame, position: Vector2) -> Option<&TouchTarget> {

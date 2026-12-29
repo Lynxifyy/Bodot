@@ -147,6 +147,14 @@ impl EditorRenderer {
 
         let mut hit_targets = Vec::new();
         let mut text_runs = Vec::new();
+        draw_transform_toolbar(
+            self.root,
+            viewport_rect,
+            layout,
+            &self.viewports,
+            &mut hit_targets,
+            &mut text_runs,
+        );
         let mut left = 0.0;
         let mut right = width;
         let mut bottom = height;
@@ -609,6 +617,87 @@ fn draw_placeholder(body: Rect2, scale: f32, runs: &mut Vec<TextRun>) {
         (11.0 * scale).max(8.0),
         TEXT_DIM,
     );
+}
+
+const TOOLBAR_ACTIONS: [&str; 7] = [
+    "translate",
+    "rotate",
+    "scale",
+    "space",
+    "snap",
+    "fine",
+    "pivot",
+];
+
+fn draw_transform_toolbar(
+    item: Rid,
+    viewport: Rect2,
+    layout: &EditorLayout,
+    viewports: &EditorViewports,
+    hit_targets: &mut Vec<TouchTarget>,
+    runs: &mut Vec<TextRun>,
+) {
+    let scale = layout.scale;
+    let compact = layout.preset == LayoutPreset::CompactTouch;
+    let margin = 6.0 * scale;
+    let available = (viewport.size.x - margin * 2.0).max(0.0);
+    let min_width = if compact {
+        layout.min_touch_target as f32
+    } else {
+        44.0 * scale
+    };
+    let max_width = if compact { 108.0 * scale } else { 78.0 * scale };
+    let columns = TOOLBAR_ACTIONS
+        .len()
+        .min((available / min_width).floor().max(1.0) as usize);
+    let button_width = (available / columns as f32)
+        .min(max_width)
+        .max(min_width.min(available));
+    let button_height = if compact {
+        layout.min_touch_target as f32
+    } else {
+        24.0 * scale
+    };
+    let origin = viewport.position + Vector2::new(margin, margin);
+
+    for (index, action) in TOOLBAR_ACTIONS.iter().enumerate() {
+        let column = index % columns;
+        let row = index / columns;
+        let button = Rect2::from_xywh(
+            origin.x + column as f32 * button_width,
+            origin.y + row as f32 * (button_height + 2.0 * scale),
+            button_width,
+            button_height,
+        );
+        let active = toolbar_active(viewports, action);
+        draw_rect(item, button, if active { SELECTED } else { PANEL_ALT });
+        draw_text(
+            runs,
+            viewports.toolbar_label(action),
+            button,
+            TextAlign::Center,
+            (11.0 * scale).max(9.0),
+            if active { TEXT } else { TEXT_DIM },
+        );
+        hit_targets.push(TouchTarget {
+            id: format!("toolbar:{action}"),
+            rect: button,
+            minimum: compact,
+        });
+    }
+}
+
+fn toolbar_active(viewports: &EditorViewports, action: &str) -> bool {
+    match action {
+        "translate" => viewports.transform_mode == crate::gizmo::TransformMode::Translate,
+        "rotate" => viewports.transform_mode == crate::gizmo::TransformMode::Rotate,
+        "scale" => viewports.transform_mode == crate::gizmo::TransformMode::Scale,
+        "space" => viewports.transform_space == crate::gizmo::TransformSpace::Local,
+        "snap" => viewports.snap.enabled,
+        "fine" => viewports.fine,
+        "pivot" => viewports.pivot_mode == crate::gizmo::PivotMode::Individual,
+        _ => false,
+    }
 }
 
 fn draw_touch_bar(

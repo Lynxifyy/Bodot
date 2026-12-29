@@ -2976,3 +2976,72 @@ Exit tests:
 - `gizmo::tests::touch_uses_a_larger_tolerance`
 - `editor_frame::desktop_2d_editor_frame_matches_golden`
 - `editor_frame::desktop_3d_editor_frame_matches_golden`
+
+
+## B13 transform ergonomics (2026-12-26)
+
+Read upstream before changing the gizmo:
+
+- `editor/scene/3d/node_3d_editor_viewport.cpp` — plane grabbers in
+  `_transform_gizmo_select`, `TRANSFORM_XY`/`XZ`/`YZ` in `update_transform`,
+  multi-selection origin capture and `_compute_transform`
+- `editor/scene/3d/node_3d_editor_plugin.cpp` — average `gizmo_center`,
+  `local_gizmo_coords`, tool mode and snap settings
+- `editor/scene/canvas_item_editor_plugin.cpp` — per-item selection rectangles,
+  `_edit_get_rect` and drag helpers
+- `scene/2d/node_2d.cpp`, `scene/3d/node_3d.cpp` — global transform accessors
+
+Implemented:
+
+- `PlaneAxis::{PlaneXY, PlaneXZ, PlaneYZ}` names the two free axes; the third is
+  the normal. `hit_gizmo_3d` tests the projected plane quad as well as the axis
+  line, and `GizmoHit` carries the plane so the router can preserve it.
+- `TransformDrag::begin_with` accepts a plane and a `PivotMode`. Plane
+  translation intersects the camera ray with the plane and snaps the world
+  motion. Plane scale divides the drag vector by the click distance to the
+  gizmo center and applies the two free components, matching
+  `_compute_transform`. Local space converts the world motion through the gizmo
+  basis; the local basis comes from the last selected node, like
+  `update_transform_gizmo`.
+- `PivotMode::Center` rotates/scales around the average selected origin;
+  `PivotMode::Individual` keeps each node's origin fixed. Local-space Center
+  transforms convert the global result back through the node's parent basis.
+- `selection_bounds` aggregates selected 2D items into a `Rect2` (Control
+  `size` contributes its transformed corners) and selected 3D items into an
+  `Aabb`. `EditorViewports::sync_from_session` refreshes both after selection,
+  commit, undo and redo.
+- `EditorRenderer` draws a seven-button transform toolbar. Desktop buttons are
+  compact; compact Android buttons use the layout's 48 dp minimum and become
+  `minimum` hit targets. `InputRouter` owns toolbar presses with a dedicated
+  `DragOwner::Toolbar` and applies the toggle on press.
+- `viewport_render` draws plane quads, 2D selection rectangles and projected 3D
+  AABB outlines. Both golden frames were regenerated because the toolbar is a
+  deliberate visual change; no other shell geometry changed.
+
+Deviations:
+
+- Godot 4.8 has no user-facing Center/Individual pivot toggle; this is an
+  intentional Bodot extension. Upstream always averages selected origins.
+- Plane hit testing uses a projected screen quad with the same grabber offset
+  and size as upstream, rather than a world-space plane/grabber sphere test.
+  Plane axes are mirrored toward the camera before drawing and hit testing, as
+  upstream does, so the grabbers stay visible from either side.
+- 3D selection bounds use node origins because Bodot scene classes do not yet
+  expose per-node AABBs; the overlay still projects the resulting AABB. Control
+  size is honored in 2D.
+- The toolbar is canvas chrome, not a `Control` tree. Compact target sizing is
+  enforced by `TouchTarget::minimum` and the layout's `min_touch_target`.
+
+Exit tests:
+
+- `gizmo::tests::plane_handles_are_hit_on_each_plane`
+- `transform_drag::tests::plane_translate_keeps_the_normal_axis_constant`
+- `transform_drag::tests::plane_scale_changes_only_the_two_plane_axes`
+- `transform_drag::tests::router_plane_drag_keeps_the_normal_axis_constant`
+- `transform_drag::tests::center_and_individual_pivots_rotate_and_scale_multi_selection`
+- `transform_drag::tests::center_and_individual_pivots_work_on_node_2d`
+- `transform_drag::tests::multi_selection_bounds_follow_undo_and_redo`
+- `transform_drag::tests::multi_selection_bounds_3d_follow_undo_and_redo`
+- `transform_drag::tests::toolbar_toggles_desktop_and_compact_layouts`
+- `editor_frame::desktop_2d_editor_frame_matches_golden`
+- `editor_frame::desktop_3d_editor_frame_matches_golden`
