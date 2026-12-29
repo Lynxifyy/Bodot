@@ -35,7 +35,8 @@ impl OrbitCamera {
         Self {
             target,
             yaw: 0.0,
-            pitch: -0.35,
+            // The editor starts above the target so the ground grid is visible.
+            pitch: 0.35,
             distance: distance.clamp(MIN_DISTANCE, MAX_DISTANCE),
             fov_degrees: 70.0,
             orbit_sensitivity: 0.005,

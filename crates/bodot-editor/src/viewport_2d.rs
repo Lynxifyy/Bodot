@@ -35,6 +35,17 @@ impl Viewport2D {
         }
     }
 
+    /// Places the world origin at the centre of the viewport. The editor uses
+    /// this framing; `new` keeps the origin at the top-left for callers that
+    /// already supply an offset.
+    pub fn centered(viewport_size: Vector2) -> Self {
+        Self {
+            view_offset: -viewport_size * 0.5,
+            zoom: 1.0,
+            viewport_size,
+        }
+    }
+
     pub fn world_to_screen(self, world: Vector2) -> Vector2 {
         (world - self.view_offset) * self.zoom
     }
@@ -119,6 +130,19 @@ mod tests {
         let back = viewport.screen_to_world(screen);
         assert!((back - world).length() < 1e-4);
         assert_eq!(viewport.view_offset, Vector2::new(-10.0, 5.0));
+    }
+
+    #[test]
+    fn centered_places_world_origin_in_the_middle() {
+        let viewport = Viewport2D::centered(Vector2::new(800.0, 600.0));
+        assert_eq!(
+            viewport.world_to_screen(Vector2::ZERO),
+            Vector2::new(400.0, 300.0)
+        );
+        assert_eq!(
+            viewport.screen_to_world(Vector2::new(400.0, 300.0)),
+            Vector2::ZERO
+        );
     }
 
     #[test]

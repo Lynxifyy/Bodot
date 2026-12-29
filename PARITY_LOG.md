@@ -2841,3 +2841,76 @@ Deviations:
   matrices and agree within float tolerance for supported projections.
 - Invalid `Rect2i.grow_side` sides return a `String` error instead of hitting
   upstream's assertion. The four valid sides use the same integer math.
+
+
+## B11 editor viewports, input routing and layout persistence (2026-12-26)
+
+Read upstream before writing the overlays and persistence:
+
+- `editor/scene/canvas_item_editor_plugin.cpp` (`_draw_grid`, `_draw_axis`,
+  `_draw_viewport`)
+- `editor/scene/3d/node_3d_editor_plugin.cpp` (`_init_grid`, grid shader,
+  editor settings for grid size, colors and primary steps)
+- `editor/scene/3d/node_3d_editor_viewport.cpp` (axis colors and transform
+  gizmo drawing)
+- `editor/settings/editor_settings.cpp` (`editors/2d/grid_color`,
+  `editors/3d/{primary,secondary}_grid_color`, grid size and division levels)
+- `editor/themes/theme_modern.cpp` (`axis_x_color`, `axis_y_color`,
+  `axis_z_color`)
+- `editor/editor_node.cpp` (`_save_editor_layout`, `_load_editor_layout`,
+  `editor_layout.cfg`)
+- `editor/docks/editor_dock_manager.cpp` (`save_docks_to_config`,
+  `load_docks_from_config`)
+
+Implemented:
+
+- The main viewport is no longer an empty central rect. `View2D` draws the
+  8 px grid with a primary line every eight cells and red/green origin axes;
+  `View3D` draws an adaptive ground grid with upstream primary/secondary colors
+  and a red/green/blue translate gizmo. Both clip every emitted segment to the
+  viewport rect.
+- 3D grid segments are clipped against the camera near plane before
+  projection. Without that, every ground line running behind the eye lost an
+  endpoint and the grid collapsed into horizon-parallel stripes.
+- `EditorViewports` shares the 2D camera, 3D orbit camera and gizmo origin
+  between the renderer and input router. Resizing the central viewport keeps
+  the world point at the old centre instead of letting the origin drift.
+- `InputRouter` enforces one priority order and locks the active pointer ID:
+  active drag, compact touch bar, dock splitter, gizmo axis, then camera.
+  Splitter drags cannot become camera orbits; a second pointer cannot steal a
+  gizmo drag; cancel releases the lock. Android touch and gesture events use
+  the same router.
+- `layout_config` saves `editor_layout.cfg` through `ConfigFile`: preset,
+  main screen, and each dock's visibility, collapsed state, extent and split
+  ratio. Loading re-applies values through `resize_dock`/`set_dock_ratio`, so a
+  corrupt or hostile file cannot squeeze the viewport below its minimum.
+  `EditorInterface::save_layout`/`load_layout` expose the same path.
+- Two committed golden frames cover the full desktop shell with shaped text,
+  docks, scene tree, inspector, 2D grid/origin and 3D grid/gizmo.
+
+Deviations:
+
+- Godot renders the 3D grid as a shader mesh in a SubViewport and composites
+  its texture into the editor. Bodot has no SubViewport texture compositor yet,
+  so the editor grid and gizmo are projected into A3 canvas lines. Scene
+  content still uses the A5d 3D command path; this overlay choice is limited to
+  editor chrome.
+- The config section names are `[editor]` and `[dock:<id>]` rather than
+  upstream's `[docks]` and `[docks/<name>]`. The values and clamping are
+  equivalent, and the file stays a normal Godot `ConfigFile`.
+- Open scenes, plugin window layout and floating dock windows are not written
+  yet; only the central dock layout and main screen are persisted.
+
+Exit tests:
+
+- `input_router::tests::splitter_drag_owns_the_pointer_and_never_orbits`
+- `input_router::tests::gizmo_drag_owns_its_pointer_id`
+- `input_router::tests::cancel_releases_the_lock_cleanly`
+- `input_router::tests::android_touch_bar_wins_over_the_camera`
+- `layout_config::tests::layout_round_trips_extents_visibility_and_screen`
+- `layout_config::tests::reload_clamps_out_of_bounds_values`
+- `layout_config::tests::missing_or_invalid_fields_keep_the_current_layout`
+- `editor_renderer::tests::viewports_emit_2d_grid_and_3d_gizmo_inside_their_rect`
+- `viewport_render::tests::clips_segments_to_the_viewport_rect`
+- `editor_frame::desktop_2d_editor_frame_matches_golden`
+- `editor_frame::desktop_3d_editor_frame_matches_golden`

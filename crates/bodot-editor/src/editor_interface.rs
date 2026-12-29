@@ -253,6 +253,20 @@ impl EditorInterface {
         &mut self.layout
     }
 
+    /// Persists dock extents, ratios, visibility and the main screen through
+    /// `ConfigFile`, matching the editor layout file Godot writes.
+    pub fn save_layout(&self, path: &str) -> EditorResult<()> {
+        crate::layout_config::save_layout(&self.layout, path)
+            .map_err(|error| format!("failed to save editor layout: {error:?}"))
+    }
+
+    /// Loads a layout file into the current window geometry. Invalid values are
+    /// clamped by the same paths as an interactive dock resize.
+    pub fn load_layout(&mut self, path: &str) -> EditorResult<()> {
+        crate::layout_config::load_layout(&mut self.layout, path)
+            .map_err(|error| format!("failed to load editor layout: {error:?}"))
+    }
+
     pub fn inspector(&self) -> Option<&InspectorModel> {
         self.inspector.as_ref()
     }

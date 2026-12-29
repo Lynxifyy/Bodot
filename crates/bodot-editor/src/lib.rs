@@ -14,8 +14,10 @@ pub mod editor_renderer;
 pub mod editor_selection;
 pub mod editor_text;
 pub mod gizmo;
+pub mod input_router;
 pub mod inspector;
 pub mod layout;
+pub mod layout_config;
 pub mod project_manager;
 pub mod scene_session;
 pub mod scene_tree_dock;
@@ -23,12 +25,17 @@ pub mod selection_history;
 pub mod undo_redo;
 pub mod viewport_2d;
 pub mod viewport_3d;
+pub mod viewport_render;
+pub mod viewports;
 
 pub use editor_interface::{init_editor_classes, EditorInterface};
 pub use editor_renderer::{EditorFrame, EditorRenderer, TouchTarget};
 pub use editor_selection::EditorSelection;
 pub use editor_text::{TextGlyph, TextRun};
 pub use gizmo::{hit_translate_gizmo, GizmoAxis, GizmoHit, PointerKind};
+pub use input_router::{
+    DragOwner, InputRouter, PointerEvent, PointerPhase, RoutedInput, MOUSE_POINTER_ID,
+};
 pub use inspector::{
     FloatRange, InspectorEdit, InspectorEditOutcome, InspectorEvent, InspectorModel, InspectorRow,
     InspectorSection, IntRange,
@@ -36,6 +43,7 @@ pub use inspector::{
 pub use layout::{
     DockId, DockLimits, DockResize, DockSide, DockSpec, EditorLayout, LayoutPreset, MainScreen,
 };
+pub use layout_config::{load_layout, save_layout, EDITOR_LAYOUT_CONFIG};
 pub use project_manager::{ProjectEntry, ProjectManager, ProjectMetadata};
 pub use scene_session::{OpenScene, SceneId, SceneSession};
 pub use scene_tree_dock::{SceneTreeDock, SceneTreeRow};
@@ -43,6 +51,7 @@ pub use selection_history::EditorSelectionHistory;
 pub use undo_redo::{EditorCommand, EditorUndoRedoManager, HistoryId};
 pub use viewport_2d::Viewport2D;
 pub use viewport_3d::OrbitCamera;
+pub use viewports::EditorViewports;
 
 /// Editor operations report a human-readable failure; the UI turns it into a
 /// dialog or status line instead of aborting the process.

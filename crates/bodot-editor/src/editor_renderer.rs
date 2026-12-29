@@ -11,6 +11,8 @@ use crate::editor_text::{self, TextRun};
 use crate::inspector::InspectorModel;
 use crate::layout::{DockId, DockSide, EditorLayout, LayoutPreset};
 use crate::scene_tree_dock::SceneTreeDock;
+use crate::viewport_render;
+use crate::viewports::EditorViewports;
 use bodot_core::math::{Color, Rect2, Vector2};
 use bodot_core::rid::Rid;
 use bodot_core::variant::{Variant, VariantType};
@@ -51,7 +53,10 @@ impl TouchTarget {
 pub struct EditorFrame {
     pub viewport: Rid,
     pub canvas: Rid,
+    pub viewport_rect: Rect2,
     pub commands: Vec<CanvasCommand>,
+    /// Commands emitted only by the main 2D/3D viewport, in draw order.
+    pub viewport_commands: Vec<CanvasCommand>,
     pub hit_targets: Vec<TouchTarget>,
     pub text_runs: Vec<TextRun>,
 }
@@ -75,6 +80,7 @@ pub struct EditorRenderer {
     viewport: Rid,
     canvas: Rid,
     root: Rid,
+    viewports: EditorViewports,
 }
 
 impl Default for EditorRenderer {
@@ -95,7 +101,14 @@ impl EditorRenderer {
             viewport,
             canvas,
             root,
+            viewports: EditorViewports::default(),
         }
+    }
+    pub fn viewports(&self) -> &EditorViewports {
+        &self.viewports
+    }
+    pub fn viewports_mut(&mut self) -> &mut EditorViewports {
+        &mut self.viewports
     }
 
     pub fn viewport(&self) -> Rid {
@@ -120,6 +133,12 @@ impl EditorRenderer {
         canvas::canvas_item_set_transform(self.root, bodot_core::math::Transform2D::IDENTITY);
 
         draw_rect(self.root, rect(0.0, 0.0, width, height), BACKGROUND);
+
+        let viewport_rect = Rect2::from(layout.viewport_rect());
+        self.viewports.set_viewport_size(viewport_rect.size);
+        let viewport_start = self.root_command_count();
+        viewport_render::draw_viewport(self.root, viewport_rect, layout, &self.viewports);
+        let viewport_end = self.root_command_count();
 
         let mut hit_targets = Vec::new();
         let mut text_runs = Vec::new();
@@ -229,13 +248,22 @@ impl EditorRenderer {
         let commands = canvas::canvas_item_get(self.root)
             .map(|item| item.commands)
             .unwrap_or_default();
+        let viewport_commands = commands[viewport_start..viewport_end].to_vec();
         EditorFrame {
             viewport: self.viewport,
             canvas: self.canvas,
+            viewport_rect,
             commands,
+            viewport_commands,
             hit_targets,
             text_runs,
         }
+    }
+
+    fn root_command_count(&self) -> usize {
+        canvas::canvas_item_get(self.root)
+            .map(|item| item.commands.len())
+            .unwrap_or(0)
     }
 
     /// Runs the recorded canvas buffer through the A3 Vulkan path with the
@@ -259,11 +287,11 @@ fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect2 {
     Rect2::new(Vector2::new(x, y), Vector2::new(w.max(0.0), h.max(0.0)))
 }
 
-fn draw_rect(item: Rid, rect: Rect2, color: Color) {
+pub(crate) fn draw_rect(item: Rid, rect: Rect2, color: Color) {
     canvas::canvas_item_add_rect(item, rect, color, false);
 }
 
-fn draw_line(item: Rid, from: Vector2, to: Vector2, color: Color) {
+pub(crate) fn draw_line(item: Rid, from: Vector2, to: Vector2, color: Color) {
     canvas::canvas_item_add_line(item, from, to, color, 1.0, false);
 }
 
@@ -685,6 +713,60 @@ mod tests {
         let again = renderer.render(&layout, &dock, Some(&inspector));
         assert_eq!(frame.commands, again.commands);
         assert_eq!(frame.hit_targets, again.hit_targets);
+    }
+
+    fn inside(rect: Rect2, point: Vector2) -> bool {
+        point.x >= rect.position.x - 0.001
+            && point.y >= rect.position.y - 0.001
+            && point.x <= rect.position.x + rect.size.x + 0.001
+            && point.y <= rect.position.y + rect.size.y + 0.001
+    }
+
+    fn viewport_lines_inside(frame: &EditorFrame) -> bool {
+        frame
+            .viewport_commands
+            .iter()
+            .all(|command| match &command.draw {
+                bodot_servers::rendering::CanvasItemDraw::Line { from, to, .. } => {
+                    inside(frame.viewport_rect, *from) && inside(frame.viewport_rect, *to)
+                }
+                bodot_servers::rendering::CanvasItemDraw::Rect { rect, .. } => {
+                    inside(frame.viewport_rect, rect.position)
+                        && inside(frame.viewport_rect, rect.position + rect.size)
+                }
+                _ => false,
+            })
+    }
+
+    #[test]
+    fn viewports_emit_2d_grid_and_3d_gizmo_inside_their_rect() {
+        let _guard = crate::test_serial();
+        let (session, dock) = scene_and_dock();
+        let root = session.active_root().unwrap();
+        let inspector = InspectorModel::inspect(&root).unwrap();
+        let mut layout = EditorLayout::desktop(Rect2i::from_xywh(0, 0, 1280, 720), 1.0);
+        let mut renderer = EditorRenderer::new();
+
+        let frame = renderer.render(&layout, &dock, Some(&inspector));
+        assert!(frame.viewport_commands.len() > 40);
+        assert!(viewport_lines_inside(&frame));
+
+        layout.set_main_screen(crate::layout::MainScreen::View3D);
+        let frame = renderer.render(&layout, &dock, Some(&inspector));
+        assert!(frame.viewport_commands.len() > 20);
+        assert!(viewport_lines_inside(&frame));
+        let has_axis = frame
+            .viewport_commands
+            .iter()
+            .any(|command| match &command.draw {
+                bodot_servers::rendering::CanvasItemDraw::Line { color, .. } => {
+                    (color.r > 0.9 && color.g < 0.3)
+                        || (color.g > 0.8 && color.r < 0.6)
+                        || (color.b > 0.9 && color.r < 0.3)
+                }
+                _ => false,
+            });
+        assert!(has_axis, "the 3D gizmo axes are not drawn");
     }
 
     #[test]
