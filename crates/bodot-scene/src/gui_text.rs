@@ -14,11 +14,19 @@ use bodot_servers::text::shaped;
 
 const FONT_BYTES: &[u8] = include_bytes!("../assets/Inter_Regular.ttf");
 
-pub(crate) const FONT_SIZE: i64 = 16;
+pub const FONT_SIZE: i64 = 16;
 
 static DEFAULT_FONT: OnceLock<Rid> = OnceLock::new();
 
-pub(crate) fn default_font() -> Rid {
+/// Raw bytes of the bundled fallback face. Renderers that need glyph coverage
+/// (editor atlases, software rasterizers) must use the same bytes TextServer
+/// shapes with, or glyph IDs stop matching.
+pub fn default_font_data() -> &'static [u8] {
+    FONT_BYTES
+}
+
+/// The bundled face used until the theme system supplies per-control fonts.
+pub fn default_font() -> Rid {
     *DEFAULT_FONT.get_or_init(|| {
         font::fonts().allocate(Font {
             data: FONT_BYTES.to_vec(),
@@ -28,7 +36,7 @@ pub(crate) fn default_font() -> Rid {
 }
 
 #[derive(Clone, Debug, Default)]
-pub(crate) struct Metrics {
+pub struct Metrics {
     pub character_widths: Vec<f64>,
     pub width: f64,
     pub ascent: f64,
@@ -41,7 +49,7 @@ impl Metrics {
     }
 }
 
-pub(crate) fn measure(text: &str) -> Metrics {
+pub fn measure(text: &str) -> Metrics {
     if text.is_empty() {
         let font = font::fonts().get(default_font());
         return Metrics {
@@ -67,11 +75,11 @@ pub(crate) fn measure(text: &str) -> Metrics {
     metrics
 }
 
-pub(crate) fn text_width(text: &str) -> f32 {
+pub fn text_width(text: &str) -> f32 {
     measure(text).width as f32
 }
 
-pub(crate) fn line_height() -> f32 {
+pub fn line_height() -> f32 {
     let font = font::fonts().get(default_font());
     font.as_ref()
         .map(|f| (f.ascent(FONT_SIZE) + f.descent(FONT_SIZE)) as f32)
@@ -82,7 +90,7 @@ pub(crate) fn line_height() -> f32 {
 ///
 /// Returns one range for the whole paragraph when wrapping is disabled or the
 /// available width is not positive. Empty text yields an empty range.
-pub(crate) fn wrap_ranges(text: &str, width: f32, flags: BreakFlags) -> Vec<(usize, usize)> {
+pub fn wrap_ranges(text: &str, width: f32, flags: BreakFlags) -> Vec<(usize, usize)> {
     let length = text.chars().count();
     if length == 0 {
         return Vec::new();

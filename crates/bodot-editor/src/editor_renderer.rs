@@ -7,16 +7,18 @@
 //! `RenderingServer` canvas commands. The A3 command buffer then feeds the
 //! Vulkan offscreen path unchanged, so the editor needs no private GPU path.
 
+use crate::editor_text::{self, TextRun};
 use crate::inspector::InspectorModel;
 use crate::layout::{DockId, DockSide, EditorLayout, LayoutPreset};
 use crate::scene_tree_dock::SceneTreeDock;
 use bodot_core::math::{Color, Rect2, Vector2};
 use bodot_core::rid::Rid;
 use bodot_core::variant::{Variant, VariantType};
-use bodot_drivers::{ClearColor, RenderingDevice};
+use bodot_drivers::ClearColor;
 use bodot_servers::rendering::canvas::CanvasCommand;
-use bodot_servers::rendering::gpu_submit::{GpuSubmitError, SubmittedFrame};
-use bodot_servers::rendering::{canvas, collect, gpu_submit, scene};
+use bodot_servers::rendering::gpu_storage::{self, GpuStorageError};
+use bodot_servers::rendering::gpu_submit::RenderedFrame;
+use bodot_servers::rendering::{canvas, collect, scene};
 
 const BACKGROUND: Color = Color::new(0.09, 0.10, 0.12, 1.0);
 const PANEL: Color = Color::new(0.14, 0.15, 0.18, 1.0);
@@ -51,6 +53,7 @@ pub struct EditorFrame {
     pub canvas: Rid,
     pub commands: Vec<CanvasCommand>,
     pub hit_targets: Vec<TouchTarget>,
+    pub text_runs: Vec<TextRun>,
 }
 
 impl EditorFrame {
@@ -119,6 +122,7 @@ impl EditorRenderer {
         draw_rect(self.root, rect(0.0, 0.0, width, height), BACKGROUND);
 
         let mut hit_targets = Vec::new();
+        let mut text_runs = Vec::new();
         let mut left = 0.0;
         let mut right = width;
         let mut bottom = height;
@@ -157,7 +161,19 @@ impl EditorRenderer {
                     rect(0.0, bottom, width, dock.extent as f32)
                 }
             };
-            draw_panel(self.root, panel, dock.title, layout.scale);
+            draw_panel(self.root, panel, dock.title, layout.scale, &mut text_runs);
+            if let Some(splitter) = layout.splitter_rect(dock.id) {
+                hit_targets.push(TouchTarget {
+                    id: format!("splitter:{}", dock.id.as_str()),
+                    rect: rect(
+                        splitter.position.x as f32,
+                        splitter.position.y as f32,
+                        splitter.size.x as f32,
+                        splitter.size.y as f32,
+                    ),
+                    minimum: false,
+                });
+            }
             let body = rect(
                 panel.position.x + 1.0,
                 panel.position.y + header_height(layout.scale),
@@ -166,18 +182,48 @@ impl EditorRenderer {
             );
             match dock.id {
                 DockId::SceneTree => {
-                    draw_scene_tree(self.root, body, layout, scene_tree, &mut hit_targets);
+                    draw_scene_tree(
+                        self.root,
+                        body,
+                        layout,
+                        scene_tree,
+                        &mut hit_targets,
+                        &mut text_runs,
+                    );
                 }
                 DockId::Inspector => {
                     if let Some(inspector) = inspector {
-                        draw_inspector(self.root, body, layout, inspector, &mut hit_targets);
+                        draw_inspector(
+                            self.root,
+                            body,
+                            layout,
+                            inspector,
+                            &mut hit_targets,
+                            &mut text_runs,
+                        );
                     }
                 }
-                _ => draw_placeholder(self.root, body, layout.scale),
+                _ => draw_placeholder(body, layout.scale, &mut text_runs),
             }
         }
         if compact {
-            draw_touch_bar(self.root, layout, width, height, &mut hit_targets);
+            draw_touch_bar(
+                self.root,
+                layout,
+                width,
+                height,
+                &mut hit_targets,
+                &mut text_runs,
+            );
+        }
+        if let Some(texture) = editor_text::atlas_texture() {
+            for run in &text_runs {
+                for glyph in &run.glyphs {
+                    canvas::canvas_item_add_texture_rect_region(
+                        self.root, glyph.rect, texture, glyph.uv, run.color, false, false,
+                    );
+                }
+            }
         }
 
         let commands = canvas::canvas_item_get(self.root)
@@ -188,18 +234,16 @@ impl EditorRenderer {
             canvas: self.canvas,
             commands,
             hit_targets,
+            text_runs,
         }
     }
 
-    /// Runs the recorded canvas buffer through the A3 Vulkan path. The frame
-    /// is not presented; the caller owns the returned texture.
-    pub fn render_offscreen(
-        &self,
-        device: &mut RenderingDevice,
-        clear: ClearColor,
-    ) -> Result<SubmittedFrame, GpuSubmitError> {
+    /// Runs the recorded canvas buffer through the A3 Vulkan path with the
+    /// resident RenderingServer textures. Pixels are read back and transient
+    /// GPU resources are freed before this returns.
+    pub fn render_offscreen(&self, clear: ClearColor) -> Result<RenderedFrame, GpuStorageError> {
         collect::draw();
-        gpu_submit::submit_viewport(device, self.viewport, clear)
+        gpu_storage::render_viewport(self.viewport, clear)
     }
 }
 
@@ -227,7 +271,7 @@ fn header_height(scale: f32) -> f32 {
     (26.0 * scale).max(18.0)
 }
 
-fn draw_panel(item: Rid, panel: Rect2, title: &str, scale: f32) {
+fn draw_panel(item: Rid, panel: Rect2, title: &str, scale: f32, runs: &mut Vec<TextRun>) {
     draw_rect(item, panel, PANEL);
     let header = rect(
         panel.position.x,
@@ -245,17 +289,48 @@ fn draw_panel(item: Rid, panel: Rect2, title: &str, scale: f32) {
         ),
         BORDER,
     );
-    let title_width = (title.len() as f32 * 6.0 * scale).min(panel.size.x - 16.0);
-    draw_rect(
-        item,
-        rect(
-            panel.position.x + 8.0,
-            panel.position.y + (header.size.y - 4.0) * 0.5,
-            title_width.max(0.0),
-            4.0,
-        ),
+    let title_area = rect(
+        panel.position.x + 8.0,
+        panel.position.y,
+        (panel.size.x - 16.0).max(0.0),
+        header.size.y,
+    );
+    draw_text(
+        runs,
+        title,
+        title_area,
+        TextAlign::Left,
+        (12.0 * scale).max(9.0),
         TEXT,
     );
+}
+
+#[derive(Clone, Copy)]
+enum TextAlign {
+    Left,
+    Center,
+}
+
+fn draw_text(
+    runs: &mut Vec<TextRun>,
+    text: &str,
+    area: Rect2,
+    align: TextAlign,
+    font_size: f32,
+    color: Color,
+) {
+    if text.is_empty() {
+        return;
+    }
+    let size = font_size.round().max(1.0) as i64;
+    let mut run = editor_text::shape_text(text, Vector2::ZERO, size, color);
+    let x = match align {
+        TextAlign::Left => area.position.x,
+        TextAlign::Center => area.position.x + (area.size.x - run.width) * 0.5,
+    };
+    let y = area.position.y + (area.size.y - run.height) * 0.5;
+    run = run.translated(Vector2::new(x, y));
+    runs.push(run);
 }
 
 fn collapsed_tab(
@@ -285,6 +360,7 @@ fn draw_scene_tree(
     layout: &EditorLayout,
     dock: &SceneTreeDock,
     hit_targets: &mut Vec<TouchTarget>,
+    runs: &mut Vec<TextRun>,
 ) {
     let compact = layout.preset == LayoutPreset::CompactTouch;
     let row_height = if compact {
@@ -311,13 +387,18 @@ fn draw_scene_tree(
         draw_rect(item, icon, ACCENT);
         let label = rect(
             x + indent * 2.0 + 2.0,
-            y + (row_height - 4.0) * 0.5,
-            (body.size.x - (x + indent * 2.0))
-                .max(0.0)
-                .min(150.0 * layout.scale),
-            4.0,
+            y,
+            (body.size.x - (x + indent * 2.0)).max(0.0),
+            row_height,
         );
-        draw_rect(item, label, if row.selected { Color::WHITE } else { TEXT });
+        draw_text(
+            runs,
+            &row.name,
+            label,
+            TextAlign::Left,
+            (12.0 * layout.scale).max(9.0),
+            if row.selected { Color::WHITE } else { TEXT },
+        );
         hit_targets.push(TouchTarget {
             id: format!("scene-row:{}", row.node),
             rect: row_rect,
@@ -333,6 +414,7 @@ fn draw_inspector(
     layout: &EditorLayout,
     inspector: &InspectorModel,
     hit_targets: &mut Vec<TouchTarget>,
+    runs: &mut Vec<TextRun>,
 ) {
     let compact = layout.preset == LayoutPreset::CompactTouch;
     let row_height = if compact {
@@ -353,14 +435,12 @@ fn draw_inspector(
             );
         }
         let label_width = (body.size.x * 0.48).max(24.0);
-        draw_rect(
-            item,
-            rect(
-                body.position.x + 6.0,
-                y + (row_height - 4.0) * 0.5,
-                label_width,
-                4.0,
-            ),
+        draw_text(
+            runs,
+            row.info.name.as_str(),
+            rect(body.position.x + 6.0, y, label_width, row_height),
+            TextAlign::Left,
+            (11.0 * layout.scale).max(8.0),
             if row.read_only { TEXT_DIM } else { TEXT },
         );
         let value_x = body.position.x + label_width + 10.0;
@@ -397,6 +477,19 @@ fn draw_inspector(
                         ACCENT,
                     );
                 }
+                draw_text(
+                    runs,
+                    if checked { "true" } else { "false" },
+                    rect(
+                        value_rect.position.x + side + 4.0,
+                        y,
+                        (value_rect.size.x - side - 4.0).max(0.0),
+                        row_height,
+                    ),
+                    TextAlign::Left,
+                    (11.0 * layout.scale).max(8.0),
+                    TEXT_DIM,
+                );
             }
             VariantType::Int | VariantType::Float => {
                 draw_rect(item, value_rect, CONTROL);
@@ -469,15 +562,20 @@ fn draw_inspector(
     }
 }
 
-fn draw_placeholder(item: Rid, body: Rect2, scale: f32) {
-    for i in 0..4 {
-        let y = body.position.y + 10.0 + i as f32 * 16.0 * scale;
-        draw_rect(
-            item,
-            rect(body.position.x + 8.0, y, (body.size.x - 16.0).max(0.0), 4.0),
-            TEXT_DIM,
-        );
-    }
+fn draw_placeholder(body: Rect2, scale: f32, runs: &mut Vec<TextRun>) {
+    draw_text(
+        runs,
+        "No content",
+        rect(
+            body.position.x + 8.0,
+            body.position.y + 8.0,
+            (body.size.x - 16.0).max(0.0),
+            (22.0 * scale).max(14.0),
+        ),
+        TextAlign::Left,
+        (11.0 * scale).max(8.0),
+        TEXT_DIM,
+    );
 }
 
 fn draw_touch_bar(
@@ -486,6 +584,7 @@ fn draw_touch_bar(
     width: f32,
     height: f32,
     hit_targets: &mut Vec<TouchTarget>,
+    runs: &mut Vec<TextRun>,
 ) {
     let bar_height = layout.min_touch_target as f32 + 4.0;
     let y = (height - bar_height).max(0.0);
@@ -501,14 +600,12 @@ fn draw_touch_bar(
             (bar_height - 4.0).max(0.0),
         );
         draw_rect(item, button, PANEL_ALT);
-        draw_rect(
-            item,
-            rect(
-                button.position.x + 8.0,
-                button.position.y + button.size.y * 0.5 - 2.0,
-                (label.len() as f32 * 5.0).min(button.size.x - 16.0),
-                4.0,
-            ),
+        draw_text(
+            runs,
+            label,
+            button,
+            TextAlign::Center,
+            (12.0 * layout.scale).max(9.0),
             TEXT,
         );
         hit_targets.push(TouchTarget {
@@ -527,6 +624,7 @@ mod tests {
     use bodot_core::math::Rect2i;
     use bodot_platform::android::{DisplayCutout, DisplayMetrics, EdgeInsets, WindowInsets};
     use bodot_scene::init_scene_classes;
+    use bodot_servers::rendering::init_rendering;
 
     fn id(handle: &bodot_core::object::ObjectHandle) -> u64 {
         handle.lock().unwrap().get_instance_id().get_id()
@@ -563,10 +661,62 @@ mod tests {
             .hit_targets
             .iter()
             .any(|target| target.id.starts_with("inspector:")));
+        assert!(frame
+            .hit_targets
+            .iter()
+            .any(|target| target.id == "splitter:scene_tree"));
+        assert!(frame
+            .text_runs
+            .iter()
+            .any(|run| run.text == "Scene" && run.glyph_count() > 0));
+        assert!(frame
+            .text_runs
+            .iter()
+            .any(|run| run.text == "Inspector" && run.width > 20.0));
+        assert!(frame
+            .text_runs
+            .iter()
+            .any(|run| run.text == "Root" && run.glyph_count() == 4));
+        assert!(frame
+            .text_runs
+            .iter()
+            .any(|run| run.text == "Player" && run.glyph_count() > 0));
 
         let again = renderer.render(&layout, &dock, Some(&inspector));
         assert_eq!(frame.commands, again.commands);
         assert_eq!(frame.hit_targets, again.hit_targets);
+    }
+
+    #[test]
+    fn offscreen_editor_frame_contains_rasterized_glyphs() {
+        let _guard = crate::test_serial();
+        init_rendering();
+        let (session, dock) = scene_and_dock();
+        let root = session.active_root().unwrap();
+        let inspector = InspectorModel::inspect(&root).unwrap();
+        let layout = EditorLayout::desktop(Rect2i::from_xywh(0, 0, 1280, 720), 1.0);
+        let mut renderer = EditorRenderer::new();
+        let frame = renderer.render(&layout, &dock, Some(&inspector));
+        assert!(frame.text_runs.iter().any(|run| run.text == "Scene"));
+        let rendered = match renderer.render_offscreen(ClearColor::new(0.0, 0.0, 0.0, 1.0)) {
+            Ok(rendered) => rendered,
+            Err(error) => {
+                eprintln!("skipping GPU editor frame test: {error}");
+                return;
+            }
+        };
+        assert_eq!(rendered.width, 1280);
+        assert_eq!(rendered.height, 720);
+        assert_eq!(rendered.pixels.len(), 1280 * 720 * 4);
+        let title_lit = (0..26).any(|y| {
+            (8..120).any(|x| {
+                let offset = (y * 1280 + x) * 4;
+                rendered.pixels[offset] > 120
+                    && rendered.pixels[offset + 1] > 120
+                    && rendered.pixels[offset + 2] > 120
+            })
+        });
+        assert!(title_lit, "the Scene title has no rasterized glyph pixels");
     }
 
     #[test]
@@ -589,6 +739,15 @@ mod tests {
             .hit_targets
             .iter()
             .any(|target| target.id == "touch-bar:2D"));
+        for label in ["2D", "3D", "Script", "Asset", "Scene"] {
+            assert!(
+                frame
+                    .text_runs
+                    .iter()
+                    .any(|run| run.text == label && run.glyph_count() > 0),
+                "touch bar label {label} is not shaped"
+            );
+        }
         for target in frame.hit_targets.iter().filter(|target| target.minimum) {
             assert!(
                 target.respects(layout.min_touch_target),

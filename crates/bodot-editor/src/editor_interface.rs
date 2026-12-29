@@ -8,6 +8,7 @@
 use crate::inspector::InspectorModel;
 use crate::layout::{DockId, EditorLayout, MainScreen};
 use crate::scene_session::{SceneId, SceneSession};
+use crate::selection_history::EditorSelectionHistory;
 use crate::EditorResult;
 use bodot_core::error::Error;
 use bodot_core::object::{
@@ -197,6 +198,7 @@ pub struct EditorInterface {
     inspected_property: Option<String>,
     plugins: BTreeSet<String>,
     edited_objects: BTreeSet<u64>,
+    selection_history: EditorSelectionHistory,
     feature_profile: String,
     language: String,
     exiting: bool,
@@ -226,6 +228,7 @@ impl EditorInterface {
             inspected_property: None,
             plugins: BTreeSet::new(),
             edited_objects: BTreeSet::new(),
+            selection_history: EditorSelectionHistory::default(),
             feature_profile: String::new(),
             language: "en".to_string(),
             exiting: false,
@@ -267,11 +270,53 @@ impl EditorInterface {
     }
 
     pub fn inspect_object(&mut self, id: u64, property: Option<&str>) -> EditorResult<()> {
+        self.inspect_object_inner(id, property, true)
+    }
+
+    fn inspect_object_inner(
+        &mut self,
+        id: u64,
+        property: Option<&str>,
+        record_history: bool,
+    ) -> EditorResult<()> {
         let handle = ObjectDb::get(ObjectId::from_raw(id))
             .ok_or_else(|| format!("object {id} is no longer alive"))?;
         self.inspector = Some(InspectorModel::inspect(&handle)?);
         self.inspected_property = property.map(str::to_string);
+        if record_history {
+            self.selection_history.visit(id);
+        }
         Ok(())
+    }
+
+    pub fn selection_history(&self) -> &EditorSelectionHistory {
+        &self.selection_history
+    }
+
+    /// Moves to the previous inspected object. Dead objects are dropped from
+    /// the history before navigating so the inspector never lands on a stale
+    /// ID.
+    pub fn history_back(&mut self) -> EditorResult<Option<u64>> {
+        self.prune_history();
+        let Some(id) = self.selection_history.back() else {
+            return Ok(None);
+        };
+        self.inspect_object_inner(id, None, false)?;
+        Ok(Some(id))
+    }
+
+    pub fn history_forward(&mut self) -> EditorResult<Option<u64>> {
+        self.prune_history();
+        let Some(id) = self.selection_history.forward() else {
+            return Ok(None);
+        };
+        self.inspect_object_inner(id, None, false)?;
+        Ok(Some(id))
+    }
+
+    fn prune_history(&mut self) {
+        self.selection_history
+            .retain_alive(|id| ObjectDb::get(ObjectId::from_raw(id)).is_some());
     }
 
     pub fn edit_node(&mut self, id: u64) -> EditorResult<()> {
@@ -652,6 +697,26 @@ mod tests {
         assert!(!EditorInterface::missing_methods().contains(&"get_selection"));
         assert!(!EditorInterface::missing_methods().contains(&"get_edited_scene_root"));
         assert!(editor.set_main_screen("Nope").is_err());
+    }
+
+    #[test]
+    fn inspected_objects_navigate_back_and_forward() {
+        let _guard = crate::test_serial();
+        init_editor_classes();
+        let mut editor = EditorInterface::new();
+        let root = make_node("Node2D", "Root").unwrap();
+        let child = make_node("Node2D", "Child").unwrap();
+        let root_id = root.lock().unwrap().get_instance_id().get_id();
+        let child_id = child.lock().unwrap().get_instance_id().get_id();
+        editor.inspect_object(root_id, None).unwrap();
+        editor.inspect_object(child_id, None).unwrap();
+        assert_eq!(editor.selection_history().len(), 2);
+        assert_eq!(editor.history_back().unwrap(), Some(root_id));
+        assert_eq!(editor.inspector().unwrap().object_id(), root_id);
+        assert_eq!(editor.history_back().unwrap(), None);
+        assert_eq!(editor.history_forward().unwrap(), Some(child_id));
+        assert_eq!(editor.inspector().unwrap().object_id(), child_id);
+        assert_eq!(editor.history_forward().unwrap(), None);
     }
 
     #[test]

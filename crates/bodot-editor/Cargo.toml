@@ -13,3 +13,4 @@ bodot-scene.workspace = true
 bodot-platform.workspace = true
 bodot-servers.workspace = true
 bodot-drivers.workspace = true
+fontdue.workspace = true

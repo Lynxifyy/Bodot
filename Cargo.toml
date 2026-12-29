@@ -25,6 +25,7 @@ bodot-testkit = { path = "crates/bodot-testkit" }
 indexmap = "2"
 zstd = "0.13"
 rustybuzz = "0.20"
+fontdue = "0.9"
 unicode-linebreak = "0.1"
 unicode-segmentation = "1"
 unicode-bidi = "0.3"

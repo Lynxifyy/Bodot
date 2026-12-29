@@ -32,13 +32,42 @@ Anything not listed is intended to match upstream exactly.
     bounds, String/NodePath fields and Color/Vector widgets validate the ClassDB property
     type before committing; out-of-range Int/Float values clamp when the range forbids
     them. A dirty notification is queued only when the history's unsaved bit changes.
-  - `EditorRenderer` records the shell through the shared A3 canvas command buffer. Text
-    is represented by label bars, and gizmos, real font glyphs and the script editor remain
-    absent; those are rendering gaps, not fake method results.
+  - B10 replaced the label bars with shaped text. `editor_text` shapes through the shared
+    TextServer, rasterizes the bundled Inter face with `fontdue`, shelf-packs an RGBA atlas
+    and submits one textured rectangle per glyph, following `_font_draw_glyph` in
+    `modules/text_server_adv/text_server_adv.cpp`. The atlas is uploaded through the
+    resident `gpu_storage` path, so the offscreen editor frame contains real glyph pixels.
+  - `EditorLayout` exposes splitter rectangles, drag state, dock limits and a split ratio.
+    Side and bottom docks clamp against the same minimum viewport that the compact Android
+    preset uses; a drag can never squeeze the viewport below that rectangle.
+  - `Viewport2D` mirrors `_pan_callback`/`_zoom_callback` in
+    `editor/scene/canvas_item_editor_plugin.cpp`. `OrbitCamera` mirrors the target/yaw/pitch/
+    distance camera in `editor/scene/3d/node_3d_editor_viewport.cpp`. Android pan, pinch and
+    rotate gestures feed the same controllers.
+  - `Gizmo` hit-tests projected translate-axis segments with an 8 px mouse tolerance and a
+    24 px touch tolerance, following the segment picking in
+    `editor/scene/3d/node_3d_editor_plugin.cpp`.
+  - `EditorSelectionHistory` records inspected object IDs, truncates forward entries after a
+    new visit, caps at 100 entries, and drops dead IDs before back/forward navigation.
 - Intentional differences:
-  - There is no widget tree, `EditorNode`, script editor, gizmo or plugin loader yet.
-    Methods that need those objects are absent from the class and listed in
-    `missing_methods`; they never return `Nil`.
+  - There is no widget tree, `EditorNode`, script editor or plugin loader yet. Gizmo
+    hit-testing exists, but gizmo meshes and the script editor are not drawn. Methods that
+    need those objects are absent from the class and listed in `missing_methods`; they
+    never return `Nil`.
+  - Text is rasterized with `fontdue`, not FreeType. Glyph IDs and advances come from the
+    same TextServer shape, but LCD subpixel layout, MSDF and per-viewport oversampling are
+    not implemented. The atlas is capped at 512x4096 pixels and has no LRU eviction; an
+    editor session that exhausts it rasterizes nothing further rather than growing without
+    bound.
+  - The dock split ratio is the dock's share of the full side axis, not the pixel offset of
+    a `SplitContainer`. It is clamped by the viewport minimum and is not yet persisted to
+    `editor_layout.cfg`.
+  - The 3D camera is an orbit controller, not a `Node3DEditorViewport`. Fly navigation,
+    collision-aware freelook and orthographic presets are not implemented.
+  - Gizmo picking is a screen-space segment test. Plane handles, screen-space constant-size
+    scaling and subgizmos are not implemented.
+  - Selection history resolves dead objects lazily on navigation; upstream prunes them when
+    the object is freed.
   - `get_current_path`/`get_current_directory` follow the active scene path rather than a
     filesystem dock selection.
   - `set_main_screen_editor` rejects unknown screen names instead of silently ignoring them.

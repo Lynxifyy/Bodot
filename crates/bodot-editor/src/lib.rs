@@ -1,6 +1,7 @@
 //! Bodot editor layer: project management, scene sessions, multi-selection,
 //! undo/redo, the inspector model, the scene-tree dock, editor layout and the
-//! `EditorInterface` surface.
+//! `EditorInterface` surface, with shaped editor text, 2D/3D camera helpers and
+//! gizmo hit testing built on typed state rather than a widget framework.
 //!
 //! Upstream reference: `editor/project_manager/`, `editor/editor_data.*`,
 //! `editor/editor_undo_redo_manager.*`, `editor/docks/scene_tree_dock.*`,
@@ -11,25 +12,37 @@
 pub mod editor_interface;
 pub mod editor_renderer;
 pub mod editor_selection;
+pub mod editor_text;
+pub mod gizmo;
 pub mod inspector;
 pub mod layout;
 pub mod project_manager;
 pub mod scene_session;
 pub mod scene_tree_dock;
+pub mod selection_history;
 pub mod undo_redo;
+pub mod viewport_2d;
+pub mod viewport_3d;
 
 pub use editor_interface::{init_editor_classes, EditorInterface};
 pub use editor_renderer::{EditorFrame, EditorRenderer, TouchTarget};
 pub use editor_selection::EditorSelection;
+pub use editor_text::{TextGlyph, TextRun};
+pub use gizmo::{hit_translate_gizmo, GizmoAxis, GizmoHit, PointerKind};
 pub use inspector::{
     FloatRange, InspectorEdit, InspectorEditOutcome, InspectorEvent, InspectorModel, InspectorRow,
     InspectorSection, IntRange,
 };
-pub use layout::{DockSide, DockSpec, EditorLayout, LayoutPreset, MainScreen};
+pub use layout::{
+    DockId, DockLimits, DockResize, DockSide, DockSpec, EditorLayout, LayoutPreset, MainScreen,
+};
 pub use project_manager::{ProjectEntry, ProjectManager, ProjectMetadata};
 pub use scene_session::{OpenScene, SceneId, SceneSession};
 pub use scene_tree_dock::{SceneTreeDock, SceneTreeRow};
+pub use selection_history::EditorSelectionHistory;
 pub use undo_redo::{EditorCommand, EditorUndoRedoManager, HistoryId};
+pub use viewport_2d::Viewport2D;
+pub use viewport_3d::OrbitCamera;
 
 /// Editor operations report a human-readable failure; the UI turns it into a
 /// dialog or status line instead of aborting the process.

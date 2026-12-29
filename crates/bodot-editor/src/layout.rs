@@ -5,7 +5,7 @@
 //! measured in scaled logical pixels; the compact Android preset uses the
 //! platform's safe-area/IME viewport and enforces a 48 dp touch target.
 
-use bodot_core::math::Rect2i;
+use bodot_core::math::{Rect2i, Vector2i};
 use bodot_platform::android::{DisplayMetrics, WindowInsets};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,6 +72,37 @@ impl DockId {
             Self::AssetLib => "asset_lib",
             Self::Debugger => "debugger",
         }
+    }
+}
+
+/// Extent bounds for one dock, derived from the viewport minimum and the
+/// space already claimed by sibling docks on the same side.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DockLimits {
+    pub min_extent: i32,
+    pub max_extent: i32,
+}
+
+/// An in-progress splitter drag. The layout owns the current extent; this
+/// records where the drag began so pointer motion maps to split offsets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DockResize {
+    pub id: DockId,
+    pub side: DockSide,
+    start_pointer: Vector2i,
+    start_extent: i32,
+}
+
+impl DockResize {
+    /// Applies the pointer position to the layout. Returns true when the
+    /// clamped extent changed.
+    pub fn apply(self, layout: &mut EditorLayout, pointer: Vector2i) -> bool {
+        let delta = match self.side {
+            DockSide::Left => pointer.x - self.start_pointer.x,
+            DockSide::Right => self.start_pointer.x - pointer.x,
+            DockSide::Bottom => pointer.y - self.start_pointer.y,
+        };
+        layout.resize_dock(self.id, self.start_extent + delta)
     }
 }
 
@@ -228,6 +259,162 @@ impl EditorLayout {
         self.main_screen = screen;
     }
 
+    /// Minimum usable main viewport. Side and bottom docks may not squeeze the
+    /// viewport below this; the compact preset keeps a larger share for touch.
+    pub fn minimum_viewport_size(&self) -> Vector2i {
+        let (width_fraction, height_fraction) = match self.preset {
+            LayoutPreset::Desktop => (0.30, 0.30),
+            LayoutPreset::CompactTouch => (0.35, 0.30),
+        };
+        let touch_floor = self.min_touch_target * 2;
+        Vector2i::new(
+            ((self.safe_area.size.x as f32 * width_fraction).round() as i32).max(touch_floor),
+            ((self.safe_area.size.y as f32 * height_fraction).round() as i32).max(touch_floor),
+        )
+    }
+
+    pub fn side_extent(&self, side: DockSide) -> i32 {
+        self.docks
+            .iter()
+            .filter(|dock| dock.side == side && dock.visible && !dock.collapsed)
+            .map(|dock| dock.extent)
+            .sum()
+    }
+
+    pub fn dock_limits(&self, id: DockId) -> Option<DockLimits> {
+        let dock = self.docks.iter().find(|dock| dock.id == id)?;
+        let min_extent = match dock.side {
+            DockSide::Left | DockSide::Right => (120.0 * self.scale).round() as i32,
+            DockSide::Bottom => (100.0 * self.scale).round() as i32,
+        }
+        .max(self.min_touch_target);
+        let siblings = self.side_extent(dock.side) - dock.extent;
+        let opposing = match dock.side {
+            DockSide::Left => self.side_extent(DockSide::Right),
+            DockSide::Right => self.side_extent(DockSide::Left),
+            DockSide::Bottom => 0,
+        };
+        let minimum = self.minimum_viewport_size();
+        let available = match dock.side {
+            DockSide::Left | DockSide::Right => {
+                self.safe_area.size.x - siblings - opposing - minimum.x
+            }
+            DockSide::Bottom => self.safe_area.size.y - siblings - minimum.y,
+        };
+        Some(DockLimits {
+            min_extent,
+            max_extent: available.max(min_extent),
+        })
+    }
+
+    /// Resizes a dock, clamping to [`DockLimits`]. Returns true when the extent
+    /// changed.
+    pub fn resize_dock(&mut self, id: DockId, extent: i32) -> bool {
+        let Some(limits) = self.dock_limits(id) else {
+            return false;
+        };
+        let extent = extent.clamp(limits.min_extent, limits.max_extent);
+        let Some(dock) = self.docks.iter_mut().find(|dock| dock.id == id) else {
+            return false;
+        };
+        if dock.extent == extent {
+            return false;
+        }
+        dock.extent = extent;
+        true
+    }
+
+    /// The dock's share of its side axis. This is the split ratio exposed to
+    /// touch drag handles and persisted editor settings.
+    pub fn dock_ratio(&self, id: DockId) -> Option<f32> {
+        let dock = self.docks.iter().find(|dock| dock.id == id)?;
+        let axis = match dock.side {
+            DockSide::Left | DockSide::Right => self.safe_area.size.x,
+            DockSide::Bottom => self.safe_area.size.y,
+        };
+        (axis > 0).then_some(dock.extent as f32 / axis as f32)
+    }
+
+    /// Sets a dock extent from a split ratio. Out-of-range ratios are clamped
+    /// by [`Self::resize_dock`], never by silently growing the viewport past
+    /// its minimum.
+    pub fn set_dock_ratio(&mut self, id: DockId, ratio: f32) -> bool {
+        let Some(dock) = self.docks.iter().find(|dock| dock.id == id) else {
+            return false;
+        };
+        let axis = match dock.side {
+            DockSide::Left | DockSide::Right => self.safe_area.size.x,
+            DockSide::Bottom => self.safe_area.size.y,
+        };
+        self.resize_dock(id, (axis as f32 * ratio).round() as i32)
+    }
+
+    pub fn begin_dock_resize(&self, id: DockId, pointer: Vector2i) -> Option<DockResize> {
+        let dock = self.docks.iter().find(|dock| dock.id == id)?;
+        if !dock.visible || dock.collapsed {
+            return None;
+        }
+        Some(DockResize {
+            id,
+            side: dock.side,
+            start_pointer: pointer,
+            start_extent: dock.extent,
+        })
+    }
+
+    /// The splitter handle for a visible, expanded dock. It straddles the
+    /// boundary so mouse and touch picks work on either side.
+    pub fn splitter_rect(&self, id: DockId) -> Option<Rect2i> {
+        let dock = self.docks.iter().find(|dock| dock.id == id)?;
+        if !dock.visible || dock.collapsed {
+            return None;
+        }
+        let mut accumulated = 0;
+        for candidate in &self.docks {
+            if candidate.side != dock.side || !candidate.visible || candidate.collapsed {
+                continue;
+            }
+            accumulated += candidate.extent;
+            if candidate.id == id {
+                break;
+            }
+        }
+        let thickness = (6.0 * self.scale).round() as i32;
+        let half = thickness / 2;
+        let rect = match dock.side {
+            DockSide::Left => Rect2i::from_xywh(
+                self.safe_area.position.x + accumulated - half,
+                self.safe_area.position.y,
+                thickness,
+                self.safe_area.size.y,
+            ),
+            DockSide::Right => Rect2i::from_xywh(
+                self.safe_area.position.x + self.safe_area.size.x - accumulated - half,
+                self.safe_area.position.y,
+                thickness,
+                self.safe_area.size.y,
+            ),
+            DockSide::Bottom => Rect2i::from_xywh(
+                self.safe_area.position.x,
+                self.safe_area.position.y + self.safe_area.size.y - accumulated - half,
+                self.safe_area.size.x,
+                thickness,
+            ),
+        };
+        Some(rect)
+    }
+
+    pub fn hit_splitter(&self, point: Vector2i) -> Option<DockId> {
+        self.docks.iter().find_map(|dock| {
+            let rect = self.splitter_rect(dock.id)?;
+            let inside = point.x >= rect.position.x
+                && point.y >= rect.position.y
+                && point.x < rect.position.x + rect.size.x
+                && point.y < rect.position.y + rect.size.y;
+            inside.then_some(dock.id)
+        })
+    }
+
     pub fn set_dock_visible(&mut self, id: DockId, visible: bool) -> bool {
         let Some(dock) = self.docks.iter_mut().find(|dock| dock.id == id) else {
             return false;
@@ -340,6 +527,79 @@ mod tests {
         assert!(
             opened.position.x + opened.size.x
                 <= layout.safe_area.position.x + layout.safe_area.size.x
+        );
+    }
+
+    #[test]
+    fn desktop_dock_resize_clamps_to_viewport_minimum() {
+        let window = Rect2i::from_xywh(0, 0, 1280, 720);
+        let mut layout = EditorLayout::desktop(window, 1.0);
+        let minimum = layout.minimum_viewport_size();
+        assert_eq!(minimum, Vector2i::new(384, 216));
+
+        assert!(layout.resize_dock(DockId::SceneTree, 10));
+        assert_eq!(layout.dock(DockId::SceneTree).unwrap().extent, 120);
+        assert!(layout.resize_dock(DockId::SceneTree, 10_000));
+        assert_eq!(layout.dock(DockId::SceneTree).unwrap().extent, 596);
+        let viewport = layout.viewport_rect();
+        assert!(viewport.size.x >= minimum.x);
+        assert_eq!(viewport.size.x, minimum.x);
+
+        assert!(layout.resize_dock(DockId::FileSystem, 10_000));
+        assert_eq!(layout.dock(DockId::FileSystem).unwrap().extent, 504);
+        assert_eq!(layout.viewport_rect().size.y, minimum.y);
+    }
+
+    #[test]
+    fn compact_dock_resize_keeps_touch_viewport() {
+        let metrics = DisplayMetrics::new(1080, 2400, 420);
+        let insets = WindowInsets::new(
+            EdgeInsets::new(0, 120, 0, 80),
+            DisplayCutout::new(EdgeInsets::new(0, 120, 0, 0), Vec::new()),
+        );
+        let mut layout = EditorLayout::compact_android(metrics, insets, 1.0);
+        let minimum = layout.minimum_viewport_size();
+        assert!(layout.toggle_dock(DockId::SceneTree));
+        assert!(layout.resize_dock(DockId::SceneTree, 10));
+        let min_extent = layout.dock_limits(DockId::SceneTree).unwrap().min_extent;
+        assert_eq!(layout.dock(DockId::SceneTree).unwrap().extent, min_extent);
+        assert!(layout.resize_dock(DockId::SceneTree, 100_000));
+        assert!(layout.viewport_rect().size.x >= minimum.x);
+        assert!(layout.resize_dock(DockId::FileSystem, 100_000));
+        assert!(layout.viewport_rect().size.y >= minimum.y);
+    }
+
+    #[test]
+    fn split_ratio_and_splitter_drag_stay_within_limits() {
+        let window = Rect2i::from_xywh(0, 0, 1280, 720);
+        let mut layout = EditorLayout::desktop(window, 1.0);
+        assert!((layout.dock_ratio(DockId::SceneTree).unwrap() - 280.0 / 1280.0).abs() < 1e-6);
+        assert!(layout.set_dock_ratio(DockId::SceneTree, 0.9));
+        assert_eq!(layout.dock(DockId::SceneTree).unwrap().extent, 596);
+        assert!(layout.dock_ratio(DockId::SceneTree).unwrap() < 0.5);
+        assert!(layout.set_dock_ratio(DockId::SceneTree, 0.0));
+        assert_eq!(layout.dock(DockId::SceneTree).unwrap().extent, 120);
+
+        let splitter = layout.splitter_rect(DockId::SceneTree).unwrap();
+        let pointer = Vector2i::new(splitter.position.x + 2, 100);
+        assert_eq!(layout.hit_splitter(pointer), Some(DockId::SceneTree));
+        let drag = layout
+            .begin_dock_resize(DockId::SceneTree, pointer)
+            .unwrap();
+        assert!(drag.apply(&mut layout, Vector2i::new(pointer.x + 50, 100)));
+        assert_eq!(layout.dock(DockId::SceneTree).unwrap().extent, 170);
+        assert!(drag.apply(&mut layout, Vector2i::new(pointer.x + 10_000, 100)));
+        assert_eq!(layout.dock(DockId::SceneTree).unwrap().extent, 596);
+
+        let right = layout.splitter_rect(DockId::Inspector).unwrap();
+        assert_eq!(
+            layout.hit_splitter(Vector2i::new(right.position.x + 1, 100)),
+            Some(DockId::Inspector)
+        );
+        let bottom = layout.splitter_rect(DockId::FileSystem).unwrap();
+        assert_eq!(
+            layout.hit_splitter(Vector2i::new(100, bottom.position.y + 1)),
+            Some(DockId::FileSystem)
         );
     }
 }
