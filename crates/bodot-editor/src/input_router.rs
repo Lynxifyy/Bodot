@@ -17,15 +17,18 @@
 use bodot_core::math::{Rect2, Vector2, Vector3};
 use bodot_servers::display::{GestureEvent, MobileInputEvent, TouchEvent, TouchPhase};
 
+use crate::box_select::BoxSelect;
 use crate::editor_renderer::{EditorFrame, TouchTarget};
 use crate::gizmo::{
-    hit_gizmo_2d, hit_gizmo_3d, hit_translate_gizmo, GizmoAxis, PlaneAxis, PointerKind,
-    TransformSpace,
+    hit_gizmo_2d, hit_gizmo_3d, hit_pivot_handle_2d, hit_pivot_handle_3d, hit_translate_gizmo,
+    GizmoAxis, PivotMode, PivotPoint, PlaneAxis, PointerKind, TransformSpace,
 };
 use crate::inspector::InspectorModel;
 use crate::layout::{DockId, DockResize, EditorLayout, MainScreen};
+use crate::pivot_drag::PivotDrag;
 use crate::scene_session::SceneSession;
-use crate::transform_drag::TransformDrag;
+use crate::selection_bounds;
+use crate::transform_drag::{TransformDrag, TransformDragOptions};
 use crate::viewports::EditorViewports;
 
 pub const MOUSE_POINTER_ID: u64 = u64::MAX;
@@ -39,15 +42,27 @@ pub enum PointerPhase {
     Cancel,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PointerButton {
+    Primary,
+    Secondary,
+    Middle,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PointerEvent {
     pub phase: PointerPhase,
     pub id: u64,
     pub position: Vector2,
     pub kind: PointerKind,
+    pub button: PointerButton,
     /// Fine adjustment (Shift in the desktop shell) uses one tenth of the
     /// configured snap step.
     pub fine: bool,
+    /// Shift: additive selection.
+    pub additive: bool,
+    /// Ctrl: toggle the hit items.
+    pub toggle: bool,
 }
 
 impl PointerEvent {
@@ -57,7 +72,10 @@ impl PointerEvent {
             id: MOUSE_POINTER_ID,
             position,
             kind: PointerKind::Mouse,
+            button: PointerButton::Primary,
             fine: false,
+            additive: false,
+            toggle: false,
         }
     }
 
@@ -67,12 +85,30 @@ impl PointerEvent {
             id,
             position,
             kind: PointerKind::Touch,
+            button: PointerButton::Primary,
             fine: false,
+            additive: false,
+            toggle: false,
         }
     }
 
     pub fn with_fine(mut self, fine: bool) -> Self {
         self.fine = fine;
+        self
+    }
+
+    pub fn with_button(mut self, button: PointerButton) -> Self {
+        self.button = button;
+        self
+    }
+
+    pub fn with_additive(mut self, additive: bool) -> Self {
+        self.additive = additive;
+        self
+    }
+
+    pub fn with_toggle(mut self, toggle: bool) -> Self {
+        self.toggle = toggle;
         self
     }
 }
@@ -91,7 +127,10 @@ pub enum DragOwner {
     Gizmo {
         axis: GizmoAxis,
         plane: Option<PlaneAxis>,
+        view_plane: bool,
     },
+    Pivot,
+    BoxSelect,
     Camera {
         screen: MainScreen,
     },
@@ -121,12 +160,36 @@ pub enum RoutedInput {
         pointer: u64,
         axis: GizmoAxis,
         plane: Option<PlaneAxis>,
+        view_plane: bool,
     },
     GizmoMoved {
         pointer: u64,
         axis: GizmoAxis,
         plane: Option<PlaneAxis>,
+        view_plane: bool,
         delta: Vector2,
+    },
+    PivotStarted {
+        pointer: u64,
+    },
+    PivotMoved {
+        pointer: u64,
+    },
+    BoxSelectStarted {
+        pointer: u64,
+        rect: Rect2,
+    },
+    BoxSelectMoved {
+        pointer: u64,
+        rect: Rect2,
+    },
+    BoxSelectReleased {
+        pointer: u64,
+        selected: Vec<u64>,
+    },
+    SelectedNode {
+        pointer: u64,
+        id: u64,
     },
     CameraStarted {
         pointer: u64,
@@ -164,6 +227,8 @@ struct ActiveDrag {
 pub struct InputRouter {
     active: Option<ActiveDrag>,
     transform_drag: Option<TransformDrag>,
+    pivot_drag: Option<PivotDrag>,
+    box_select: Option<BoxSelect>,
 }
 
 impl InputRouter {
@@ -220,14 +285,35 @@ impl InputRouter {
                 {
                     return self.route_pointer(layout, frame, viewports, event);
                 }
+                if let Some(routed) = self.begin_pivot_drag(layout, frame, viewports, event) {
+                    return routed;
+                }
                 if let Some(routed) =
                     self.begin_transform_drag(layout, frame, viewports, session, event)
+                {
+                    return routed;
+                }
+                if let Some(routed) =
+                    self.begin_box_select(layout, frame, viewports, session, event)
                 {
                     return routed;
                 }
                 self.route_pointer(layout, frame, viewports, event)
             }
             PointerPhase::Move => {
+                if self.pivot_drag.is_some() {
+                    if !self.event_is_locked(event) {
+                        return RoutedInput::Ignored;
+                    }
+                    let local = event.position - frame.viewport_rect.position;
+                    if let Some(active) = self.active.as_mut() {
+                        active.last = event.position;
+                    }
+                    if let Some(drag) = self.pivot_drag.as_ref() {
+                        drag.preview(local, viewports);
+                    }
+                    return RoutedInput::PivotMoved { pointer: event.id };
+                }
                 if self.transform_drag.is_some() {
                     if !self.event_is_locked(event) {
                         return RoutedInput::Ignored;
@@ -249,6 +335,7 @@ impl InputRouter {
                     }
                     let axis = drag.axis();
                     let plane = drag.plane();
+                    let view_plane = drag.view_plane();
                     if let Some(inspector) = inspector {
                         let _ = inspector.refresh();
                     }
@@ -256,12 +343,40 @@ impl InputRouter {
                         pointer: event.id,
                         axis,
                         plane,
+                        view_plane,
                         delta,
+                    };
+                }
+                if self.box_select.is_some() {
+                    if !self.event_is_locked(event) {
+                        return RoutedInput::Ignored;
+                    }
+                    let local = event.position - frame.viewport_rect.position;
+                    let Some(box_select) = self.box_select.as_mut() else {
+                        return RoutedInput::Ignored;
+                    };
+                    box_select.update(local);
+                    let rect = box_select.screen_rect();
+                    viewports.marquee_2d = Some(rect);
+                    return RoutedInput::BoxSelectMoved {
+                        pointer: event.id,
+                        rect,
                     };
                 }
                 self.route_pointer(layout, frame, viewports, event)
             }
             PointerPhase::Up => {
+                if self.pivot_drag.is_some() {
+                    if !self.event_is_locked(event) {
+                        return RoutedInput::Ignored;
+                    }
+                    self.pivot_drag = None;
+                    self.active = None;
+                    return RoutedInput::Released {
+                        pointer: event.id,
+                        owner: DragOwner::Pivot,
+                    };
+                }
                 if self.transform_drag.is_some() {
                     if !self.event_is_locked(event) {
                         return RoutedInput::Ignored;
@@ -272,6 +387,10 @@ impl InputRouter {
                         .map(TransformDrag::axis)
                         .unwrap_or(GizmoAxis::X);
                     let plane = self.transform_drag.as_ref().and_then(TransformDrag::plane);
+                    let view_plane = self
+                        .transform_drag
+                        .as_ref()
+                        .is_some_and(TransformDrag::view_plane);
                     let drag = self.transform_drag.take().expect("drag checked");
                     self.active = None;
                     let committed = drag.commit(session).unwrap_or(false);
@@ -283,12 +402,46 @@ impl InputRouter {
                     }
                     return RoutedInput::Released {
                         pointer: event.id,
-                        owner: DragOwner::Gizmo { axis, plane },
+                        owner: DragOwner::Gizmo {
+                            axis,
+                            plane,
+                            view_plane,
+                        },
+                    };
+                }
+                if self.box_select.is_some() {
+                    if !self.event_is_locked(event) {
+                        return RoutedInput::Ignored;
+                    }
+                    let mut box_select = self.box_select.take().expect("box selection checked");
+                    box_select.update(event.position - frame.viewport_rect.position);
+                    self.active = None;
+                    viewports.marquee_2d = None;
+                    apply_box_selection(session, viewports, box_select);
+                    if let Some(inspector) = inspector {
+                        let _ = inspector.refresh();
+                    }
+                    return RoutedInput::BoxSelectReleased {
+                        pointer: event.id,
+                        selected: session.top_selected_ids(),
                     };
                 }
                 self.route_pointer(layout, frame, viewports, event)
             }
             PointerPhase::Cancel => {
+                if self.pivot_drag.is_some() {
+                    if !self.event_is_locked(event) {
+                        return RoutedInput::Ignored;
+                    }
+                    if let Some(drag) = self.pivot_drag.take() {
+                        drag.cancel(viewports);
+                    }
+                    self.active = None;
+                    return RoutedInput::Cancelled {
+                        pointer: event.id,
+                        owner: DragOwner::Pivot,
+                    };
+                }
                 if self.transform_drag.is_some() {
                     if !self.event_is_locked(event) {
                         return RoutedInput::Ignored;
@@ -299,6 +452,10 @@ impl InputRouter {
                         .map(TransformDrag::axis)
                         .unwrap_or(GizmoAxis::X);
                     let plane = self.transform_drag.as_ref().and_then(TransformDrag::plane);
+                    let view_plane = self
+                        .transform_drag
+                        .as_ref()
+                        .is_some_and(TransformDrag::view_plane);
                     let drag = self.transform_drag.take().expect("drag checked");
                     drag.cancel();
                     self.active = None;
@@ -308,7 +465,22 @@ impl InputRouter {
                     }
                     return RoutedInput::Cancelled {
                         pointer: event.id,
-                        owner: DragOwner::Gizmo { axis, plane },
+                        owner: DragOwner::Gizmo {
+                            axis,
+                            plane,
+                            view_plane,
+                        },
+                    };
+                }
+                if self.box_select.take().is_some() {
+                    if !self.event_is_locked(event) {
+                        return RoutedInput::Ignored;
+                    }
+                    self.active = None;
+                    viewports.marquee_2d = None;
+                    return RoutedInput::Cancelled {
+                        pointer: event.id,
+                        owner: DragOwner::BoxSelect,
                     };
                 }
                 self.route_pointer(layout, frame, viewports, event)
@@ -320,6 +492,109 @@ impl InputRouter {
         self.active
             .as_ref()
             .is_some_and(|active| active.pointer == event.id && active.kind == event.kind)
+    }
+
+    fn begin_pivot_drag(
+        &mut self,
+        layout: &EditorLayout,
+        frame: &EditorFrame,
+        viewports: &EditorViewports,
+        event: PointerEvent,
+    ) -> Option<RoutedInput> {
+        if viewports.pivot_mode != PivotMode::Custom
+            || !frame.viewport_rect.has_point(event.position)
+        {
+            return None;
+        }
+        let local = event.position - frame.viewport_rect.position;
+        let drag = match layout.main_screen {
+            MainScreen::View3D
+                if hit_pivot_handle_3d(
+                    viewports.camera_3d,
+                    frame.viewport_rect.size,
+                    viewports.gizmo_origin,
+                    local,
+                    event.kind,
+                ) =>
+            {
+                PivotDrag::begin_3d(
+                    local,
+                    viewports.gizmo_origin,
+                    viewports.camera_3d,
+                    frame.viewport_rect.size,
+                )?
+            }
+            MainScreen::View2D
+                if hit_pivot_handle_2d(
+                    viewports.view_2d,
+                    viewports.gizmo_origin_2d,
+                    local,
+                    event.kind,
+                ) =>
+            {
+                PivotDrag::begin_2d(local, viewports.gizmo_origin_2d, viewports.view_2d)
+            }
+            _ => return None,
+        };
+        self.active = Some(ActiveDrag {
+            pointer: event.id,
+            kind: event.kind,
+            owner: DragOwner::Pivot,
+            last: event.position,
+            splitter: None,
+        });
+        self.pivot_drag = Some(drag);
+        Some(RoutedInput::PivotStarted { pointer: event.id })
+    }
+
+    fn begin_box_select(
+        &mut self,
+        layout: &EditorLayout,
+        frame: &EditorFrame,
+        viewports: &mut EditorViewports,
+        session: &mut SceneSession,
+        event: PointerEvent,
+    ) -> Option<RoutedInput> {
+        if layout.main_screen != MainScreen::View2D
+            || event.button != PointerButton::Primary
+            || !frame.viewport_rect.has_point(event.position)
+        {
+            return None;
+        }
+        let local = event.position - frame.viewport_rect.position;
+        let world = viewports.view_2d.screen_to_world(local);
+        if let Some(id) = selection_bounds::node_at_2d(session, world) {
+            if event.toggle {
+                if session.is_selected(id) {
+                    session.select_remove(id);
+                } else {
+                    session.select_add(id);
+                }
+            } else if event.additive {
+                session.select_add(id);
+            } else {
+                session.select_only(id);
+            }
+            viewports.sync_from_session(session);
+            return Some(RoutedInput::SelectedNode {
+                pointer: event.id,
+                id,
+            });
+        }
+        let box_select = BoxSelect::new(event.id, local, event.additive, event.toggle);
+        viewports.marquee_2d = Some(box_select.screen_rect());
+        self.active = Some(ActiveDrag {
+            pointer: event.id,
+            kind: event.kind,
+            owner: DragOwner::BoxSelect,
+            last: event.position,
+            splitter: None,
+        });
+        self.box_select = Some(box_select);
+        Some(RoutedInput::BoxSelectStarted {
+            pointer: event.id,
+            rect: box_select.screen_rect(),
+        })
     }
 
     fn begin_transform_drag(
@@ -334,7 +609,7 @@ impl InputRouter {
             return None;
         }
         let local = event.position - frame.viewport_rect.position;
-        let (axis, plane, drag) = match layout.main_screen {
+        let (axis, plane, view_plane, drag) = match layout.main_screen {
             MainScreen::View3D => {
                 let axes = if viewports.transform_space == TransformSpace::Local {
                     [
@@ -357,22 +632,28 @@ impl InputRouter {
                     },
                     local,
                 )?;
-                let drag = TransformDrag::begin_with(
+                let pivot_point = (viewports.pivot_mode == PivotMode::Custom)
+                    .then_some(PivotPoint::Point3D(viewports.gizmo_origin));
+                let drag = TransformDrag::begin_configured(
                     session,
                     frame.viewport_rect.size,
                     viewports.view_2d,
                     viewports.camera_3d,
-                    hit.axis,
-                    hit.plane,
-                    viewports.transform_mode,
-                    viewports.transform_space,
-                    viewports.snap,
-                    viewports.pivot_mode,
-                    event.fine || viewports.fine,
+                    TransformDragOptions {
+                        axis: hit.axis,
+                        plane: hit.plane,
+                        view_plane: hit.view_plane,
+                        mode: viewports.transform_mode,
+                        space: viewports.transform_space,
+                        snap: viewports.snap,
+                        pivot: viewports.pivot_mode,
+                        pivot_point,
+                        fine: event.fine || viewports.fine,
+                    },
                     local,
                 )
                 .ok()?;
-                (hit.axis, hit.plane, drag)
+                (hit.axis, hit.plane, hit.view_plane, drag)
             }
             MainScreen::View2D => {
                 let axes = if viewports.transform_space == TransformSpace::Local {
@@ -392,29 +673,39 @@ impl InputRouter {
                     local,
                     event.kind,
                 )?;
-                let drag = TransformDrag::begin_with(
+                let pivot_point = (viewports.pivot_mode == PivotMode::Custom)
+                    .then_some(PivotPoint::Point2D(viewports.gizmo_origin_2d));
+                let drag = TransformDrag::begin_configured(
                     session,
                     frame.viewport_rect.size,
                     viewports.view_2d,
                     viewports.camera_3d,
-                    hit.axis,
-                    hit.plane,
-                    viewports.transform_mode,
-                    viewports.transform_space,
-                    viewports.snap,
-                    viewports.pivot_mode,
-                    event.fine || viewports.fine,
+                    TransformDragOptions {
+                        axis: hit.axis,
+                        plane: hit.plane,
+                        view_plane: false,
+                        mode: viewports.transform_mode,
+                        space: viewports.transform_space,
+                        snap: viewports.snap,
+                        pivot: viewports.pivot_mode,
+                        pivot_point,
+                        fine: event.fine || viewports.fine,
+                    },
                     local,
                 )
                 .ok()?;
-                (hit.axis, hit.plane, drag)
+                (hit.axis, hit.plane, false, drag)
             }
             MainScreen::Script | MainScreen::AssetLib => return None,
         };
         self.active = Some(ActiveDrag {
             pointer: event.id,
             kind: event.kind,
-            owner: DragOwner::Gizmo { axis, plane },
+            owner: DragOwner::Gizmo {
+                axis,
+                plane,
+                view_plane,
+            },
             last: event.position,
             splitter: None,
         });
@@ -423,6 +714,7 @@ impl InputRouter {
             pointer: event.id,
             axis,
             plane,
+            view_plane,
         })
     }
 
@@ -441,12 +733,49 @@ impl InputRouter {
         }
     }
 
+    /// Mobile input with a live scene. Touches go through the same box-select
+    /// and transform path as the desktop pointer; gestures still drive the
+    /// camera and cancel a marquee that a second finger interrupted.
+    pub fn route_mobile_with_scene(
+        &mut self,
+        layout: &mut EditorLayout,
+        frame: &EditorFrame,
+        viewports: &mut EditorViewports,
+        session: &mut SceneSession,
+        inspector: Option<&mut InspectorModel>,
+        event: MobileInputEvent,
+    ) -> RoutedInput {
+        match event {
+            MobileInputEvent::Touch(touch) => {
+                let phase = match touch.phase {
+                    TouchPhase::Down => PointerPhase::Down,
+                    TouchPhase::Move => PointerPhase::Move,
+                    TouchPhase::Up => PointerPhase::Up,
+                    TouchPhase::Cancel => PointerPhase::Cancel,
+                };
+                self.route_pointer_with_scene(
+                    layout,
+                    frame,
+                    viewports,
+                    session,
+                    inspector,
+                    PointerEvent::touch(phase, touch.point.id, touch.point.position),
+                )
+            }
+            MobileInputEvent::Gesture(gesture) => {
+                self.route_gesture(layout, frame, viewports, gesture)
+            }
+        }
+    }
+
     /// Cancels the active drag, e.g. when the activity pauses or the surface is
     /// lost. The caller gets the owner so it can restore a preview if needed.
     pub fn cancel_all(&mut self) -> Option<DragOwner> {
         if let Some(drag) = self.transform_drag.take() {
             drag.cancel();
         }
+        self.pivot_drag = None;
+        self.box_select = None;
         self.active.take().map(|active| active.owner)
     }
 
@@ -531,6 +860,7 @@ impl InputRouter {
                     owner: DragOwner::Gizmo {
                         axis: hit.axis,
                         plane: hit.plane,
+                        view_plane: hit.view_plane,
                     },
                     last: event.position,
                     splitter: None,
@@ -539,6 +869,7 @@ impl InputRouter {
                     pointer: event.id,
                     axis: hit.axis,
                     plane: hit.plane,
+                    view_plane: hit.view_plane,
                 };
             }
         }
@@ -579,7 +910,10 @@ impl InputRouter {
         let owner = active.owner.clone();
         let splitter = active.splitter;
         match owner {
-            DragOwner::Toolbar { .. } | DragOwner::TouchBar { .. } => RoutedInput::Ignored,
+            DragOwner::Toolbar { .. }
+            | DragOwner::TouchBar { .. }
+            | DragOwner::Pivot
+            | DragOwner::BoxSelect => RoutedInput::Ignored,
             DragOwner::DockSplitter { dock } => {
                 let Some(splitter) = splitter else {
                     return RoutedInput::Ignored;
@@ -591,10 +925,15 @@ impl InputRouter {
                     changed,
                 }
             }
-            DragOwner::Gizmo { axis, plane } => RoutedInput::GizmoMoved {
+            DragOwner::Gizmo {
+                axis,
+                plane,
+                view_plane,
+            } => RoutedInput::GizmoMoved {
                 pointer: event.id,
                 axis,
                 plane,
+                view_plane,
                 delta,
             },
             DragOwner::Camera { screen } => {
@@ -670,6 +1009,18 @@ impl InputRouter {
                 apply_gesture(viewports, screen, frame.viewport_rect, gesture);
                 RoutedInput::GestureApplied { screen, gesture }
             }
+            Some(DragOwner::BoxSelect) => {
+                // A second finger turns the gesture into a pan or pinch. Drop
+                // the marquee without changing the selection.
+                self.box_select = None;
+                self.active = None;
+                viewports.marquee_2d = None;
+                let screen = layout.main_screen;
+                if matches!(screen, MainScreen::View2D | MainScreen::View3D) {
+                    apply_gesture(viewports, screen, frame.viewport_rect, gesture);
+                }
+                RoutedInput::GestureApplied { screen, gesture }
+            }
             Some(_) => RoutedInput::Ignored,
             None => {
                 if touch_bar_target(frame, gesture_position(gesture)).is_some() {
@@ -687,6 +1038,31 @@ impl InputRouter {
             }
         }
     }
+}
+
+fn apply_box_selection(
+    session: &mut SceneSession,
+    viewports: &mut EditorViewports,
+    box_select: BoxSelect,
+) {
+    let hits =
+        selection_bounds::nodes_in_rect_2d(session, box_select.world_rect(viewports.view_2d));
+    if box_select.toggle {
+        for id in hits {
+            if session.is_selected(id) {
+                session.select_remove(id);
+            } else {
+                session.select_add(id);
+            }
+        }
+    } else if box_select.additive {
+        for id in hits {
+            session.select_add(id);
+        }
+    } else {
+        session.set_selection(hits);
+    }
+    viewports.sync_from_session(session);
 }
 
 fn toolbar_target(frame: &EditorFrame, position: Vector2) -> Option<&TouchTarget> {
@@ -761,9 +1137,44 @@ mod tests {
     use bodot_core::math::Vector3;
     use bodot_platform::android::{DisplayCutout, DisplayMetrics, EdgeInsets, WindowInsets};
 
+    use bodot_core::object::ObjectHandle;
+    use bodot_core::variant::Variant;
+    use bodot_servers::display::{TouchEvent, TouchPhase, TouchPoint};
+
     use crate::inspector::InspectorModel;
     use crate::scene_session::SceneSession;
     use crate::scene_tree_dock::SceneTreeDock;
+    use crate::viewport_2d::Viewport2D;
+
+    fn id(handle: &ObjectHandle) -> u64 {
+        handle.lock().unwrap().get_instance_id().get_id()
+    }
+
+    fn scene_frame(
+        layout: &EditorLayout,
+        positions: &[Vector2],
+    ) -> (EditorFrame, SceneSession, Vec<u64>) {
+        bodot_scene::init_scene_classes();
+        let mut session = SceneSession::new();
+        session.create_scene(None, "Node2D", "Root").unwrap();
+        let root = session.active_root().unwrap();
+        let mut ids = Vec::new();
+        for (index, position) in positions.iter().enumerate() {
+            let node = session
+                .add_child(id(&root), "Node2D", &format!("N{index}"))
+                .unwrap();
+            node.lock()
+                .unwrap()
+                .set("position", Variant::Vector2(*position));
+            ids.push(id(&node));
+        }
+        let mut dock = SceneTreeDock::new();
+        dock.rebuild(&session);
+        let inspector = InspectorModel::inspect(&root).unwrap();
+        let mut renderer = crate::editor_renderer::EditorRenderer::new();
+        let frame = renderer.render(layout, &dock, Some(&inspector));
+        (frame, session, ids)
+    }
 
     fn frame(layout: &EditorLayout) -> EditorFrame {
         bodot_scene::init_scene_classes();
@@ -976,5 +1387,338 @@ mod tests {
             RoutedInput::Ignored
         ));
         assert_eq!(viewports.view_2d.view_offset, before);
+    }
+    #[test]
+    fn box_selection_selects_intersecting_2d_nodes() {
+        let _guard = crate::test_serial();
+        let layout =
+            EditorLayout::desktop(bodot_core::math::Rect2i::from_xywh(0, 0, 1280, 720), 1.0);
+        let (frame, mut session, ids) = scene_frame(
+            &layout,
+            &[
+                Vector2::new(50.0, 50.0),
+                Vector2::new(150.0, 50.0),
+                Vector2::new(400.0, 400.0),
+            ],
+        );
+        let mut viewports = EditorViewports {
+            view_2d: Viewport2D::centered(frame.viewport_rect.size),
+            ..Default::default()
+        };
+        viewports.sync_from_session(&session);
+        let mut router = InputRouter::new();
+        let start = frame.viewport_rect.position
+            + viewports.view_2d.world_to_screen(Vector2::new(20.0, 20.0));
+        let end = frame.viewport_rect.position
+            + viewports.view_2d.world_to_screen(Vector2::new(200.0, 80.0));
+        assert!(matches!(
+            router.route_pointer_with_scene(
+                &mut layout.clone(),
+                &frame,
+                &mut viewports,
+                &mut session,
+                None,
+                PointerEvent::mouse(PointerPhase::Down, start),
+            ),
+            RoutedInput::BoxSelectStarted { .. }
+        ));
+        assert!(matches!(
+            router.route_pointer_with_scene(
+                &mut layout.clone(),
+                &frame,
+                &mut viewports,
+                &mut session,
+                None,
+                PointerEvent::mouse(PointerPhase::Move, end),
+            ),
+            RoutedInput::BoxSelectMoved { .. }
+        ));
+        assert!(viewports.marquee_2d.is_some());
+        let routed = router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Up, end),
+        );
+        let RoutedInput::BoxSelectReleased { selected, .. } = routed else {
+            panic!("expected box selection release");
+        };
+        assert_eq!(selected, vec![ids[0], ids[1]]);
+        assert!(viewports.marquee_2d.is_none());
+    }
+
+    #[test]
+    fn box_selection_is_additive_toggleable_and_cancellable() {
+        let _guard = crate::test_serial();
+        let layout =
+            EditorLayout::desktop(bodot_core::math::Rect2i::from_xywh(0, 0, 1280, 720), 1.0);
+        let (frame, mut session, ids) = scene_frame(
+            &layout,
+            &[Vector2::new(50.0, 50.0), Vector2::new(150.0, 50.0)],
+        );
+        let mut viewports = EditorViewports {
+            view_2d: Viewport2D::centered(frame.viewport_rect.size),
+            ..Default::default()
+        };
+        session.select_only(ids[0]);
+        viewports.sync_from_session(&session);
+        let mut router = InputRouter::new();
+        let start = frame.viewport_rect.position
+            + viewports.view_2d.world_to_screen(Vector2::new(120.0, 20.0));
+        let end = frame.viewport_rect.position
+            + viewports.view_2d.world_to_screen(Vector2::new(200.0, 80.0));
+        router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Down, start).with_additive(true),
+        );
+        let routed = router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Up, end).with_additive(true),
+        );
+        eprintln!(
+            "additive routed={routed:?} selected={:?}",
+            session.selected_ids()
+        );
+        assert_eq!(session.selected_ids(), vec![ids[0], ids[1]]);
+
+        router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Down, start).with_toggle(true),
+        );
+        router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Up, end).with_toggle(true),
+        );
+        assert_eq!(session.selected_ids(), vec![ids[0]]);
+
+        router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Down, start),
+        );
+        assert!(matches!(
+            router.route_pointer_with_scene(
+                &mut layout.clone(),
+                &frame,
+                &mut viewports,
+                &mut session,
+                None,
+                PointerEvent::mouse(PointerPhase::Cancel, end),
+            ),
+            RoutedInput::Cancelled { .. }
+        ));
+        assert_eq!(session.selected_ids(), vec![ids[0]]);
+        assert!(viewports.marquee_2d.is_none());
+    }
+
+    #[test]
+    fn two_finger_gesture_cancels_the_marquee() {
+        let _guard = crate::test_serial();
+        let mut layout =
+            EditorLayout::desktop(bodot_core::math::Rect2i::from_xywh(0, 0, 1280, 720), 1.0);
+        let (frame, mut session, ids) = scene_frame(&layout, &[Vector2::new(50.0, 50.0)]);
+        let mut viewports = EditorViewports {
+            view_2d: Viewport2D::centered(frame.viewport_rect.size),
+            ..Default::default()
+        };
+        session.select_only(ids[0]);
+        viewports.sync_from_session(&session);
+        let mut router = InputRouter::new();
+        let start = frame.viewport_rect.position + frame.viewport_rect.size * 0.7;
+        router.route_pointer_with_scene(
+            &mut layout,
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Down, start),
+        );
+        assert!(router.box_select.is_some());
+        assert!(matches!(
+            router.route_mobile(
+                &mut layout,
+                &frame,
+                &mut viewports,
+                MobileInputEvent::Gesture(GestureEvent::Pinch {
+                    center: start,
+                    scale: 1.5,
+                }),
+            ),
+            RoutedInput::GestureApplied { .. }
+        ));
+        assert!(router.box_select.is_none());
+        assert!(viewports.marquee_2d.is_none());
+        assert_eq!(session.selected_ids(), vec![ids[0]]);
+    }
+    #[test]
+    fn custom_pivot_handle_drags_and_cancels_without_scene_history() {
+        let _guard = crate::test_serial();
+        let layout =
+            EditorLayout::desktop(bodot_core::math::Rect2i::from_xywh(0, 0, 1280, 720), 1.0);
+        let (frame, mut session, ids) = scene_frame(&layout, &[Vector2::new(50.0, 50.0)]);
+        let mut viewports = EditorViewports {
+            view_2d: Viewport2D::centered(frame.viewport_rect.size),
+            ..Default::default()
+        };
+        session.select_only(ids[0]);
+        viewports.sync_from_session(&session);
+        viewports.pivot_mode = PivotMode::Custom;
+        viewports.pivot_override_2d = Some(Vector2::new(50.0, 50.0));
+        viewports.sync_from_session(&session);
+        let history = session.active_history().unwrap();
+        let actions = session.undo_manager_mut().action_count(history);
+        let start = frame.viewport_rect.position
+            + viewports.view_2d.world_to_screen(Vector2::new(50.0, 50.0));
+        let moved = start + Vector2::new(30.0, 20.0);
+        let mut router = InputRouter::new();
+        assert!(matches!(
+            router.route_pointer_with_scene(
+                &mut layout.clone(),
+                &frame,
+                &mut viewports,
+                &mut session,
+                None,
+                PointerEvent::mouse(PointerPhase::Down, start),
+            ),
+            RoutedInput::PivotStarted { .. }
+        ));
+        assert!(matches!(
+            router.route_pointer_with_scene(
+                &mut layout.clone(),
+                &frame,
+                &mut viewports,
+                &mut session,
+                None,
+                PointerEvent::mouse(PointerPhase::Move, moved),
+            ),
+            RoutedInput::PivotMoved { .. }
+        ));
+        let expected = Vector2::new(80.0, 70.0);
+        assert!((viewports.gizmo_origin_2d - expected).length() < 1e-4);
+        assert_eq!(viewports.pivot_override_2d, Some(expected));
+        router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Up, moved),
+        );
+        assert_eq!(session.undo_manager_mut().action_count(history), actions);
+
+        let before = viewports.pivot_override_2d;
+        router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Down, start + Vector2::new(30.0, 20.0)),
+        );
+        router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Move, start + Vector2::new(60.0, 40.0)),
+        );
+        router.route_pointer_with_scene(
+            &mut layout.clone(),
+            &frame,
+            &mut viewports,
+            &mut session,
+            None,
+            PointerEvent::mouse(PointerPhase::Cancel, start + Vector2::new(60.0, 40.0)),
+        );
+        assert_eq!(viewports.pivot_override_2d, before);
+        assert_eq!(session.undo_manager_mut().action_count(history), actions);
+    }
+    #[test]
+    fn touch_marquee_uses_the_scene_selection_path() {
+        let _guard = crate::test_serial();
+        let mut layout =
+            EditorLayout::desktop(bodot_core::math::Rect2i::from_xywh(0, 0, 1280, 720), 1.0);
+        let (frame, mut session, ids) = scene_frame(&layout, &[Vector2::new(50.0, 50.0)]);
+        let mut viewports = EditorViewports {
+            view_2d: Viewport2D::centered(frame.viewport_rect.size),
+            ..Default::default()
+        };
+        viewports.sync_from_session(&session);
+        let mut router = InputRouter::new();
+        let start = frame.viewport_rect.position
+            + viewports.view_2d.world_to_screen(Vector2::new(20.0, 20.0));
+        let end = frame.viewport_rect.position
+            + viewports
+                .view_2d
+                .world_to_screen(Vector2::new(100.0, 100.0));
+        let touch = |phase, position| {
+            MobileInputEvent::Touch(TouchEvent {
+                phase,
+                point: TouchPoint {
+                    id: 7,
+                    position,
+                    pressure: 1.0,
+                    tilt: Vector2::ZERO,
+                    orientation: 0.0,
+                    stylus: false,
+                },
+            })
+        };
+        assert!(matches!(
+            router.route_mobile_with_scene(
+                &mut layout,
+                &frame,
+                &mut viewports,
+                &mut session,
+                None,
+                touch(TouchPhase::Down, start),
+            ),
+            RoutedInput::BoxSelectStarted { .. }
+        ));
+        assert!(matches!(
+            router.route_mobile_with_scene(
+                &mut layout,
+                &frame,
+                &mut viewports,
+                &mut session,
+                None,
+                touch(TouchPhase::Move, end),
+            ),
+            RoutedInput::BoxSelectMoved { .. }
+        ));
+        assert!(matches!(
+            router.route_mobile_with_scene(
+                &mut layout,
+                &frame,
+                &mut viewports,
+                &mut session,
+                None,
+                touch(TouchPhase::Up, end),
+            ),
+            RoutedInput::BoxSelectReleased { .. }
+        ));
+        assert_eq!(session.selected_ids(), vec![ids[0]]);
     }
 }

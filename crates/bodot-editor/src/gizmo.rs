@@ -42,13 +42,17 @@ pub enum PivotMode {
     Center,
     /// Every node transforms around its own origin.
     Individual,
+    /// An editor-owned pivot point. It is not written into the scene, so
+    /// cancelling a pivot drag never touches undo history.
+    Custom,
 }
 
 impl PivotMode {
     pub fn toggled(self) -> Self {
         match self {
             Self::Center => Self::Individual,
-            Self::Individual => Self::Center,
+            Self::Individual => Self::Custom,
+            Self::Custom => Self::Center,
         }
     }
 
@@ -56,8 +60,16 @@ impl PivotMode {
         match self {
             Self::Center => "Pivot C",
             Self::Individual => "Pivot I",
+            Self::Custom => "Pivot X",
         }
     }
+}
+
+/// A custom pivot in the space the editor is currently editing.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum PivotPoint {
+    Point2D(Vector2),
+    Point3D(Vector3),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -170,6 +182,8 @@ pub struct GizmoHit {
     pub axis: GizmoAxis,
     /// Set for a planar translate/scale handle.
     pub plane: Option<PlaneAxis>,
+    /// Set for the camera-facing view-plane handle.
+    pub view_plane: bool,
     /// Distance from the pointer to the projected handle.
     pub distance: f32,
     pub start: Vector2,
@@ -262,6 +276,20 @@ pub fn hit_gizmo_3d(gizmo: Gizmo3D, pointer: Vector2) -> Option<GizmoHit> {
         return None;
     }
     let start = camera.project(origin, viewport_size)?;
+    let camera_normal = camera.transform().basis.get_column(2).normalized();
+    if matches!(mode, TransformMode::Translate | TransformMode::Scale) {
+        let distance = pointer.distance_to(start);
+        if distance <= kind.tolerance() * 0.75 {
+            return Some(GizmoHit {
+                axis: GizmoAxis::Z,
+                plane: None,
+                view_plane: true,
+                distance,
+                start,
+                end: start,
+            });
+        }
+    }
     let mut best: Option<GizmoHit> = None;
     for (axis, direction) in [GizmoAxis::X, GizmoAxis::Y, GizmoAxis::Z]
         .into_iter()
@@ -284,6 +312,7 @@ pub fn hit_gizmo_3d(gizmo: Gizmo3D, pointer: Vector2) -> Option<GizmoHit> {
                     best = Some(GizmoHit {
                         axis,
                         plane: None,
+                        view_plane: false,
                         distance,
                         start,
                         end,
@@ -305,6 +334,7 @@ pub fn hit_gizmo_3d(gizmo: Gizmo3D, pointer: Vector2) -> Option<GizmoHit> {
                         best = Some(GizmoHit {
                             axis,
                             plane: None,
+                            view_plane: false,
                             distance,
                             start,
                             end,
@@ -334,6 +364,30 @@ pub fn hit_gizmo_3d(gizmo: Gizmo3D, pointer: Vector2) -> Option<GizmoHit> {
                 best = Some(GizmoHit {
                     axis: plane.normal_axis(),
                     plane: Some(plane),
+                    view_plane: false,
+                    distance,
+                    start,
+                    end,
+                });
+            }
+        }
+    }
+    if mode == TransformMode::Rotate {
+        if let Some((distance, end)) = distance_to_ring(
+            camera,
+            viewport_size,
+            origin,
+            camera_normal,
+            axis_length * 0.9,
+            pointer,
+        ) {
+            if distance <= kind.tolerance()
+                && best.map(|hit| distance < hit.distance).unwrap_or(true)
+            {
+                best = Some(GizmoHit {
+                    axis: GizmoAxis::Z,
+                    plane: None,
+                    view_plane: true,
                     distance,
                     start,
                     end,
@@ -371,6 +425,7 @@ pub fn hit_gizmo_2d(
                     best = Some(GizmoHit {
                         axis,
                         plane: None,
+                        view_plane: false,
                         distance,
                         start,
                         end,
@@ -389,6 +444,7 @@ pub fn hit_gizmo_2d(
                     best = Some(GizmoHit {
                         axis,
                         plane: None,
+                        view_plane: false,
                         distance,
                         start,
                         end,
@@ -513,6 +569,28 @@ fn perpendicular_basis(axis: Vector3) -> (Vector3, Vector3) {
     let u = axis.cross(helper).normalized();
     let v = axis.cross(u).normalized();
     (u, v)
+}
+
+/// Whether the pointer is on the editor pivot handle at `origin`.
+pub fn hit_pivot_handle_2d(
+    view: Viewport2D,
+    origin: Vector2,
+    pointer: Vector2,
+    kind: PointerKind,
+) -> bool {
+    view.world_to_screen(origin).distance_to(pointer) <= kind.tolerance() * 0.75
+}
+
+pub fn hit_pivot_handle_3d(
+    camera: OrbitCamera,
+    viewport_size: Vector2,
+    origin: Vector3,
+    pointer: Vector2,
+    kind: PointerKind,
+) -> bool {
+    camera
+        .project(origin, viewport_size)
+        .is_some_and(|screen| screen.distance_to(pointer) <= kind.tolerance() * 0.75)
 }
 
 fn distance_to_segment(point: Vector2, start: Vector2, end: Vector2) -> f32 {
@@ -683,5 +761,25 @@ mod tests {
         )
         .expect("local Y hit");
         assert_eq!(hit.axis, GizmoAxis::Y);
+    }
+    #[test]
+    fn center_handle_selects_the_view_plane() {
+        let camera = OrbitCamera::new(Vector3::ZERO, 8.0);
+        let viewport = Vector2::new(1280.0, 720.0);
+        let center = camera.project(Vector3::ZERO, viewport).unwrap();
+        let hit = hit_gizmo_3d(
+            Gizmo3D {
+                camera,
+                viewport_size: viewport,
+                origin: Vector3::ZERO,
+                mode: TransformMode::Translate,
+                axes: [Vector3::RIGHT, Vector3::UP, Vector3::new(0.0, 0.0, 1.0)],
+                axis_length: 1.2,
+                kind: PointerKind::Mouse,
+            },
+            center,
+        )
+        .expect("view handle");
+        assert!(hit.view_plane);
     }
 }

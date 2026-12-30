@@ -32,6 +32,10 @@ const AXIS_Z: Color = Color::new(0.16, 0.55, 0.96, 1.0);
 const BORDER: Color = Color::new(0.24, 0.26, 0.31, 1.0);
 const SELECTION_BOUNDS: Color = Color::new(0.36, 0.62, 0.88, 0.8);
 const PLANE_HANDLE_ALPHA: f32 = 0.55;
+const VIEW_HANDLE: Color = Color::new(0.92, 0.92, 0.92, 0.95);
+const PIVOT_HANDLE: Color = Color::new(1.0, 0.78, 0.22, 1.0);
+const MARQUEE_FILL: Color = Color::new(0.36, 0.62, 0.88, 0.16);
+const MARQUEE_LINE: Color = Color::new(0.55, 0.78, 1.0, 0.95);
 
 const GRID_2D_STEP: f32 = 8.0;
 const PRIMARY_GRID_STEPS: i32 = 8;
@@ -130,6 +134,12 @@ fn draw_2d(item: Rid, rect: Rect2, viewports: &EditorViewports) {
         }
         TransformMode::Rotate => draw_screen_ring(item, rect, origin, AXIS_Z),
     }
+    if viewports.pivot_mode == crate::gizmo::PivotMode::Custom {
+        draw_pivot_marker(item, rect, origin);
+    }
+    if let Some(marquee) = viewports.marquee_2d {
+        draw_marquee(item, rect, marquee);
+    }
     if viewports.selection_count > 1 {
         if let Some(bounds) = viewports.selection_bounds_2d {
             draw_2d_bounds(item, rect, view, bounds);
@@ -210,12 +220,27 @@ fn draw_3d(item: Rid, rect: Rect2, viewports: &EditorViewports, scale: f32) {
                 let v = plane_axes[v_axis.index()];
                 draw_plane_handle(item, rect, camera, origin, u, v, plane);
             }
+            draw_view_plane_handle(item, rect, start, scale);
         }
         TransformMode::Rotate => {
             for (axis, color) in axes.into_iter().zip([AXIS_X, AXIS_Y, AXIS_Z]) {
                 draw_world_ring(item, rect, camera, origin, axis, color, scale);
             }
+            let normal = camera.transform().basis.get_column(2).normalized();
+            draw_world_ring_radius(
+                item,
+                rect,
+                camera,
+                origin,
+                normal,
+                VIEW_HANDLE,
+                scale,
+                GIZMO_AXIS_LENGTH * 0.9,
+            );
         }
+    }
+    if viewports.pivot_mode == crate::gizmo::PivotMode::Custom {
+        draw_pivot_marker(item, rect, start);
     }
     if viewports.selection_count > 1 {
         if let Some(bounds) = viewports.selection_bounds_3d {
@@ -261,6 +286,49 @@ fn draw_plane_handle(
     for index in 0..4 {
         let next = (index + 1) % 4;
         draw_line(item, projected[index], projected[next], color);
+    }
+}
+
+fn draw_view_plane_handle(item: Rid, rect: Rect2, center: Vector2, scale: f32) {
+    let half = 6.0 * scale;
+    let handle = Rect2::from_xywh(center.x - half, center.y - half, half * 2.0, half * 2.0);
+    draw_rect(item, handle.intersection(rect), VIEW_HANDLE);
+}
+
+fn draw_pivot_marker(item: Rid, rect: Rect2, center: Vector2) {
+    let radius = 7.0;
+    let points = [
+        center + Vector2::new(0.0, -radius),
+        center + Vector2::new(radius, 0.0),
+        center + Vector2::new(0.0, radius),
+        center + Vector2::new(-radius, 0.0),
+    ];
+    for index in 0..4 {
+        draw_segment(
+            item,
+            rect,
+            points[index],
+            points[(index + 1) % 4],
+            PIVOT_HANDLE,
+            2.0,
+        );
+    }
+}
+
+fn draw_marquee(item: Rid, rect: Rect2, marquee: Rect2) {
+    let screen = Rect2::new(rect.position + marquee.position, marquee.size).intersection(rect);
+    if !screen.has_area() {
+        return;
+    }
+    draw_rect(item, screen, MARQUEE_FILL);
+    let corners = [
+        screen.position,
+        screen.position + Vector2::new(screen.size.x, 0.0),
+        screen.position + screen.size,
+        screen.position + Vector2::new(0.0, screen.size.y),
+    ];
+    for index in 0..4 {
+        draw_line(item, corners[index], corners[(index + 1) % 4], MARQUEE_LINE);
     }
 }
 
@@ -342,6 +410,29 @@ fn draw_world_ring(
     color: Color,
     scale: f32,
 ) {
+    draw_world_ring_radius(
+        item,
+        rect,
+        camera,
+        origin,
+        axis,
+        color,
+        scale,
+        GIZMO_AXIS_LENGTH,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn draw_world_ring_radius(
+    item: Rid,
+    rect: Rect2,
+    camera: OrbitCamera,
+    origin: Vector3,
+    axis: Vector3,
+    color: Color,
+    scale: f32,
+    radius: f32,
+) {
     const SEGMENTS: usize = 48;
     let helper = if axis.y.abs() < 0.9 {
         Vector3::UP
@@ -353,7 +444,7 @@ fn draw_world_ring(
     let mut previous = None;
     for step in 0..=SEGMENTS {
         let angle = step as f32 / SEGMENTS as f32 * std::f32::consts::TAU;
-        let world = origin + (u * angle.cos() + v * angle.sin()) * GIZMO_AXIS_LENGTH;
+        let world = origin + (u * angle.cos() + v * angle.sin()) * radius;
         let point = project_segment(camera, origin, world, rect.size).map(|(_, point)| point);
         if let (Some(from), Some(to)) = (previous, point) {
             draw_segment(

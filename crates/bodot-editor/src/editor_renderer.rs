@@ -695,7 +695,7 @@ fn toolbar_active(viewports: &EditorViewports, action: &str) -> bool {
         "space" => viewports.transform_space == crate::gizmo::TransformSpace::Local,
         "snap" => viewports.snap.enabled,
         "fine" => viewports.fine,
-        "pivot" => viewports.pivot_mode == crate::gizmo::PivotMode::Individual,
+        "pivot" => viewports.pivot_mode != crate::gizmo::PivotMode::Center,
         _ => false,
     }
 }

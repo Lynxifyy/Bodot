@@ -8,7 +8,7 @@
 //! history receives one grouped property action on release.
 
 use crate::gizmo::{
-    GizmoAxis, PivotMode, PlaneAxis, TransformMode, TransformSnap, TransformSpace,
+    GizmoAxis, PivotMode, PivotPoint, PlaneAxis, TransformMode, TransformSnap, TransformSpace,
     GIZMO_2D_SCREEN_LENGTH,
 };
 use crate::scene_session::SceneSession;
@@ -34,6 +34,21 @@ struct TransformEntry {
     before_global: Variant,
 }
 
+/// The configurable part of a transform drag. Keeping this separate from the
+/// pointer position avoids a constructor with fourteen positional arguments.
+#[derive(Clone, Copy, Debug)]
+pub struct TransformDragOptions {
+    pub axis: GizmoAxis,
+    pub plane: Option<PlaneAxis>,
+    pub view_plane: bool,
+    pub mode: TransformMode,
+    pub space: TransformSpace,
+    pub snap: TransformSnap,
+    pub pivot: PivotMode,
+    pub pivot_point: Option<PivotPoint>,
+    pub fine: bool,
+}
+
 /// A live transform drag. The router owns one while the pointer is down and
 /// asks it to preview, cancel or commit.
 pub struct TransformDrag {
@@ -42,6 +57,7 @@ pub struct TransformDrag {
     pub pivot: PivotMode,
     axis: GizmoAxis,
     plane: Option<PlaneAxis>,
+    view_plane: bool,
     kind: TransformKind,
     fine: bool,
     snap: TransformSnap,
@@ -59,6 +75,9 @@ pub struct TransformDrag {
     plane_normal_global: Vector3,
     plane_start: Vector3,
     plane_start_distance: f32,
+    view_normal: Vector3,
+    view_start: Vector3,
+    view_start_distance: f32,
     camera: OrbitCamera,
     viewport_size: Vector2,
     screen_axis: Vector2,
@@ -113,6 +132,49 @@ impl TransformDrag {
         fine: bool,
         pointer: Vector2,
     ) -> EditorResult<Self> {
+        Self::begin_configured(
+            session,
+            viewport_size,
+            view_2d,
+            camera,
+            TransformDragOptions {
+                axis,
+                plane,
+                view_plane: false,
+                mode,
+                space,
+                snap,
+                pivot,
+                pivot_point: None,
+                fine,
+            },
+            pointer,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn begin_configured(
+        session: &SceneSession,
+        viewport_size: Vector2,
+        view_2d: Viewport2D,
+        camera: OrbitCamera,
+        options: TransformDragOptions,
+        pointer: Vector2,
+    ) -> EditorResult<Self> {
+        let TransformDragOptions {
+            axis,
+            plane,
+            view_plane,
+            mode,
+            space,
+            snap,
+            pivot,
+            pivot_point,
+            fine,
+        } = options;
+        if view_plane && plane.is_some() {
+            return Err("view-plane drag cannot also use a plane handle".to_string());
+        }
         let mut entries = Vec::new();
         let mut kind = None;
         for id in session.top_selected_ids() {
@@ -138,7 +200,7 @@ impl TransformDrag {
         }
         let kind = kind.ok_or_else(|| "no transformable node is selected".to_string())?;
 
-        let (center_3d, center_2d) = match kind {
+        let (mut center_3d, mut center_2d) = match kind {
             TransformKind::Node3D => {
                 let mut sum = Vector3::ZERO;
                 for entry in &entries {
@@ -154,6 +216,15 @@ impl TransformDrag {
                 (Vector3::ZERO, sum / entries.len() as f32)
             }
         };
+        match (kind, pivot_point) {
+            (TransformKind::Node3D, Some(PivotPoint::Point3D(point))) => center_3d = point,
+            (TransformKind::Node2D, Some(PivotPoint::Point2D(point))) => center_2d = point,
+            (_, Some(_)) => return Err("pivot point does not match the selected node type".into()),
+            (_, None) => {}
+        }
+        if view_plane && kind != TransformKind::Node3D {
+            return Err("view-plane handles are 3D-only".to_string());
+        }
         let screen_center = match kind {
             TransformKind::Node3D => camera
                 .project(center_3d, viewport_size)
@@ -211,6 +282,19 @@ impl TransformDrag {
             None => (Vector3::ZERO, Vector3::ZERO, 0.0),
         };
 
+        let view_normal = camera.transform().basis.get_column(2).normalized();
+        let (view_start, view_start_distance) = if view_plane {
+            let (from, direction) = camera
+                .ray(pointer, viewport_size)
+                .ok_or_else(|| "no camera ray for view-plane drag".to_string())?;
+            let start = MathPlane::new(view_normal, view_normal.dot(center_3d))
+                .intersects_ray(from, direction)
+                .ok_or_else(|| "camera ray is parallel to the view plane".to_string())?;
+            (start, pointer.distance_to(screen_center))
+        } else {
+            (Vector3::ZERO, 0.0)
+        };
+
         let (screen_axis, screen_length) = match kind {
             TransformKind::Node3D if plane.is_some() => (Vector2::ZERO, 1.0),
             TransformKind::Node3D => {
@@ -225,6 +309,7 @@ impl TransformDrag {
             pivot,
             axis,
             plane,
+            view_plane,
             kind,
             fine,
             snap,
@@ -242,6 +327,9 @@ impl TransformDrag {
             plane_normal_global,
             plane_start,
             plane_start_distance,
+            view_normal,
+            view_start,
+            view_start_distance,
             camera,
             viewport_size,
             screen_axis,
@@ -257,6 +345,10 @@ impl TransformDrag {
 
     pub fn plane(&self) -> Option<PlaneAxis> {
         self.plane
+    }
+
+    pub fn view_plane(&self) -> bool {
+        self.view_plane
     }
 
     /// Applies a preview for the current pointer position. Returns whether any
@@ -290,7 +382,9 @@ impl TransformDrag {
             TransformKind::Node3D => {
                 let before_local = transform3d(&entry.before_local)?;
                 let before_global = transform3d(&entry.before_global)?;
-                let next = if self.plane.is_some() {
+                let next = if self.view_plane {
+                    self.next_view_transform(before_local, before_global, pointer)?
+                } else if self.plane.is_some() {
                     self.next_plane_transform(before_local, before_global, pointer)?
                 } else {
                     match self.mode {
@@ -320,7 +414,7 @@ impl TransformDrag {
                                     PivotMode::Individual => {
                                         before_local.rotated_local(self.axis_local_3d, angle)
                                     }
-                                    PivotMode::Center => to_local_3d(
+                                    PivotMode::Center | PivotMode::Custom => to_local_3d(
                                         before_global,
                                         before_local,
                                         rotate_global_3d(
@@ -352,7 +446,7 @@ impl TransformDrag {
                                         before_local.basis.scaled_local(scale),
                                         before_local.origin,
                                     ),
-                                    PivotMode::Center => {
+                                    PivotMode::Center | PivotMode::Custom => {
                                         let matrix = self.gizmo_basis
                                             * Basis::from_scale(scale)
                                             * self.gizmo_basis_inverse;
@@ -406,7 +500,7 @@ impl TransformDrag {
                         match self.space {
                             TransformSpace::Local => match self.pivot {
                                 PivotMode::Individual => before_local.rotated_local(angle),
-                                PivotMode::Center => to_local_2d(
+                                PivotMode::Center | PivotMode::Custom => to_local_2d(
                                     before_global,
                                     before_local,
                                     rotate_global_2d(before_global, self.center_2d, angle),
@@ -428,7 +522,7 @@ impl TransformDrag {
                         match self.space {
                             TransformSpace::Local => match self.pivot {
                                 PivotMode::Individual => before_local.scaled_local(scale),
-                                PivotMode::Center => {
+                                PivotMode::Center | PivotMode::Custom => {
                                     let matrix = rotation_2d(self.gizmo_rotation_2d)
                                         * scale_transform_2d(scale)
                                         * rotation_2d(-self.gizmo_rotation_2d);
@@ -451,6 +545,83 @@ impl TransformDrag {
                 }))
             }
         }
+    }
+
+    fn next_view_transform(
+        &self,
+        before_local: Transform3D,
+        before_global: Transform3D,
+        pointer: Vector2,
+    ) -> EditorResult<Transform3D> {
+        Ok(match self.mode {
+            TransformMode::Translate => {
+                let (from, direction) = self
+                    .camera
+                    .ray(pointer, self.viewport_size)
+                    .ok_or_else(|| "no camera ray for view-plane drag".to_string())?;
+                let intersection =
+                    MathPlane::new(self.view_normal, self.view_normal.dot(self.center_3d))
+                        .intersects_ray(from, direction)
+                        .ok_or_else(|| "camera ray is parallel to the view plane".to_string())?;
+                let mut motion = intersection - self.view_start;
+                if self.snap.enabled {
+                    motion = motion.snappedf(self.snap.step(TransformMode::Translate, self.fine));
+                }
+                before_global.translated(motion)
+            }
+            TransformMode::Rotate => {
+                let angle =
+                    self.snap
+                        .apply(self.screen_angle(pointer), TransformMode::Rotate, self.fine);
+                let axis = self.view_normal;
+                match self.space {
+                    TransformSpace::Local => match self.pivot {
+                        PivotMode::Individual => before_local.rotated_local(
+                            self.gizmo_basis_inverse.xform(axis).normalized(),
+                            angle,
+                        ),
+                        PivotMode::Center | PivotMode::Custom => to_local_3d(
+                            before_global,
+                            before_local,
+                            rotate_global_3d(before_global, self.center_3d, axis, angle),
+                        ),
+                    },
+                    TransformSpace::Global => {
+                        rotate_global_3d(before_global, self.pivot_3d(before_global), axis, angle)
+                    }
+                }
+            }
+            TransformMode::Scale => {
+                let factor = if self.view_start_distance > 1e-4 {
+                    pointer.distance_to(self.screen_center) / self.view_start_distance
+                } else {
+                    1.0
+                };
+                let factor = self.snap.apply(factor, TransformMode::Scale, self.fine);
+                let scale = Vector3::ONE * factor;
+                match self.space {
+                    TransformSpace::Local => match self.pivot {
+                        PivotMode::Individual => Transform3D::new(
+                            before_local.basis.scaled_local(scale),
+                            before_local.origin,
+                        ),
+                        PivotMode::Center | PivotMode::Custom => {
+                            let matrix = self.gizmo_basis
+                                * Basis::from_scale(scale)
+                                * self.gizmo_basis_inverse;
+                            to_local_3d(
+                                before_global,
+                                before_local,
+                                scale_global_basis(before_global, self.center_3d, matrix),
+                            )
+                        }
+                    },
+                    TransformSpace::Global => {
+                        scale_global_3d(before_global, self.pivot_3d(before_global), scale)
+                    }
+                }
+            }
+        })
     }
 
     fn next_plane_transform(
@@ -488,7 +659,7 @@ impl TransformDrag {
                             before_local.basis.scaled_local(scale),
                             before_local.origin,
                         ),
-                        PivotMode::Center => {
+                        PivotMode::Center | PivotMode::Custom => {
                             let matrix = self.gizmo_basis
                                 * Basis::from_scale(scale)
                                 * self.gizmo_basis_inverse;
@@ -533,14 +704,14 @@ impl TransformDrag {
 
     fn pivot_3d(&self, before_global: Transform3D) -> Vector3 {
         match self.pivot {
-            PivotMode::Center => self.center_3d,
+            PivotMode::Center | PivotMode::Custom => self.center_3d,
             PivotMode::Individual => before_global.origin,
         }
     }
 
     fn pivot_2d(&self, before_global: Transform2D) -> Vector2 {
         match self.pivot {
-            PivotMode::Center => self.center_2d,
+            PivotMode::Center | PivotMode::Custom => self.center_2d,
             PivotMode::Individual => before_global.columns[2],
         }
     }
@@ -1742,7 +1913,7 @@ mod tests {
 
     fn pivot_center(pivot: PivotMode, transform: Transform3D, center: Vector3) -> Vector3 {
         match pivot {
-            PivotMode::Center => center,
+            PivotMode::Center | PivotMode::Custom => center,
             PivotMode::Individual => transform.origin,
         }
     }
@@ -1757,7 +1928,7 @@ mod tests {
 
     fn pivot_center_2d(pivot: PivotMode, transform: Transform2D) -> Vector2 {
         match pivot {
-            PivotMode::Center => Vector2::ZERO,
+            PivotMode::Center | PivotMode::Custom => Vector2::ZERO,
             PivotMode::Individual => transform.columns[2],
         }
     }
@@ -1908,5 +2079,82 @@ mod tests {
         assert_eq!(get2(node_id), before);
         assert_eq!(session.undo_manager_mut().action_count(history), actions);
         assert_eq!(viewports.gizmo_origin_2d, Vector2::new(64.0, 0.0));
+    }
+    #[test]
+    fn view_plane_translate_keeps_camera_depth_and_cancel_restores() {
+        let _guard = crate::test_serial();
+        let (session, _node, node_id) = scene_with("Node3D", "Marker");
+        set3(node_id, Transform3D::IDENTITY);
+        let before = get3(node_id);
+        let camera = OrbitCamera::new(Vector3::ZERO, 8.0);
+        let viewport = Vector2::new(800.0, 600.0);
+        let start = camera.project(Vector3::ZERO, viewport).unwrap();
+        let end = start + Vector2::new(90.0, 35.0);
+        let mut drag = TransformDrag::begin_configured(
+            &session,
+            viewport,
+            Viewport2D::centered(viewport),
+            camera,
+            TransformDragOptions {
+                axis: GizmoAxis::Z,
+                plane: None,
+                view_plane: true,
+                mode: TransformMode::Translate,
+                space: TransformSpace::Global,
+                snap: TransformSnap::default(),
+                pivot: PivotMode::Center,
+                pivot_point: None,
+                fine: false,
+            },
+            start,
+        )
+        .unwrap();
+        drag.preview(end, false).unwrap();
+        let after = get3(node_id);
+        let normal = camera.transform().basis.get_column(2).normalized();
+        assert!((after.origin - before.origin).length() > 0.1);
+        assert!((after.origin - before.origin).dot(normal).abs() < 1e-4);
+        drag.cancel();
+        assert_eq!(get3(node_id), before);
+    }
+
+    #[test]
+    fn custom_pivot_rotates_2d_selection_around_editor_point() {
+        let _guard = crate::test_serial();
+        let (session, _node, node_id) = scene_with("Node2D", "Marker");
+        set2(node_id, Transform2D::new(0.0, Vector2::new(1.0, 0.0)));
+        let before = get2(node_id);
+        let viewport = Vector2::new(800.0, 600.0);
+        let view = Viewport2D::centered(viewport);
+        let pivot = Vector2::new(0.0, 2.0);
+        let center = view.world_to_screen(pivot);
+        let mut drag = TransformDrag::begin_configured(
+            &session,
+            viewport,
+            view,
+            OrbitCamera::default(),
+            TransformDragOptions {
+                axis: GizmoAxis::Z,
+                plane: None,
+                view_plane: false,
+                mode: TransformMode::Rotate,
+                space: TransformSpace::Global,
+                snap: TransformSnap::default(),
+                pivot: PivotMode::Custom,
+                pivot_point: Some(PivotPoint::Point2D(pivot)),
+                fine: false,
+            },
+            center + Vector2::new(100.0, 0.0),
+        )
+        .unwrap();
+        drag.preview(center + Vector2::new(0.0, 100.0), false)
+            .unwrap();
+        let after = get2(node_id);
+        let before_radius = (before.columns[2] - pivot).length();
+        let after_radius = (after.columns[2] - pivot).length();
+        assert!((before_radius - after_radius).abs() < 1e-4);
+        assert!(((before.columns[2] - pivot).dot(after.columns[2] - pivot)).abs() < 1e-3);
+        drag.cancel();
+        assert_eq!(get2(node_id), before);
     }
 }

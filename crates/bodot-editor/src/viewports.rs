@@ -29,6 +29,12 @@ pub struct EditorViewports {
     pub transform_space: TransformSpace,
     pub snap: TransformSnap,
     pub pivot_mode: PivotMode,
+    /// Editor-owned pivot overrides. They are not scene properties, so moving
+    /// them never dirties the scene or enters undo history.
+    pub pivot_override_2d: Option<Vector2>,
+    pub pivot_override_3d: Option<Vector3>,
+    /// Active 2D marquee in viewport-local pixels.
+    pub marquee_2d: Option<Rect2>,
     /// Toolbar fine-adjust toggle. Shift still overrides this per event.
     pub fine: bool,
     pub selection_count: usize,
@@ -49,6 +55,9 @@ impl Default for EditorViewports {
             transform_space: TransformSpace::Global,
             snap: TransformSnap::default(),
             pivot_mode: PivotMode::Center,
+            pivot_override_2d: None,
+            pivot_override_3d: None,
+            marquee_2d: None,
             fine: false,
             selection_count: 0,
             selection_bounds_2d: None,
@@ -85,8 +94,17 @@ impl EditorViewports {
         self.selection_count = session.top_selected_ids().len();
         self.selection_bounds_2d = selection_bounds::bounds_2d(session);
         self.selection_bounds_3d = selection_bounds::bounds_3d(session);
-        self.gizmo_origin = selection_bounds::center_3d(session).unwrap_or(Vector3::ZERO);
-        self.gizmo_origin_2d = selection_bounds::center_2d(session).unwrap_or(Vector2::ZERO);
+        let center_2d = selection_bounds::center_2d(session).unwrap_or(Vector2::ZERO);
+        let center_3d = selection_bounds::center_3d(session).unwrap_or(Vector3::ZERO);
+        if self.pivot_mode == PivotMode::Custom {
+            self.pivot_override_2d.get_or_insert(center_2d);
+            self.pivot_override_3d.get_or_insert(center_3d);
+            self.gizmo_origin_2d = self.pivot_override_2d.unwrap_or(center_2d);
+            self.gizmo_origin = self.pivot_override_3d.unwrap_or(center_3d);
+        } else {
+            self.gizmo_origin_2d = center_2d;
+            self.gizmo_origin = center_3d;
+        }
         self.gizmo_basis = Basis::IDENTITY;
         self.gizmo_rotation_2d = 0.0;
         let Some(id) = session.top_selected_ids().last().copied() else {
@@ -120,7 +138,14 @@ impl EditorViewports {
             }
             Some("snap") => self.snap.enabled = !self.snap.enabled,
             Some("fine") => self.fine = !self.fine,
-            Some("pivot") => self.pivot_mode = self.pivot_mode.toggled(),
+            Some("pivot") => {
+                let next = self.pivot_mode.toggled();
+                if next == PivotMode::Custom {
+                    self.pivot_override_2d = Some(self.gizmo_origin_2d);
+                    self.pivot_override_3d = Some(self.gizmo_origin);
+                }
+                self.pivot_mode = next;
+            }
             _ => return false,
         }
         true

@@ -9,6 +9,7 @@
 //! The shell renders through the shared A3 canvas command buffer; gizmos,
 //! the script editor and the plugin UI remain deliberately absent.
 
+pub mod box_select;
 pub mod editor_interface;
 pub mod editor_renderer;
 pub mod editor_selection;
@@ -18,6 +19,7 @@ pub mod input_router;
 pub mod inspector;
 pub mod layout;
 pub mod layout_config;
+pub mod pivot_drag;
 pub mod project_manager;
 pub mod scene_session;
 pub mod scene_tree_dock;
@@ -30,6 +32,7 @@ pub mod viewport_3d;
 pub mod viewport_render;
 pub mod viewports;
 
+pub use box_select::BoxSelect;
 pub use editor_interface::{init_editor_classes, EditorInterface};
 pub use editor_renderer::{EditorFrame, EditorRenderer, TouchTarget};
 pub use editor_selection::EditorSelection;
@@ -39,7 +42,8 @@ pub use gizmo::{
     PlaneAxis, PointerKind, TransformMode, TransformSnap, TransformSpace,
 };
 pub use input_router::{
-    DragOwner, InputRouter, PointerEvent, PointerPhase, RoutedInput, MOUSE_POINTER_ID,
+    DragOwner, InputRouter, PointerButton, PointerEvent, PointerPhase, RoutedInput,
+    MOUSE_POINTER_ID,
 };
 pub use inspector::{
     FloatRange, InspectorEdit, InspectorEditOutcome, InspectorEvent, InspectorModel, InspectorRow,
@@ -49,12 +53,15 @@ pub use layout::{
     DockId, DockLimits, DockResize, DockSide, DockSpec, EditorLayout, LayoutPreset, MainScreen,
 };
 pub use layout_config::{load_layout, save_layout, EDITOR_LAYOUT_CONFIG};
+pub use pivot_drag::PivotDrag;
 pub use project_manager::{ProjectEntry, ProjectManager, ProjectMetadata};
 pub use scene_session::{OpenScene, SceneId, SceneSession};
 pub use scene_tree_dock::{SceneTreeDock, SceneTreeRow};
-pub use selection_bounds::{bounds_2d, bounds_3d, center_2d, center_3d};
+pub use selection_bounds::{
+    bounds_2d, bounds_3d, center_2d, center_3d, node_at_2d, node_rects_2d, nodes_in_rect_2d,
+};
 pub use selection_history::EditorSelectionHistory;
-pub use transform_drag::TransformDrag;
+pub use transform_drag::{TransformDrag, TransformDragOptions};
 pub use undo_redo::{EditorCommand, EditorUndoRedoManager, HistoryId};
 pub use viewport_2d::Viewport2D;
 pub use viewport_3d::OrbitCamera;

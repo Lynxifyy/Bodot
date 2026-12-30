@@ -300,6 +300,22 @@ impl SceneSession {
         changed
     }
 
+    /// Replaces the selection in one change notification. Box selection uses
+    /// this so one release never emits a burst of intermediate states.
+    pub fn set_selection(&mut self, ids: impl IntoIterator<Item = u64>) -> bool {
+        let before = self.selection.selected_ids();
+        let ids: Vec<u64> = ids.into_iter().filter(|id| is_node(*id)).collect();
+        if before == ids {
+            return false;
+        }
+        self.selection.clear();
+        for id in ids {
+            self.selection.add_node(id);
+        }
+        self.selection.flush();
+        true
+    }
+
     pub fn clear_selection(&mut self) -> bool {
         let changed = self.selection.clear();
         if changed {

@@ -53,6 +53,75 @@ pub fn bounds_3d(session: &SceneSession) -> Option<Aabb> {
     bounds
 }
 
+/// Every 2D item in the active scene with its global rectangle. Node2D items
+/// without a size contribute a zero-size rectangle at their origin.
+pub fn node_rects_2d(session: &SceneSession) -> Vec<(u64, Rect2)> {
+    let Some(root) = session.active_root() else {
+        return Vec::new();
+    };
+    let root_id = root
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_instance_id()
+        .get_id();
+    let mut rects = Vec::new();
+    collect_rects_2d(root_id, &mut rects);
+    rects
+}
+
+fn collect_rects_2d(id: u64, rects: &mut Vec<(u64, Rect2)>) {
+    let Some(handle) = ObjectDb::get(ObjectId::from_raw(id)) else {
+        return;
+    };
+    let mut object = handle.lock().unwrap_or_else(|e| e.into_inner());
+    if let Variant::Transform2D(transform) = object.get("global_transform") {
+        rects.push((id, item_rect_2d(&object, transform)));
+    }
+    let children = match object.call("get_children", &[]) {
+        Ok(Variant::Array(children)) => (0..children.size())
+            .filter_map(|index| match children.get(index) {
+                Some(Variant::Object(id)) if id != 0 => Some(id),
+                _ => None,
+            })
+            .collect::<Vec<_>>(),
+        _ => Vec::new(),
+    };
+    drop(object);
+    for child in children {
+        collect_rects_2d(child, rects);
+    }
+}
+
+/// Topmost 2D item containing `point`, in world space.
+pub fn node_at_2d(session: &SceneSession, point: Vector2) -> Option<u64> {
+    node_rects_2d(session)
+        .into_iter()
+        .rev()
+        .find_map(|(id, rect)| {
+            let hit = if rect.has_area() {
+                rect.has_point(point)
+            } else {
+                rect.position.distance_to(point) <= 6.0
+            };
+            hit.then_some(id)
+        })
+}
+
+/// 2D items whose rectangles intersect `rect`, in scene-tree order.
+pub fn nodes_in_rect_2d(session: &SceneSession, rect: Rect2) -> Vec<u64> {
+    node_rects_2d(session)
+        .into_iter()
+        .filter(|(_, item)| {
+            if item.has_area() {
+                item.intersects(rect, true)
+            } else {
+                rect.has_point(item.position) || item.position.distance_to(rect.get_center()) <= 6.0
+            }
+        })
+        .map(|(id, _)| id)
+        .collect()
+}
+
 /// Average origin of the selected 2D items. This is the shared rotate/scale
 /// pivot and the gizmo origin for `PivotMode::Center`.
 pub fn center_2d(session: &SceneSession) -> Option<Vector2> {

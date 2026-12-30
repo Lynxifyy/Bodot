@@ -3045,3 +3045,71 @@ Exit tests:
 - `transform_drag::tests::toolbar_toggles_desktop_and_compact_layouts`
 - `editor_frame::desktop_2d_editor_frame_matches_golden`
 - `editor_frame::desktop_3d_editor_frame_matches_golden`
+
+## B14 view plane and box selection (2026-12-26)
+
+Read upstream before changing the gizmo or selection paths:
+
+- `scene/debugger/canvas_item_manipulator.cpp` — `_gui_input_pivot`,
+  `DRAG_PIVOT`, `_gui_input_select`, `DRAG_BOX_SELECTION`,
+  `box_selection_updated` and `center_temp_pivot_on_selection`
+- `scene/gui/control.cpp` — `_edit_set_pivot`, `_edit_get_pivot` and
+  `pivot_offset`
+- `scene/2d/sprite_2d.cpp` — `_edit_set_pivot` changes offset and position
+- `scene/main/canvas_item.h` — `_edit_use_pivot` default
+- `editor/scene/3d/node_3d_editor_viewport.cpp` — `TRANSFORM_VIEW`,
+  `_compute_transform` and the view-plane rotation scale
+- `editor/scene/canvas_item_editor_plugin.cpp` — selection rectangles and
+  box-selection confirmation
+
+Implemented:
+
+- `GizmoHit` carries `view_plane`; the 3D gizmo exposes a camera-facing centre
+  handle for translate/scale and a camera-normal ring for rotate. `TransformDrag`
+  has a `view_plane` mode: translate intersects the camera ray with the plane
+  through the pivot, rotate uses the camera normal, and scale uses the pointer's
+  screen radius. Local space still rotates/scales through the gizmo basis.
+- `PivotMode::Custom` keeps an editor-owned `pivot_override_2d`/`_3d` in
+  `EditorViewports`. `PivotDrag` moves it in the view plane; the gizmo origin and
+  transform centre follow immediately. It never writes a scene property, so
+  cancelling restores the pivot without touching undo history.
+- `BoxSelect` stores the marquee in viewport pixels and converts it to world
+  space only on release. `selection_bounds::node_rects_2d` walks the active scene,
+  `node_at_2d` selects the topmost item, and `nodes_in_rect_2d` collects
+  intersecting 2D items. Shift adds, Ctrl toggles, plain drag replaces, and
+  cancel leaves the selection untouched.
+- A second touch finger turns an active marquee into a camera gesture and drops
+  the marquee, so pinch/pan never leaves a stray box selection. The 2D viewport
+  now uses primary drag for selection; middle/secondary drag remains camera pan.
+- `viewport_render` draws the view-plane handle, the custom pivot diamond and
+  the marquee fill/outline. The 3D golden frame was regenerated for the visible
+  view-plane handle.
+
+Deviations:
+
+- Bodot's custom pivot is editor state, not `Control.pivot_offset` or a
+  `Node2D` property. Upstream pivot editing mutates node properties for types
+  that implement `_edit_use_pivot`; Bodot keeps the same preview/rotation centre
+  semantics without changing the scene document.
+- Box selection uses axis-aligned global rectangles derived from
+  `global_transform` and `Control.size`, not per-item `_edit_get_rect`
+  overrides. This is exact for untransformed controls and for zero-size Node2D
+  origins; custom draw bounds remain a later Tier B item.
+- The view-plane scale uses screen-radius ratio rather than upstream's
+  ray/plane intersection distance. It is exact for a fixed camera and pivot;
+  snapping still uses the configured scale step.
+
+Exit tests:
+
+- `gizmo::tests::center_handle_selects_the_view_plane`
+- `transform_drag::tests::view_plane_translate_keeps_camera_depth_and_cancel_restores`
+- `transform_drag::tests::custom_pivot_rotates_2d_selection_around_editor_point`
+- `input_router::tests::box_selection_selects_intersecting_2d_nodes`
+- `input_router::tests::box_selection_is_additive_toggleable_and_cancellable`
+- `input_router::tests::two_finger_gesture_cancels_the_marquee`
+- `input_router::tests::custom_pivot_handle_drags_and_cancels_without_scene_history`
+- `input_router::tests::touch_marquee_uses_the_scene_selection_path`
+- `box_select::tests::rectangle_is_normalised_for_every_drag_direction`
+- `box_select::tests::world_rect_follows_the_2d_view`
+- `editor_frame::desktop_2d_editor_frame_matches_golden`
+- `editor_frame::desktop_3d_editor_frame_matches_golden`
