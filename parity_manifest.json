@@ -14377,7 +14377,7 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 29,
+    "implemented_methods": 35,
     "implemented_properties": 2,
     "missing_methods": [
      "add_root_node",
@@ -14398,17 +14398,12 @@
      "get_node_3d_rotate_snap",
      "get_node_3d_scale_snap",
      "get_node_3d_translate_snap",
-     "get_playing_scene",
      "get_resource_filesystem",
      "get_resource_previewer",
      "get_scene_paint_2d",
      "get_script_editor",
      "is_node_3d_snap_enabled",
-     "is_playing_scene",
      "make_mesh_previews",
-     "play_current_scene",
-     "play_custom_scene",
-     "play_main_scene",
      "popup_create_dialog",
      "popup_dialog",
      "popup_dialog_centered",
@@ -14419,8 +14414,7 @@
      "popup_property_selector",
      "popup_quick_open",
      "restart_editor",
-     "select_file",
-     "stop_playing_scene"
+     "select_file"
     ]
    },
    "inherits": "Object",

@@ -1,6 +1,6 @@
 //! VM tests: compile a script, run it and compare the `print` output.
 
-use std::rc::Rc;
+use std::sync::Arc;
 
 use bodot_core::variant::Variant;
 
@@ -13,7 +13,7 @@ fn run(source: &str) -> Vec<String> {
     assert!(errors.is_empty(), "unexpected parse errors: {errors:?}");
     let compiled = compile(&script).expect("compile");
     let mut vm = Vm::new();
-    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let instance = vm.instantiate(Arc::new(compiled)).expect("instantiate");
     vm.ready(&instance).expect("ready");
     vm.take_output()
 }
@@ -23,7 +23,7 @@ fn run_error(source: &str) -> String {
     assert!(errors.is_empty(), "unexpected parse errors: {errors:?}");
     let compiled = compile(&script).expect("compile");
     let mut vm = Vm::new();
-    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let instance = vm.instantiate(Arc::new(compiled)).expect("instantiate");
     vm.ready(&instance).expect_err("expected a runtime error")
 }
 
@@ -165,7 +165,7 @@ fn runs_member_initializers_and_init() {
     assert!(errors.is_empty(), "{errors:?}");
     let compiled = compile(&script).expect("compile");
     let mut vm = Vm::new();
-    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let instance = vm.instantiate(Arc::new(compiled)).expect("instantiate");
     let Variant::Object(id) = instance else {
         panic!("expected an instance");
     };
@@ -344,7 +344,7 @@ fn runs_inherited_members_and_super_calls() {
 
     let mut vm = Vm::new();
     vm.set_project_root(dir.clone());
-    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let instance = vm.instantiate(Arc::new(compiled)).expect("instantiate");
     vm.ready(&instance).expect("ready");
     assert_eq!(vm.take_output(), vec!["base", "child(base:base)"]);
 
@@ -372,7 +372,7 @@ fn resolves_class_name_inheritance() {
 
     let mut vm = Vm::new();
     vm.set_project_root(dir.clone());
-    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let instance = vm.instantiate(Arc::new(compiled)).expect("instantiate");
     let spoken = vm
         .call_method(&instance, "speak", Vec::new())
         .expect("speak");
@@ -402,7 +402,7 @@ fn reports_missing_parent_methods_for_super() {
 
     let mut vm = Vm::new();
     vm.set_project_root(dir.clone());
-    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let instance = vm.instantiate(Arc::new(compiled)).expect("instantiate");
     let error = vm
         .call_method(&instance, "hello", Vec::new())
         .expect_err("expected a super error");

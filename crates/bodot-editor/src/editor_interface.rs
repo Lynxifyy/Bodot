@@ -7,18 +7,23 @@
 
 use crate::inspector::InspectorModel;
 use crate::layout::{DockId, EditorLayout, MainScreen};
+use crate::play_session::PlaySession;
 use crate::scene_session::{SceneId, SceneSession};
+use crate::script_editor::ScriptEditor;
 use crate::selection_history::EditorSelectionHistory;
 use crate::EditorResult;
 use bodot_core::error::Error;
+use bodot_core::io::project::ProjectSettings;
 use bodot_core::object::{
     class_db, named_method, register_class, ClassInfo, MethodFlags, Object, ObjectDb, ObjectId,
     PropertyDef, PropertyInfo,
 };
 use bodot_core::string::GString;
 use bodot_core::variant::{Array, PackedStringArray, Variant, VariantType};
+use bodot_modules::gdscript::init_gdscript_classes;
+use bodot_scene::{init_scene_classes, load_scene};
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// The methods intentionally left absent. The parity manifest lists the same
 /// names under `missing_methods`; this constant keeps the surface honest at
@@ -42,17 +47,12 @@ pub const MISSING_METHODS: &[&str] = &[
     "get_node_3d_rotate_snap",
     "get_node_3d_scale_snap",
     "get_node_3d_translate_snap",
-    "get_playing_scene",
     "get_resource_filesystem",
     "get_resource_previewer",
     "get_scene_paint_2d",
     "get_script_editor",
     "is_node_3d_snap_enabled",
-    "is_playing_scene",
     "make_mesh_previews",
-    "play_current_scene",
-    "play_custom_scene",
-    "play_main_scene",
     "popup_create_dialog",
     "popup_dialog",
     "popup_dialog_centered",
@@ -64,7 +64,6 @@ pub const MISSING_METHODS: &[&str] = &[
     "popup_quick_open",
     "restart_editor",
     "select_file",
-    "stop_playing_scene",
 ];
 
 struct MethodSpec {
@@ -101,6 +100,7 @@ const METHODS: &[MethodSpec] = &[
     spec("get_editor_scale", &[], VariantType::Float),
     spec("get_open_scene_roots", &[], VariantType::Array),
     spec("get_open_scenes", &[], VariantType::PackedStringArray),
+    spec("get_playing_scene", &[], VariantType::String),
     spec("get_selection", &[], VariantType::Object),
     spec("get_selected_paths", &[], VariantType::PackedStringArray),
     spec("get_unsaved_scenes", &[], VariantType::PackedStringArray),
@@ -125,6 +125,7 @@ const METHODS: &[MethodSpec] = &[
         &[("plugin", VariantType::String)],
         VariantType::Bool,
     ),
+    spec("is_playing_scene", &[], VariantType::Bool),
     spec("mark_scene_as_unsaved", &[], VariantType::Nil),
     spec(
         "open_scene_from_path",
@@ -134,6 +135,13 @@ const METHODS: &[MethodSpec] = &[
         ],
         VariantType::Nil,
     ),
+    spec("play_current_scene", &[], VariantType::Nil),
+    spec(
+        "play_custom_scene",
+        &[("scene_filepath", VariantType::String)],
+        VariantType::Nil,
+    ),
+    spec("play_main_scene", &[], VariantType::Nil),
     spec(
         "reload_scene_from_path",
         &[("scene_filepath", VariantType::String)],
@@ -175,6 +183,7 @@ const METHODS: &[MethodSpec] = &[
         ],
         VariantType::Nil,
     ),
+    spec("stop_playing_scene", &[], VariantType::Nil),
 ];
 
 fn default_args(name: &str) -> Vec<Variant> {
@@ -199,6 +208,9 @@ pub struct EditorInterface {
     plugins: BTreeSet<String>,
     edited_objects: BTreeSet<u64>,
     selection_history: EditorSelectionHistory,
+    script_editor: ScriptEditor,
+    play: PlaySession,
+    project_dir: Option<PathBuf>,
     feature_profile: String,
     language: String,
     exiting: bool,
@@ -229,6 +241,9 @@ impl EditorInterface {
             plugins: BTreeSet::new(),
             edited_objects: BTreeSet::new(),
             selection_history: EditorSelectionHistory::default(),
+            script_editor: ScriptEditor::new(),
+            play: PlaySession::new(),
+            project_dir: None,
             feature_profile: String::new(),
             language: "en".to_string(),
             exiting: false,
@@ -251,6 +266,102 @@ impl EditorInterface {
 
     pub fn layout_mut(&mut self) -> &mut EditorLayout {
         &mut self.layout
+    }
+
+    pub fn script_editor(&self) -> &ScriptEditor {
+        &self.script_editor
+    }
+
+    pub fn script_editor_mut(&mut self) -> &mut ScriptEditor {
+        &mut self.script_editor
+    }
+
+    pub fn play_session(&self) -> &PlaySession {
+        &self.play
+    }
+
+    pub fn play_session_mut(&mut self) -> &mut PlaySession {
+        &mut self.play
+    }
+
+    pub fn project_dir(&self) -> Option<&Path> {
+        self.project_dir.as_deref()
+    }
+
+    pub fn set_project_dir(&mut self, dir: impl Into<PathBuf>) {
+        self.project_dir = Some(dir.into());
+    }
+
+    pub fn is_playing_scene(&self) -> bool {
+        self.play.is_playing()
+    }
+
+    /// The `res://` path passed to the current playback session, or an empty
+    /// string when nothing is playing.
+    pub fn playing_scene(&self) -> &str {
+        self.play.scene_path()
+    }
+
+    /// Runs a duplicate of the active scene. Unsaved editor changes are
+    /// included because the copy is made from the live tree, not from disk.
+    pub fn play_current_scene(&mut self) -> EditorResult<()> {
+        self.play.stop();
+        let root = self
+            .session
+            .active_root()
+            .ok_or_else(|| "no active scene to play".to_string())?;
+        let path = self.session.active_path().unwrap_or("").to_string();
+        let project_dir = self.project_dir.clone().or_else(|| {
+            (!path.is_empty() && !path.starts_with("res://"))
+                .then(|| Path::new(&path).parent().map(Path::to_path_buf))
+                .flatten()
+        });
+        self.play.play_root(&root, &path, project_dir)
+    }
+
+    /// Loads `application/run/main_scene` from the project and plays it.
+    pub fn play_main_scene(&mut self) -> EditorResult<()> {
+        self.play.stop();
+        let dir = match self.project_dir.clone() {
+            Some(dir) => dir,
+            None => std::env::current_dir()
+                .map_err(|error| format!("cannot determine the project directory: {error}"))?,
+        };
+        let settings = ProjectSettings::load(&dir).map_err(|error| {
+            format!(
+                "cannot load project.godot from {}: {error:?}",
+                dir.display()
+            )
+        })?;
+        let main = settings.main_scene();
+        if main.is_empty() {
+            return Err("project.godot has no application/run/main_scene".to_string());
+        }
+        self.project_dir = Some(dir);
+        self.play_custom_scene(&main)
+    }
+
+    /// Loads and plays a scene path chosen by the user. `res://` paths use the
+    /// current project directory; absolute paths infer it from the file.
+    pub fn play_custom_scene(&mut self, path: &str) -> EditorResult<()> {
+        self.play.stop();
+        init_gdscript_classes();
+        init_scene_classes();
+        let project_dir = self.project_dir.clone().or_else(|| {
+            (!path.starts_with("res://"))
+                .then(|| Path::new(path).parent().map(Path::to_path_buf))
+                .flatten()
+        });
+        let root =
+            load_scene(path).map_err(|error| format!("cannot load scene {path}: {error:?}"))?;
+        if let Some(dir) = project_dir.clone() {
+            self.project_dir = Some(dir.clone());
+        }
+        self.play.play_root(&root, path, project_dir)
+    }
+
+    pub fn stop_playing_scene(&mut self) {
+        self.play.stop();
     }
 
     /// Persists dock extents, ratios, visibility and the main screen through
@@ -546,6 +657,7 @@ fn dispatch(object: &mut Object, name: &str, args: &[Variant]) -> Result<Variant
                 .collect(),
         )),
         "get_open_scenes" => string_array(editor.open_paths()),
+        "get_playing_scene" => Variant::String(GString::from_utf8(editor.playing_scene())),
         "get_selection" => Variant::Object(editor.session.selection().object_id()),
         "get_selected_paths" => string_array(editor.selected_paths()),
         "get_unsaved_scenes" => string_array(editor.unsaved_paths()),
@@ -565,6 +677,7 @@ fn dispatch(object: &mut Object, name: &str, args: &[Variant]) -> Result<Variant
         "is_multi_window_enabled" => Variant::Bool(editor.is_multi_window_enabled()),
         "is_object_edited" => Variant::Bool(editor.is_object_edited(arg_object(args, 0)?)),
         "is_plugin_enabled" => Variant::Bool(editor.is_plugin_enabled(&arg_str(args, 0, ""))),
+        "is_playing_scene" => Variant::Bool(editor.is_playing_scene()),
         "mark_scene_as_unsaved" => {
             if let Some(history) = editor.session.active_history() {
                 editor.session.undo_manager_mut().mark_unsaved(history);
@@ -573,6 +686,18 @@ fn dispatch(object: &mut Object, name: &str, args: &[Variant]) -> Result<Variant
         }
         "open_scene_from_path" => {
             editor.open_scene(&arg_str(args, 0, ""))?;
+            Variant::Nil
+        }
+        "play_current_scene" => {
+            editor.play_current_scene()?;
+            Variant::Nil
+        }
+        "play_custom_scene" => {
+            editor.play_custom_scene(&arg_str(args, 0, ""))?;
+            Variant::Nil
+        }
+        "play_main_scene" => {
+            editor.play_main_scene()?;
             Variant::Nil
         }
         "reload_scene_from_path" => {
@@ -605,6 +730,10 @@ fn dispatch(object: &mut Object, name: &str, args: &[Variant]) -> Result<Variant
         }
         "set_plugin_enabled" => {
             editor.set_plugin_enabled(&arg_str(args, 0, ""), arg_bool(args, 1, false));
+            Variant::Nil
+        }
+        "stop_playing_scene" => {
+            editor.stop_playing_scene();
             Variant::Nil
         }
         other => return Err(format!("EditorInterface has no method '{other}'")),
@@ -686,6 +815,7 @@ pub fn editor_class_registered() -> bool {
 mod tests {
     use super::*;
     use crate::scene_session::node_path;
+    use bodot_modules::gdscript::new_gdscript;
     use bodot_scene::node::make_node;
 
     #[test]
@@ -766,7 +896,20 @@ mod tests {
             panic!("expected an EditorSelection object");
         };
         assert!(ObjectDb::get(ObjectId::from_raw(selection)).is_some());
+        assert_eq!(
+            object.call("is_playing_scene", &[]).unwrap(),
+            Variant::Bool(false)
+        );
+        assert_eq!(
+            object.call("get_playing_scene", &[]).unwrap(),
+            Variant::String(GString::default())
+        );
+        assert!(object.call("play_current_scene", &[]).is_err());
+        object.call("stop_playing_scene", &[]).unwrap();
         assert!(object.call("play_main_scene", &[]).is_err());
+        assert!(!EditorInterface::missing_methods().contains(&"get_playing_scene"));
+        assert!(!EditorInterface::missing_methods().contains(&"play_custom_scene"));
+        assert!(!EditorInterface::missing_methods().contains(&"stop_playing_scene"));
     }
 
     #[test]
@@ -814,6 +957,120 @@ mod tests {
         }
         let _ = node_path(root_id);
         std::fs::remove_file(&path).ok();
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn play_current_scene_runs_a_duplicate_of_the_live_editor_tree() {
+        let _guard = crate::test_serial();
+        init_editor_classes();
+        let dir =
+            std::env::temp_dir().join(format!("bodot-editor-play-current-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("main.tscn");
+        let mut editor = EditorInterface::new();
+        editor.set_project_dir(&dir);
+        editor
+            .session_mut()
+            .create_scene(Some(&path.to_string_lossy()), "Node2D", "Root")
+            .unwrap();
+        let root_id = editor.edited_scene_root().unwrap();
+        let child = editor
+            .session_mut()
+            .add_child(root_id, "Node2D", "Player")
+            .unwrap();
+        let script = new_gdscript(
+            "extends Node2D\n\
+             var ticks := 0\n\
+             func _ready():\n\
+             \tprint(\"played\")\n\
+             func _process(delta):\n\
+             \tticks += 1\n\
+             \trotation += 0.1\n",
+            "res://player.gd",
+        )
+        .unwrap();
+        child
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .set_script(Some(script));
+        let child_id = child.lock().unwrap().get_instance_id().get_id();
+
+        editor.play_current_scene().unwrap();
+        assert!(editor.is_playing_scene());
+        assert_eq!(editor.play_session().output(), &["played".to_string()]);
+        editor.play_session_mut().tick(1.0 / 60.0).unwrap();
+        let play_root = editor.play_session().root().unwrap().clone();
+        let play_child = {
+            let play_object = play_root.lock().unwrap();
+            ObjectDb::get(ObjectId::from_raw(play_object.node().unwrap().children[0])).unwrap()
+        };
+        assert_eq!(
+            editor
+                .play_session_mut()
+                .member_for_node(&play_child, "ticks"),
+            Some(Variant::Int(1))
+        );
+        assert_eq!(
+            ObjectDb::get(ObjectId::from_raw(child_id))
+                .unwrap()
+                .lock()
+                .unwrap()
+                .get("rotation"),
+            Variant::Float(0.0)
+        );
+
+        editor.stop_playing_scene();
+        assert!(!editor.is_playing_scene());
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn play_main_scene_loads_the_project_setting_and_dispatches_ready() {
+        let _guard = crate::test_serial();
+        init_editor_classes();
+        let dir =
+            std::env::temp_dir().join(format!("bodot-editor-play-main-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("project.godot"),
+            "config_version=5\n\n[application]\n\nrun/main_scene=\"res://main.tscn\"\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("main.gd"),
+            "extends Node2D\nfunc _ready():\n\tprint(\"main-ready\")\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("main.tscn"),
+            "[gd_scene load_steps=2 format=3]\n\n\
+             [ext_resource type=\"Script\" path=\"res://main.gd\" id=\"1_main\"]\n\n\
+             [node name=\"Main\" type=\"Node2D\"]\n\
+             script = ExtResource(\"1_main\")\n",
+        )
+        .unwrap();
+
+        let mut editor = EditorInterface::new();
+        editor.set_project_dir(&dir);
+        editor.play_main_scene().unwrap();
+        assert!(editor.is_playing_scene());
+        assert_eq!(editor.play_session().output(), &["main-ready".to_string()]);
+        assert_eq!(editor.play_session().scene_path(), "res://main.tscn");
+        assert_eq!(editor.playing_scene(), "res://main.tscn");
+
+        editor.stop_playing_scene();
+        assert!(!editor.is_playing_scene());
+        editor
+            .play_custom_scene(&dir.join("main.tscn").to_string_lossy())
+            .unwrap();
+        assert_eq!(editor.play_session().output(), &["main-ready".to_string()]);
+        assert_eq!(
+            editor.playing_scene(),
+            dir.join("main.tscn").to_string_lossy()
+        );
+        editor.stop_playing_scene();
         std::fs::remove_dir_all(&dir).ok();
     }
 }

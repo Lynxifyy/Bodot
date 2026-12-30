@@ -9,8 +9,9 @@
 
 use crate::editor_text::{self, TextRun};
 use crate::inspector::InspectorModel;
-use crate::layout::{DockId, DockSide, EditorLayout, LayoutPreset};
+use crate::layout::{DockId, DockSide, EditorLayout, LayoutPreset, MainScreen};
 use crate::scene_tree_dock::SceneTreeDock;
+use crate::script_editor::ScriptEditor;
 use crate::viewport_render;
 use crate::viewports::EditorViewports;
 use bodot_core::math::{Color, Rect2, Vector2};
@@ -32,6 +33,9 @@ const TEXT_DIM: Color = Color::new(0.48, 0.51, 0.58, 1.0);
 const SELECTED: Color = Color::new(0.22, 0.38, 0.62, 1.0);
 const CONTROL: Color = Color::new(0.23, 0.25, 0.30, 1.0);
 const ACCENT: Color = Color::new(0.36, 0.62, 0.88, 1.0);
+const SCRIPT_ERROR: Color = Color::new(0.48, 0.13, 0.15, 0.55);
+const SCRIPT_WARNING: Color = Color::new(0.42, 0.34, 0.08, 0.55);
+const SCRIPT_GUTTER: Color = Color::new(0.11, 0.12, 0.15, 1.0);
 
 /// One interactive editor region. `minimum` is true for controls that must
 /// honour the layout's touch target on Android.
@@ -130,6 +134,19 @@ impl EditorRenderer {
         scene_tree: &SceneTreeDock,
         inspector: Option<&InspectorModel>,
     ) -> EditorFrame {
+        self.render_with_script(layout, scene_tree, inspector, None)
+    }
+
+    /// Renders the shell with an optional script editor for the Script main
+    /// screen. Keeping the four-argument form on `render` preserves the frame
+    /// goldens that only exercise the 2D and 3D viewports.
+    pub fn render_with_script(
+        &mut self,
+        layout: &EditorLayout,
+        scene_tree: &SceneTreeDock,
+        inspector: Option<&InspectorModel>,
+        script_editor: Option<&ScriptEditor>,
+    ) -> EditorFrame {
         let safe = layout.safe_area;
         let width = safe.size.x.max(0) as f32;
         let height = safe.size.y.max(0) as f32;
@@ -143,18 +160,34 @@ impl EditorRenderer {
         self.viewports.set_viewport_size(viewport_rect.size);
         let viewport_start = self.root_command_count();
         viewport_render::draw_viewport(self.root, viewport_rect, layout, &self.viewports);
-        let viewport_end = self.root_command_count();
 
         let mut hit_targets = Vec::new();
         let mut text_runs = Vec::new();
-        draw_transform_toolbar(
-            self.root,
-            viewport_rect,
-            layout,
-            &self.viewports,
-            &mut hit_targets,
-            &mut text_runs,
-        );
+        if layout.main_screen == MainScreen::Script {
+            match script_editor {
+                Some(editor) => draw_script_editor(
+                    self.root,
+                    viewport_rect,
+                    layout,
+                    editor,
+                    &mut hit_targets,
+                    &mut text_runs,
+                ),
+                None => draw_placeholder(viewport_rect, layout.scale, &mut text_runs),
+            }
+        }
+        let viewport_end = self.root_command_count();
+
+        if matches!(layout.main_screen, MainScreen::View2D | MainScreen::View3D) {
+            draw_transform_toolbar(
+                self.root,
+                viewport_rect,
+                layout,
+                &self.viewports,
+                &mut hit_targets,
+                &mut text_runs,
+            );
+        }
         let mut left = 0.0;
         let mut right = width;
         let mut bottom = height;
@@ -619,6 +652,173 @@ fn draw_placeholder(body: Rect2, scale: f32, runs: &mut Vec<TextRun>) {
     );
 }
 
+/// Draws the active script tab: path header, line-number gutter, diagnostic
+/// highlights and the caret. The text is shaped by the same atlas as every
+/// other editor label, so code lines remain selectable by `TextRun::text`.
+fn draw_script_editor(
+    item: Rid,
+    body: Rect2,
+    layout: &EditorLayout,
+    editor: &ScriptEditor,
+    hit_targets: &mut Vec<TouchTarget>,
+    runs: &mut Vec<TextRun>,
+) {
+    let scale = layout.scale;
+    let compact = layout.preset == LayoutPreset::CompactTouch;
+    let header_height = (26.0 * scale).max(18.0);
+    let header = rect(body.position.x, body.position.y, body.size.x, header_height);
+    draw_rect(item, header, PANEL_ALT);
+
+    let Some(tab) = editor.active_tab() else {
+        draw_text(
+            runs,
+            "No script open",
+            rect(
+                header.position.x + 8.0,
+                header.position.y,
+                (header.size.x - 16.0).max(0.0),
+                header.size.y,
+            ),
+            TextAlign::Left,
+            (11.0 * scale).max(8.0),
+            TEXT_DIM,
+        );
+        return;
+    };
+
+    let title = if tab.is_dirty() {
+        format!("{} *", tab.path())
+    } else {
+        tab.path().to_string()
+    };
+    draw_text(
+        runs,
+        &title,
+        rect(
+            header.position.x + 8.0,
+            header.position.y,
+            (header.size.x - 16.0).max(0.0),
+            header.size.y,
+        ),
+        TextAlign::Left,
+        (11.0 * scale).max(8.0),
+        TEXT,
+    );
+
+    let errors = tab
+        .diagnostics()
+        .iter()
+        .filter(|diagnostic| diagnostic.is_error())
+        .count();
+    let warnings = tab.diagnostics().len() - errors;
+    let summary = format!("{errors} errors  {warnings} warnings");
+    let summary_font = (10.0 * scale).max(8.0);
+    let summary_run =
+        editor_text::shape_text(&summary, Vector2::ZERO, summary_font as i64, TEXT_DIM);
+    let summary_x = header.position.x + header.size.x - summary_run.width - 8.0;
+    let summary_y = header.position.y + (header.size.y - summary_run.height) * 0.5;
+    runs.push(summary_run.translated(Vector2::new(summary_x, summary_y)));
+
+    let gutter_width = (48.0 * scale).max(28.0);
+    let line_height = (16.0 * scale).max(12.0);
+    let font_size = (12.0 * scale).max(9.0);
+    let first_y = header.position.y + header_height + 4.0;
+    let bottom = body.position.y + body.size.y;
+    let line_count = tab.line_count();
+    let visible = (((bottom - first_y) / line_height).floor().max(0.0) as usize).min(line_count);
+    let mut y = first_y;
+    for line in 0..visible {
+        let row = rect(body.position.x, y, body.size.x, line_height);
+        if tab
+            .diagnostics()
+            .iter()
+            .any(|diagnostic| diagnostic.is_error() && diagnostic.line == line + 1)
+        {
+            draw_rect(item, row, SCRIPT_ERROR);
+        } else if tab
+            .diagnostics()
+            .iter()
+            .any(|diagnostic| diagnostic.line == line + 1)
+        {
+            draw_rect(item, row, SCRIPT_WARNING);
+        }
+        draw_rect(
+            item,
+            rect(body.position.x, y, gutter_width, line_height),
+            SCRIPT_GUTTER,
+        );
+        draw_text(
+            runs,
+            &(line + 1).to_string(),
+            rect(body.position.x + 2.0, y, gutter_width - 6.0, line_height),
+            TextAlign::Left,
+            font_size,
+            TEXT_DIM,
+        );
+        draw_text(
+            runs,
+            tab.line(line),
+            rect(
+                body.position.x + gutter_width + 6.0,
+                y,
+                (body.size.x - gutter_width - 10.0).max(0.0),
+                line_height,
+            ),
+            TextAlign::Left,
+            font_size,
+            TEXT,
+        );
+        hit_targets.push(TouchTarget {
+            id: format!("script-line:{}", line + 1),
+            rect: row,
+            minimum: compact,
+        });
+        y += line_height;
+    }
+
+    let (caret_line, caret_column) = tab.caret();
+    if caret_line < visible {
+        let prefix: String = tab.line(caret_line).chars().take(caret_column).collect();
+        let prefix_width =
+            editor_text::shape_text(&prefix, Vector2::ZERO, font_size as i64, TEXT).width;
+        let caret_y = first_y + caret_line as f32 * line_height;
+        draw_rect(
+            item,
+            rect(
+                body.position.x + gutter_width + 6.0 + prefix_width,
+                caret_y,
+                (1.5 * scale).max(1.0),
+                line_height,
+            ),
+            ACCENT,
+        );
+    }
+
+    let first_error = tab
+        .diagnostics()
+        .iter()
+        .find(|diagnostic| diagnostic.is_error());
+    if let Some(diagnostic) = first_error {
+        let status = format!(
+            "{}:{}: {}",
+            diagnostic.line, diagnostic.column, diagnostic.message
+        );
+        draw_text(
+            runs,
+            &status,
+            rect(
+                body.position.x + 6.0,
+                bottom - line_height,
+                (body.size.x - 12.0).max(0.0),
+                line_height,
+            ),
+            TextAlign::Left,
+            (10.0 * scale).max(8.0),
+            TEXT_DIM,
+        );
+    }
+}
+
 const TOOLBAR_ACTIONS: [&str; 7] = [
     "translate",
     "rotate",
@@ -893,6 +1093,54 @@ mod tests {
             })
         });
         assert!(title_lit, "the Scene title has no rasterized glyph pixels");
+    }
+
+    #[test]
+    fn script_screen_draws_tabs_line_numbers_and_error_highlights() {
+        let _guard = crate::test_serial();
+        let (session, dock) = scene_and_dock();
+        let root = session.active_root().unwrap();
+        let inspector = InspectorModel::inspect(&root).unwrap();
+        let mut script_editor = ScriptEditor::new();
+        script_editor.open_source(
+            "res://player.gd",
+            "var speed := 1\nfunc _ready():\n\tprint(missing)\n",
+        );
+        let mut layout = EditorLayout::desktop(Rect2i::from_xywh(0, 0, 1280, 720), 1.0);
+        layout.set_main_screen(MainScreen::Script);
+        let mut renderer = EditorRenderer::new();
+        let frame =
+            renderer.render_with_script(&layout, &dock, Some(&inspector), Some(&script_editor));
+
+        assert!(frame
+            .text_runs
+            .iter()
+            .any(|run| run.text == "res://player.gd" && run.glyph_count() > 0));
+        for line in ["1", "2", "3"] {
+            assert!(
+                frame.text_runs.iter().any(|run| run.text == line),
+                "line-number gutter is missing {line}"
+            );
+        }
+        assert!(frame
+            .text_runs
+            .iter()
+            .any(|run| run.text.contains("print(missing)")));
+        assert!(frame
+            .hit_targets
+            .iter()
+            .any(|target| target.id == "script-line:3"));
+        assert!(frame.commands.iter().any(|command| {
+            matches!(
+                &command.draw,
+                bodot_servers::rendering::CanvasItemDraw::Rect { color, .. }
+                    if *color == SCRIPT_ERROR
+            )
+        }));
+        assert!(!frame
+            .hit_targets
+            .iter()
+            .any(|target| target.id.starts_with("toolbar:")));
     }
 
     #[test]

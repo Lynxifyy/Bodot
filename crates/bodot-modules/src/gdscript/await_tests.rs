@@ -1,7 +1,7 @@
 //! Coroutine tests: `await` suspends a frame until a signal fires or a called
 //! coroutine finishes, then resumes with the awaited value.
 
-use std::rc::Rc;
+use std::sync::Arc;
 
 use bodot_core::object::ObjectHandle;
 use bodot_core::string::GString;
@@ -13,10 +13,10 @@ use crate::gdscript::compiler::compile;
 use crate::gdscript::parser::parse;
 use crate::gdscript::vm::Vm;
 
-fn compiled(source: &str) -> Rc<CompiledScript> {
+fn compiled(source: &str) -> Arc<CompiledScript> {
     let (script, errors) = parse(source);
     assert!(errors.is_empty(), "unexpected parse errors: {errors:?}");
-    Rc::new(compile(&script).expect("compile"))
+    Arc::new(compile(&script).expect("compile"))
 }
 
 fn setup(source: &str) -> (Vm, ObjectHandle, Variant) {

@@ -6,8 +6,8 @@
 //! how the rest of the engine refers to objects too.
 
 use std::collections::HashMap;
-use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
 use bodot_core::math::{Color, Rect2, Vector2, Vector2i, Vector3, Vector3i, Vector4, Vector4i};
 use bodot_core::node_path::NodePath;
@@ -62,7 +62,7 @@ pub(super) struct Suspended {
 
 pub(super) struct Instance {
     /// Most derived script first; later entries are its ancestors.
-    pub(super) scripts: Vec<Rc<CompiledScript>>,
+    pub(super) scripts: Vec<Arc<CompiledScript>>,
     pub(super) members: HashMap<String, Variant>,
     /// Native object backing this instance when a script is attached to a node.
     pub(super) object: Option<ObjectHandle>,
@@ -84,8 +84,8 @@ pub struct Vm {
     echo: bool,
     depth: usize,
     project_root: Option<std::path::PathBuf>,
-    pub(super) script_cache: HashMap<String, Rc<CompiledScript>>,
-    registered: HashMap<String, Rc<CompiledScript>>,
+    pub(super) script_cache: HashMap<String, Arc<CompiledScript>>,
+    registered: HashMap<String, Arc<CompiledScript>>,
     class_paths: Option<HashMap<String, std::path::PathBuf>>,
 }
 
@@ -137,12 +137,12 @@ impl Vm {
     }
 
     /// Registers a compiled script under a `class_name`.
-    pub fn register_script(&mut self, class_name: &str, script: Rc<CompiledScript>) {
+    pub fn register_script(&mut self, class_name: &str, script: Arc<CompiledScript>) {
         self.registered.insert(class_name.to_string(), script);
     }
 
     /// Resolves `extends "res://..."` / `extends ClassName` to a compiled script.
-    fn resolve_script(&mut self, reference: &str) -> Result<Rc<CompiledScript>, String> {
+    fn resolve_script(&mut self, reference: &str) -> Result<Arc<CompiledScript>, String> {
         if let Some(script) = self.registered.get(reference) {
             return Ok(script.clone());
         }
@@ -159,7 +159,7 @@ impl Vm {
         }
         let compiled = super::compiler::compile_with_id(&parsed, &key)
             .map_err(|errors| format!("Cannot compile script '{reference}': {}", errors[0]))?;
-        let compiled = Rc::new(compiled);
+        let compiled = Arc::new(compiled);
         self.script_cache.insert(key, compiled.clone());
         Ok(compiled)
     }
@@ -198,8 +198,8 @@ impl Vm {
 
     pub(super) fn script_chain(
         &mut self,
-        script: Rc<CompiledScript>,
-    ) -> Result<Vec<Rc<CompiledScript>>, String> {
+        script: Arc<CompiledScript>,
+    ) -> Result<Vec<Arc<CompiledScript>>, String> {
         let mut chain = vec![script.clone()];
         let mut current = script;
         let mut seen: Vec<String> = Vec::new();
@@ -258,13 +258,13 @@ impl Vm {
     }
 
     /// Creates an instance and runs its member initializers and `_init`.
-    pub fn instantiate(&mut self, script: Rc<CompiledScript>) -> Result<Variant, String> {
+    pub fn instantiate(&mut self, script: Arc<CompiledScript>) -> Result<Variant, String> {
         self.instantiate_with(script, Vec::new())
     }
 
     pub fn instantiate_with(
         &mut self,
-        script: Rc<CompiledScript>,
+        script: Arc<CompiledScript>,
         args: Vec<Variant>,
     ) -> Result<Variant, String> {
         let chain = self.script_chain(script)?;
@@ -1797,7 +1797,7 @@ impl Vm {
 
 /// Finds a function in an inheritance chain, returning its script index.
 pub(super) fn find_in_chain<'a>(
-    scripts: &'a [Rc<CompiledScript>],
+    scripts: &'a [Arc<CompiledScript>],
     name: &str,
 ) -> Option<(usize, &'a CompiledFunction)> {
     scripts

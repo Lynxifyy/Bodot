@@ -1,7 +1,7 @@
 //! `@GlobalScope` runtime builtins: math, random, hashing, serialization and the
 //! `Object`/`RID` helpers, exercised through the VM.
 
-use std::rc::Rc;
+use std::sync::Arc;
 
 use crate::gdscript::compiler::compile;
 use crate::gdscript::parser::parse;
@@ -12,7 +12,7 @@ fn run(source: &str) -> Vec<String> {
     assert!(errors.is_empty(), "unexpected parse errors: {errors:?}");
     let compiled = compile(&script).expect("compile");
     let mut vm = Vm::new();
-    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let instance = vm.instantiate(Arc::new(compiled)).expect("instantiate");
     vm.ready(&instance).expect("ready");
     vm.take_output()
 }
@@ -152,7 +152,7 @@ fn unknown_builtin_still_reports_a_runtime_error() {
     assert!(errors.is_empty());
     let compiled = compile(&script).expect("compile");
     let mut vm = Vm::new();
-    let instance = vm.instantiate(Rc::new(compiled)).expect("instantiate");
+    let instance = vm.instantiate(Arc::new(compiled)).expect("instantiate");
     let error = vm.ready(&instance).expect_err("expected an error");
     assert!(error.contains("nonexistent_builtin"), "{error}");
 }

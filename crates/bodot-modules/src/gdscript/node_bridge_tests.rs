@@ -1,6 +1,6 @@
 //! Node bridge tests: GDScript attached to real engine nodes.
 
-use std::rc::Rc;
+use std::sync::Arc;
 
 use bodot_core::object::ObjectHandle;
 use bodot_core::variant::Variant;
@@ -11,10 +11,10 @@ use crate::gdscript::compiler::{compile, compile_with_id};
 use crate::gdscript::parser::parse;
 use crate::gdscript::vm::Vm;
 
-fn compiled(source: &str) -> Rc<CompiledScript> {
+fn compiled(source: &str) -> Arc<CompiledScript> {
     let (script, errors) = parse(source);
     assert!(errors.is_empty(), "unexpected parse errors: {errors:?}");
-    Rc::new(compile(&script).expect("compile"))
+    Arc::new(compile(&script).expect("compile"))
 }
 
 fn node(class: &str, name: &str) -> ObjectHandle {
@@ -136,7 +136,7 @@ fn instantiate_on_node_uses_the_native_base_of_the_chain() {
     let source = std::fs::read_to_string(dir.join("child.gd")).expect("read child");
     let (script, errors) = parse(&source);
     assert!(errors.is_empty(), "{errors:?}");
-    let compiled = Rc::new(compile_with_id(&script, "child.gd").expect("compile"));
+    let compiled = Arc::new(compile_with_id(&script, "child.gd").expect("compile"));
 
     let mut vm = Vm::new();
     vm.set_project_root(dir.clone());

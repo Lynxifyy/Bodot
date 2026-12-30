@@ -254,6 +254,61 @@ impl TextEditState {
         self.lines.join("\n")
     }
 
+    /// Replaces the whole buffer without recording undo. Editor document
+    /// loaders use this so a freshly opened file does not start with an undo
+    /// entry for its own initial contents.
+    pub fn replace_text(&mut self, text: &str) {
+        self.lines = text.split('\n').map(str::to_owned).collect();
+        if self.lines.is_empty() {
+            self.lines.push(String::new());
+        }
+        self.carets.clear();
+        self.carets.push(Caret::default());
+        self.clear_history();
+        self.depth = 0;
+        self.version = 0;
+        self.saved_version = 0;
+        self.text_dirty = false;
+        self.caret_dirty = false;
+        self.edited_from = None;
+        self.edited_to = None;
+    }
+
+    /// Inserts `text` at a logical position and leaves the primary caret after
+    /// the inserted text. Columns are Unicode code points, matching `TextEdit`.
+    pub fn insert_text_at(&mut self, line: usize, column: usize, text: &str) -> (usize, usize) {
+        let (line, column) = self.clamp_caret(line as i64, column as i64);
+        self.prepare();
+        let end = self.raw_insert(line, column, text);
+        self.set_caret(end.0, end.1);
+        self.finish();
+        end
+    }
+
+    pub fn set_caret(&mut self, line: usize, column: usize) {
+        let (line, column) = self.clamp_caret(line as i64, column as i64);
+        if let Some(caret) = self.carets.first_mut() {
+            caret.line = line;
+            caret.column = column;
+            caret.origin_line = line;
+            caret.origin_column = column;
+            caret.selection_active = false;
+            caret.selection_mode = SELECTION_MODE_NONE;
+        }
+        self.caret_dirty = true;
+    }
+
+    pub fn caret_position(&self) -> (usize, usize) {
+        self.carets
+            .first()
+            .map(|caret| (caret.line, caret.column))
+            .unwrap_or((0, 0))
+    }
+
+    pub fn line_text(&self, line: usize) -> &str {
+        self.lines.get(line).map(String::as_str).unwrap_or("")
+    }
+
     pub(crate) fn clamp_caret(&self, line: i64, column: i64) -> (usize, usize) {
         let line = line.clamp(0, self.lines.len().saturating_sub(1) as i64) as usize;
         let length = self.lines[line].chars().count() as i64;

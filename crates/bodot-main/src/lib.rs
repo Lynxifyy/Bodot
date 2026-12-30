@@ -229,7 +229,7 @@ pub fn run(config: &RunConfig) -> Result<i32> {
             return Ok(1);
         }
         let compiled = match bodot_modules::gdscript::compile(&script) {
-            Ok(compiled) => std::rc::Rc::new(compiled),
+            Ok(compiled) => std::sync::Arc::new(compiled),
             Err(errors) => {
                 for error in &errors {
                     eprintln!("{error}");

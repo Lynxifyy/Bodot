@@ -3,8 +3,8 @@
 //! their `_enter_tree`/`_ready`/`_process`/`_physics_process` callbacks.
 
 use std::collections::HashMap;
-use std::rc::Rc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 use bodot_core::object::{ObjectDb, ObjectHandle, ObjectId};
 use bodot_core::variant::Variant;
@@ -21,7 +21,7 @@ impl Vm {
     pub fn attach_script(
         &mut self,
         node: &ObjectHandle,
-        script: Rc<CompiledScript>,
+        script: Arc<CompiledScript>,
     ) -> Result<(), String> {
         let native_id = node
             .lock()
@@ -47,7 +47,7 @@ impl Vm {
     }
 
     /// The native base class of a script chain (`extends Node`, ...), if any.
-    pub fn native_base_class(&mut self, script: Rc<CompiledScript>) -> Option<String> {
+    pub fn native_base_class(&mut self, script: Arc<CompiledScript>) -> Option<String> {
         let chain = self.script_chain(script).ok()?;
         let base = chain.last()?.extends.clone()?;
         if super::native_classes::is_native_class(&base) {
@@ -61,7 +61,7 @@ impl Vm {
     /// back to a script-only instance when the chain has no native base.
     pub fn instantiate_on_node(
         &mut self,
-        script: Rc<CompiledScript>,
+        script: Arc<CompiledScript>,
         name: &str,
     ) -> Result<Variant, String> {
         let Some(class) = self.native_base_class(script.clone()) else {
@@ -146,7 +146,7 @@ impl Vm {
 
     fn insert_instance(
         &mut self,
-        chain: &[Rc<CompiledScript>],
+        chain: &[Arc<CompiledScript>],
         object: Option<ObjectHandle>,
         native_id: Option<u64>,
     ) -> u64 {
@@ -214,7 +214,7 @@ impl Vm {
                         errors[0]
                     ));
                 }
-                let compiled = Rc::new(crate::gdscript::compiler::compile(&parsed).map_err(
+                let compiled = Arc::new(crate::gdscript::compiler::compile(&parsed).map_err(
                     |errors| {
                         format!(
                             "GDScript '{}' has {} compile error(s): {}",

@@ -3114,3 +3114,77 @@ Exit tests:
 - `box_select::tests::world_rect_follows_the_2d_view`
 - `editor_frame::desktop_2d_editor_frame_matches_golden`
 - `editor_frame::desktop_3d_editor_frame_matches_golden`
+
+## B15 script editor and play (2026-12-26)
+
+Read upstream before adding script tabs or playback:
+
+- `editor/script/script_editor_plugin.cpp` — `DocumentEditorContainer`,
+  `save_current_script`, `get_open_scripts`, tab selection and close
+- `editor/script/script_text_editor.cpp` — `_validate_script`, `_goto_line`,
+  diagnostic line highlighting and per-document caret state
+- `editor/run/editor_run_bar.cpp` — `play_main_scene`, `play_current_scene`,
+  `play_custom_scene`, `stop_playing`, `is_playing`, `get_playing_scene`
+- `editor/editor_interface.cpp` — `play_*`, `stop_playing_scene`,
+  `is_playing_scene`, `get_playing_scene` bindings
+- `doc/classes/EditorInterface.xml` — method signatures and empty-string
+  contract for `get_playing_scene`
+- `core/object/script_language.h` and `modules/gdscript/gdscript.h` — script
+  source, reload and instantiation surface
+
+Implemented:
+
+- `bodot-editor::script_editor` owns real script tabs backed by the existing
+  `bodot-scene` `TextEditState`. Opening, selecting, closing, editing at a
+  caret, replacing, validating, saving and reloading all operate on that one
+  buffer; validation runs the real GDScript parser and analyzer.
+- `ScriptDiagnostic` carries one-based line/column and severity. Parser errors
+  keep their exact span. Analyzer errors only carry a line today, so the editor
+  recovers the identifier token's column from source for
+  `Identifier "x" not declared` messages; other analyzer errors stay at their
+  reported line.
+- `bodot-editor::play_session` duplicates the editor root with
+  `duplicate(DUPLICATE_SIGNALS|GROUPS|SCRIPTS|USE_INSTANTIATION)`, attaches a
+  fresh `Vm`, dispatches `_ready` children-first and exposes `_process` /
+  `_physics_process` ticks. The editor tree is never handed to the VM.
+- `EditorInterface` now registers and dispatches `play_main_scene`,
+  `play_current_scene`, `play_custom_scene`, `stop_playing_scene`,
+  `is_playing_scene` and `get_playing_scene`. Main-scene playback reads
+  `application/run/main_scene` through `ProjectSettings`; custom playback loads
+  the chosen path and infers the project directory from absolute files.
+- The editor renderer draws the Script main screen with shaped tab titles,
+  line-number gutters, error/warning row bands, per-line hit targets and a
+  diagnostic summary. The Script screen intentionally omits the 2D/3D toolbar.
+- Compiled GDScript is now shared through `Arc<CompiledScript>` instead of
+  `Rc<CompiledScript>`. Scripts are immutable after compilation, and the VM is
+  now `Send + Sync`, which lets `EditorInterface` keep a `PlaySession` inside
+  its `Object` state without a thread-local side table.
+
+Deviations:
+
+- Godot runs the project in a separate process. Bodot plays in-process on a
+  duplicate of the edited subtree, so editor state cannot be mutated by the
+  running game but process-level isolation (crashes, global singletons,
+  OS input focus) does not exist yet. This is the intentional B15 boundary.
+- `get_script_editor()` remains absent: upstream returns the `ScriptEditor`
+  plugin object, while Bodot's script tabs are typed editor state rather than a
+  registered `Object`. `get_inspector()`, `get_editor_undo_redo()` and the
+  other plugin-facing accessors also remain absent.
+- The analyzer reports most semantic errors at the enclosing function line and
+  column 1. Only undeclared identifiers are refined to the exact token; adding
+  expression spans to the GDScript AST is a later parser/analyzer task.
+- The Script screen is canvas chrome, not a `Control` tree. Tab hit targets and
+  line targets are emitted for input routing, but the screen does not yet
+  implement scrolling, syntax coloring, minimap or multi-caret.
+
+Exit tests:
+
+- `script_editor::tests::tabs_keep_independent_text_and_caret_state`
+- `script_editor::tests::syntax_errors_are_reported_at_their_source_position`
+- `script_editor::tests::open_edit_validate_save_and_reload_round_trips_exactly`
+- `play_session::tests::tick_without_playback_is_an_error`
+- `play_session::tests::playback_runs_on_a_copy_and_leaves_the_editor_tree_untouched`
+- `editor_interface::tests::play_current_scene_runs_a_duplicate_of_the_live_editor_tree`
+- `editor_interface::tests::play_main_scene_loads_the_project_setting_and_dispatches_ready`
+- `editor_interface::tests::classdb_surface_dispatches_real_state_and_rejects_absent_methods`
+- `editor_renderer::tests::script_screen_draws_tabs_line_numbers_and_error_highlights`

@@ -6,8 +6,8 @@
 //! Upstream reference: `editor/project_manager/`, `editor/editor_data.*`,
 //! `editor/editor_undo_redo_manager.*`, `editor/docks/scene_tree_dock.*`,
 //! `editor/inspector/editor_inspector.*` and `editor/editor_interface.*`.
-//! The shell renders through the shared A3 canvas command buffer; gizmos,
-//! the script editor and the plugin UI remain deliberately absent.
+//! The shell renders through the shared A3 canvas command buffer. The script
+//! editor and isolated playback are typed models; the plugin UI remains absent.
 
 pub mod box_select;
 pub mod editor_interface;
@@ -20,9 +20,11 @@ pub mod inspector;
 pub mod layout;
 pub mod layout_config;
 pub mod pivot_drag;
+pub mod play_session;
 pub mod project_manager;
 pub mod scene_session;
 pub mod scene_tree_dock;
+pub mod script_editor;
 pub mod selection_bounds;
 pub mod selection_history;
 pub mod transform_drag;
@@ -54,9 +56,13 @@ pub use layout::{
 };
 pub use layout_config::{load_layout, save_layout, EDITOR_LAYOUT_CONFIG};
 pub use pivot_drag::PivotDrag;
+pub use play_session::PlaySession;
 pub use project_manager::{ProjectEntry, ProjectManager, ProjectMetadata};
 pub use scene_session::{OpenScene, SceneId, SceneSession};
 pub use scene_tree_dock::{SceneTreeDock, SceneTreeRow};
+pub use script_editor::{
+    ScriptDiagnostic, ScriptDiagnosticSeverity, ScriptEditor, ScriptTab,
+};
 pub use selection_bounds::{
     bounds_2d, bounds_3d, center_2d, center_3d, node_at_2d, node_rects_2d, nodes_in_rect_2d,
 };
