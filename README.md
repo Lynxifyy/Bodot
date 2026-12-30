@@ -17,7 +17,7 @@ This is an in-progress engine, not a usable editor yet. What exists today:
 | `bodot-core` | Object/ClassDB model, `Variant`, `GString`, math, RID allocator, JSON, XML, crypto hashes, image/PNG, resource text/binary formats |
 | `bodot-modules` | GDScript tokenizer, parser, analyzer, bytecode compiler and VM |
 | `bodot-servers` | 2D/3D physics, navigation, camera/viewport, recorded canvas drawing and A3→Vulkan frame submission |
-| `bodot-scene` | Scene tree and the registered class surface (builtin types, nodes, resources) |
+| `bodot-scene` | Scene tree and the registered class surface (builtin types, nodes, resources, typed text and 2D button/range/slider controls) |
 | `bodot-drivers` | Vulkan `RenderingDevice` (buffers, textures, shaders, pipelines, offscreen readback) |
 | `bodot-platform` | Android lifecycle, display insets, multi-touch/stylus input, haptics and frame pacing |
 | `bodot-editor` | Editor model and shell: project discovery, scene sessions, `EditorSelection`, scene-tree dock, grouped undo/redo, typed inspector edits, resizable docks, shaped text and glyph atlas, 2D/3D viewport grids, translate/rotate/scale gizmos with plane handles, center/individual pivots, selection bounds and visible transform toggles, live preview, exact cancel and grouped undo, a priority-locked input router, `ConfigFile` layout persistence, canvas-command rendering and `EditorInterface` |

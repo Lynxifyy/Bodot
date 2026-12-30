@@ -12,12 +12,12 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | `bodot-core` | 160 | 2444 | 1238 | 16 | 42 |
 | `bodot-drivers` | 0 | 0 | 0 | 0 | 0 |
 | `bodot-servers` | 135 | 3088 | 458 | 33 | 9 |
-| `bodot-scene` | 472 | 3701 | 3312 | 334 | 71 |
+| `bodot-scene` | 472 | 3701 | 3312 | 334 | 80 |
 | `bodot-modules` | 275 | 1103 | 557 | 59 | 1 |
 | `bodot-platform` | 7 | 0 | 962 | 0 | 0 |
 | `bodot-editor` | 63 | 605 | 676 | 76 | 1 |
 | `bodot-main` | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **1112** | **10941** | **7203** | **518** | **124** |
+| **Total** | **1112** | **10941** | **7203** | **518** | **133** |
 
 ## Upstream unit tests
 
@@ -513,7 +513,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `AudioStreamWAV` | `AudioStream` | 3 | 8 | 0 |
 | [~] | `AwaitTweener` | `Tweener` | 1 | 0 | 0 |
 | [ ] | `BackBufferCopy` | `Node2D` | 0 | 2 | 0 |
-| [ ] | `BaseButton` | `Control` | 6 | 11 | 4 |
+| [x] | `BaseButton` | `Control` | 6 | 11 | 4 |
 | [ ] | `BaseMaterial3D` | `Material` | 6 | 132 | 0 |
 | [~] | `BitMap` | `Resource` | 13 | 0 | 0 |
 | [ ] | `BlitMaterial` | `Material` | 0 | 1 | 0 |
@@ -527,7 +527,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `BoxMesh` | `PrimitiveMesh` | 0 | 4 | 0 |
 | [ ] | `BoxOccluder3D` | `Occluder3D` | 0 | 1 | 0 |
 | [ ] | `BoxShape3D` | `Shape3D` | 0 | 1 | 0 |
-| [ ] | `Button` | `BaseButton` | 0 | 13 | 0 |
+| [x] | `Button` | `BaseButton` | 0 | 13 | 0 |
 | [ ] | `ButtonGroup` | `Resource` | 2 | 2 | 1 |
 | [~] | `CCDIK3D` | `IterateIK3D` | 0 | 0 | 0 |
 | [ ] | `CPUParticles2D` | `Node2D` | 11 | 70 | 1 |
@@ -553,8 +553,8 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [ ] | `CharFXTransform` | `RefCounted` | 0 | 13 | 0 |
 | [~] | `CharacterBody2D` | `PhysicsBody2D` | 18 | 15 | 0 |
 | [~] | `CharacterBody3D` | `PhysicsBody3D` | 19 | 15 | 0 |
-| [ ] | `CheckBox` | `Button` | 0 | 2 | 0 |
-| [ ] | `CheckButton` | `Button` | 0 | 2 | 0 |
+| [x] | `CheckBox` | `Button` | 0 | 2 | 0 |
+| [x] | `CheckButton` | `Button` | 0 | 2 | 0 |
 | [~] | `CircleShape2D` | `Shape2D` | 0 | 1 | 0 |
 | [ ] | `CodeEdit` | `TextEdit` | 73 | 24 | 5 |
 | [ ] | `CodeHighlighter` | `SyntaxHighlighter` | 14 | 7 | 0 |
@@ -639,7 +639,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `HFlowContainer` | `FlowContainer` | 0 | 0 | 0 |
 | [~] | `HScrollBar` | `ScrollBar` | 0 | 0 | 0 |
 | [~] | `HSeparator` | `Separator` | 0 | 0 | 0 |
-| [~] | `HSlider` | `Slider` | 0 | 0 | 0 |
+| [x] | `HSlider` | `Slider` | 0 | 0 | 0 |
 | [~] | `HSplitContainer` | `SplitContainer` | 0 | 0 | 0 |
 | [ ] | `HTTPRequest` | `Node` | 9 | 9 | 1 |
 | [ ] | `HeightMapShape3D` | `Shape3D` | 3 | 3 | 0 |
@@ -766,11 +766,11 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [x] | `PrimitiveMesh` | `Mesh` | 3 | 5 | 0 |
 | [x] | `PrismMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
 | [ ] | `ProceduralSkyMaterial` | `Material` | 0 | 14 | 0 |
-| [ ] | `ProgressBar` | `Range` | 0 | 4 | 0 |
+| [x] | `ProgressBar` | `Range` | 0 | 4 | 0 |
 | [~] | `PropertyTweener` | `Tweener` | 7 | 0 | 0 |
 | [x] | `QuadMesh` | `PlaneMesh` | 0 | 2 | 0 |
 | [ ] | `QuadOccluder3D` | `Occluder3D` | 0 | 1 | 0 |
-| [ ] | `Range` | `Control` | 4 | 11 | 2 |
+| [x] | `Range` | `Control` | 4 | 11 | 2 |
 | [ ] | `RayCast2D` | `Node2D` | 14 | 7 | 0 |
 | [x] | `RayCast3D` | `Node3D` | 15 | 10 | 0 |
 | [~] | `RectangleShape2D` | `Shape2D` | 0 | 1 | 0 |
@@ -821,7 +821,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `Skin` | `Resource` | 11 | 0 | 0 |
 | [~] | `SkinReference` | `RefCounted` | 2 | 0 | 0 |
 | [ ] | `Sky` | `Resource` | 0 | 3 | 0 |
-| [ ] | `Slider` | `Range` | 0 | 7 | 2 |
+| [x] | `Slider` | `Range` | 0 | 7 | 2 |
 | [~] | `SliderJoint3D` | `Joint3D` | 2 | 22 | 0 |
 | [x] | `SoftBody3D` | `MeshInstance3D` | 15 | 13 | 0 |
 | [x] | `SphereMesh` | `PrimitiveMesh` | 0 | 5 | 0 |
@@ -893,7 +893,7 @@ Regenerate with `python3 tools/gen_parity_manifest.py`; statuses persist in `par
 | [~] | `VFlowContainer` | `FlowContainer` | 0 | 0 | 0 |
 | [ ] | `VScrollBar` | `ScrollBar` | 0 | 2 | 0 |
 | [~] | `VSeparator` | `Separator` | 0 | 0 | 0 |
-| [ ] | `VSlider` | `Slider` | 0 | 2 | 0 |
+| [x] | `VSlider` | `Slider` | 0 | 2 | 0 |
 | [~] | `VSplitContainer` | `SplitContainer` | 0 | 0 | 0 |
 | [ ] | `VehicleBody3D` | `RigidBody3D` | 0 | 4 | 0 |
 | [ ] | `VehicleWheel3D` | `Node3D` | 6 | 15 | 0 |

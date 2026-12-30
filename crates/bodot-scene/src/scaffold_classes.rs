@@ -1429,47 +1429,6 @@ fn ctor_88() -> Box<dyn std::any::Any + Send + Sync> {
     state.values.insert("rect".to_string(), default_for(VariantType::Rect2));
     Box::new(state)
 }
-const SCAFFOLD_89_ROWS: &[Row] = &[
-    ("_pressed", &[], VariantType::Nil, nil_stub),
-    ("_toggled", &[("toggled_on", VariantType::Bool)], VariantType::Nil, nil_stub),
-    ("get_draw_mode", &[], VariantType::Int, nil_stub),
-    ("is_hovered", &[], VariantType::Bool, nil_stub),
-    ("press", &[], VariantType::Nil, nil_stub),
-    ("set_pressed_no_signal", &[("pressed", VariantType::Bool)], VariantType::Nil, nil_stub),
-];
-prop_accessors!(gp_89_action_mode, sp_89_action_mode, "action_mode");
-prop_accessors!(gp_89_button_mask, sp_89_button_mask, "button_mask");
-prop_accessors!(gp_89_button_pressed, sp_89_button_pressed, "button_pressed");
-prop_accessors!(gp_89_disabled, sp_89_disabled, "disabled");
-prop_accessors!(gp_89_focus_mode, sp_89_focus_mode, "focus_mode");
-prop_accessors!(gp_89_keep_pressed_outside, sp_89_keep_pressed_outside, "keep_pressed_outside");
-prop_accessors!(gp_89_shortcut_feedback, sp_89_shortcut_feedback, "shortcut_feedback");
-prop_accessors!(gp_89_shortcut_in_tooltip, sp_89_shortcut_in_tooltip, "shortcut_in_tooltip");
-prop_accessors!(gp_89_toggle_mode, sp_89_toggle_mode, "toggle_mode");
-const SCAFFOLD_89_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("action_mode", VariantType::Int, gp_89_action_mode, sp_89_action_mode),
-    ("button_mask", VariantType::Int, gp_89_button_mask, sp_89_button_mask),
-    ("button_pressed", VariantType::Bool, gp_89_button_pressed, sp_89_button_pressed),
-    ("disabled", VariantType::Bool, gp_89_disabled, sp_89_disabled),
-    ("focus_mode", VariantType::Int, gp_89_focus_mode, sp_89_focus_mode),
-    ("keep_pressed_outside", VariantType::Bool, gp_89_keep_pressed_outside, sp_89_keep_pressed_outside),
-    ("shortcut_feedback", VariantType::Bool, gp_89_shortcut_feedback, sp_89_shortcut_feedback),
-    ("shortcut_in_tooltip", VariantType::Bool, gp_89_shortcut_in_tooltip, sp_89_shortcut_in_tooltip),
-    ("toggle_mode", VariantType::Bool, gp_89_toggle_mode, sp_89_toggle_mode),
-];
-fn ctor_89() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("action_mode".to_string(), default_for(VariantType::Int));
-    state.values.insert("button_mask".to_string(), default_for(VariantType::Int));
-    state.values.insert("button_pressed".to_string(), default_for(VariantType::Bool));
-    state.values.insert("disabled".to_string(), default_for(VariantType::Bool));
-    state.values.insert("focus_mode".to_string(), default_for(VariantType::Int));
-    state.values.insert("keep_pressed_outside".to_string(), default_for(VariantType::Bool));
-    state.values.insert("shortcut_feedback".to_string(), default_for(VariantType::Bool));
-    state.values.insert("shortcut_in_tooltip".to_string(), default_for(VariantType::Bool));
-    state.values.insert("toggle_mode".to_string(), default_for(VariantType::Bool));
-    Box::new(state)
-}
 const SCAFFOLD_90_ROWS: &[Row] = &[
     ("get_feature", &[("feature", VariantType::Int)], VariantType::Bool, nil_stub),
     ("get_flag", &[("flag", VariantType::Int)], VariantType::Bool, nil_stub),
@@ -2008,50 +1967,6 @@ const SCAFFOLD_100_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bo
 fn ctor_100() -> Box<dyn std::any::Any + Send + Sync> {
     let mut state = BagState::default();
     state.values.insert("size".to_string(), default_for(VariantType::Vector3));
-    Box::new(state)
-}
-const SCAFFOLD_101_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_101_alignment, sp_101_alignment, "alignment");
-prop_accessors!(gp_101_autowrap_mode, sp_101_autowrap_mode, "autowrap_mode");
-prop_accessors!(gp_101_autowrap_trim_flags, sp_101_autowrap_trim_flags, "autowrap_trim_flags");
-prop_accessors!(gp_101_clip_text, sp_101_clip_text, "clip_text");
-prop_accessors!(gp_101_expand_icon, sp_101_expand_icon, "expand_icon");
-prop_accessors!(gp_101_flat, sp_101_flat, "flat");
-prop_accessors!(gp_101_icon_alignment, sp_101_icon_alignment, "icon_alignment");
-prop_accessors!(gp_101_language, sp_101_language, "language");
-prop_accessors!(gp_101_text, sp_101_text, "text");
-prop_accessors!(gp_101_text_direction, sp_101_text_direction, "text_direction");
-prop_accessors!(gp_101_text_overrun_behavior, sp_101_text_overrun_behavior, "text_overrun_behavior");
-prop_accessors!(gp_101_vertical_icon_alignment, sp_101_vertical_icon_alignment, "vertical_icon_alignment");
-const SCAFFOLD_101_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("alignment", VariantType::Int, gp_101_alignment, sp_101_alignment),
-    ("autowrap_mode", VariantType::Int, gp_101_autowrap_mode, sp_101_autowrap_mode),
-    ("autowrap_trim_flags", VariantType::Int, gp_101_autowrap_trim_flags, sp_101_autowrap_trim_flags),
-    ("clip_text", VariantType::Bool, gp_101_clip_text, sp_101_clip_text),
-    ("expand_icon", VariantType::Bool, gp_101_expand_icon, sp_101_expand_icon),
-    ("flat", VariantType::Bool, gp_101_flat, sp_101_flat),
-    ("icon_alignment", VariantType::Int, gp_101_icon_alignment, sp_101_icon_alignment),
-    ("language", VariantType::String, gp_101_language, sp_101_language),
-    ("text", VariantType::String, gp_101_text, sp_101_text),
-    ("text_direction", VariantType::Int, gp_101_text_direction, sp_101_text_direction),
-    ("text_overrun_behavior", VariantType::Int, gp_101_text_overrun_behavior, sp_101_text_overrun_behavior),
-    ("vertical_icon_alignment", VariantType::Int, gp_101_vertical_icon_alignment, sp_101_vertical_icon_alignment),
-];
-fn ctor_101() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("alignment".to_string(), default_for(VariantType::Int));
-    state.values.insert("autowrap_mode".to_string(), default_for(VariantType::Int));
-    state.values.insert("autowrap_trim_flags".to_string(), default_for(VariantType::Int));
-    state.values.insert("clip_text".to_string(), default_for(VariantType::Bool));
-    state.values.insert("expand_icon".to_string(), default_for(VariantType::Bool));
-    state.values.insert("flat".to_string(), default_for(VariantType::Bool));
-    state.values.insert("icon_alignment".to_string(), default_for(VariantType::Int));
-    state.values.insert("language".to_string(), default_for(VariantType::String));
-    state.values.insert("text".to_string(), default_for(VariantType::String));
-    state.values.insert("text_direction".to_string(), default_for(VariantType::Int));
-    state.values.insert("text_overrun_behavior".to_string(), default_for(VariantType::Int));
-    state.values.insert("vertical_icon_alignment".to_string(), default_for(VariantType::Int));
     Box::new(state)
 }
 const SCAFFOLD_102_ROWS: &[Row] = &[
@@ -2624,34 +2539,6 @@ fn ctor_127() -> Box<dyn std::any::Any + Send + Sync> {
     state.values.insert("shadow_offset".to_string(), default_for(VariantType::Vector2));
     state.values.insert("transform".to_string(), default_for(VariantType::Transform2D));
     state.values.insert("visible".to_string(), default_for(VariantType::Bool));
-    Box::new(state)
-}
-const SCAFFOLD_128_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_128_alignment, sp_128_alignment, "alignment");
-prop_accessors!(gp_128_toggle_mode, sp_128_toggle_mode, "toggle_mode");
-const SCAFFOLD_128_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("alignment", VariantType::Int, gp_128_alignment, sp_128_alignment),
-    ("toggle_mode", VariantType::Bool, gp_128_toggle_mode, sp_128_toggle_mode),
-];
-fn ctor_128() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("alignment".to_string(), default_for(VariantType::Int));
-    state.values.insert("toggle_mode".to_string(), default_for(VariantType::Bool));
-    Box::new(state)
-}
-const SCAFFOLD_129_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_129_alignment, sp_129_alignment, "alignment");
-prop_accessors!(gp_129_toggle_mode, sp_129_toggle_mode, "toggle_mode");
-const SCAFFOLD_129_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("alignment", VariantType::Int, gp_129_alignment, sp_129_alignment),
-    ("toggle_mode", VariantType::Bool, gp_129_toggle_mode, sp_129_toggle_mode),
-];
-fn ctor_129() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("alignment".to_string(), default_for(VariantType::Int));
-    state.values.insert("toggle_mode".to_string(), default_for(VariantType::Bool));
     Box::new(state)
 }
 const SCAFFOLD_130_ROWS: &[Row] = &[
@@ -6826,8 +6713,6 @@ const SCAFFOLD_282_ROWS: &[Row] = &[
 const SCAFFOLD_283_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_284_ROWS: &[Row] = &[
-];
-const SCAFFOLD_285_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_286_ROWS: &[Row] = &[
 ];
@@ -11923,26 +11808,6 @@ fn ctor_532() -> Box<dyn std::any::Any + Send + Sync> {
     state.values.insert("use_debanding".to_string(), default_for(VariantType::Bool));
     Box::new(state)
 }
-const SCAFFOLD_533_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_533_editor_preview_indeterminate, sp_533_editor_preview_indeterminate, "editor_preview_indeterminate");
-prop_accessors!(gp_533_fill_mode, sp_533_fill_mode, "fill_mode");
-prop_accessors!(gp_533_indeterminate, sp_533_indeterminate, "indeterminate");
-prop_accessors!(gp_533_show_percentage, sp_533_show_percentage, "show_percentage");
-const SCAFFOLD_533_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("editor_preview_indeterminate", VariantType::Bool, gp_533_editor_preview_indeterminate, sp_533_editor_preview_indeterminate),
-    ("fill_mode", VariantType::Int, gp_533_fill_mode, sp_533_fill_mode),
-    ("indeterminate", VariantType::Bool, gp_533_indeterminate, sp_533_indeterminate),
-    ("show_percentage", VariantType::Bool, gp_533_show_percentage, sp_533_show_percentage),
-];
-fn ctor_533() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("editor_preview_indeterminate".to_string(), default_for(VariantType::Bool));
-    state.values.insert("fill_mode".to_string(), default_for(VariantType::Int));
-    state.values.insert("indeterminate".to_string(), default_for(VariantType::Bool));
-    state.values.insert("show_percentage".to_string(), default_for(VariantType::Bool));
-    Box::new(state)
-}
 const SCAFFOLD_534_ROWS: &[Row] = &[
 ];
 prop_accessors!(gp_534_size, sp_534_size, "size");
@@ -12357,51 +12222,6 @@ const SCAFFOLD_555_ROWS: &[Row] = &[
     ("get_id", &[], VariantType::Int, nil_stub),
     ("is_valid", &[], VariantType::Bool, nil_stub),
 ];
-const SCAFFOLD_556_ROWS: &[Row] = &[
-    ("_value_changed", &[("new_value", VariantType::Float)], VariantType::Nil, nil_stub),
-    ("set_value_no_signal", &[("value", VariantType::Float)], VariantType::Nil, nil_stub),
-    ("share", &[("with", VariantType::Nil)], VariantType::Nil, nil_stub),
-    ("unshare", &[], VariantType::Nil, nil_stub),
-];
-prop_accessors!(gp_556_allow_greater, sp_556_allow_greater, "allow_greater");
-prop_accessors!(gp_556_allow_lesser, sp_556_allow_lesser, "allow_lesser");
-prop_accessors!(gp_556_exp_edit, sp_556_exp_edit, "exp_edit");
-prop_accessors!(gp_556_max_value, sp_556_max_value, "max_value");
-prop_accessors!(gp_556_min_value, sp_556_min_value, "min_value");
-prop_accessors!(gp_556_page, sp_556_page, "page");
-prop_accessors!(gp_556_ratio, sp_556_ratio, "ratio");
-prop_accessors!(gp_556_rounded, sp_556_rounded, "rounded");
-prop_accessors!(gp_556_size_flags_vertical, sp_556_size_flags_vertical, "size_flags_vertical");
-prop_accessors!(gp_556_step, sp_556_step, "step");
-prop_accessors!(gp_556_value, sp_556_value, "value");
-const SCAFFOLD_556_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("allow_greater", VariantType::Bool, gp_556_allow_greater, sp_556_allow_greater),
-    ("allow_lesser", VariantType::Bool, gp_556_allow_lesser, sp_556_allow_lesser),
-    ("exp_edit", VariantType::Bool, gp_556_exp_edit, sp_556_exp_edit),
-    ("max_value", VariantType::Float, gp_556_max_value, sp_556_max_value),
-    ("min_value", VariantType::Float, gp_556_min_value, sp_556_min_value),
-    ("page", VariantType::Float, gp_556_page, sp_556_page),
-    ("ratio", VariantType::Float, gp_556_ratio, sp_556_ratio),
-    ("rounded", VariantType::Bool, gp_556_rounded, sp_556_rounded),
-    ("size_flags_vertical", VariantType::Int, gp_556_size_flags_vertical, sp_556_size_flags_vertical),
-    ("step", VariantType::Float, gp_556_step, sp_556_step),
-    ("value", VariantType::Float, gp_556_value, sp_556_value),
-];
-fn ctor_556() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("allow_greater".to_string(), default_for(VariantType::Bool));
-    state.values.insert("allow_lesser".to_string(), default_for(VariantType::Bool));
-    state.values.insert("exp_edit".to_string(), default_for(VariantType::Bool));
-    state.values.insert("max_value".to_string(), default_for(VariantType::Float));
-    state.values.insert("min_value".to_string(), default_for(VariantType::Float));
-    state.values.insert("page".to_string(), default_for(VariantType::Float));
-    state.values.insert("ratio".to_string(), default_for(VariantType::Float));
-    state.values.insert("rounded".to_string(), default_for(VariantType::Bool));
-    state.values.insert("size_flags_vertical".to_string(), default_for(VariantType::Int));
-    state.values.insert("step".to_string(), default_for(VariantType::Float));
-    state.values.insert("value".to_string(), default_for(VariantType::Float));
-    Box::new(state)
-}
 const SCAFFOLD_557_ROWS: &[Row] = &[
     ("add_exception", &[("node", VariantType::Nil)], VariantType::Nil, nil_stub),
     ("add_exception_rid", &[("rid", VariantType::Rid)], VariantType::Nil, nil_stub),
@@ -14123,35 +13943,6 @@ fn ctor_637() -> Box<dyn std::any::Any + Send + Sync> {
     let mut state = BagState::default();
     state.values.insert("process_mode".to_string(), default_for(VariantType::Int));
     state.values.insert("radiance_size".to_string(), default_for(VariantType::Int));
-    Box::new(state)
-}
-const SCAFFOLD_638_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_638_editable, sp_638_editable, "editable");
-prop_accessors!(gp_638_focus_mode, sp_638_focus_mode, "focus_mode");
-prop_accessors!(gp_638_scrollable, sp_638_scrollable, "scrollable");
-prop_accessors!(gp_638_step, sp_638_step, "step");
-prop_accessors!(gp_638_tick_count, sp_638_tick_count, "tick_count");
-prop_accessors!(gp_638_ticks_on_borders, sp_638_ticks_on_borders, "ticks_on_borders");
-prop_accessors!(gp_638_ticks_position, sp_638_ticks_position, "ticks_position");
-const SCAFFOLD_638_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("editable", VariantType::Bool, gp_638_editable, sp_638_editable),
-    ("focus_mode", VariantType::Int, gp_638_focus_mode, sp_638_focus_mode),
-    ("scrollable", VariantType::Bool, gp_638_scrollable, sp_638_scrollable),
-    ("step", VariantType::Float, gp_638_step, sp_638_step),
-    ("tick_count", VariantType::Int, gp_638_tick_count, sp_638_tick_count),
-    ("ticks_on_borders", VariantType::Bool, gp_638_ticks_on_borders, sp_638_ticks_on_borders),
-    ("ticks_position", VariantType::Int, gp_638_ticks_position, sp_638_ticks_position),
-];
-fn ctor_638() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("editable".to_string(), default_for(VariantType::Bool));
-    state.values.insert("focus_mode".to_string(), default_for(VariantType::Int));
-    state.values.insert("scrollable".to_string(), default_for(VariantType::Bool));
-    state.values.insert("step".to_string(), default_for(VariantType::Float));
-    state.values.insert("tick_count".to_string(), default_for(VariantType::Int));
-    state.values.insert("ticks_on_borders".to_string(), default_for(VariantType::Bool));
-    state.values.insert("ticks_position".to_string(), default_for(VariantType::Int));
     Box::new(state)
 }
 const SCAFFOLD_639_ROWS: &[Row] = &[
@@ -16618,20 +16409,6 @@ fn ctor_725() -> Box<dyn std::any::Any + Send + Sync> {
 }
 const SCAFFOLD_726_ROWS: &[Row] = &[
 ];
-const SCAFFOLD_727_ROWS: &[Row] = &[
-];
-prop_accessors!(gp_727_size_flags_horizontal, sp_727_size_flags_horizontal, "size_flags_horizontal");
-prop_accessors!(gp_727_size_flags_vertical, sp_727_size_flags_vertical, "size_flags_vertical");
-const SCAFFOLD_727_PROPS: &[(&str, VariantType, bodot_core::object::GetterFn, bodot_core::object::SetterFn)] = &[
-    ("size_flags_horizontal", VariantType::Int, gp_727_size_flags_horizontal, sp_727_size_flags_horizontal),
-    ("size_flags_vertical", VariantType::Int, gp_727_size_flags_vertical, sp_727_size_flags_vertical),
-];
-fn ctor_727() -> Box<dyn std::any::Any + Send + Sync> {
-    let mut state = BagState::default();
-    state.values.insert("size_flags_horizontal".to_string(), default_for(VariantType::Int));
-    state.values.insert("size_flags_vertical".to_string(), default_for(VariantType::Int));
-    Box::new(state)
-}
 const SCAFFOLD_728_ROWS: &[Row] = &[
 ];
 const SCAFFOLD_729_ROWS: &[Row] = &[
@@ -17958,7 +17735,6 @@ pub(crate) fn register_all() {
     reg("AudioStreamSynchronized", "Object", SCAFFOLD_86_ROWS);
     reg("AwaitTweener", "Object", SCAFFOLD_87_ROWS);
     reg_props_full("BackBufferCopy", "Node2D", SCAFFOLD_88_ROWS, SCAFFOLD_88_PROPS, ctor_88);
-    reg_props_full("BaseButton", "Control", SCAFFOLD_89_ROWS, SCAFFOLD_89_PROPS, ctor_89);
     reg_props_full("BaseMaterial3D", "Material", SCAFFOLD_90_ROWS, SCAFFOLD_90_PROPS, ctor_90);
     reg("BitMap", "Object", SCAFFOLD_91_ROWS);
     reg_props_full("BlitMaterial", "Material", SCAFFOLD_92_ROWS, SCAFFOLD_92_PROPS, ctor_92);
@@ -17970,7 +17746,6 @@ pub(crate) fn register_all() {
     reg_props_full("BoneTwistDisperser3D", "SkeletonModifier3D", SCAFFOLD_98_ROWS, SCAFFOLD_98_PROPS, ctor_98);
     reg_props_full("BoxOccluder3D", "Occluder3D", SCAFFOLD_99_ROWS, SCAFFOLD_99_PROPS, ctor_99);
     reg_props_full("BoxShape3D", "Shape3D", SCAFFOLD_100_ROWS, SCAFFOLD_100_PROPS, ctor_100);
-    reg_props_full("Button", "BaseButton", SCAFFOLD_101_ROWS, SCAFFOLD_101_PROPS, ctor_101);
     reg_props_full("ButtonGroup", "Resource", SCAFFOLD_102_ROWS, SCAFFOLD_102_PROPS, ctor_102);
     reg("CCDIK3D", "Object", SCAFFOLD_103_ROWS);
     reg_props_full("CPUParticles2D", "Node2D", SCAFFOLD_104_ROWS, SCAFFOLD_104_PROPS, ctor_104);
@@ -17997,8 +17772,6 @@ pub(crate) fn register_all() {
     reg_props_full("CapsuleShape3D", "Shape3D", SCAFFOLD_125_ROWS, SCAFFOLD_125_PROPS, ctor_125);
     reg("ChainIK3D", "Object", SCAFFOLD_126_ROWS);
     reg_props_full("CharFXTransform", "RefCounted", SCAFFOLD_127_ROWS, SCAFFOLD_127_PROPS, ctor_127);
-    reg_props_full("CheckBox", "Button", SCAFFOLD_128_ROWS, SCAFFOLD_128_PROPS, ctor_128);
-    reg_props_full("CheckButton", "Button", SCAFFOLD_129_ROWS, SCAFFOLD_129_PROPS, ctor_129);
     reg_props_full("CodeEdit", "TextEdit", SCAFFOLD_130_ROWS, SCAFFOLD_130_PROPS, ctor_130);
     reg_props_full("CodeHighlighter", "SyntaxHighlighter", SCAFFOLD_131_ROWS, SCAFFOLD_131_PROPS, ctor_131);
     reg_props_full("CollisionPolygon3D", "Node3D", SCAFFOLD_132_ROWS, SCAFFOLD_132_PROPS, ctor_132);
@@ -18148,7 +17921,6 @@ pub(crate) fn register_all() {
     reg("HMACContext", "Object", SCAFFOLD_282_ROWS);
     reg("HScrollBar", "Object", SCAFFOLD_283_ROWS);
     reg("HSeparator", "Object", SCAFFOLD_284_ROWS);
-    reg("HSlider", "Object", SCAFFOLD_285_ROWS);
     reg("HSplitContainer", "Object", SCAFFOLD_286_ROWS);
     reg_props_full("HTTPClient", "RefCounted", SCAFFOLD_287_ROWS, SCAFFOLD_287_PROPS, ctor_287);
     reg_props_full("HTTPRequest", "Node", SCAFFOLD_288_ROWS, SCAFFOLD_288_PROPS, ctor_288);
@@ -18393,7 +18165,6 @@ pub(crate) fn register_all() {
     reg_props_full("PopupPanel", "Popup", SCAFFOLD_530_ROWS, SCAFFOLD_530_PROPS, ctor_530);
     reg_props_full("PortableCompressedTexture2D", "Texture2D", SCAFFOLD_531_ROWS, SCAFFOLD_531_PROPS, ctor_531);
     reg_props_full("ProceduralSkyMaterial", "Material", SCAFFOLD_532_ROWS, SCAFFOLD_532_PROPS, ctor_532);
-    reg_props_full("ProgressBar", "Range", SCAFFOLD_533_ROWS, SCAFFOLD_533_PROPS, ctor_533);
     reg_props_full("QuadOccluder3D", "Occluder3D", SCAFFOLD_534_ROWS, SCAFFOLD_534_PROPS, ctor_534);
     reg_props_full("RDAccelerationStructureGeometry", "RefCounted", SCAFFOLD_535_ROWS, SCAFFOLD_535_PROPS, ctor_535);
     reg_props_full("RDAccelerationStructureInstance", "RefCounted", SCAFFOLD_536_ROWS, SCAFFOLD_536_PROPS, ctor_536);
@@ -18411,7 +18182,6 @@ pub(crate) fn register_all() {
     reg_props_full("RDShaderSource", "RefCounted", SCAFFOLD_550_ROWS, SCAFFOLD_550_PROPS, ctor_550);
     reg_props_full("RDTextureView", "RefCounted", SCAFFOLD_552_ROWS, SCAFFOLD_552_PROPS, ctor_552);
     reg("RID", "Object", SCAFFOLD_555_ROWS);
-    reg_props_full("Range", "Control", SCAFFOLD_556_ROWS, SCAFFOLD_556_PROPS, ctor_556);
     reg_props_full("RayCast2D", "Node2D", SCAFFOLD_557_ROWS, SCAFFOLD_557_PROPS, ctor_557);
     reg_props_full("ReferenceRect", "Control", SCAFFOLD_558_ROWS, SCAFFOLD_558_PROPS, ctor_558);
     reg_props_full("RemoteTransform2D", "Node2D", SCAFFOLD_559_ROWS, SCAFFOLD_559_PROPS, ctor_559);
@@ -18490,7 +18260,6 @@ pub(crate) fn register_all() {
     reg("Skin", "Object", SCAFFOLD_635_ROWS);
     reg("SkinReference", "Object", SCAFFOLD_636_ROWS);
     reg_props_full("Sky", "Resource", SCAFFOLD_637_ROWS, SCAFFOLD_637_PROPS, ctor_637);
-    reg_props_full("Slider", "Range", SCAFFOLD_638_ROWS, SCAFFOLD_638_PROPS, ctor_638);
     reg("SocketServer", "Object", SCAFFOLD_639_ROWS);
     reg_props_full("SphereOccluder3D", "Occluder3D", SCAFFOLD_640_ROWS, SCAFFOLD_640_PROPS, ctor_640);
     reg_props_full("SphereShape3D", "Shape3D", SCAFFOLD_641_ROWS, SCAFFOLD_641_PROPS, ctor_641);
@@ -18577,7 +18346,6 @@ pub(crate) fn register_all() {
     reg("VFlowContainer", "Object", SCAFFOLD_724_ROWS);
     reg_props_full("VScrollBar", "ScrollBar", SCAFFOLD_725_ROWS, SCAFFOLD_725_PROPS, ctor_725);
     reg("VSeparator", "Object", SCAFFOLD_726_ROWS);
-    reg_props_full("VSlider", "Slider", SCAFFOLD_727_ROWS, SCAFFOLD_727_PROPS, ctor_727);
     reg("VSplitContainer", "Object", SCAFFOLD_728_ROWS);
     reg("Variant", "Object", SCAFFOLD_729_ROWS);
     reg_props_full("VehicleBody3D", "RigidBody3D", SCAFFOLD_730_ROWS, SCAFFOLD_730_PROPS, ctor_730);

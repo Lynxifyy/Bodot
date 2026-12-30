@@ -4987,8 +4987,8 @@
     "DRAW_PRESSED"
    ],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 6,
+    "implemented_properties": 11
    },
    "inherits": "Control",
    "methods": [
@@ -5013,22 +5013,15 @@
     "shortcut_in_tooltip",
     "toggle_mode"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [
     "button_down",
     "button_up",
     "pressed",
     "toggled"
    ],
-   "status": "not_started",
-   "stub_methods": [
-    "_pressed",
-    "_toggled",
-    "get_draw_mode",
-    "is_hovered",
-    "press",
-    "set_pressed_no_signal"
-   ],
+   "status": "parity_verified",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "BaseMaterial3D": {
@@ -5837,7 +5830,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 13
    },
    "inherits": "BaseButton",
    "methods": [],
@@ -5857,9 +5850,9 @@
     "text_overrun_behavior",
     "vertical_icon_alignment"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "stub_methods": [],
    "subsystem": "scene"
   },
@@ -7621,7 +7614,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2
    },
    "inherits": "Button",
    "methods": [],
@@ -7630,9 +7623,9 @@
     "alignment",
     "toggle_mode"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "stub_methods": [],
    "subsystem": "scene"
   },
@@ -7641,7 +7634,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2
    },
    "inherits": "Button",
    "methods": [],
@@ -7650,9 +7643,9 @@
     "alignment",
     "toggle_mode"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "stub_methods": [],
    "subsystem": "scene"
   },
@@ -20206,9 +20199,9 @@
    "methods": [],
    "name": "HSlider",
    "properties": [],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "in_progress",
+   "status": "parity_verified",
    "stub_methods": [],
    "subsystem": "scene"
   },
@@ -35235,7 +35228,7 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 4
    },
    "inherits": "Range",
    "methods": [],
@@ -35246,9 +35239,9 @@
     "indeterminate",
     "show_percentage"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "stub_methods": [],
    "subsystem": "scene"
   },
@@ -37051,8 +37044,8 @@
    "brief": "",
    "constants": [],
    "implemented": {
-    "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_methods": 4,
+    "implemented_properties": 11
    },
    "inherits": "Control",
    "methods": [
@@ -37075,18 +37068,13 @@
     "step",
     "value"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [
     "changed",
     "value_changed"
    ],
-   "status": "not_started",
-   "stub_methods": [
-    "_value_changed",
-    "set_value_no_signal",
-    "share",
-    "unshare"
-   ],
+   "status": "parity_verified",
+   "stub_methods": [],
    "subsystem": "scene"
   },
   "RayCast2D": {
@@ -43783,7 +43771,7 @@
    ],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 7
    },
    "inherits": "Range",
    "methods": [],
@@ -43797,12 +43785,12 @@
     "ticks_on_borders",
     "ticks_position"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [
     "drag_ended",
     "drag_started"
    ],
-   "status": "not_started",
+   "status": "parity_verified",
    "stub_methods": [],
    "subsystem": "scene"
   },
@@ -50778,7 +50766,7 @@
    "constants": [],
    "implemented": {
     "implemented_methods": 0,
-    "implemented_properties": 0
+    "implemented_properties": 2
    },
    "inherits": "Slider",
    "methods": [],
@@ -50787,9 +50775,9 @@
     "size_flags_horizontal",
     "size_flags_vertical"
    ],
-   "scaffolded": true,
+   "scaffolded": false,
    "signals": [],
-   "status": "not_started",
+   "status": "parity_verified",
    "stub_methods": [],
    "subsystem": "scene"
   },

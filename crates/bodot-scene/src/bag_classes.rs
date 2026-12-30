@@ -394,6 +394,9 @@ pub fn init_bag_classes() {
     crate::line_edit::init_line_edit_class();
     crate::text_edit::init_text_edit_class();
     crate::rich_text_label::init_rich_text_label_class();
+    crate::button::init_button_classes();
+    crate::range::init_range_classes();
+    crate::slider::init_slider_classes();
     scaffold_classes::register_all();
     crate::link_button::init_link_button_class();
     reg_props("TranslationServer", "Object", TRANSLATION_ROWS, TRANSLATION_PROPS);

@@ -108,6 +108,52 @@ Anything not listed is intended to match upstream exactly.
 - Removable: add per-character fallback and a glyph atlas in the rendering milestone; forward
   `language`/features once `rustybuzz` language and feature tags are mapped from `TextServer`.
 
+### 2D button, range and slider controls (B16)
+- Upstream: `scene/gui/base_button.{h,cpp}`, `scene/gui/button.cpp`,
+  `scene/gui/check_box.cpp`, `scene/gui/check_button.cpp`, `scene/gui/range.{h,cpp}`,
+  `scene/gui/progress_bar.{h,cpp}`, `scene/gui/slider.{h,cpp}`, plus
+  `doc/classes/{BaseButton,Button,CheckBox,CheckButton,Range,ProgressBar,Slider,HSlider,VSlider}.xml`.
+- Bodot: `crates/bodot-scene/src/{button,range,slider}.rs` hold typed `BaseButtonState`,
+  `ButtonState`, `CheckState`, `RangeState`, `ProgressBarState`, `SliderState` and
+  `VSliderState`. The nine classes register their own methods, properties and signals; the
+  scaffold rows and the `Ok(Variant::Nil)` handlers are gone.
+- Behaviour covered by tests:
+  - `BaseButton` follows `action_mode` for press/release, ignores disabled input, latches
+    `button_pressed` only in toggle mode, and emits `pressed`, `button_down`, `button_up`
+    and `toggled`. `set_pressed_no_signal` updates the latch without a signal.
+  - `Button` stores text, icon, flat/clip flags, alignment and autowrap fields.
+  - `CheckBox` and `CheckButton` default to `toggle_mode = true` and left alignment.
+  - `Range` stores its value in an `Arc<Mutex<RangeShared>>`, so `share` and `unshare`
+    follow upstream's shared record. Setters clamp value, page and bounds, snap to `step`,
+    honour `allow_greater`/`allow_lesser`, and compute `ratio` with the exponential mapping
+    when `exp_edit` is set. `value_changed` is emitted to every owner; `changed` follows
+    min/max/step/page edits.
+  - `ProgressBar` exposes fill mode, indeterminate flags and percentage visibility.
+  - `Slider` adds `editable`, `scrollable`, tick count/position/borders, custom steps and
+    the `drag_started`/`drag_ended` lifecycle. `HSlider` and `VSlider` differ by orientation
+    and the vertical size flags.
+- Intentional differences:
+  - There is no theme, drawing or `Control` input routing yet. Buttons do not render, do
+    not take focus and do not receive mouse/touch events; `press`, `set_pressed_no_signal`
+    and the slider drag helpers are the callable surface until the GUI input layer lands.
+  - `button_group` and `shortcut` are stored as object IDs. Radio-group unpress, shortcut
+    dispatch and shortcut feedback are not wired.
+  - `Range::value_changed` is emitted immediately. Upstream defers it until the range is
+    inside a tree; the scene model here has no live `SceneTree` dependency in this module.
+  - Snapping uses `f64` and the large-value fallback mirrors upstream's `Math::round` path
+    but not its exact 128-bit decimal precision.
+  - `_pressed`/`_toggled`/`_value_changed` are registered as the default virtual callbacks.
+    Their Bodot defaults emit the matching signal, which lets direct calls behave like the
+    upstream notification path; a script override will replace that default when script
+    method dispatch is connected.
+  - `ProgressBar` does not animate indeterminate mode and `Slider` does not draw its
+    grabber or ticks. Both remain headless state until the canvas renderer gets a themed
+    control pass.
+- Removable: add theme resources and control drawing, route pointer/keyboard input through
+  `Control`, and bind `ButtonGroup`/`Shortcut` objects to the button state. Tests in
+  `button::tests`, `range::tests` and `slider::tests` cover the registered surface,
+  defaults, signal ordering and shared values.
+
 ### `LineEdit` editing surface
 - Upstream: `scene/gui/line_edit.cpp` and `scene/gui/line_edit.h` keep the text in a
   `String`, use `TextServer` for shaped advances and caret hit-testing, and route
