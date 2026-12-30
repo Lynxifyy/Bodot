@@ -3104,6 +3104,7 @@ Exit tests:
 - `gizmo::tests::center_handle_selects_the_view_plane`
 - `transform_drag::tests::view_plane_translate_keeps_camera_depth_and_cancel_restores`
 - `transform_drag::tests::custom_pivot_rotates_2d_selection_around_editor_point`
+- `transform_drag::tests::custom_pivot_rotates_3d_selection_in_both_spaces`
 - `input_router::tests::box_selection_selects_intersecting_2d_nodes`
 - `input_router::tests::box_selection_is_additive_toggleable_and_cancellable`
 - `input_router::tests::two_finger_gesture_cancels_the_marquee`

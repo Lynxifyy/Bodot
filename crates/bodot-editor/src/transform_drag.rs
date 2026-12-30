@@ -419,7 +419,7 @@ impl TransformDrag {
                                         before_local,
                                         rotate_global_3d(
                                             before_global,
-                                            self.center_3d,
+                                            self.pivot_3d(before_global),
                                             self.axis_global_3d,
                                             angle,
                                         ),
@@ -455,7 +455,7 @@ impl TransformDrag {
                                             before_local,
                                             scale_global_basis(
                                                 before_global,
-                                                self.center_3d,
+                                                self.pivot_3d(before_global),
                                                 matrix,
                                             ),
                                         )
@@ -503,7 +503,11 @@ impl TransformDrag {
                                 PivotMode::Center | PivotMode::Custom => to_local_2d(
                                     before_global,
                                     before_local,
-                                    rotate_global_2d(before_global, self.center_2d, angle),
+                                    rotate_global_2d(
+                                        before_global,
+                                        self.pivot_2d(before_global),
+                                        angle,
+                                    ),
                                 ),
                             },
                             TransformSpace::Global => {
@@ -531,7 +535,7 @@ impl TransformDrag {
                                         before_local,
                                         scale_global_2d_basis(
                                             before_global,
-                                            self.center_2d,
+                                            self.pivot_2d(before_global),
                                             matrix,
                                         ),
                                     )
@@ -583,7 +587,12 @@ impl TransformDrag {
                         PivotMode::Center | PivotMode::Custom => to_local_3d(
                             before_global,
                             before_local,
-                            rotate_global_3d(before_global, self.center_3d, axis, angle),
+                            rotate_global_3d(
+                                before_global,
+                                self.pivot_3d(before_global),
+                                axis,
+                                angle,
+                            ),
                         ),
                     },
                     TransformSpace::Global => {
@@ -612,7 +621,11 @@ impl TransformDrag {
                             to_local_3d(
                                 before_global,
                                 before_local,
-                                scale_global_basis(before_global, self.center_3d, matrix),
+                                scale_global_basis(
+                                    before_global,
+                                    self.pivot_3d(before_global),
+                                    matrix,
+                                ),
                             )
                         }
                     },
@@ -666,7 +679,11 @@ impl TransformDrag {
                             to_local_3d(
                                 before_global,
                                 before_local,
-                                scale_global_basis(before_global, self.center_3d, matrix),
+                                scale_global_basis(
+                                    before_global,
+                                    self.pivot_3d(before_global),
+                                    matrix,
+                                ),
                             )
                         }
                     },
@@ -2128,33 +2145,83 @@ mod tests {
         let view = Viewport2D::centered(viewport);
         let pivot = Vector2::new(0.0, 2.0);
         let center = view.world_to_screen(pivot);
-        let mut drag = TransformDrag::begin_configured(
-            &session,
-            viewport,
-            view,
-            OrbitCamera::default(),
-            TransformDragOptions {
-                axis: GizmoAxis::Z,
-                plane: None,
-                view_plane: false,
-                mode: TransformMode::Rotate,
-                space: TransformSpace::Global,
-                snap: TransformSnap::default(),
-                pivot: PivotMode::Custom,
-                pivot_point: Some(PivotPoint::Point2D(pivot)),
-                fine: false,
-            },
-            center + Vector2::new(100.0, 0.0),
-        )
-        .unwrap();
-        drag.preview(center + Vector2::new(0.0, 100.0), false)
+        for space in [TransformSpace::Global, TransformSpace::Local] {
+            let mut drag = TransformDrag::begin_configured(
+                &session,
+                viewport,
+                view,
+                OrbitCamera::default(),
+                TransformDragOptions {
+                    axis: GizmoAxis::Z,
+                    plane: None,
+                    view_plane: false,
+                    mode: TransformMode::Rotate,
+                    space,
+                    snap: TransformSnap::default(),
+                    pivot: PivotMode::Custom,
+                    pivot_point: Some(PivotPoint::Point2D(pivot)),
+                    fine: false,
+                },
+                center + Vector2::new(100.0, 0.0),
+            )
             .unwrap();
-        let after = get2(node_id);
-        let before_radius = (before.columns[2] - pivot).length();
-        let after_radius = (after.columns[2] - pivot).length();
-        assert!((before_radius - after_radius).abs() < 1e-4);
-        assert!(((before.columns[2] - pivot).dot(after.columns[2] - pivot)).abs() < 1e-3);
-        drag.cancel();
-        assert_eq!(get2(node_id), before);
+            drag.preview(center + Vector2::new(0.0, 100.0), false)
+                .unwrap();
+            let after = get2(node_id);
+            let before_radius = (before.columns[2] - pivot).length();
+            let after_radius = (after.columns[2] - pivot).length();
+            assert!((before_radius - after_radius).abs() < 1e-4);
+            assert!(((before.columns[2] - pivot).dot(after.columns[2] - pivot)).abs() < 1e-3);
+            drag.cancel();
+            assert_eq!(get2(node_id), before);
+        }
+    }
+    #[test]
+    fn custom_pivot_rotates_3d_selection_in_both_spaces() {
+        let _guard = crate::test_serial();
+        let (session, _node, node_id) = scene_with("Node3D", "Marker");
+        set3(
+            node_id,
+            Transform3D::new(Basis::IDENTITY, Vector3::new(1.0, 0.0, 0.0)),
+        );
+        let before = get3(node_id);
+        let viewport = Vector2::new(800.0, 600.0);
+        let camera = OrbitCamera::new(Vector3::ZERO, 8.0);
+        let pivot = Vector3::new(0.0, 0.0, 2.0);
+        let center = camera.project(pivot, viewport).unwrap();
+        for space in [TransformSpace::Global, TransformSpace::Local] {
+            let mut drag = TransformDrag::begin_configured(
+                &session,
+                viewport,
+                Viewport2D::centered(viewport),
+                camera,
+                TransformDragOptions {
+                    axis: GizmoAxis::Z,
+                    plane: None,
+                    view_plane: false,
+                    mode: TransformMode::Rotate,
+                    space,
+                    snap: TransformSnap::default(),
+                    pivot: PivotMode::Custom,
+                    pivot_point: Some(PivotPoint::Point3D(pivot)),
+                    fine: false,
+                },
+                center + Vector2::new(100.0, 0.0),
+            )
+            .unwrap();
+            drag.preview(center + Vector2::new(0.0, 100.0), false)
+                .unwrap();
+            let after = get3(node_id);
+            let before_relative = before.origin - pivot;
+            let after_relative = after.origin - pivot;
+            assert!((before_relative.length() - after_relative.length()).abs() < 1e-4);
+            assert!((before_relative.z - after_relative.z).abs() < 1e-4);
+            assert!(
+                (before_relative.x * after_relative.x + before_relative.y * after_relative.y).abs()
+                    < 1e-3
+            );
+            drag.cancel();
+            assert_eq!(get3(node_id), before);
+        }
     }
 }
